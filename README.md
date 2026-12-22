@@ -50,7 +50,11 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 
 - Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja.
 - 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
-- Saját programok a lemezre: `bash epbash.sh JATEK.COM JATEK.DAT`. A fájlok a `/bin` könyvtárba kerülnek (kell hozzá az `mtools` csomag). A lemezkép 720 KB-os.
+- Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
+  A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezkép 720 KB-os.
+- Második lemez a B: meghajtóba: `EP_B=masik.img bash epbash.sh`. A shellben `b:` vált át rá, az `mc`-ben az F2.
+- Új, üres lemezkép (1,44 MB): `dd if=/dev/zero of=masik.img bs=1024 count=1440 && mformat -i masik.img -f 1440 -c 4 ::`
+- A neveket 8+3 karakteresre válaszd, a hosszabbakat az EXDOS lerövidítve mutatja.
 - A lemezre írt fájlok megmaradnak az `epbash.img`-ben. Új verzió letöltése előtt mentsd el a régi képet, ha kell belőle valami.
 - Az indító nélkül: File > Configuration > Load from ASCII file (`~/ep128emu/share/ep128emu/config/ep128uk/EP_128k_EXDOS.cfg`), Options > Disk > Configure (az A: meghajtóba az `epbash.img`), majd CTRL+F11.
 - **A RESET gomb az emulátorban az F11.**
@@ -210,9 +214,14 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
        ./build.sh                    # elkészül: build/BASH.COM
        ./mkdisk.sh                   # elkészül: build/epbash.img
 
-3. Ha más program is kell a lemezre, add meg a `mkdisk.sh` után. Ezek a `/bin` könyvtárba kerülnek:
+3. Ha mást is szeretnél a lemezre, add meg a `mkdisk.sh` után, akármennyit. A fájlok a `/bin` könyvtárba kerülnek, egy **mappa**
+   mindennel együtt a lemez gyökerébe:
 
-       ./mkdisk.sh ~/letoltes/EPVI.COM ~/letoltes/HAMI.COM ~/letoltes/HAMI.DAT
+       ./mkdisk.sh ~/letoltes/EPVI.COM ~/ep128emu/games/hami ~/ep128emu/games/thedeep
+
+   Ha 720 KB-ba nem fér bele, készíts 1,44 MB-os lemezt:
+
+       SIZE=1440 ./mkdisk.sh ~/letoltes/EPVI.COM ~/ep128emu/games/hami ~/ep128emu/games/thedeep
 
 4. Futtatás emulátorban, ugyanebből a mappából: `./epbash.sh` (részletek az 1. fejezetben).
 

@@ -89,7 +89,8 @@ int main(int argc, char **argv) {
   if (const char *dk = std::getenv("EP_DISK")) {   // EXDOS + a 720K disk image
     std::string ex = romdir + "/exdos14isdos10uk.rom";
     vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
-    vm.setDiskImageFile(0, dk, 80, 2, 9);
+    vm.setDiskImageFile(0, dk, -1, 2, -1);
+    if (const char *db = std::getenv("EP_DISKB")) vm.setDiskImageFile(1, db, -1, 2, -1);
   }
   vm.setEnableFileIO(true);
   vm.setWorkingDirectory(workdir);

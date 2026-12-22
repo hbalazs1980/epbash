@@ -1,12 +1,18 @@
 #!/bin/sh
-# build/epbash.img: a 720 KB EXDOS disk that starts the shell (needs mtools); more files can be given
+# build/epbash.img: an EXDOS disk that starts the shell (needs mtools)
+#   ./mkdisk.sh [file | directory ...]     files go to /BIN, a directory goes to the root with everything in it
+#   SIZE=1440 ./mkdisk.sh ...              a 1.44 MB disk (720 KB without it)
 set -e
 command -v mformat >/dev/null || { echo "mtools kell hozza (Manjaro: sudo pacman -S mtools)"; exit 1; }
-cd "$(dirname "$0")"; I=build/epbash.img
-[ -f build/BASH.COM ] || ./build.sh
-dd if=/dev/zero of=$I bs=1024 count=720 status=none; mformat -i $I -f 720 ::
-printf 'LOAD BASH.COM\r\n' > build/EXDOS.INI
-mcopy -i $I build/BASH.COM build/EXDOS.INI demo/BASH.RC ::
-mmd -i $I ::DEMO ::BIN; mcopy -i $I demo/*.SH demo/SALES.TXT ::DEMO
-for f in "$@"; do mcopy -i $I "$f" ::BIN; done
-mdir -i $I ::
+H="$(cd "$(dirname "$0")" && pwd)"; B="$H/build"; I="$B/epbash.img"; S=${SIZE:-720}
+case $S in 720) C=2;; 1440) C=4;; *) echo "SIZE: 720 vagy 1440"; exit 1;; esac     # (small clusters make writing very slow)
+[ -f "$B/BASH.COM" ] || "$H/build.sh"
+dd if=/dev/zero of="$I" bs=1024 count=$S status=none; mformat -i "$I" -f $S -c $C ::
+printf 'LOAD BASH.COM\r\n' > "$B/EXDOS.INI"
+mcopy -i "$I" "$B/BASH.COM" "$B/EXDOS.INI" "$H/demo/BASH.RC" ::
+mmd -i "$I" ::DEMO ::BIN; mcopy -i "$I" "$H"/demo/*.SH "$H/demo/SALES.TXT" ::DEMO
+for f in "$@"; do
+  if [ -d "$f" ]; then mcopy -s -i "$I" "${f%/}" ::; else mcopy -i "$I" "$f" ::BIN; fi ||
+    { echo "Nem fert ra: $f (720 KB-os lemeznel: SIZE=1440)"; exit 1; }
+done
+mdir -i "$I" ::
