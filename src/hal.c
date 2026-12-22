@@ -1,0 +1,294 @@
+/* hal for the Enterprise 128: EXOS console, EXDOS files through FISH, banks */
+#include "sh.h"
+#include "hal.h"
+#ifndef HOST
+extern u8 selfk[48], selfm[48], fseg, dseg, curbank;
+extern struct { u32 off; u16 size; } banktab[10]; extern u8 buildid[8], bankseg[10], bankuse[10];
+void hal_exit2(void); void hal_go(void); void hal_wait(void);
+#include "../build/version.inc"
+#define CV 41
+#define CK 42
+u8 fs_err; volatile u8 intr;
+static u8 ta[32], tan, tax;             /* typed ahead */
+u32 t0;
+
+/* ---- console ------------------------------------------------------ */
+void con_write(cc *p, u16 n) { fr.a = CV; fr.bc = n; fr.de = (u16)p; exos(8); }
+static u8 kready(void) { fr.a = CK; fr.bc = 0; exos(9); return !(u8)fr.bc; }
+static u8 kread(void) { fr.a = CK; exos(5); return fr.bc >> 8; }
+static void kpoll(void) {
+  u8 c;
+  while (tan < 32 && kready()) {
+    c = kread();
+    if (c == 3) { intr = 1; tan = 0; } else { ta[(tax + tan) & 31] = c; tan++; }
+  }
+}
+i16 con_poll(void) {
+  u8 c;
+  kpoll();
+  if (!tan) return -1;
+  c = ta[tax]; tax = (tax + 1) & 31; tan--;
+  return c;
+}
+i16 con_key(void) { if (tan) return con_poll(); return kread(); }
+void con_brk(void) { kpoll(); }
+void con_goto(u8 y, u8 x) { static char t[4]; t[0] = 27; t[1] = '='; t[2] = y + 33; t[3] = x + 33; con_write(t, 4); }
+void con_getpos(u8 *y, u8 *x) {
+  con_write("\033?", 2);
+  fr.a = CV; exos(5); *y = (fr.bc >> 8) - 33;
+  fr.a = CV; exos(5); *x = (fr.bc >> 8) - 33;
+}
+u8 hal_exosvar(u8 op, u8 n, u8 v) { fr.bc = (u16)op << 8 | n; fr.de = (u16)v << 8; exos(16); return fr.de >> 8; }
+static u8 vopen(cc *n, u8 ch) { strcpy(pb + 1, n); pb[0] = strlen(n); fr.a = ch; fr.de = (u16)pb; return exos(1); }
+static void console(void) {
+  u8 i;
+  hal_exosvar(1, 22, 2); hal_exosvar(1, 23, 0); hal_exosvar(1, 24, 40); hal_exosvar(1, 25, 24);
+  hal_exosvar(1, 8, 1);                 /* STOP = Ctrl-C */
+  if (vopen("VIDEO:", CV) || vopen("KEYBOARD:", CK)) hal_exit2();
+  con_write("\033C\0\377\0\222\0\266\0\333\033s\032\033O", 15);
+  fr.a = CV; fr.bc = 0x0101; fr.de = 24 * 256 + 1; exos(11);
+  for (i = 0; i < 16; i++) {            /* F1..F8 = F1h.., with SHIFT F9h.. */
+    pb[0] = 1; pb[1] = 0xF1 + i; if (i == 15) pb[1] = 0xF0;
+    fr.a = CK; fr.bc = 0x0800 | i; fr.de = (u16)pb; exos(11);
+  }
+}
+static void conclose(void) { fr.a = CK; exos(3); fr.a = CV; exos(3); }
+
+/* ---- segments, banks ---------------------------------------------- */
+static u8 segnew(void) {
+  u8 r = exos(24), s = (u8)fr.bc;
+  if (!r) return s;
+  if (r == 0x7F) { fr.bc = s; exos(25); }
+  return 0;
+}
+void seg_put(u8 s) { fr.bc = s; exos(25); }
+u16 seg_get(void) {                     /* some room is left for the code banks */
+  u8 i, k = 1;
+  for (i = 1; i < 10; i++) if (!bankseg[i]) k++;
+  fr.de = (u16)pb; exos(20);
+  if ((u8)pb[1] <= k) return 0;
+  return segnew();
+}
+static void fatal(cc *s) {
+  con_write(s, strlen(s));
+  con_write("\r\n(key)", 7); kread(); conclose(); hal_exit2();
+}
+void bank_load(u8 b) {
+  static u8 hand; u8 s = segnew(), k;
+  if (!s) {                             /* the memory is full: drop another bank */
+    for (k = 0; k < 30; k++) {
+      if (++hand > 9) hand = 1;
+      if (!bankseg[hand] || hand == b) continue;
+      if (bankuse[hand]) { bankuse[hand] = 0; continue; }
+      s = bankseg[hand]; bankseg[hand] = 0; break;
+    }
+    if (!s) fatal("BASH: out of memory");
+  }
+  for (;;) {
+    memcpy(selfm + 0x28, &banktab[b].off, 4);
+    fseg = s; fr.bc = banktab[b].size; fr.de = (u16)selfm; fr.ix = 0x4000;
+    k = fish(15);
+    fseg = 0;
+    if (!k) break;
+    con_write("\r\nBASH.COM ?", 12); kread();   /* the disk was changed: try again */
+  }
+  bankseg[b] = s; bankuse[b] = 1;
+}
+
+/* ---- files -------------------------------------------------------- */
+u8 setp(cc *p, char *d) {        /* our path -> an EXDOS path in page 0 */
+  u8 n = 0;
+  for (; *p; p++) { if (n > 126) { fs_err = 0xA8; return 1; } d[n++] = *p == '/' ? BS : *p; }
+  d[n] = 0;
+  return 0;
+}
+u8 er(u8 e) { if (e) fs_err = e; return e; }
+/* parse the path in pb into kf (whole: everything is a directory path) */
+u8 pflags;
+u8 parse(u8 whole) {
+  u8 e;
+  memset(kf, 0, 48); kf[0] = 0xFF; kf[6] = 0x16;
+  fr.bc = whole; fr.de = (u16)kf; fr.hl = (u16)pb;
+  e = fish(1);
+  pflags = fr.bc >> 8;
+  if (!e && (u8)fr.bc) e = 0xA6;        /* something was left over */
+  return er(e);
+}
+u8 find(void) { fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb; return er(fish(4)); }
+static void ent(u8 *m, Ent *e) {
+  u8 i; char *d = e->name;
+  m += 8;
+  for (i = 0; i < 11; i++) {
+    if (m[i] == ' ') { if (i < 8) i = 7; else break; if (m[8] != ' ') *d++ = '.'; continue; }
+    if (i == 8 && d - e->name == 8) *d++ = '.';
+    *d++ = lo(m[i]);
+  }
+  *d = 0;
+  e->attr = m[11]; e->time = *(u16 *)(m + 22); e->date = *(u16 *)(m + 24); e->size = *(u32 *)(m + 28);
+}
+void all(void) { memset(kf + 8, '?', 11); }
+/* pb -> the entry in mf; 2 = a directory without an entry (root, ., ..) */
+static u8 lookup(void) {
+  u8 e;
+  if (parse(0)) return 1;
+  if ((pflags & 0x18) && !(pflags & 0x40)) {
+    if (pflags & 0x20) { fs_err = 0xA6; return 1; }
+    return find() ? 1 : 0;
+  }
+  if (parse(1)) return 1;
+  all(); e = find();
+  if (e && e != 0xCF) return 1;
+  return 2;
+}
+static u8 look(cc *p) {
+  u8 n;
+  if (setp(p, pb)) return 1;
+  n = strlen(pb);
+  if (n > 1 && pb[n - 1] == BS && pb[n - 2] != ':') pb[n - 1] = 0;
+  return lookup();
+}
+u8 fs_stat(cc *p, Ent *e) {
+  u8 r = look(p);
+  if (r == 1) return 1;
+  if (!r) { ent(mf, e); return 0; }
+  memset(e, 0, sizeof(Ent)); e->attr = A_DIR; e->name[0] = '.';
+  return 0;
+}
+u8 fs_opendir(Dir *d, cc *p) {
+  u8 e;
+  if (setp(p, pb) || parse(1)) return 1;
+  all(); strncpy(d->path, pb, 65); d->path[65] = 0;
+  e = find();
+  d->first = e ? 0 : 1;
+  if (e && e != 0xCF) return 1;
+  memcpy(d->kfcb, kf, 48);
+  return 0;
+}
+u8 fs_readdir(Dir *d, Ent *e) {
+  if (d->first == 1) {                  /* mf may be old: once more */
+    strcpy(pb, d->path); memcpy(kf, d->kfcb, 48);
+    if (parse(1)) return 0;
+    all(); if (find()) { d->first = 0; return 0; }
+    d->first = 2;
+  } else if (d->first == 2) {
+    memcpy(kf, d->kfcb, 48); fr.bc = (u16)mf; fr.de = (u16)kf;
+    if (fish(5)) { d->first = 0; return 0; }
+  } else return 0;
+  memcpy(d->kfcb, kf, 48);
+  for (;;) {
+    if (mf[8] != '.' && !(mf[0x13] & A_VOL)) { ent(mf, e); return 1; }
+    fr.bc = (u16)mf; fr.de = (u16)kf;
+    if (fish(5)) { d->first = 0; return 0; }
+    memcpy(d->kfcb, kf, 48);
+  }
+}
+typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
+static Fh *fh[12];
+void flush(void) { fr.bc = 0xFF00; fish(14); }
+i16 fs_open(cc *p, u8 mode) {
+  u8 i, r, h; Fh *f;
+  for (h = 0; h < 12; h++) if (!fh[h]) break;
+  if (h == 12) { fs_err = 0xAE; return -1; }
+  if (setp(p, pb)) return -1;
+  if (mode == 0 || mode == 2) {
+    r = lookup();
+    if (r == 2 || (!r && mf[0x13] & A_DIR)) { fs_err = 0x98; return -1; }
+    if (r && (mode == 0 || fs_err != 0xCF)) return -1;
+    if (r && setp(p, pb)) return -1;
+  } else r = 1;
+  if (mode == 2 && !r && mf[0x13] & A_RO) { fs_err = 0xA7; return -1; }
+  if (r) {                              /* create */
+    if (parse(0)) return -1;
+    if (!(pflags & 0x18)) { fs_err = 0xA6; return -1; }
+    fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb;
+    if (er(fish(6))) return -1;
+  }
+  fr.de = (u16)mf; fr.hl = (u16)kf;
+  if (er(fish(12))) return -1;
+  if (mode == 2) memcpy(mf + 0x28, mf + 0x17, 4);
+  f = xm(sizeof(Fh));
+  memcpy(f->k, kf, 48); memcpy(f->m, mf, 48); f->mode = mode;
+  fh[h] = f; (void)i;
+  return h;
+}
+static i16 rw(u8 h, const void *b, u16 n, u8 fn) {
+  u8 e; Fh *f = fh[h];
+  memcpy(mf, f->m, 48);
+  fr.bc = n; fr.de = (u16)mf; fr.ix = (u16)b;
+  e = fish(fn);
+  memcpy(f->m, mf, 48);
+  if (e && fn == 16) { fs_err = e; return -1; }
+  if (e && !fr.bc && (e == 0xA4 || (e > 0xB0 && e < 0xC0))) { fs_err = e; return -1; }  /* (not the end of file) */
+  return fr.bc;
+}
+i16 fs_read(u8 h, void *b, u16 n) { return rw(h, b, n, 15); }
+i16 fs_write(u8 h, const void *b, u16 n) { return rw(h, b, n, 16); }
+void fs_seek(u8 h, u32 pos) { memcpy(fh[h]->m + 0x28, &pos, 4); }
+u8 fs_close(u8 h) {
+  Fh *f = fh[h]; u8 e = 0;
+  if (!f) return 0;
+  fh[h] = 0;
+  if (f->mode) {
+    memcpy(mf, f->m, 48); memcpy(kf, f->k, 48);
+    fr.de = (u16)mf; fr.hl = (u16)kf;
+    e = er(fish(13));
+    if (f->mode == 3) { fr.de = (u16)mf; fr.hl = (u16)kf; fish(8); }
+    flush();
+  }
+  xf(f);
+  return e;
+}
+u8 look1(cc *p) { u8 r = look(p); if (r == 2) fs_err = 0x9E; return r; }
+u8 fs_unlink(cc *p) {
+  if (look1(p)) return 1;
+  fr.de = (u16)mf; fr.hl = (u16)kf;
+  if (er(fish(8))) return 1;
+  flush(); return 0;
+}
+/* ---- time, the rest ----------------------------------------------- */
+void hal_sleep(u16 n) { while (n--) { hal_wait(); if (!(n & 7)) { kpoll(); if (intr) return; } } }
+static u8 allfree(void) {               /* everything is given back; 0 = done */
+  u8 i;
+  for (i = 1; i < 10; i++) if (bankseg[i]) { seg_put(bankseg[i]); bankseg[i] = 0; }
+  conclose();
+  return 0;
+}
+u8 hal_ext(cc *s) {
+  u8 n = strlen(s), r;
+  if (n > 126) return 1;
+  strcpy(pb + 1, s); pb[0] = n;
+  if (!memcmp(s, "LOAD ", 5) || eq(s, "BASIC")) { allfree(); hal_go(); }
+  fr.bc = 0; fr.de = (u16)pb;
+  r = exos(26);
+  if (!r && (u8)fr.bc) r = 1;           /* nobody took it */
+  return r;
+}
+void hal_exit(void) { allfree(); hal_exit2(); }
+static u8 self(cc *p) {
+  strcpy(pb, p);
+  if (parse(0) || find()) return 0;
+  memcpy(selfk, kf, 48); memcpy(selfm, mf, 48);
+  fr.de = (u16)selfm; fr.hl = (u16)selfk;
+  if (fish(12)) return 0;
+  memcpy(selfm + 0x28, &banktab[0].off, 4);     /* the end mark: it is our file */
+  fr.bc = 8; fr.de = (u16)selfm; fr.ix = (u16)pc;
+  return !fish(15) && !memcmp(pc, buildid, 8);
+}
+void hal_init(void) {
+  u8 d, r;
+  bank_reset();
+  console();
+  strcpy(pb, "\006EXDOS\375"); fr.bc = 0; fr.de = (u16)pb; r = exos(26);
+  fiy = (u8 *)fr.de;
+  if ((u16)fiy < 0x8000u) fatal("BASH: EXDOS is needed");
+  hal_exosvar(1, 75, CK); hal_exosvar(1, 76, CV); hal_exosvar(1, 77, CK); hal_exosvar(1, 78, CV);
+  if (self("BASH.COM") || self("\\BASH.COM") || self("\\BIN\\BASH.COM")) return;
+  r = FV(71);
+  for (d = 1; d < 9; d++) {
+    if (d == r) continue;
+    strcpy(pc, "A:\\BASH.COM"); pc[0] = 'A' - 1 + d;
+    if (self(pc)) return;
+  }
+  fatal("BASH: put BASH.COM into the current directory, \\ or \\BIN");
+}
+#endif

@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Compiles the shell with SDCC and puts the core and the code banks into build/BASH.COM."""
+import subprocess, re, os, sys, hashlib
+from concurrent.futures import ThreadPoolExecutor
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main', 'table']
+BANK = {1: ['parse', 'arith'], 2: ['expand'], 3: ['b1'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed', 'ed'], 7: ['u2'], 8: ['u3', 'hal2'], 9: ['mc']}
+W = [x for n in (84, 85, 110, 126, 154, 185, 196) for x in ('--disable-warning', str(n))]
+def run(c, **k):
+    r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
+    if r.returncode or 'error' in r.stdout.lower(): sys.exit(' '.join(c) + '\n' + r.stdout)
+    return r.stdout
+def newer(o, *d): return os.path.exists(o) and all(os.path.getmtime(o) > os.path.getmtime(x) for x in d)
+def cc(a):
+    f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
+    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
+    seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
+    o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
+    if o_.strip(): print(o_)
+    open(st, 'w').close()
+jobs = [(f, 0) for f in CORE] + [(f, b) for b in BANK for f in BANK[b]]
+with ThreadPoolExecutor(os.cpu_count()) as ex: list(ex.map(cc, jobs))
+# the thunks: every banked function which is called by its plain name
+defs = {}
+for b in BANK:
+    for f in BANK[b]:
+        for m in re.finditer(r'^S _b_(\w+) Def', open('build/%s.rel' % f).read(), re.M): defs[m.group(1)] = b
+want = set()
+for f, _ in jobs: want |= set(re.findall(r'^S _(\w+) Ref', open('build/%s.rel' % f).read(), re.M))
+with open('build/thunk.s', 'w') as t:
+    t.write('\t.module thunk\n\t.globl bsw\n\t.area _THUNK\n')
+    for n in sorted(want & set(defs)): t.write('\t.globl _b_%s\n_%s::\n\tcall bsw\n\t.db %d\n\t.dw _b_%s\n' % (n, n, defs[n], n))
+for s, o in (('src/crt.s', 'crt'), ('build/thunk.s', 'thunk')): run(['sdasz80', '-plosgff', 'build/%s.rel' % o, s])
+opt = ['-Wl-b_BANK%d=0x%X8000' % (b, b) for b in BANK]
+run(['sdcc', '-mz80', '--no-std-crt0', '--code-loc', '0x100', '--data-loc', '0xC000', *opt, '-o', 'build/bash.ihx',
+     'build/crt.rel', 'build/thunk.rel'] + ['build/%s.rel' % f for f, _ in jobs])
+mem = {}; base = 0
+for l in open('build/bash.ihx'):
+    n, a, t = int(l[1:3], 16), int(l[3:7], 16), int(l[7:9], 16); d = bytes.fromhex(l[9:9 + 2 * n])
+    if t == 4: base = int.from_bytes(d, 'big') << 16
+    elif t == 0:
+        for i, x in enumerate(d): mem[base + a + i] = x
+sym = {}
+for l in open('build/bash.map'):
+    m = re.match(r'\s+([0-9A-F]{8})\s+(\S+)', l)
+    if m: sym[m.group(2)] = int(m.group(1), 16)
+def img(lo, hi):
+    k = [a for a in mem if lo <= a < hi]
+    return bytearray(mem.get(a, 0) for a in range(lo, max(k) + 1)) if k else bytearray()
+core = img(0x100, 0x10000)
+top = 0x100 + len(core)
+if top > 0x8000: print('CORE TOO BIG by', top - 0x8000)
+out = bytearray(); tab = []
+for b in BANK:
+    d = img((b << 16) + 0x8000, (b << 16) + 0x10000)
+    if len(d) > 0x4000: print('BANK %d TOO BIG by %d' % (b, len(d) - 0x4000))
+    tab.append((16 + len(core) + len(out), len(d))); out += d
+end = 16 + len(core) + len(out)
+bid = hashlib.md5(core + out).digest()[:8]
+o = sym['_banktab'] - 0x100
+for off, n in [(end, 0)] + tab: core[o:o + 6] = off.to_bytes(4, 'little') + n.to_bytes(2, 'little'); o += 6
+o = sym['_buildid'] - 0x100; core[o:o + 8] = bid
+open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid)
+print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8))
+if sym['_heap_beg'] > 0xC300: print('DATA TOO BIG')
+if sym['_heap_beg'] > 0xC300 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)

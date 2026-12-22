@@ -1,0 +1,357 @@
+/* text tools: cat head tail wc grep sed sort uniq cut tr tee seq rev tac nl paste xargs */
+#include "sh.h"
+#define B(x) i16 BANKED(x)(i16 n, char **v)
+#include "inp.h"
+B(c_cat) {
+  i16 i = 1, c; u8 num = 0, once = 0, bol = 1; Str *s; u16 ln = 0; char t[8];
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) if (v[i][1] == 'n') num = 1; else return usage(v, "[-n] [file ...]");
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    while ((c = sgetc(s)) >= 0) {
+      if (num && bol) { ltoa10(++ln, t); outpad(t, -6); outc('\t'); }
+      bol = c == '\n';
+      if (c == '\r' && tty(1)) continue;
+      outc((char)c);
+    }
+    str_close(s);
+  }
+  return fst;
+}
+B(c_head) {
+  i16 i = 1, c; u8 once = 0, many, first = 1, bytes = 0; i32 k = 10, j; Str *s;
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) {
+    if (v[i][1] == 'n' || v[i][1] == 'c') { bytes = v[i][1] == 'c'; k = atol_(optarg_(v, n, &i, v[i] + 1)); } else k = atol_(v[i] + 1);
+  }
+  many = n - i > 1;
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    if (many) { if (!first) nl(); first = 0; outs("==> "); outs(fname); outln(" <=="); }
+    for (j = k; j > 0 && (c = sgetc(s)) >= 0; ) { outc((char)c); if (bytes || c == '\n') j--; }
+    str_close(s);
+  }
+  return fst;
+}
+B(c_tail) {
+  i16 i = 1; u8 once = 0, from = 0, many, first = 1; u16 k = 10, j, c; Str *s; char **r, *l; char *a; u8 lnl;
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) {
+    a = v[i][1] == 'n' ? optarg_(v, n, &i, v[i] + 1) : v[i] + 1;
+    if (*a == '+') from = 1;
+    if (*a == '-') a++;
+    k = (u16)atol_(a);
+  }
+  many = n - i > 1;
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    if (many) { if (!first) nl(); first = 0; outs("==> "); outs(fname); outln(" <=="); }
+    if (from) { for (j = 1; (l = sgets_(s)) != 0; j++) { if (j >= k) { outs(l); if (lastnl) nl(); } xf(l); if (j == 65000u) j--; } }
+    else {
+      r = xm((k + 1) * sizeof(char *)); memset(r, 0, (k + 1) * sizeof(char *)); j = c = 0; lnl = 1;
+      while ((l = sgets_(s)) != 0) { lnl = lastnl; if (!k) { xf(l); continue; } xf(r[j]); r[j] = l; if (++j >= k) j = 0; if (c < k) c++; }
+      if (c < k) j = 0;
+      for (; c; c--) { outs(r[j]); if (c > 1 || lnl) nl(); xf(r[j]); r[j] = 0; if (++j >= k) j = 0; }
+      xf(r);
+    }
+    str_close(s);
+  }
+  return fst;
+}
+static void wcl(u8 f, i32 l, i32 w, i32 c, cc *nm, u8 pad) {
+  char t[12]; u8 first = 1; u8 k; i32 x;
+  for (k = 1; k < 8; k <<= 1) if (f & k) { x = k == 1 ? l : k == 2 ? w : c; if (!first) outc(' '); first = 0; ltoa10(x, t); outpad(t, pad ? -7 : 0); }
+  if (nm) { outc(' '); outs(nm); }
+  nl();
+}
+B(c_wc) {
+  i16 i = 1, c; u8 f = 0, once = 0, in, many, st; char *p; Str *s; i32 l, w, b, tl = 0, tw = 0, tb = 0;
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) f |= *p == 'l' ? 1 : *p == 'w' ? 2 : 4;
+  if (!f) f = 7;
+  many = n - i > 1; st = i >= n;
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    l = w = b = 0; in = 0;
+    while ((c = sgetc(s)) >= 0) { b++; if (c == '\n') l++; if (isws((u8)c)) in = 0; else if (!in) { in = 1; w++; } }
+    str_close(s);
+    wcl(f, l, w, b, st ? 0 : fname, (f & (f - 1)) != 0);
+    tl += l; tw += w; tb += b;
+  }
+  if (many) wcl(f, tl, tw, tb, "total", (f & (f - 1)) != 0);
+  return fst;
+}
+/* ---- sort: runs in the heap, merged when there are more ----------- */
+static u8 srev, snum, sfold, suniq; static u8 skey; static char ssep;
+static u8 skend;
+static cc *skp(cc *s, u8 k) {
+  if (!k) return s;
+  while (--k) {
+    if (ssep) { while (*s && *s != ssep) s++; if (*s) s++; }
+    else { while (isws((u8)*s)) s++; while (*s && !isws((u8)*s)) s++; }
+  }
+  return s;
+}
+static i32 fnum(cc *s) {                /* fixed point: 2 decimals */
+  i32 v = atol_(s) * 100; u8 neg;
+  while (isws((u8)*s)) s++;
+  neg = *s == '-'; if (neg) s++;
+  while (isdg((u8)*s)) s++;
+  if (*s == '.' && isdg((u8)s[1])) { i32 f = (s[1] - '0') * 10 + (isdg((u8)s[2]) ? s[2] - '0' : 0); v = neg ? v - f : v + f; }
+  return v;
+}
+static i16 scmp(cc *a, cc *b) {
+  i16 r = 0; cc *x = skp(a, skey), *y = skp(b, skey), *xe = a + strlen(a), *ye = b + strlen(b);
+  if (skend) { xe = skp(x, skend - skey + 2); ye = skp(y, skend - skey + 2); if (ssep) { if (xe > x && xe[-1] == ssep) xe--; if (ye > y && ye[-1] == ssep) ye--; } }
+  if (snum) { i32 p = fnum(x), q = fnum(y); r = p < q ? -1 : p > q; }
+  else if (!skend && !sfold) r = strcmp(x, y);
+  else {
+    while (x < xe && y < ye && (*x == *y || (sfold && up(*x) == up(*y)))) x++, y++;
+    r = (i16)(x < xe ? (sfold ? up(*x) : (u8)*x) : 0) - (i16)(y < ye ? (sfold ? up(*y) : (u8)*y) : 0);
+  }
+  if (!r && !suniq) r = strcmp(a, b);
+  return srev ? -r : r;
+}
+static void ssort(Vec *l) {
+  u16 i, j, g; char *t, **a = l->v;
+  for (g = l->n >> 1; g; g >>= 1) {
+    chkint();
+    for (i = g; i < l->n; i++) { t = a[i]; for (j = i; j >= g && scmp(a[j - g], t) > 0; j -= g) a[j] = a[j - g]; a[j] = t; }
+  }
+}
+static void wrrun(Vec *l, Str *o) {
+  u16 i; cc *p; char *last = 0;
+  for (i = 0; i < l->n; i++) {
+    if (suniq && last && !scmp(last, l->v[i])) continue;
+    last = l->v[i];
+    for (p = last; *p; p++) sputc(o, *p);
+    sputc(o, '\n');
+  }
+  vec_free(l);
+}
+B(c_sort) {
+  i16 i = 1; u8 once = 0, k, nr = 0, b; char *p, *l, *of = 0; Str *s, *o, *run[12]; Vec x; char *top_[12], *last = 0;
+  srev = snum = sfold = suniq = skey = skend = 0; ssep = 0; fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
+    if (*p == 'r') srev = 1; else if (*p == 'n' || *p == 'g') snum = 1; else if (*p == 'f') sfold = 1; else if (*p == 'u') suniq = 1;
+    else if (*p == 'k') { p = optarg_(v, n, &i, p); skey = (u8)atol_(p); { char *q = strchr(p, ','); skend = q ? (u8)atol_(q + 1) : 0; } for (; *p; p++) if (*p == 'n') snum = 1; else if (*p == 'r') srev = 1; break; }
+    else if (*p == 't') { ssep = *optarg_(v, n, &i, p); break; }
+    else if (*p == 'o') { of = optarg_(v, n, &i, p); break; }
+    else return usage(v, "[-rnfu] [-k field] [-t sep] [-o file] [file ...]");
+  }
+  vec_init(&x);
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    while ((l = sgets_(s)) != 0) {
+      vec_add(&x, l);
+      if (!(x.n & 15) && heap_free() < 3500) {
+        if (nr >= 11) { errs("sort", 0, "input too large"); sh_abort(2); }
+        ssort(&x); run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
+      }
+    }
+    str_close(s);
+  }
+  ssort(&x);
+  if (of) { o = str_open(of, 1); if (!o) { errfs("sort", of); return 2; } } else o = fd[1];
+  if (!nr) wrrun(&x, o);
+  else {
+    run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
+    for (k = 0; k < nr; k++) top_[k] = sgets_(run[k]);
+    for (;;) {
+      for (b = 255, k = 0; k < nr; k++) if (top_[k] && (b == 255 || scmp(top_[b], top_[k]) > 0)) b = k;
+      if (b == 255) break;
+      l = top_[b]; top_[b] = sgets_(run[b]);
+      if (!suniq || !last || scmp(last, l)) { for (p = l; *p; p++) sputc(o, *p); sputc(o, '\n'); }
+      xf(last); last = l;
+    }
+    xf(last);
+    for (k = 0; k < nr; k++) str_close(run[k]);
+  }
+  if (of) str_close(o);
+  return fst;
+}
+B(c_uniq) {
+  i16 i = 1; u8 once = 0, cnt = 0, dup = 0, uq = 0, ic = 0, same; char *p, *l, *last = 0, t[8]; u16 c = 0; Str *s;
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) if (*p == 'c') cnt = 1; else if (*p == 'd') dup = 1; else if (*p == 'u') uq = 1; else if (*p == 'i') ic = 1;
+  s = nextin(n, v, &i, &once); if (!s) return 1;
+  do {
+    l = sgets_(s); same = 0;
+    if (l && last) { char *x = l, *y = last; while (*x && (*x == *y || (ic && lo(*x) == lo(*y)))) x++, y++; same = *x == *y; }
+    if (same) { c++; xf(l); continue; }
+    if (last && !(dup && c < 2) && !(uq && c > 1)) { if (cnt) { ltoa10(c, t); outpad(t, -7); outc(' '); } outln(last); }
+    xf(last); last = l; c = 1;
+  } while (last);
+  str_close(s);
+  return fst;
+}
+static u8 inlist(cc *l, u16 k) {        /* 1,3-5,7- */
+  u16 a, b;
+  while (*l) {
+    a = *l == '-' ? 1 : (u16)atol_(l); while (isdg((u8)*l)) l++;
+    b = a; if (*l == '-') { l++; b = isdg((u8)*l) ? (u16)atol_(l) : 0xFFFF; while (isdg((u8)*l)) l++; }
+    if (k >= a && k <= b) return 1;
+    if (*l == ',') l++; else if (*l) return 0;
+  }
+  return 0;
+}
+B(c_cut) {
+  i16 i = 1; u8 once = 0, md = 0, sup = 0, f; char d = '\t', *p, *l, *lst = "", *q, *od = 0; Str *s; u16 k;
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
+    if (*p == 'd') { d = *optarg_(v, n, &i, p); break; }
+    if (*p == 'f' || *p == 'c' || *p == 'b') { md = *p; lst = optarg_(v, n, &i, p); break; }
+    if (*p == 's') sup = 1;
+  }
+  (void)od;
+  if (!md) return usage(v, "-c list | -f list [-d char] [file ...]");
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    while ((l = sgets_(s)) != 0) {
+      if (md != 'f') { for (k = 1, p = l; *p; p++, k++) if (inlist(lst, k)) outc(*p); nl(); }
+      else if (!strchr(l, d)) { if (!sup) outln(l); }
+      else {
+        f = 1;
+        for (k = 1, p = l; ; k++) {
+          q = strchr(p, d); if (q) *q = 0;
+          if (inlist(lst, k)) { if (!f) outc(d); f = 0; outs(p); }
+          if (!q) break;
+          p = q + 1;
+        }
+        nl();
+      }
+      xf(l);
+    }
+    str_close(s);
+  }
+  return fst;
+}
+static u16 trset(cc *s, char *o) {      /* a-z and \n, classes -> list; o: 256 */
+  u16 n = 0; u8 a, b; char *t = esc_text(s, 1), *p = t; u16 c; char cl[2];
+  (void)cl;
+  while (*p && n < 255) {
+    if (*p == '[' && p[1] == ':' && strstr(p, ":]")) {
+      cc *e; char *z = strstr(p, ":]"); Sb q; char *w; cc *y;
+      sb_init(&q); for (y = p; y < z + 2; y++) sb_c(&q, *y); sb_c(&q, ']'); w = sb_done(&q);
+      for (c = 1; c < 128 && n < 255; c++) if (setmatch(w, (u8)c, &e)) o[n++] = (char)c;
+      xf(w); p = z + 2; continue;
+    }
+    a = *p++;
+    if (*p == '-' && p[1]) { b = p[1]; p += 2; for (c = a; c <= b && n < 255; c++) o[n++] = (char)c; }
+    else o[n++] = a;
+  }
+  o[n] = 0; xf(t);
+  return n;
+}
+B(c_tr) {
+  i16 i = 1, c, last = -1; u8 del = 0, sq = 0, cm = 0; char *p, *a, *b; u16 na, nb = 0, k; i16 r;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) if (*p == 'd') del = 1; else if (*p == 's') sq = 1; else if (*p == 'c' || *p == 'C') cm = 1;
+  if (i >= n || (i + 1 >= n && !del && !sq)) return usage(v, "[-cds] set1 [set2]");
+  a = xm(257); b = xm(257); na = trset(v[i], a); if (i + 1 < n) nb = trset(v[i + 1], b);
+  if (!fd[0]) return 1;
+  while ((c = sgetc(fd[0])) >= 0) {
+    p = c ? memchr(a, c, na) : 0; r = c;
+    if ((p != 0) != cm) {
+      if (del) continue;
+      if (nb) { k = cm ? nb - 1 : (u16)(p - a); r = (u8)b[k < nb ? k : nb - 1]; }
+      if (sq && r == last) continue;
+    }
+    if (sq) { last = nb ? (memchr(b, r, nb) ? r : -1) : (((memchr(a, r, na) != 0) != cm) ? r : -1); }
+    outc((char)r);
+  }
+  xf(a); xf(b);
+  return 0;
+}
+B(c_tee) {
+  i16 i = 1, c; u8 ap = 1, k = 0, j; Str *s[6];
+  if (i < n && eq(v[i], "-a")) { ap = 2; i++; }
+  for (; i < n && k < 6; i++) { s[k] = str_open(v[i], ap); if (s[k]) k++; else errfs("tee", v[i]); }
+  while (fd[0] && (c = sgetc(fd[0])) >= 0) { outc((char)c); for (j = 0; j < k; j++) sputc(s[j], (char)c); }
+  while (k) str_close(s[--k]);
+  return 0;
+}
+B(c_seq) {
+  i16 i = 1; i32 a = 1, st = 1, b; char *sep = "\n", *f = 0; u8 w = 0, first = 1; char t[12]; u8 wd = 0;
+  for (; i < n && v[i][0] == '-' && isal((u8)v[i][1]); i++) { if (v[i][1] == 's') sep = optarg_(v, n, &i, v[i] + 1); else if (v[i][1] == 'w') w = 1; }
+  (void)f;
+  if (n - i < 1) return usage(v, "[-w] [-s sep] [first [step]] last");
+  b = atol_(v[n - 1]); if (n - i > 1) a = atol_(v[i]); if (n - i > 2) st = atol_(v[i + 1]);
+  if (!st) return usage(v, "step 0");
+  if (w) { ltoa10(a, t); wd = strlen(t); ltoa10(b, t); if (strlen(t) > wd) wd = strlen(t); }
+  for (; st > 0 ? a <= b : a >= b; a += st) {
+    if (!first) outs(sep);
+    first = 0; ltoa10(a, t);
+    if (w) { u8 l = strlen(t); for (; l < wd; l++) outc('0'); }
+    outs(t);
+  }
+  if (!first) nl();
+  return 0;
+}
+B(c_rev) {                              /* rev tac nl */
+  i16 i = 1; u8 once = 0, m = v[0][0]; char *l, t[8]; Str *s; u16 k, ln = 0; Vec x;
+  fst = 0; vec_init(&x);
+  if (m == 'n' && i < n && eq(v[i], "-ba")) i++;
+  while ((s = nextin(n, v, &i, &once)) != 0) {
+    while ((l = sgets_(s)) != 0) {
+      if (m == 't') { vec_add(&x, l); continue; }
+      if (m == 'r') { for (k = strlen(l); k; ) outc(l[--k]); nl(); }
+      else if (*l) { ltoa10(++ln, t); outpad(t, -6); outc('\t'); outln(l); }
+      else outln("       ");
+      xf(l);
+    }
+    str_close(s);
+    for (k = x.n; k; ) outln(x.v[--k]);
+    vec_free(&x);
+  }
+  return fst;
+}
+B(c_paste) {
+  Str *s[8]; u8 k = 0, j, any; char *l, *d = "\t"; i16 i = 1; Vec o; u16 q;
+  if (i < n && v[i][0] == '-' && v[i][1] == 'd') { d = optarg_(v, n, &i, v[i] + 1); i++; }
+  for (; i < n && k < 8; i++) { if (eq(v[i], "-")) { s[k++] = fd[0]; if (fd[0] != con) fd[0]->refs++; } else { s[k] = str_open(v[i], 0); if (!s[k]) { errfs("paste", v[i]); return 1; } k++; } }
+  for (;;) {
+    vec_init(&o); any = 0;
+    for (j = 0; j < k; j++) { l = sgets_(s[j]); if (l) any = 1; vec_add(&o, l ? l : sdup("")); }
+    if (any) { for (q = 0; q < o.n; q++) { if (q) outc(*d); outs(o.v[q]); } nl(); }
+    vec_free(&o);
+    if (!any) break;
+  }
+  for (j = 0; j < k; j++) str_close(s[j]);
+  return 0;
+}
+B(c_xargs) {
+  i16 i = 1, st = 0, c; u16 per = 0, base; Vec a; char *rep = 0; Sb b; Str *in; u8 q = 0, any = 0, end = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) { if (v[i][1] == 'n') per = (u16)atol_(optarg_(v, n, &i, v[i] + 1)); else if (v[i][1] == 'I') { rep = optarg_(v, n, &i, v[i] + 1); } }
+  in = fd[0]; if (!in) return 1;
+  if (!per) per = 60;
+  vec_init(&a);
+  if (rep) {
+    char *l, *p, *z; i16 k;
+    while ((l = sgets_(in)) != 0) {
+      for (k = i; k < n; k++) {
+        sb_init(&b);
+        for (p = v[k]; (z = strstr(p, rep)) != 0; p = z + strlen(rep)) { while (p < z) sb_c(&b, *p++); sb_s(&b, l); }
+        sb_s(&b, p); vec_add(&a, sb_done(&b));
+      }
+      xf(l); fd[0] = 0;
+      if (a.n && run_argv(a.v, a.n)) st = 123;
+      fd[0] = in; vec_free(&a);
+      if (flow) break;
+    }
+    return st;
+  }
+  while (!end) {
+    if (i < n) { i16 k; for (k = i; k < n; k++) vec_add(&a, sdup(v[k])); } else vec_add(&a, sdup("echo"));
+    base = a.n;
+    while (a.n - base < per && !end) {
+      sb_init(&b); q = 0;
+      do c = sgetc(in); while (c >= 0 && isws((u8)c));
+      for (; c >= 0 && (q || !isws((u8)c)); c = sgetc(in)) {
+        if (q ? c == q : (c == '\'' || c == '"')) { q = q ? 0 : (u8)c; if (!b.p) { sb_c(&b, 'x'); b.n = 0; } continue; }
+        if (c == '\\' && !q) c = sgetc(in);
+        if (c >= 0) sb_c(&b, (char)c);
+      }
+      if (b.p) vec_add(&a, sb_done(&b));
+      if (c < 0) end = 1;
+    }
+    if (a.n > base || !any) { any = 1; fd[0] = 0; if (run_argv(a.v, a.n)) st = 123; fd[0] = in; }
+    vec_free(&a);
+    if (flow) break;
+  }
+  return st;
+}
+

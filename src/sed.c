@@ -1,0 +1,266 @@
+/* grep and sed */
+#include "sh.h"
+#define B(x) i16 BANKED(x)(i16 n, char **v)
+#include "inp.h"
+static void rtree(cc *dir, Vec *o) {    /* all files below a directory */
+  Dir *d = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent)); Vec s; u16 i; char *p;
+  vec_init(&s);
+  if (!fs_opendir(d, dir)) while (fs_readdir(d, e)) { p = joinpath(dir, e->name); if (e->attr & A_DIR) { char *q; q = xm(strlen(p) + 2); strcpy(q, p); strcat(q, "/"); xf(p); p = q; } vec_add(&s, p); }
+  xf(d); xf(e);
+  vec_sort(&s, 0);
+  for (i = 0; i < s.n; i++) { p = s.v[i]; if (p[strlen(p) - 1] == '/') { p[strlen(p) - 1] = 0; rtree(p, o); xf(p); } else vec_add(o, p); }
+  xf(s.v);
+}
+B(c_grep) {
+  i16 i = 1; u8 once = 0, inv = 0, num = 0, cnt = 0, lst = 0, qu = 0, fl = 0, only = 0, nofn = 0, fix = 0, rec = 0, many, wd = 0, hit, ln_x = 0; char *p, *pat = 0, *l; Str *s; u16 ln, c, f; i16 st = 1; Vec fs; u8 col;
+  fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
+    switch (*p) {
+    case 'v': inv = 1; break; case 'n': num = 1; break; case 'c': cnt = 1; break; case 'l': lst = 1; break;
+    case 'q': qu = 1; break; case 'i': fl |= 2; break; case 'E': fl |= 1; break; case 'o': only = 1; break;
+    case 'h': nofn = 1; break; case 'F': fix = 1; break; case 'r': case 'R': rec = 1; break; case 'w': wd = 1; break;
+    case 'x': ln_x = 1; break; case 's': case 'H': break; case 'e': pat = optarg_(v, n, &i, p); p = "e"; break;
+    default: return usage(v, "[-vncliqoEFhrwx] pattern [file ...]");
+    }
+  }
+  if (eq(v[0], "egrep")) fl |= 1;
+  if (!pat) { if (i >= n) return usage(v, "[-vncliqoEFhrwx] pattern [file ...]"); pat = v[i++]; }
+  { Sb b; char e = fl & 1 ? 0 : '\\'; cc *q;
+    sb_init(&b);
+    if (ln_x) sb_c(&b, '^'); if (wd) sb_s(&b, "\\<");
+    if (ln_x || wd) { if (e) sb_c(&b, e); sb_c(&b, '('); }
+    for (q = pat; *q; q++) { if (fix && strchr("\\.*[]^$", *q)) sb_c(&b, '\\'); if (fix && !e && strchr("(){}|+?", *q)) sb_c(&b, '\\'); sb_c(&b, *q); }
+    if (ln_x || wd) { if (e) sb_c(&b, e); sb_c(&b, ')'); }
+    if (wd) sb_s(&b, "\\>"); if (ln_x) sb_c(&b, '$');
+    pat = sb_done(&b); }
+  vec_init(&fs); vec_add(&fs, sdup(v[0]));
+  if (rec) { if (i >= n) rtree("", &fs); for (; i < n; i++) { Ent *e = xm(sizeof(Ent)); if (!fs_stat(v[i], e) && (e->attr & A_DIR)) rtree(v[i], &fs); else vec_add(&fs, sdup(v[i])); xf(e); } once = 1; }
+  else for (; i < n; i++) vec_add(&fs, sdup(v[i]));
+  many = (fs.n > 2 || rec) && !nofn; i = 1; col = tty(1);
+  while ((s = nextin(fs.n, fs.v, &i, &once)) != 0) {
+    ln = c = 0;
+    while ((l = sgets_(s)) != 0) {
+      ln++;
+      hit = re_search(pat, l, 0, fl) != inv;
+      if (hit) {
+        st = 0; c++;
+        if (qu || lst) { xf(l); break; }
+        if (!cnt) {
+          for (f = 0; ; ) {
+            if (!only || f == 0 || 1) { if (many) { if (col) outs("\033[36m"); outs(fname); if (col) outs("\033[0m"); outc(':'); } if (num) { outn(ln); outc(':'); } }
+            if (only && !inv) {
+              u16 k; for (k = re_so[0]; k < re_eo[0]; k++) outc(l[k]);
+              nl(); f = re_eo[0]; if (re_eo[0] == re_so[0]) f++;
+              do { if (f >= strlen(l) || !re_search(pat, l, f, fl)) { f = 0xFFFF; break; } f = re_eo[0] + (re_eo[0] == re_so[0]); } while (re_eo[0] == re_so[0]);
+              if (f == 0xFFFF) break;
+              continue;
+            }
+            if (col && !inv) {          /* the match in colour */
+              u16 a = 0, k;
+              do { for (k = a; k < re_so[0]; k++) outc(l[k]); outs("\033[31m"); for (; k < re_eo[0]; k++) outc(l[k]); outs("\033[0m"); a = re_eo[0]; } while (re_eo[0] > re_so[0] && l[a] && re_search(pat, l, a, fl | 4));
+              outln(l + a);
+            } else outln(l);
+            break;
+          }
+        }
+      }
+      xf(l);
+    }
+    str_close(s);
+    if (lst && c) outln(fname);
+    if (cnt) { if (many) { outs(fname); outc(':'); } outn(c); nl(); }
+    if (qu && c) break;
+  }
+  vec_free(&fs); xf(pat);
+  return st ? (fst ? 2 : 1) : 0;
+}
+
+/* ---- sed ---------------------------------------------------------- */
+typedef struct Sc { struct Sc *next; char *a1, *a2; u16 n1, n2; u8 neg, on, cmd, g, p, occ, fl; char *x, *y; Str *w; struct Sc *sub; } Sc;
+static cc *sp; static u8 sere; static u8 squit, sdel;
+static Str *sin_; static char *spat, *shold, *snext; static u16 sln; static u8 snq, snl;
+static void serr(cc *m) { errs("sed", 0, m); sh_abort(1); }
+static char *sdelim(char d, u8 re) {    /* up to the delimiter */
+  Sb b; u8 cl = 0;
+  sb_init(&b);
+  for (; *sp && (*sp != d || cl); sp++) {
+    if (*sp == '\\' && sp[1]) { if (sp[1] == d) { sp++; if (!re && d == '&') sb_c(&b, '\\'); sb_c(&b, *sp); continue; } sb_c(&b, *sp++); if (sp[0] == '\n') { b.p[b.n - 1] = '\\'; } }
+    else if (re && *sp == '[' && !cl) cl = 1; else if (*sp == ']') cl = 0;
+    sb_c(&b, *sp);
+  }
+  if (*sp != d) serr("unterminated command");
+  sp++;
+  return sb_done(&b);
+}
+static void saddr(char **a, u16 *k) {
+  if (isdg((u8)*sp)) { *k = (u16)atol_(sp); while (isdg((u8)*sp)) sp++; }
+  else if (*sp == '$') { *k = 0xFFFF; sp++; }
+  else if (*sp == '/') { sp++; *a = sdelim('/', 1); }
+  else if (*sp == '\\') { char d = *++sp; sp++; *a = sdelim(d, 1); }
+}
+static Sc *sparse(u8 in) {
+  Sc *f = 0, **q = &f, *c; char d;
+  for (;;) {
+    while (isws((u8)*sp) || *sp == ';') sp++;
+    if (*sp == '#') { while (*sp && *sp != '\n') sp++; continue; }
+    if (!*sp) { if (in) serr("unmatched `{'"); return f; }
+    if (*sp == '}') { if (!in) serr("unexpected `}'"); sp++; return f; }
+    c = xm(sizeof(Sc)); memset(c, 0, sizeof(Sc)); *q = c; q = &c->next;
+    saddr(&c->a1, &c->n1); while (*sp == ' ') sp++;
+    if (*sp == ',') { sp++; while (*sp == ' ') sp++; if (*sp == '+') { sp++; c->on = 2; } saddr(&c->a2, &c->n2); if (c->on == 2) { c->occ = 0; } while (*sp == ' ') sp++; }
+    while (*sp == '!') { c->neg = 1; sp++; while (*sp == ' ') sp++; }
+    c->cmd = *sp; if (*sp) sp++;
+    switch (c->cmd) {
+    case '{': c->sub = sparse(1); break;
+    case 's':
+      d = *sp++; c->x = sdelim(d, 1); c->y = sdelim(d, 0); c->occ = 1; c->fl = sere;
+      for (;; sp++) { if (*sp == 'g') c->g = 1; else if (*sp == 'p') c->p = 1; else if ((*sp | 32) == 'i') c->fl |= 2; else if (isdg((u8)*sp)) { c->occ = *sp - '0'; } else break; }
+      if (*sp == 'w') { sp++; goto wf; }
+      break;
+    case 'y': d = *sp++; { char *t = sdelim(d, 0); c->x = esc_text(t, 1); xf(t); t = sdelim(d, 0); c->y = esc_text(t, 1); xf(t); } if (strlen(c->x) != strlen(c->y)) serr("y: strings have different lengths"); break;
+    case 'a': case 'i': case 'c': {
+      Sb b; sb_init(&b);
+      while (*sp == ' ') sp++;
+      if (*sp == '\\') { sp++; while (*sp == ' ') sp++; if (*sp == '\n') sp++; }
+      for (; *sp && *sp != '\n'; sp++) { if (*sp == '\\' && sp[1]) sp++; sb_c(&b, *sp); }
+      c->x = sb_done(&b); break; }
+    case 'r': case 'w': wf: {
+      Sb b; sb_init(&b); while (*sp == ' ') sp++;
+      for (; *sp && *sp != '\n'; sp++) sb_c(&b, *sp);
+      if (c->cmd == 'r') c->x = sb_done(&b);
+      else { char *t = sb_done(&b); c->w = str_open(t, 1); if (!c->w) { errfs("sed", t); sh_abort(1); } xf(t); }
+      break; }
+    case 'd': case 'D': case 'p': case 'P': case 'q': case 'n': case 'N': case 'h': case 'H': case 'g': case 'G': case 'x': case '=': break;
+    default: serr("unknown command");
+    }
+  }
+}
+static void sfree(Sc *c) { Sc *k; for (; c; c = k) { k = c->next; if (c->sub) sfree(c->sub); if (c->w) str_close(c->w); xf(c->a1); xf(c->a2); xf(c->x); xf(c->y); xf(c); } }
+static u8 sone(char *a, u16 k) { return a ? re_search(a, spat, 0, sere) : k == 0xFFFF ? snext == 0 : k == sln; }
+static u8 smatch(Sc *c) {
+  if (!c->a1 && !c->n1) return 1;
+  if (!c->a2 && !c->n2) return sone(c->a1, c->n1);
+  if (c->on == 1) {
+    if (c->a2 ? sone(c->a2, 0) : (c->n2 == 0xFFFF ? !snext : sln >= c->n2)) c->on = 0;
+    return !(c->n2 && c->n2 != 0xFFFF && !c->a2 && sln > c->n2);
+  }
+  if (sone(c->a1, c->n1)) { if (c->on == 2) { c->n2 += sln; } c->on = !(!c->a2 && c->n2 != 0xFFFF && c->n2 <= sln); return 1; }
+  return 0;
+}
+static char *sapp(char *a, cc *b) { char *t = xm(strlen(a) + strlen(b) + 2); strcpy(t, a); strcat(t, "\n"); strcat(t, b); xf(a); return t; }
+static void ssub(Sc *c) {
+  Sb b; u16 f = 0, k, le = 0xFFFF; u8 done = 0, o = 0, q; cc *r; u8 m = 0; char ch;
+  sb_init(&b);
+  while (re_search(c->x, spat, f, c->fl)) {
+    for (k = f; k < re_so[0]; k++) sb_c(&b, spat[k]);
+    f = re_so[0];
+    if (f == re_eo[0] && f == le) { if (!spat[f]) break; sb_c(&b, spat[f++]); continue; }
+    o++;
+    if (o < c->occ) { for (; k < re_eo[0]; k++) sb_c(&b, spat[k]); }
+    else {
+      done = 1; m = 0;
+      for (r = c->y; *r; r++) {
+        ch = *r;
+        if (ch == '&' || (ch == '\\' && isdg((u8)r[1]))) {
+          q = ch == '&' ? 0 : *++r - '0';
+          if (re_so[q] != 0xFFFF) for (k = re_so[q]; k < re_eo[q]; k++) { ch = spat[k]; if (m & 3) ch = m & 1 ? up(ch) : lo(ch); if (m & 4) m = 0; sb_c(&b, ch); }
+          continue;
+        }
+        if (ch == '\\' && r[1]) {
+          ch = *++r;
+          if (ch == 'n') ch = '\n'; else if (ch == 't') ch = '\t';
+          else if (ch == 'U') { m = 1; continue; } else if (ch == 'L') { m = 2; continue; } else if (ch == 'E') { m = 0; continue; }
+          else if (ch == 'u') { m = 5; continue; } else if (ch == 'l') { m = 6; continue; }
+        }
+        sb_c(&b, ch);
+      }
+    }
+    m = re_eo[0] == re_so[0]; le = f = re_eo[0];
+    if (m) { if (!spat[f]) break; sb_c(&b, spat[f++]); }
+    if (done && !c->g) break;
+  }
+  sb_s(&b, spat + f);
+  if (done) { xf(spat); spat = sb_done(&b); if (c->p) outln(spat); if (c->w) { cc *p; for (p = spat; *p; p++) sputc(c->w, *p); sputc(c->w, '\n'); } }
+  else { char *t = sb_done(&b); xf(t); }
+}
+static i16 sargc, sargi; static char **sargv; static u8 sonce;
+static char *sread(void) {
+  char *l;
+  for (;;) {
+    if (!sin_) { sin_ = nextin(sargc, sargv, &sargi, &sonce); if (!sin_) return 0; }
+    l = sgets_(sin_); if (l) return l;
+    str_close(sin_); sin_ = 0;
+  }
+}
+static char *sapnd;                     /* text for the end of the cycle */
+static u8 snextl(u8 app) {              /* n, N: 0 = no more input */
+  if (!snext) return 0;
+  if (app) { spat = sapp(spat, snext); xf(snext); } else { xf(spat); spat = snext; }
+  sln++; snext = sread();
+  return 1;
+}
+static void srun(Sc *c) {
+  char *t; Str *f; i16 k; cc *p;
+  for (; c && !sdel && !squit; c = c->next) {
+    if (smatch(c) == c->neg) continue;
+    switch (c->cmd) {
+    case '{': srun(c->sub); break;
+    case 's': ssub(c); break;
+    case 'y': for (t = spat; *t; t++) if ((p = strchr(c->x, *t)) != 0) *t = c->y[p - c->x]; break;
+    case 'd': sdel = 1; break;
+    case 'D': t = strchr(spat, '\n'); if (t) { t = sdup(t + 1); xf(spat); spat = t; } else *spat = 0; sdel = 1; break;
+    case 'p': outln(spat); break;
+    case 'P': for (t = spat; *t && *t != '\n'; t++) outc(*t); nl(); break;
+    case 'q': squit = 1; break;
+    case 'n': if (!snq) outln(spat); if (!snextl(0)) { sdel = 1; squit = 1; } break;
+    case 'N': if (!snextl(1)) squit = 1; break;
+    case 'h': xf(shold); shold = sdup(spat); break;
+    case 'H': shold = sapp(shold, spat); break;
+    case 'g': xf(spat); spat = sdup(shold); break;
+    case 'G': spat = sapp(spat, shold); break;
+    case 'x': t = spat; spat = shold; shold = t; break;
+    case '=': outn(sln); nl(); break;
+    case 'i': outln(c->x); break;
+    case 'c': if (!c->on || c->neg) outln(c->x); sdel = 1; break;
+    case 'a': if (sapnd) sapnd = sapp(sapnd, c->x); else sapnd = sdup(c->x); break;
+    case 'r': f = str_open(c->x, 0); if (f) { Sb b; sb_init(&b); while ((k = sgetc(f)) >= 0) sb_c(&b, (char)k); str_close(f); if (b.n) b.n--; t = sb_done(&b); if (sapnd) { sapnd = sapp(sapnd, t); xf(t); } else sapnd = t; } break;
+    case 'w': for (p = spat; *p; p++) sputc(c->w, *p); sputc(c->w, '\n'); break;
+    }
+  }
+}
+B(c_sed) {
+  i16 i = 1; char *p, *scr = 0; Sc *prog; u8 inpl = 0; Str *o = fd[1]; i16 last;
+  snq = sere = 0; fst = 0;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
+    if (*p == 'n') snq = 1; else if (*p == 'r' || *p == 'E') sere = 1; else if (*p == 'i') { inpl = 1; }
+    else if (*p == 'e') { char *a = optarg_(v, n, &i, p); if (scr) scr = sapp(scr, a); else scr = sdup(a); break; }
+    else if (*p == 'f') { char *a = optarg_(v, n, &i, p); Str *f = str_open(a, 0); Sb b; i16 k; if (!f) { errfs("sed", a); return 1; } sb_init(&b); while ((k = sgetc(f)) >= 0) if (k != '\r') sb_c(&b, (char)k); str_close(f); scr = sb_done(&b); break; }
+    else return usage(v, "[-nEi] [-e] script [file ...]");
+  }
+  if (!scr) { if (i >= n) return usage(v, "[-nEi] [-e] script [file ...]"); scr = sdup(v[i++]); }
+  last = n;
+  for (;;) {
+    sp = scr; prog = sparse(0);
+    shold = sdup(""); sin_ = 0; sln = 0; squit = 0; sonce = 0; sapnd = 0;
+    if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; fd[1] = str_open("sed.tmp", 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }
+    sargc = last; sargi = i; sargv = v;
+    snext = sread();
+    while (snext && !squit) {
+      spat = snext; snext = 0; snl = lastnl; snext = sread(); if (snext) snl = 1;
+      sln++; sdel = 0;
+      srun(prog);
+      if (!sdel && !snq) { outs(spat); if (snl) nl(); }
+      xf(spat); spat = 0;
+      if (sapnd) { outln(sapnd); xf(sapnd); sapnd = 0; }
+    }
+    xf(snext); snext = 0; if (sin_) str_close(sin_);
+    xf(shold); sfree(prog);
+    if (!inpl) break;
+    str_close(fd[1]); fd[1] = o;
+    if (sln) { fs_unlink(v[i]); if (fs_rename("sed.tmp", basen(v[i]))) errfs("sed", v[i]); else if (basen(v[i]) != v[i]) { char *d = sdup(v[i]); d[basen(v[i]) - v[i]] = 0; fs_move(basen(v[i]), d); xf(d); } }
+    else fs_unlink("sed.tmp");
+    i++;
+  }
+  xf(scr);
+  return fst;
+}

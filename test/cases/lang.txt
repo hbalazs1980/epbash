@@ -1,0 +1,163 @@
+echo hello world; echo "a  b" 'c  d' e\ \ f
+###
+x=5; y="$x apples"; echo $y "${y}" '$y' "\$y" \"$x\"
+###
+a="1 2  3"; for i in $a; do echo "<$i>"; done; for i in "$a"; do echo "<$i>"; done
+###
+if [ 1 -eq 1 ]; then echo yes; else echo no; fi; if false; then echo a; elif true; then echo b; fi
+###
+i=0; while [ $i -lt 5 ]; do i=$((i+1)); [ $i = 3 ] && continue; [ $i = 5 ] && break; echo $i; done; echo end $i
+###
+until [ "$n" = xxx ]; do n=x$n; echo $n; done
+###
+for ((i=0;i<4;i++)); do echo -n "$i "; done; echo; for ((;;)); do echo once; break; done
+###
+f() { echo "f: $1 $2 $#"; return 3; }; f a "b c"; echo $?; function g { local v=in; echo $v; }; v=out; g; echo $v
+###
+case abc in a*) echo A;; *) echo other;; esac; case x in a|x|y) echo multi;; esac; case "" in "") echo empty;; esac; case foo in [e-g]oo) echo cls;; esac
+###
+echo $((1+2*3)) $(( (1+2)*3 )) $((7/2)) $((-7/2)) $((7%3)) $((2**10)) $((1<<4)) $((0x1f)) $((010)) $((5>3)) $((5<3||1)) $((~5)) $((!0))
+###
+x=5; echo $((x++)) $x $((++x)) $((x--)) $x $((x+=10)) $x $((x*=2)) $((x%7)) $((x>5?1:2)) $((a=3,b=4,a*b)) $a $b
+###
+echo $((16#ff)) $((2#1011)) $((1 && 0)) $((1 || 0)) $((3 & 6)) $((3 | 6)) $((3 ^ 6)) $((10 - 3 - 2)) $((2 ** 3 ** 2))
+###
+echo $(echo inner $(echo deeper)) `echo back` "$(echo "quoted inside")" "`echo x`"
+###
+v=hello; echo ${v} ${#v} ${v:1:3} ${v:2} ${v: -2} ${v#h} ${v%o} ${v/l/L} ${v//l/L} ${v^} ${v^^} ${v:0:-1}
+###
+p=/usr/local/lib/foo.tar.gz; echo ${p##*/} ${p%/*} ${p%.*} ${p%%.*} ${p#*/} ${p/#\/usr/X} ${p/%gz/Z}
+###
+echo ${u:-def} ${u-def2} ${u:=set} $u ${u:+alt} ${zz:+alt}. "${zz:-a b}" ${zz:-"q  r"} ${zz:-$(echo sub)}
+###
+echo {a,b,c} x{1,2}y {1..5} {5..1} {a..e} {1..10..3} {a,b}{1,2} {01..03} "{a,b}" {a} {} a{,b} {x,{y,z}w}
+###
+set -- a b "c d"; echo $# "$1" "$3"; for x in "$@"; do echo "[$x]"; done; for x in $@; do echo "($x)"; done; for x in "$*"; do echo "{$x}"; done; shift; echo $1 $#; IFS=,; echo "$*"
+###
+a=(one two "three four"); echo ${a[0]} "${a[2]}" ${#a[@]} "${a[@]}" ${a[*]}; a+=(five); a[7]=x; echo ${#a[@]} ${!a[@]}; for i in "${a[@]}"; do echo "<$i>"; done; unset a[0]; echo ${a[@]}; echo ${a[-1]} ${a[@]:1:2} "${a[@]#t}"
+###
+cat <<EOF
+x=$((1+1)) $(echo sub) \$no "quotes" 'single'
+  indented
+EOF
+cat <<'EOF'
+raw $x $(echo) \n
+EOF
+cat <<-EOF
+	tab stripped
+	EOF
+###
+cat <<< "here string $((2*3))"; read a b <<< "one two three"; echo "$a|$b"
+###
+echo one > t1; echo two >> t1; cat t1; cat < t1 | wc -l; echo err >&2 2>/dev/null; ls nofile 2>/dev/null || echo failed; { echo a; echo b; } > t2; cat t2; rm t1 t2
+###
+echo a b c | tr ' ' '\n' | sort -r | head -2
+###
+printf "%s-%d-%5s|%-5s|%05d|%x|%o|%c\n" abc 42 ab cd 42 255 8 xyz; printf "%s\n" a b c; printf "%d %d\n" 1 2 3; printf '%b' 'a\tb\n'; printf "%.2s|%5.1s|\n" abc def; printf "%%\n"; printf "%+d % d\n" 5 5; printf "%s"; printf "%q\n" "a b"
+###
+echo -e "a\tb\nc"; echo -n x; echo; echo -e "\x41\0101"; echo $'a\tb\'c'; echo "a\nb"
+###
+[ -n "" ] || echo n1; [ -z "" ] && echo z1; [ a = a -a b = b ] && echo and; [ a = b -o b = b ] && echo or; [ ! a = b ] && echo not; [ 5 -gt 3 ] && echo gt; test abc != abd && echo ne; [ \( a = b \) -o a = a ] && echo paren; [ ] || echo emptytest
+###
+[[ abc == a* ]] && echo glob; [[ abc == "a*" ]] || echo lit; [[ a < b && b > a ]] && echo cmp; [[ 5 -gt 3 || x == y ]] && echo or; [[ ! x == y ]] && echo not; [[ foo123 =~ ^([a-z]+)([0-9]+)$ ]] && echo ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}; x="a b"; [[ $x == "a b" ]] && echo sp; [[ -z $nope ]] && echo unset; [[ (a == b) || (c == c) ]] && echo grp
+###
+x=1; (x=2; y=3; echo $x; cd /; ); echo $x $y; pwd | grep -c /; { x=9; }; echo $x
+###
+true && echo a || echo b; false && echo a || echo b; ! true || echo c; ! false && echo d; true; echo $?; false; echo $?
+###
+x=10; y=x; echo ${!y}; echo "${x}th" "$x$y"; echo a$x'b'"c"; echo "$(( x * 2 ))"
+###
+fact() { if (( $1 <= 1 )); then echo 1; else echo $(( $1 * $(fact $(($1-1))) )); fi; }; fact 6
+###
+while read a b; do echo "$b-$a"; done <<EOF
+1 one
+2 two x
+EOF
+###
+echo a:b:c | { IFS=: read x y z; echo $z $y $x; }; IFS=: read -r p q <<< "k:l:m"; echo $q; echo "a\\b" | while read -r l; do echo "$l"; done
+###
+eval 'echo ev $((1+1))'; cmd="echo dyn"; $cmd arg; x='a b'; eval "y=\$x"; echo "$y"
+###
+export FOO=bar; unset FOO; echo "[$FOO]"; readonly R=1; echo $R; declare -i n=5+3; echo $n; n+=2; echo $n; s=ab; s+=cd; echo $s; declare -a arr=(1 2); echo ${#arr[@]}
+###
+f() { local a=(1 2 3); echo ${a[@]}; for i in "$@"; do [ $i = 2 ] && return; echo $i; done; }; f 1 2 3; echo $?; echo ${a[@]}.
+###
+a=5; let a=a*2 "b=a+1"; echo $a $b; let 0; echo $?; ((a>5)) && echo big; ((0)); echo $?
+###
+echo "a  $(echo "b  c")  d"; echo $(echo "x  y"); v=$(printf 'l1\nl2\n\n'); echo "$v"; echo $v
+###
+for f in 1 2 3; do for g in a b; do [ $g = b ] && continue 2; [ $f = 3 ] && break 2; echo $f$g; done; done
+###
+x="a*b"; echo "$x"; touch g1.txt g2.txt h1.dat; echo *.txt; echo g?.txt [gh]1*; echo "*.txt" '*.txt' \*.txt; for f in *.nope; do echo $f; done; echo g*.{txt,dat}; mkdir -p d/e; touch d/e/z.c; echo */*/*.c d/*/; rm -r d g1.txt g2.txt h1.dat
+###
+x=; echo ${#x} "${x:-e}" "${x-e}"; unset x; echo "${x-e}"; echo "${x:-$((1+2))}" "${x:-"in ner"}" ${x:-a b}
+###
+f() { echo "$FUNC $#"; set -- q w; echo $1; }; f 1 2 3; set -- z; f; echo $1
+###
+g() { echo in; return; }; g | tr a-z A-Z; h() { cat; }; echo piped | h; echo x | while read l; do echo "got $l"; done
+###
+true | false; echo $?; false | true; echo $?; (exit 4); echo $?; x=$(exit 5); echo $?; f() { return 7; }; f || echo $?
+###
+if grep -q foo <<< "a foo b"; then echo found; fi; [[ "x" ]] && echo nonempty
+###
+A=1 B=2 env | grep -E '^[AB]=' | sort; X=5 eval 'echo $X'; echo "[$X]"
+###
+echo ${v:=abc}; echo ${v/b/[x]} ${v/[ab]/_} "${v//[ab]/-}" ${v//?/z}; w="a.b.c"; echo ${w//./ }; echo ${w//./}; s="  trim "; echo "[${s## }]" "[${s%% }]"
+###
+n=3; while ((n--)); do echo -n $n; done; echo; until ((n>=2)); do ((n++)); done; echo $n
+###
+type cd >/dev/null && echo ok; command -v echo; f() { :; }; command -v f; command -v nonexist || echo none
+###
+echo "multi
+line"; echo a \
+b; echo 'x\
+y'; # comment
+echo z # trailing
+###
+[ -f /etc/passwd ] && echo file; [ -d /etc ] && echo dir; [ -e /nope ] || echo noent; touch a1; [ -s a1 ] || echo zero; rm a1
+###
+c=0; for w in $(echo a b c; echo d); do c=$((c+1)); done; echo $c; echo $(for i in 1 2; do echo $i; done)
+###
+getopts_t() { while getopts "ab:c" o; do case $o in a) echo A;; b) echo B=$OPTARG;; c) echo C;; ?) echo bad;; esac; done; shift $((OPTIND-1)); echo rest $*; }; OPTIND=1; getopts_t -a -b val -c x y; OPTIND=1; getopts_t -ac -bfoo z
+###
+x=$(case a in a) echo in;; esac); echo $x; y=$( (echo sub) ); echo $y; echo "$(echo "a)b")"
+###
+a="x y"; b=$a; echo "$b"; c=${a}z; echo $c; d="$a"' q'; echo "$d"; e=~; [ "$e" = "$HOME" ] && echo home
+###
+set -e; true; false || echo survived; if false; then :; fi; echo here; false; echo notreached
+###
+set -u; echo ok; echo "${undef-}"; echo done
+###
+exec 3>f3; echo to3 >&3; exec 3>&-; cat f3; rm f3; echo out 2>&1 1>/dev/null; { echo o; echo e >&2; } 2>&1 | sort
+###
+echo one two three | while read a rest; do echo $rest; done; IFS=' '; x="1 2 3"; set -- $x; echo $2; IFS=:; x="a:b::c"; set -- $x; echo $# "$3" $4
+###
+mapfile -t m <<< $'l1\nl2\nl3'; echo ${#m[@]} ${m[1]}; i=1; echo ${m[i+1]} ${m[$i]}; m[i]=new; echo ${m[1]}; echo $((m2[0]=5, m2[0]+1))
+###
+s=0; for i in {1..100}; do ((s+=i)); done; echo $s; echo $((s % 7 == 1 ? 11 : 22)); echo $(( s > 5000 && s < 6000 ))
+###
+f() { cat <<EOT
+arg $1
+EOT
+}; f one; f two; if true; then cat <<X; fi
+body
+X
+echo after
+###
+x='$(echo no)'; echo $x "$x"; y='`z`'; echo "$y"; echo "a'b" 'a"b' "a\"b"; echo \\ "\\" '\'; echo "$'x'"
+###
+echo ${#} ${?}; set -- 1 2 3 4 5 6 7 8 9 10 11; echo $10 ${10} ${11} ${@:2:3} ${@: -2} "${*:1:2}"; echo ${#@} ${#*}
+###
+declare -i z; z="3*4"; echo $z; typeset q=1; echo $q; a=(3 1 2); IFS=$'\n'; sort <<< "${a[*]}"; unset IFS
+###
+printf -v out "%03d" 7; echo $out; printf "%s %s\n" "a b" c "d e" f; printf "\\n"; printf "a\n%s" ""; printf "%5d|%-6d|\n" 12 34; printf "%i\n" 0x10 010
+###
+f() { if [ $1 -gt 0 ]; then echo $1; f $(($1-1)); fi; }; f 4; unset -f f; f 2>/dev/null || echo gone
+###
+[ "a" == "a" ] && echo eqeq; [[ a.b == a\.b ]] && echo esc; p='a*'; [[ abc == $p ]] && echo patvar; [[ abc == "$p" ]] || echo quotedvar; [[ "a b" =~ a\ b ]] && echo rxsp; [[ aab =~ (a+)b ]] && echo "${BASH_REMATCH[0]} ${BASH_REMATCH[1]}"
+###
+echo a;echo b&&echo c||echo d;(echo e);{ echo f;}
+###
+i=5; echo $((i)) $(($i)) $((i*i)) $(( i<<2 )) $((i==5)) $((i!=5)) $((-i)) $((+i)) $((- -i)) $((i -1)) $((i- -1))
+###
+x="one;two"; echo ${x%;*} ${x#*;}; echo ${x/;/ - }; y=${x//[^a-z]/_}; echo $y; z=abcabc; echo ${z/abc} ${z//b} ${z%%b*} ${z##*b}

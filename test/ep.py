@@ -1,0 +1,67 @@
+"""Interactive wrapper around the headless ep128emu runner (test/ephx.cpp).
+EPHX = the runner, ROMS = the ROM directory."""
+import subprocess, os, re, shutil
+EPHX = os.environ.get('EPHX', '/root/w/ephx'); ROMS = os.environ.get('ROMS', '/root/w/roms')
+rows = ["n\\bcvxz", "h\x01gdfsa", "uqyrtew", "7164532", "", "8\x019-0^", "j\x01k;l:]", "", "m\x01,/.\x01 ", "i\x01o@p["]
+km = {}
+for r, s in enumerate(rows):
+    for b, c in enumerate(s):
+        if c != '\x01': km[c] = (r*8+b, False)
+for c in 'abcdefghijklmnopqrstuvwxyz': km[c.upper()] = (km[c][0], True)
+for k, v in {'!':'1','"':'2','#':'3','$':'4','%':'5','&':'6',"'":'7','(':'8',')':'9','_':'0',
+             '=':'-','~':'^','`':'@','{':'[','+':';','*':':','}':']','<':',','>':'.','?':'/','|':'\\'}.items():
+    km[k] = (km[v][0], True)
+special = {'ESC':0x1F,'ENTER':0x3E,'UP':0x3B,'DOWN':0x39,'LEFT':0x3D,'RIGHT':0x3A,'ERASE':0x2E,'DEL':0x41,
+           'TAB':0x17,'INS':0x47,'STOP':0x38,'SPACE':0x46}
+SHIFT, CTRL = 0x07, 0x0F
+class Emu:
+    def __init__(s, wd, ram=1600, disk=None, fio=True):
+        env = dict(os.environ, EP_RAM=str(ram))
+        if disk: env['EP_DISK'] = disk
+        if not fio: env['EP_NOFIO'] = '1'
+        s.wd = wd
+        s.p = subprocess.Popen([EPHX, ROMS, wd, '-'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=wd, env=env)
+    def c(s, *cmds):
+        for x in cmds: s.p.stdin.write(x + '\n')
+        s.p.stdin.write('sync\n'); s.p.stdin.flush()
+        r = []
+        while True:
+            l = s.p.stdout.readline()
+            if not l: raise RuntimeError('emulator died')
+            l = l.rstrip('\n')
+            if l == 'OK': return r
+            if l: r.append(l)
+    def w(s, n): s.c('wait %d' % n)
+    def key(s, code, mods=(), hold=3, gap=3):
+        o = ['down %02X' % m for m in mods]
+        if mods: o.append('wait 2')
+        o += ['down %02X' % code, 'wait %d' % hold, 'up %02X' % code]
+        if mods: o.append('wait 2')
+        o += ['up %02X' % m for m in mods] + ['wait %d' % gap]
+        s.c(*o)
+    def type(s, t, gap=3):
+        for m in re.finditer(r'\{([A-Z][A-Z]+|[CS]-[^}]+)\}|(.)', t, re.S):
+            if m.group(1):
+                tok = m.group(1); mods = []
+                while tok[:2] in ('C-', 'S-'): mods.append(CTRL if tok[0] == 'C' else SHIFT); tok = tok[2:]
+                if tok in special: s.key(special[tok], mods, gap=gap)
+                else: s.key(km[tok][0], mods + ([SHIFT] if km[tok][1] else []), gap=gap)
+            elif m.group(2) == '\n': s.key(special['ENTER'], gap=gap)
+            else:
+                code, sh = km[m.group(2)]; s.key(code, [SHIFT] if sh else [], gap=gap)
+    def peek(s, a, n=1): return [int(x, 16) for x in ' '.join(s.c('peek %X %X' % (a, n))).split()]
+    def speek(s, seg, a, n):
+        r = []
+        for l in s.c('speek %X %X %X' % (seg, a, n)): r += [int(x, 16) for x in l.split(':')[1].split()]
+        return r
+    def shot(s, name):
+        from PIL import Image
+        s.c('shot /tmp/_%d.ppm' % os.getpid())
+        Image.open('/tmp/_%d.ppm' % os.getpid()).crop((0, 40, 768, 560)).save(name)
+        os.remove('/tmp/_%d.ppm' % os.getpid())
+    def boot(s, prog, wait=700):
+        s.w(wait); s.key(special['SPACE']); s.w(150)
+        s.type('load "%s"\n' % prog)
+    def close(s):
+        try: s.p.stdin.close(); s.p.wait(5)
+        except Exception: s.p.kill()

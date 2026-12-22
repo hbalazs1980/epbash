@@ -1,0 +1,254 @@
+/* EPBASH - a bash-like shell for the Enterprise 128 (common header) */
+#ifndef SH_H
+#define SH_H
+#ifdef HOST
+#include <stdint.h>
+#include <string.h>
+#include <setjmp.h>
+typedef uint8_t u8; typedef uint16_t u16; typedef int16_t i16; typedef int32_t i32; typedef uint32_t u32;
+#define BANKED(x) x
+#define HEAPSZ 400000
+#else
+#include <string.h>
+#include <setjmp.h>
+typedef unsigned char u8; typedef unsigned int u16; typedef int i16; typedef long i32; typedef unsigned long u32;
+/* a function living in a code bank: defined as b_x, called through a page-0 thunk x */
+#define BANKED(x) b_##x
+#endif
+typedef const char cc;
+
+/* ---- hal ---------------------------------------------------------- */
+typedef struct { char name[13]; u8 attr; u32 size; u16 time, date; } Ent;
+#define A_RO 1
+#define A_HID 2
+#define A_SYS 4
+#define A_VOL 8
+#define A_DIR 16
+#define A_ARC 32
+#ifdef HOST
+typedef struct { void *d; char path[200]; } Dir;
+#else
+typedef struct { u8 kfcb[48]; u8 first; char path[66]; } Dir;
+#endif
+extern u8 fs_err;                       /* error code of the last fs_ call */
+extern volatile u8 intr;                /* Ctrl-C / STOP seen */
+i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch rw; -1 = error */
+i16 fs_read(u8 h, void *buf, u16 n);
+i16 fs_write(u8 h, const void *buf, u16 n);
+void fs_seek(u8 h, u32 pos);
+u8 fs_close(u8 h);
+u8 fs_opendir(Dir *d, cc *path);        /* path may end in a pattern-less dir; 0 = ok */
+u8 fs_readdir(Dir *d, Ent *e);          /* 1 = got one */
+u8 fs_stat(cc *path, Ent *e);           /* 0 = ok; the root is a directory too */
+u8 fs_unlink(cc *path);
+u8 fs_mkdir(cc *path);
+u8 fs_rename(cc *from, cc *name);       /* same directory */
+u8 fs_move(cc *from, cc *dir);          /* to another directory of the drive */
+u8 fs_setattr(cc *path, u8 attr, u16 time, u16 date);
+u8 fs_chdir(cc *path);
+void fs_getcwd(char *buf);              /* buf: 80 bytes, a:/dir */
+u8 fs_df(u8 drive, u32 *total, u32 *freeb);
+void fs_errstr(u8 code, char *buf);     /* buf: 65 bytes */
+u16 seg_get(void);                      /* a RAM segment (0 = none) */
+void seg_put(u8 s);
+void far_rd(u8 seg, u16 off, void *buf, u16 n);
+void far_wr(u8 seg, u16 off, const void *buf, u16 n);
+void con_write(cc *p, u16 n);
+i16 con_key(void);
+void con_brk(void);                     /* sets intr, the keys are kept */
+void bank_reset(void);
+i16 con_poll(void);                     /* -1 = no key */
+void con_goto(u8 y, u8 x);
+void con_getpos(u8 *y, u8 *x);
+void hal_time(u8 *t);                   /* sec min hour day month year(-1980) */
+u8 hal_settime(u8 *t);
+u16 hal_ticks(void);                    /* seconds since the start */
+void hal_sleep(u16 fr);                 /* 1/50 s */
+u8 hal_ext(cc *cmd);                    /* EXOS extension command; 0 = ok */
+u8 hal_exosvar(u8 op, u8 n, u8 v);
+void hal_meminfo(u8 *b);                /* 8 bytes, EXOS 20 */
+void hal_exit(void);
+extern cc version[];
+
+/* ---- heap (temporary blocks are swept after an abort) ------------- */
+void heap_init(void);
+void *xm(u16 n);                        /* never returns 0: aborts */
+void xf(void *p);
+void *xkeep(void *p);                   /* make it permanent */
+void heap_sweep(void);
+u16 heap_free(void);
+u16 heap_temps(void);
+char *sdup(cc *s);
+char *kdup(cc *s);                      /* permanent copy */
+typedef struct { char *p; u16 n, cap; } Sb;
+void sb_init(Sb *b);
+void sb_c(Sb *b, char c);
+void sb_s(Sb *b, cc *s);
+void sb_n(Sb *b, i32 v);
+char *sb_done(Sb *b);
+typedef struct { char **v; u16 n, cap; } Vec;
+void vec_init(Vec *v);
+void vec_add(Vec *v, char *s);          /* takes s */
+void vec_free(Vec *v);
+void vec_sort(Vec *v, u16 from);
+void ltoa10(i32 v, char *buf);          /* buf: 12 */
+i32 atol_(cc *s);
+u8 isnum(cc *s);
+u8 up(u8 c); u8 lo(u8 c);
+u8 isal(u8 c); u8 isdg(u8 c); u8 isid(u8 c); u8 isws(u8 c);
+#define eq(a,b) (!strcmp(a,b))
+char *joinpath(cc *a, cc *b);
+cc *basen(cc *p);
+
+/* ---- streams ------------------------------------------------------ */
+#define S_CON 1
+#define S_FILE 2
+#define S_MEM 3
+#define S_NUL 4
+#define BUFSZ 256
+typedef struct Str { struct Str *next; u8 type, refs, wr, eof; u8 h; char *buf; u16 pos, len;
+  u32 rp, wp; u8 *segs; u8 nseg; i16 spill; } Str;
+extern Str *fd[10];
+extern Str *con;
+void str_init(void);
+Str *str_open(cc *path, u8 mode);       /* 0 = error (fs_err) */
+Str *str_mem(void);
+Str *str_text(cc *s);
+void str_rewind(Str *s);                /* MEM: written -> read */
+void str_close(Str *s);                 /* drops a reference */
+void str_flush(Str *s);
+void str_abort(void);                   /* close everything but the console */
+i16 sgetc(Str *s);                      /* -1 = eof */
+void sputc(Str *s, char c);
+char *sgets_(Str *s);                   /* a line without LF (heap) or 0 */
+extern u8 lastnl;                       /* the last line ended in LF */
+void outc(char c); void outs(cc *s); void outn(i32 v); void outln(cc *s); void nl(void);
+void outpad(cc *s, i16 w);              /* w<0: right aligned */
+void con_flush(void);
+void errs(cc *a, cc *b, cc *c);         /* bash: a: b: c */
+void errfs(cc *a, cc *b);               /* ... with the text of fs_err */
+extern u8 con_x;
+u8 tty(u8 f);
+
+/* ---- variables ---------------------------------------------------- */
+#define VF_X 1
+#define VF_RO 2
+#define VF_INT 4
+#define VF_ARR 8
+#define VF_SET 16
+typedef struct Elem { struct Elem *next; i16 i; char *v; } Elem;
+typedef struct Var { struct Var *next; char *name; char *val; Elem *el; u8 fl; } Var;
+extern Var *vars;
+Var *var_find(cc *name);
+Var *var_make(cc *name);                /* find or create, saved for a subshell */
+cc *var_get(cc *name);                  /* 0 = unset */
+cc *vgets(cc *name);                    /* "" if unset */
+void var_set(cc *name, cc *val);
+void var_seti(cc *name, i16 idx, cc *val);
+cc *arr_get(Var *v, i16 idx);
+void var_unset(cc *name);
+void var_clear(Var *v);
+void var_local(cc *name);
+void scope_push(u8 sub);
+void scope_pop(void);
+extern u8 scope_lvl;
+i16 is_assign(cc *w);                   /* length of name part (up to = / += / [) or 0 */
+void do_assign(cc *raw);
+void assign_text(cc *w);                /* name=value with a ready value */
+
+typedef struct Args { char **v; u16 n; char *name; u8 own; } Args;
+extern Args pos;
+void pos_free(void);
+
+/* ---- syntax tree -------------------------------------------------- */
+enum { N_CMD = 1, N_PIPE, N_AND, N_OR, N_SEQ, N_NOT, N_SUB, N_GRP, N_IF, N_WHILE, N_UNTIL, N_FOR,
+  N_CFOR, N_CASE, N_ITEM, N_FUNC, N_DBR, N_ARI, N_TIME };
+typedef struct Word { struct Word *next; char s[]; } Word;
+enum { R_IN = 1, R_OUT, R_APP, R_HERE, R_HSTR, R_DUP, R_BOTH, R_BAPP, R_RW };
+typedef struct Redir { struct Redir *next; Word *w; u8 op, fd, q; } Redir;
+typedef struct Node { u8 t; u8 fl; struct Node *a, *b, *c; Word *w; Redir *r; } Node;
+typedef struct Src { struct Src *up; u8 kind; cc *p; Str *st; i16 un; char *own; char *alias; u16 line; } Src;
+enum { SRC_STR = 1, SRC_STREAM, SRC_TTY, SRC_ALIAS };
+extern Src *src;
+extern u8 ps2;
+Node *parse_cmd(u8 *eof);               /* one complete command line */
+void node_free(Node *n);
+void node_keep(Node *n);
+Word *mkword(cc *s);
+void words_free(Word *w);
+void src_push(Src *s, u8 kind, cc *p, Str *st);
+void src_pop(void);
+char *lex_word1(void);                  /* a raw word of the current source, 0 = end */
+void synerr(cc *tok);
+
+/* ---- expansion ---------------------------------------------------- */
+#define X_SPLIT 1
+#define X_GLOB 2
+#define X_PAT 4                         /* keep the \ escapes (a pattern) */
+#define X_HERE 8                        /* quotes are ordinary characters */
+#define X_BRACE 16
+#define X_FULL (X_SPLIT|X_GLOB|X_BRACE)
+void expand(cc *raw, u8 fl, Vec *out);
+char *expand1(cc *raw, u8 fl);          /* one string */
+u8 match(cc *pat, cc *s);
+extern u8 nocase;
+u8 setmatch(cc *p, u8 c, cc **end);     /* [set] */
+void glob(char *pat, Vec *out);         /* takes pat */
+char *unesc(char *s);
+char *cmdsub(cc *text);
+
+/* ---- execution ---------------------------------------------------- */
+extern i16 status;
+extern u8 flow; extern i16 flown;
+enum { FL_BRK = 1, FL_CONT, FL_RET, FL_EXIT };
+extern u8 opt_e, opt_x, opt_u, opt_f, interactive, noerr;
+extern jmp_buf top;
+void sh_abort(i16 st);
+void chkint(void);
+i16 exec(Node *n);
+i16 run_src(void);                      /* runs the current source to its end */
+void exec_reset(void);
+i16 run_string(cc *s);
+i16 run_argv(char **v, u16 n);
+i16 run_file(cc *path, char **v, u16 n, u8 child);
+char *find_cmd(cc *name);
+typedef struct Func { struct Func *next; char *name; Node *body; u8 refs, dead; } Func;
+extern Func *funcs, *aliases;           /* alias: body = (Node*)text */
+Func *func_find(Func *l, cc *name);
+void alias_set(cc *name, cc *text);
+void alias_del(cc *name);
+typedef i16 (*Bfn)(i16 argc, char **argv);
+typedef struct { cc *name; Bfn fn; u8 bank; } Bi;
+extern const Bi bis[];
+const Bi *bi_find(cc *name);
+void drop_func(Func *f);
+
+/* ---- banks */
+#define B3 3
+#define B4 4
+#define B5 5
+#define B6 6
+#define B7 7
+#define B8 8
+#define B9 9
+i16 copy_tree(cc *a, cc *b);
+i16 copy_file(cc *a, cc *b);
+i16 rm_tree(cc *a);
+i16 move_file(cc *a, cc *b);
+/* ---- banked services ---------------------------------------------- */
+i32 arith(cc *s);                       /* s in the heap; aborts on errors */
+i16 dbracket(Word *w);
+void arith_reset(void);
+void re_done(u8 lost);
+u8 re_search(cc *pat, cc *s, u16 from, u8 fl);  /* bit0 ERE, bit1 nocase, bit2 not at bol */
+extern u16 re_so[10], re_eo[10];
+char *readline_(cc *prompt, u8 fl);     /* bit0 history+completion, bit1 no echo */
+void hist_init(void);
+void hist_add(cc *s);
+void hist_save(void);
+char *prompt_text(cc *ps);
+char *esc_text(cc *s, u8 mode);         /* echo -e / $'..' (1) / %b */
+extern u8 esc_stop;
+char *fmt_printf(cc *f, char **av, i16 n);
+void date_text(cc *f, Sb *b, u16 time, u16 date);
+#endif

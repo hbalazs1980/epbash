@@ -1,0 +1,61 @@
+cat a.txt; cat -n p.txt; cat a.txt p.txt | wc; cat nofile 2>/dev/null; echo $?
+###
+head -n 2 a.txt; head -3 p.txt; tail -n 2 a.txt; tail -2 p.txt; tail -n +6 a.txt; head -c 5 a.txt; echo; head -n1 a.txt p.txt; tail -n1 a.txt p.txt
+###
+wc -l < a.txt; wc -w < a.txt; wc -c < p.txt; wc -l a.txt p.txt | tr -d ' '
+###
+grep red a.txt; grep -v red a.txt; grep -n an a.txt; grep -c apple a.txt; grep -i APPLE a.txt; grep -E '^(fig|date) [0-9]+' a.txt; grep 'l\{2\}' a.txt; grep -o '[0-9][0-9]*' a.txt; grep nothing a.txt; echo $?
+###
+grep -E 'a.*e|^b' a.txt; grep '^$' a.txt | wc -l; grep -l red a.txt p.txt; grep red a.txt p.txt; grep -h o a.txt p.txt; grep -w x p.txt; grep -F '.' a.txt; grep -E '(an)+a' a.txt; grep -E 'r{2}' a.txt; grep '\(p\)\1' a.txt; grep -q red a.txt && echo q; grep -on r p.txt
+###
+grep -E '^[^ ]+ [0-9]{2} ' a.txt; grep '[[:digit:]]\+ b' a.txt; grep -E 'x?y+' a.txt; grep -E 'colou?r|r$|a|b' p.txt; grep -x 'fig 12 purple' a.txt; grep -e fig -v a.txt | head -1; grep -E '\bfig\b|(e|l)+d' a.txt
+###
+sed 's/red/RED/' a.txt; sed -n '2,3p' a.txt; sed '2,4d' a.txt; sed -n '/fig/p' a.txt; sed '$d' p.txt; sed 's/[0-9]*/<&>/' a.txt; sed 's/a/A/g;s/e/E/2' a.txt
+###
+sed -e 's/\([a-z]*\) \([0-9]*\)/\2 \1/' -e '1d' a.txt; sed -E 's/([a-z]+) ([0-9]+)/\2-\1/g' a.txt; sed -n '$=' a.txt; sed '/^$/d' a.txt; sed '/ch/,/^$/d' a.txt; sed 's|a|/|g' a.txt; sed 3q a.txt; sed '1!G;h;$!d' a.txt
+###
+sed 'y/abc/xyz/' a.txt; sed '2i\inserted' a.txt; sed '2a appended' a.txt; sed '2c\changed' a.txt; sed -n 'N;s/\n/+/p' a.txt; sed 's/^/  /;s/$/ !/' p.txt; sed '/red/!s/ .*//' a.txt; sed -E 's/(.)(.)/\2\1/' p.txt; sed 's/x*/-/g' p.txt
+###
+sed '/apple/{s/red/blue/;s/1/9/}' a.txt; sed -n '/banana/,/date/{/cherry/!p}' a.txt; sed 's/.*/"&"/;s/"/'"'"'/' p.txt; cp a.txt b.txt; sed -i 's/apple/PEAR/' b.txt; cat b.txt; sed 's/a\|e/#/g' a.txt; sed 's/A/b/I' a.txt
+###
+sort a.txt; sort -r a.txt; sort -k2 -n a.txt; sort -k 2nr a.txt; sort -t: -k3 -n p.txt; sort -u -k1,1 a.txt | wc -l; printf '3\n10\n2\n-1\n1.5\n' | sort -n; printf 'b\nA\na\nB\n' | sort -f; printf 'x\nx\ny\n' | sort -u
+###
+sort big.txt | head -3; sort -n big.txt | tail -3; sort -n big.txt | cut -d' ' -f1 | uniq | wc -l; wc -l big.txt
+###
+printf 'a\na\nb\nc\nc\nc\na\n' > u; uniq u; uniq -c u; uniq -d u; uniq -u u; sort u | uniq -c | sort -rn; rm u
+###
+cut -d: -f1 p.txt; cut -d: -f1,3 p.txt; cut -d: -f2- p.txt; cut -c1-3 a.txt; cut -c2,4 a.txt; cut -d' ' -f2 a.txt; cut -s -d: -f1 p.txt
+###
+echo hello | tr a-z A-Z; echo hello | tr -d l; echo aabbcc | tr -s ab; echo 'a1b2' | tr -cd '0-9'; echo; echo hello | tr el ip; echo "a b" | tr ' ' '\n'; echo abc123 | tr '[:alpha:]' X; echo 'x  y' | tr -s ' '; echo hello | tr a-y b-z; echo aXbX | tr -c 'a-z\n' '_'
+###
+seq 3; seq 2 5; seq 1 2 7; seq 5 -2 1; seq -s, 1 4; seq -w 8 11; echo a | tee t1; cat t1; echo b | tee -a t1 >/dev/null; cat t1; rm t1
+###
+rev a.txt | head -2; tac p.txt | tail -2; nl a.txt; printf 'a\nb\n' > x1; printf '1\n2\n3\n' > x2; paste x1 x2; paste -d, x1 x2; rm x1 x2
+###
+echo a b c | xargs -n1 echo item; printf 'x y\nz\n' | xargs echo; printf 'q\nw\n' | xargs -I{} echo "<{}>"; echo "'a b' c" | xargs -n1 echo; f=$(ls | xargs); echo $f
+###
+mkdir d1; mkdir -p d2/s1/s2; ls; ls -d d2/s1; touch d2/f1 d2/s1/f2; ls d2; find d2 | sort; find d2 -type f | sort; find . -name '*.txt' | sort; find d2 -maxdepth 1 | sort; cp -r d2 d3; find d3 -type d | sort; mv d3 d4; ls d4; rm -r d4; ls; rmdir d1; rmdir d2 2>/dev/null || echo notempty; rm -rf d2; ls
+###
+cp a.txt c.txt; cmp a.txt c.txt && echo same; cmp -s a.txt p.txt || echo differ; mv c.txt e.txt; ls *.txt; mkdir d; cp a.txt p.txt d; ls d; mv e.txt d/; ls d; cp d/e.txt .; diff e.txt a.txt && echo nodiff; rm e.txt; mv d/a.txt d/b.txt; ls d; rm -r d
+###
+printf 'a\nb\nc\nd\n' > x; printf 'a\nx\nc\nd\ne\n' > y; diff x y; echo $?; printf 'b\nc\n' > z; diff x z; diff z x; diff -q x y; rm x y z
+###
+basename /a/b/c.txt; basename /a/b/c.txt .txt; dirname /a/b/c; dirname foo; basename a/; dirname /a; xxd p.txt | head -2
+###
+find . -name 'a*' -exec echo found {} \;; touch z1 z2; find . -name 'z*' -delete; ls; find . -type f -size +2k; rm -f nofile; echo $?; rm nofile 2>/dev/null; echo $?
+###
+date -d 2>/dev/null; date +%Y | grep -c '^20'; [ "$(date +%j)" -gt 0 ] && echo ok; [ $(date +%F) = $(date +%Y-%m-%d) ] && echo f; [ "$(date +%a)" = "$(printf '%(%a)T')" ] && echo day
+###
+awkless() { while IFS=' ' read -r name num color; do [ -n "$name" ] && total=$((total+num)); done < a.txt; echo $total; }; awkless; while IFS=: read -r u p i g; do echo "$u=$i"; done < p.txt
+###
+for f in *.txt; do n=$(wc -l < $f); echo "$f has $n"; done; ls *.txt | while read f; do echo "${f%.txt}"; done; cat *.txt | sort | uniq -d | wc -l
+###
+cat > s.sh <<'EOF'
+#!/bin/bash
+echo "script $0 $# $1"
+x=inner
+exit 3
+EOF
+x=outer; bash s.sh q w 2>/dev/null | sed 's/.*script/script/' ; chmod +x s.sh; ./s.sh a b; echo $? $x; . ./s.sh; echo unreached
+###
+i=0; cat big.txt | while read a b c; do i=$((i+a)); done; echo $i; cat big.txt big.txt big.txt big.txt big.txt | wc -c; x=$(cat big.txt); echo ${#x}

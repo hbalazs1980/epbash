@@ -1,0 +1,4 @@
+build/
+hostbash
+*.pyc
+__pycache__/
