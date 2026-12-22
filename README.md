@@ -39,6 +39,19 @@ A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
+### Kipróbálás emulátorban (ep128emu)
+
+A shellnek EXDOS-os gép és lemez kell, ezért a `FILE:` eszközről (az `ep128 mappa` indítóval) nem indul.
+
+1. Tedd az `epbash.img` és az `epbash.sh` fájlt egy mappába, például ide: `~/ep128emu/games/epbash/`.
+2. Indítás: `bash ~/ep128emu/games/epbash/epbash.sh`
+3. Várd meg a memóriatesztet (512 KB-nál kb. 25 másodperc), majd az ENTERPRISE feliratnál nyomj SPACE-t. A shell magától indul.
+
+- Saját programok a lemezre: `bash epbash.sh JATEK.COM JATEK.DAT`. A fájlok a `/bin` könyvtárba kerülnek (kell hozzá az `mtools` csomag). A lemezkép 720 KB-os.
+- A lemezre írt fájlok megmaradnak az `epbash.img`-ben. Új verzió letöltése előtt mentsd el a régi képet, ha kell belőle valami.
+- Az indító nélkül: File > Configuration > Load from ASCII file (`~/ep128emu/share/ep128emu/config/ep128uk/EP_128k_EXDOS.cfg`), Options > Disk > Configure (az A: meghajtóba az `epbash.img`), majd CTRL+F11.
+- **A RESET gomb az emulátorban az F11.**
+
 ## 2. A legfontosabb tudnivalók
 
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
