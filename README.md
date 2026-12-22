@@ -20,7 +20,7 @@ Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.co
 
     LOAD BASH.COM
 
-A mellékelt lemezképen (`epbash.img`, 720 KB) ez már így van. Kilépés: `exit` (vissza a BASIC-be).
+A mellékelt lemezképen (`epbash.img`, 720 KB) ez már így van; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. Kilépés: `exit` (vissza a BASIC-be).
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
