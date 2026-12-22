@@ -58,7 +58,6 @@ void far_wr(u8 s, u16 o, const void *b, u16 n) { memcpy(seg[s] + o, b, n); }
 void con_write(cc *p, u16 n) { write(1, p, n); }
 i16 con_key(void) { char c; return read(0, &c, 1) == 1 ? (u8)c : 4; }
 i16 con_poll(void) { return -1; }
-void con_goto(u8 y, u8 x) { printf("\033[%d;%dH", y + 1, x + 1); fflush(stdout); }
 void con_getpos(u8 *y, u8 *x) { *y = 0; *x = 0; }
 void hal_time(u8 *t) { time_t x = time(0); struct tm *m = localtime(&x); t[0] = m->tm_sec; t[1] = m->tm_min; t[2] = m->tm_hour; t[3] = m->tm_mday; t[4] = m->tm_mon + 1; t[5] = m->tm_year - 80; }
 u8 hal_settime(u8 *t) { (void)t; return 0; }

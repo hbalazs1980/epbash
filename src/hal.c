@@ -32,7 +32,6 @@ i16 con_poll(void) {
 }
 i16 con_key(void) { if (keysw) return con_poll(); return kread(); }
 void con_brk(void) { kpoll(); }
-void con_goto(u8 y, u8 x) { static char t[4]; t[0] = 27; t[1] = '='; t[2] = y + 33; t[3] = x + 33; con_write(t, 4); }
 void con_getpos(u8 *y, u8 *x) {
   con_write("\033?", 2);
   fr.a = CV; exos(5); *y = (fr.bc >> 8) - 33;

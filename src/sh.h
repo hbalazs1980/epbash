@@ -58,12 +58,13 @@ void seg_put(u8 s);
 void far_rd(u8 seg, u16 off, void *buf, u16 n);
 void far_wr(u8 seg, u16 off, const void *buf, u16 n);
 void con_write(cc *p, u16 n);
+void scr_put(char *p, u8 n);            /* (scrn.c) */
+void scr_find(u16 *t);
 i16 con_key(void);
 void con_brk(void);                     /* sets intr, the keys are kept */
 void bank_reset(void);
 extern u8 keysw;                          /* keys waiting (after con_brk) */
 i16 con_poll(void);                     /* -1 = no key */
-void con_goto(u8 y, u8 x);
 void con_getpos(u8 *y, u8 *x);
 void hal_time(u8 *t);                   /* sec min hour day month year(-1980) */
 u8 hal_settime(u8 *t);

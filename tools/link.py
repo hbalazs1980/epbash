@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main', 'table']
-BANK = {1: ['parse', 'arith'], 2: ['expand'], 3: ['b1'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed'], 7: ['u2'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['edit', 'ed']}
+BANK = {1: ['parse', 'arith'], 2: ['expand'], 3: ['b1'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed'], 7: ['u2'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['edit', 'ed', 'scrn']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
@@ -53,7 +53,8 @@ if top > 0x8000: print('CORE TOO BIG by', top - 0x8000)
 out = bytearray(); tab = []
 for b in BANK:
     d = img((b << 16) + 0x8000, (b << 16) + 0x10000)
-    if len(d) > 0x4000: print('BANK %d TOO BIG by %d' % (b, len(d) - 0x4000))
+    lim = 0x3B80 if b == 10 else 0x4000          # (scrn.c keeps the character set behind the code)
+    if len(d) > lim: print('BANK %d TOO BIG by %d' % (b, len(d) - lim))
     tab.append((16 + len(core) + len(out), len(d))); out += d
 end = 16 + len(core) + len(out)
 bid = hashlib.md5(core + out).digest()[:8]

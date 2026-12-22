@@ -7,6 +7,9 @@
 - Banks are loaded on demand from BASH.COM and dropped when memory is full (128 KB: 3 slots).
 - EXDOS file calls: `fish()` (function numbers in hal.c). Transfers only work through page 1, hence `fseg`.
 - Must compile with SDCC 4.2 to 4.6 (Balázs has 4.6.0 on Manjaro). 4.6.0 dies with an internal error (validateLink, SDCCicode.c) on `e->name + k - 4` when name is an array in a struct: write `&e->name[k - 4]`.
+- mc draws straight into the video memory (`src/scrn.c`, bank 10; same bank as the editor): EXOS needs 2 ms per character. `scr_find` prints a
+  letter in every line through EXOS and looks for them in the bitmap (EXOS scrolling rotates the lines); if one is missing everything goes through EXOS as before.
+  The character set (segment FFh, 3480h, 9 * 128 bytes) is copied to BB80h of bank 10, so that bank must end before it. Colour = bits 0 and 7 of every byte.
 - The inline strchr of SDCC 4.2 is broken: sh.h maps it to `schr`.
 - Heap: next fit; blocks without `xkeep` are swept at every prompt and after an abort (`sh_abort` = longjmp to main).
 - Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (EPHX = runner built

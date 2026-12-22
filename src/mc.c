@@ -34,11 +34,12 @@ static const char glyph[8][9] = {
   { 0x10, 0x10, 0x10, 0x10, 0x1E, 0, 0, 0, 0 }, { 0x10, 0x10, 0x10, 0x10, 0x70, 0, 0, 0, 0 },
   { 0x10, 0x10, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10, 0x10 }, { 0x10, 0x10, 0x10, 0x10, 0x70, 0x10, 0x10, 0x10, 0x10 } };
 
-static void of(void) { if (on) con_write(ob, on); on = 0; con_brk(); }
+static u8 li, nb;                       /* the current ink; the keys are only looked at now and then: EXOS is slow */
+static void of(void) { if (on) scr_put(ob, on); on = 0; if (!(++nb & 3)) con_brk(); }
 static void oc(char c) { if (on >= 118) of(); ob[on++] = c; }
 static void os(cc *s) { while (*s) oc(*s++); }
-static void at(u8 y, u8 x) { oc(27); oc('='); oc(y + 33); oc(x + 33); }
-static void ik(u8 n) { oc(27); oc('I'); oc(n); }
+static void at(u8 y, u8 x) { if (on > 110) of(); oc(27); oc('='); oc(y + 33); oc(x + 33); }
+static void ik(u8 n) { if (n == li) return; li = n; if (on > 110) of(); oc(27); oc('I'); oc(n); }
 static void op(cc *s, i16 w) {          /* exactly |w| columns; w < 0: right aligned */
   i16 n = strlen(s), k = w < 0 ? -w : w;
   if (w < 0) for (; k > n; k--) oc(' ');
@@ -52,21 +53,23 @@ static void font(const char (*g)[9]) {
   of();
 }
 static void scr(u8 open) {
+  li = 0;
   if (open) {
-    os("\033o\033s\033C"); oc(4); oc((char)255); oc(4); oc((char)0xDB); oc((char)0xB6); oc(0); oc(4); oc((char)0x92); ik(1); oc(26); of();
-    font(glyph);
+    scr_find(0); os("\033o\033s\033C"); rep(4, 8); ik(1); of();       /* (blue on blue) */
+    font(glyph); scr_find((u16 *)(pn + 2));
+    os("\033C"); oc(4); oc((char)255); oc(4); oc((char)0xDB); oc((char)0xB6); oc(0); oc(4); oc((char)0x92); con_write(ob, on); on = 0;
   } else {
-    oc(27); oc('C'); oc(0); oc((char)255); oc(0); oc((char)0x92); oc(0); oc((char)0xB6); oc(0); oc((char)0xDB); os("\033S\033O"); ik(1); font(glyphs);
+    scr_find(0); oc(27); oc('C'); oc(0); oc((char)255); oc(0); oc((char)0x92); oc(0); oc((char)0xB6); oc(0); oc((char)0xDB); os("\033S\033O"); ik(1); font(glyphs);
     outs("\033[J"); con_flush();
   }
 }
-static i16 key(void) { i16 c; of(); if (intr) { intr = 0; return 27; } ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
+static i16 key(void) { i16 c; of(); con_brk(); if (intr) { intr = 0; return 27; } ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
 
 void BANKED(mc_end)(void) { on = 0; scr(0); }   /* after an abort */
 
 /* ---- the lists ---------------------------------------------------- */
-static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i] * ESZ; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
-static void put(Pane *p, u16 k, Fe *e) { k *= ESZ; if (p->seg) far_wr(p->seg, k, e, ESZ); else memcpy(p->mem + k, e, ESZ); }
+static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
+static void put(Pane *p, u16 k, Fe *e) { if (p->seg) far_wr(p->seg, k, e, ESZ); else memcpy(p->mem + k, e, ESZ); }
 static cc *ext(cc *s) { s = strchr(s, '.'); return s ? s : ""; }
 static i16 cmpe(Fe *a, Fe *b, u8 s) {
   i16 r = 0;
@@ -82,7 +85,7 @@ static void drop(Pane *p) { xf(p->ix); xf(p->mem); p->ix = 0; p->mem = 0; p->n =
 static u8 isroot(Pane *p) { return !p->path[3]; }
 static Fe f1, f2;
 static void load(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
-  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t; u8 dd = !isroot(p);
+  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = !isroot(p);
   drop(p); p->tags = 0; p->tagsz = 0; p->more = 0;
   if (p->seg) max = 16384 / ESZ;
   else {
@@ -91,17 +94,18 @@ static void load(Pane *p, cc *at_) {    /* reads the directory p->path (it is th
     if (n < max) max = n;
     p->mem = xm(max * ESZ + 1); n = 0;
   }
-  if (dd && max) { memset(&f1, 0, ESZ); strcpy(f1.e.name, ".."); f1.e.attr = A_DIR; put(p, n++, &f1); }
+  if (dd && max) { memset(&f1, 0, ESZ); strcpy(f1.e.name, ".."); f1.e.attr = A_DIR; put(p, n++, &f1); o = ESZ; }
   f1.tag = 0;
-  if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) { if (n >= max) { p->more = 1; break; } put(p, n++, &f1); }
+  if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) { if (n >= max) { p->more = 1; break; } put(p, o, &f1); n++; o += ESZ; }
   xf(d);
   p->n = n; p->ix = xm(n * 2 + 2);
-  for (i = 0; i < n; i++) p->ix[i] = i;
+  for (i = t = 0; i < n; i++, t += ESZ) p->ix[i] = t;
   for (g = 1; g < n / 3; g = g * 3 + 1) ;
   for (; g; g /= 3) for (i = g; i < n; i++) {
     t = p->ix[i]; get(p, i, &f1);
-    for (j = i; j >= g; j -= g) { get(p, j - g, &f2); if (cmpe(&f2, &f1, p->sort) <= 0) break; p->ix[j] = p->ix[j - g]; }
-    p->ix[j] = t;
+    q = p->ix + i;
+    for (j = i; j >= g; j -= g) { get(p, j - g, &f2); if (cmpe(&f2, &f1, p->sort) <= 0) break; *q = q[-(i16)g]; q -= g; }
+    *q = t;
   }
   if (p->cur >= n) p->cur = n ? n - 1 : 0;
   if (at_) for (i = 0; i < n; i++) { get(p, i, &f1); if (eq(f1.e.name, at_)) { p->cur = i; break; } }
@@ -118,7 +122,7 @@ static void reload(void) {              /* both, the active one last: its direct
 
 /* ---- the picture -------------------------------------------------- */
 static u8 isx(cc *n) { n = ext(n); return eq(n, ".com") || eq(n, ".sh"); }
-static void n2(u8 v) { oc('0' + v / 10); oc('0' + v % 10); }
+static void n2(u8 v) { char t = '0'; while (v > 9) { v -= 10; t++; } oc(t); oc('0' + v); }
 static void sizes(u32 v, char *t) { if (v > 9999999) { ltoa10(v >> 10, t); strcat(t, "K"); } else ltoa10(v, t); }
 static void info(Fe *e) {               /* " size  date time": 9 + 1 + 14 */
   char t[12];
@@ -128,7 +132,7 @@ static void info(Fe *e) {               /* " size  date time": 9 + 1 + 14 */
 static void date(Fe *e) {
   u16 d = e->e.date, t = e->e.time;
   if (!d) { rep(' ', 14); return; }
-  n2(((d >> 9) + 80) % 100); oc('-'); n2(d >> 5 & 15); oc('-'); n2(d & 31); oc(' '); n2(t >> 11); oc(':'); n2(t >> 5 & 63);
+  n2((d >> 9) + 80 > 99 ? (d >> 9) - 20 : (d >> 9) + 80); oc('-'); n2(d >> 5 & 15); oc('-'); n2(d & 31); oc(' '); n2(t >> 11); oc(':'); n2(t >> 5 & 63);
 }
 static void row(u8 k, u8 r) {           /* a line of the list */
   Pane *p = pn + k; u16 i = p->top + r; u8 c; char nm[14];
@@ -152,10 +156,14 @@ static void mini(u8 k) {                /* the line below the list */
   else { ik(1); rep(' ', 38); }
   of();
 }
-static void frame(u8 k) {
+static void title(u8 k) {
   Pane *p = pn + k; u8 x = k ? 40 : 0, n = strlen(p->path), a; cc *s = p->path;
   if (n > 30) { s += n - 30; n = 30; }
-  at(0, x); ik(1); oc(B_TL); a = (36 - n) / 2; rep(B_H, a); ik(k == act ? 5 : 1); oc(' '); os(s); oc(' '); ik(1); rep(B_H, 36 - n - a); oc(B_TR);
+  at(0, x); ik(1); oc(B_TL); a = (36 - n) / 2; rep(B_H, a); ik(k == act ? 5 : 1); oc(' '); os(s); oc(' '); ik(1); rep(B_H, 36 - n - a); oc(B_TR); of();
+}
+static void frame(u8 k) {
+  Pane *p = pn + k; u8 x = k ? 40 : 0;
+  title(k);
   at(1, x); oc(B_V); ik(3); op(p->sort == 0 ? "'Name" : p->sort == 1 ? "'Name.ext" : " Name", 13); ik(1); oc(B_V); ik(3); op(p->sort == 2 ? " 'Size" : "  Size", 9); ik(1); oc(B_V); ik(3); op(p->sort == 3 ? "  'Date" : "   Date", 14); ik(1); oc(B_V);
   at(19, x); oc(B_L); rep(B_H, 38); oc(B_R);
   at(20, x); oc(B_V); at(20, x + 39); oc(B_V);
@@ -264,14 +272,16 @@ static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged 
   eoff(ttl[what]);
   reload(); all_();
 }
+static u8 keep;                         /* the lists stay: nothing changes on the disk */
 static void leave(void) {
   u8 i;
+  if (keep) { scr(0); return; }
   for (i = 0; i < 2; i++) if (pn[i].n) { get(pn + i, pn[i].cur, &f1); strcpy(pn[i].at, f1.e.name); }
   drop(pn); drop(pn + 1); scr(0); }
 static void back(u8 wait) {             /* after a command: the panels again */
   if (wait) { if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); }
   godir(pn + act);
-  intr = 0; con_x = 0; scr(1); reload(); all_();
+  intr = 0; con_x = 0; scr(1); if (!keep) reload(); keep = 0; all_();
 }
 static char *quote(cc *s) { Sb b; sb_init(&b); sb_c(&b, '\''); sb_s(&b, s); sb_c(&b, '\''); return sb_done(&b); }
 static u8 kind(cc *nm) {                /* the first bytes: 0 text, 1 a loadable program, 2 binary, 3 BASIC */
@@ -287,7 +297,7 @@ static void view(cc *nm) {
   char *q = quote(nm), *l; Sb b; u8 k;
   k = kind(nm);
   sb_init(&b); if (k) { sb_s(&b, "xxd "); sb_s(&b, q); sb_s(&b, " | more"); } else { sb_s(&b, "more "); sb_s(&b, q); }
-  l = sb_done(&b); xf(q); leave(); run_string(l); xf(l); back(1);
+  l = sb_done(&b); xf(q); keep = pn->seg && pn[1].seg; leave(); run_string(l); xf(l); back(1);
 }
 static void enter(void) {               /* ENTER on a file or a directory */
   Pane *p = pn + act; char nm[13], old[13]; u8 k; char *t; u16 i;
@@ -339,9 +349,9 @@ static void move(i16 d) {
   }
   list(act);
 }
-static void other(void) { act ^= 1; godir(pn + act); frame(0); frame(1); row(0, pn[0].cur - pn[0].top); row(1, pn[1].cur - pn[1].top); cmdline(); }
+static void other(void) { act ^= 1; godir(pn + act); title(0); title(1); row(0, pn[0].cur - pn[0].top); row(1, pn[1].cur - pn[1].top); cmdline(); }
 static void help(void) {
-  leave();
+  keep = 1; leave();
   outs("\033[36mMidnight Commander for the Enterprise 128\033[0m\n\n"
     " UP DOWN       move            LEFT RIGHT    page up / down\n"
     " Ctrl-UP/DOWN  first / last    TAB           the other panel\n"
@@ -379,7 +389,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   if (!tty(1) || !tty(0)) { errs("mc", 0, "needs the screen"); return 1; }
   if (ret_st && n == 1) return 0;       /* bash.rc after a return: the old mc comes later */
   if (mc_on) { errs("mc", 0, "already running"); return 1; }
-  pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); cl = xm(CLM + 2); cn = act = 0; mc_on = 1;
+  pn = xm(2 * sizeof(Pane) + 48); memset(pn, 0, 2 * sizeof(Pane)); cl = xm(CLM + 2); cn = act = keep = 0; mc_on = 1;
   for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_get()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
   if (n == 9 && eq(v[1], "-R")) {
     for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }

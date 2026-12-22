@@ -237,6 +237,12 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `C
 
 ## 10. Változások
 
+**1.3** (2026-12-22)
+- Az `mc` sokkal gyorsabb: a képet közvetlenül a képernyő-memóriába rajzolja, nem az EXOS betűnkénti kiírásával.
+  Mért idők (512 KB, emulátor): lapozás 1,5 helyett 0,34 s, mozgás a listában 0,24 helyett 0,06 s, ablak nyitása 0,76 helyett 0,14 s,
+  TAB 0,8 helyett 0,1-0,2 s, könyvtárba lépés 1,8 helyett 0,6 s, az `mc` indulása (60 fájlos könyvtárral) 5,6 helyett 3 s.
+- A súgóból (F1) és 192 KB-tól a nézőből (F3) visszatérve nem olvassa újra a könyvtárakat.
+
 **1.2** (2026-12-22)
 - Hibajavítás: ha az `mc` egy program után tért vissza, az F5 (másolás) kilépett a shellbe, mert elfogyott a memória.
 - Hibajavítás: ha az F5 célja ugyanaz a könyvtár volt, a fájl önmagára másolódott és megsérült. Most figyelmeztet, és nem nyúl a fájlhoz.
