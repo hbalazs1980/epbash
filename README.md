@@ -17,11 +17,25 @@ hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szöveg
 Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`. IS-DOS-ból ne indítsd: a `BASH.COM` EXOS-program, nem IS-DOS-os.
 Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 
-**Automatikus indítás:** ha a lemez gyökerében van egy `EXDOS.INI` nevű fájl ezzel az egy sorral, akkor bekapcsoláskor a shell indul:
+### Automatikus indítás bekapcsoláskor
 
-    LOAD BASH.COM
+1. Másold a `BASH.COM`-ot a kártya vagy a lemez gyökerébe.
+2. Hozz létre ugyanott egy `EXDOS.INI` nevű szövegfájlt ezzel az egy sorral:
 
-A mellékelt lemezképen (`epbash.img`, 720 KB) ez már így van; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. Kilépés: `exit` (vissza a BASIC-be).
+       LOAD BASH.COM
+
+   Ezt a shellből is megteheted: `echo "LOAD BASH.COM" > /exdos.ini`. **Ez felülírja a meglévő fájlt.**
+   Ha már van `EXDOS.INI`-d, a végére írd a sort: `echo "LOAD BASH.COM" >> /exdos.ini`.
+   PC-n is elkészítheted, a Linuxos és a Windowsos sorvége is jó.
+3. Kapcsold ki, majd be a gépet. A bejelentkező képernyőn nyomj meg egy billentyűt, és a shell indul.
+
+- Ha a `BASH.COM` a `BIN` könyvtárban van, a sor ez legyen: `LOAD \BIN\BASH.COM`.
+- **Rögtön az `mc` induljon:** tegyél a gyökérbe egy `BASH.RC` nevű fájlt, benne egy `mc` sorral: `echo mc >> /bash.rc`.
+- **Kikapcsolás:** töröld az `EXDOS.INI`-ből a `LOAD BASH.COM` sort. Egyszeri kilépés a BASIC-be: `exit`.
+- Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
+- Emulátorban, lemezről kipróbálva. SD-kártyáról még nem: ha ott nem indul el, az `EXDOS.INI`-t valószínűleg más meghajtón keresi a gép.
+
+A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is.
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
