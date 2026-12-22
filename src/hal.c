@@ -3,13 +3,13 @@
 #include "hal.h"
 #ifndef HOST
 extern u8 selfk[48], selfm[48], fseg, dseg, curbank;
-extern struct { u32 off; u16 size; } banktab[10]; extern u8 buildid[8], bankseg[10], bankuse[10];
+extern struct { u32 off; u16 size; } banktab[11]; extern u8 buildid[8], bankseg[11], bankuse[11];
 void hal_exit2(void); void hal_go(void); void hal_wait(void);
 #include "../build/version.inc"
 #define CV 41
 #define CK 42
 u8 fs_err; volatile u8 intr;
-static u8 ta[32], tan, tax;             /* typed ahead */
+static u8 ta[32], tax; u8 tan;            /* typed ahead */
 u32 t0;
 
 /* ---- console ------------------------------------------------------ */
@@ -64,7 +64,7 @@ static u8 segnew(void) {
 void seg_put(u8 s) { fr.bc = s; exos(25); }
 u16 seg_get(void) {                     /* some room is left for the code banks */
   u8 i, k = 1;
-  for (i = 1; i < 10; i++) if (!bankseg[i]) k++;
+  for (i = 1; i < 11; i++) if (!bankseg[i]) k++;
   fr.de = (u16)pb; exos(20);
   if ((u8)pb[1] <= k) return 0;
   return segnew();
@@ -77,7 +77,7 @@ void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
   if (!s) {                             /* the memory is full: drop another bank */
     for (k = 0; k < 30; k++) {
-      if (++hand > 9) hand = 1;
+      if (++hand > 10) hand = 1;
       if (!bankseg[hand] || hand == b) continue;
       if (bankuse[hand]) { bankuse[hand] = 0; continue; }
       s = bankseg[hand]; bankseg[hand] = 0; break;
@@ -255,7 +255,7 @@ u8 fs_unlink(cc *p) {
 void hal_sleep(u16 n) { while (n--) { hal_wait(); if (!(n & 7)) { kpoll(); if (intr) return; } } }
 static u8 allfree(void) {               /* everything is given back; 0 = done */
   u8 i;
-  for (i = 1; i < 10; i++) if (bankseg[i]) { seg_put(bankseg[i]); bankseg[i] = 0; }
+  for (i = 1; i < 11; i++) if (bankseg[i]) { seg_put(bankseg[i]); bankseg[i] = 0; }
   conclose();
   return 0;
 }

@@ -13,8 +13,8 @@ typedef u16 hs;
 #define HM 2
 #define PERM 0x8000u
 
-#define hbeg ((char *)0xC380u)          /* tools/link.py checks that the data ends below */
-#define hend ((char *)0xF000u)
+#define hbeg ((char *)HEAP0)
+#define hend ((char *)HEAP1)
 static char *rov;
 #define H(p) (*(hs *)(p))
 #endif

@@ -60,6 +60,7 @@ void con_write(cc *p, u16 n);
 i16 con_key(void);
 void con_brk(void);                     /* sets intr, the keys are kept */
 void bank_reset(void);
+extern u8 tan;                          /* keys waiting (after con_brk) */
 i16 con_poll(void);                     /* -1 = no key */
 void con_goto(u8 y, u8 x);
 void con_getpos(u8 *y, u8 *x);
@@ -74,6 +75,8 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
+#define HEAP0 0xC380u                   /* tools/link.py checks that the data ends below */
+#define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
 void *xm(u16 n);                        /* never returns 0: aborts */
@@ -240,6 +243,7 @@ extern u8 mc_on; void mc_end(void);
 #define B7 7
 #define B8 8
 #define B9 9
+#define B10 10
 i16 copy_tree(cc *a, cc *b);
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
