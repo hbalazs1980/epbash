@@ -172,8 +172,15 @@ B(c_command) {                          /* command [-v] name ...   builtin name 
   { Func *f = funcs; i16 r; funcs = 0; r = run_argv(v + 1, n - 1); if (!funcs) funcs = f; return r; }
 }
 B(c_type) {
-  i16 i, st = 0; Func *f; char *p;
-  for (i = 1; i < n; i++) {
+  i16 i = 1, st = 0; Func *f; char *p;
+  if (n > 1 && eq(v[1], "-t")) {
+    for (i = 2; i < n; i++) {
+      if (func_find(funcs, v[i])) outln("function"); else if (bi_find(v[i])) outln("builtin");
+      else if ((p = find_cmd(v[i])) != 0) { outln("file"); xf(p); } else st = 1;
+    }
+    return st;
+  }
+  for (; i < n; i++) {
     if ((f = func_find(aliases, v[i])) != 0 && interactive) { outs(v[i]); outs(" is aliased to `"); outs((char *)f->body); outln("'"); }
     else if (func_find(funcs, v[i])) { outs(v[i]); outln(" is a function"); }
     else if (bi_find(v[i])) { outs(v[i]); outln(" is a shell builtin"); }

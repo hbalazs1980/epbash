@@ -61,3 +61,5 @@ x=outer; bash s.sh q w 2>/dev/null | sed 's/.*script/script/' ; chmod +x s.sh; .
 i=0; cat big.txt | while read a b c; do i=$((i+a)); done; echo $i; cat big.txt big.txt big.txt big.txt big.txt | wc -c; x=$(cat big.txt); echo ${#x}
 ###
 printf '%s\n' 1.5 -2 003 1.45 -0 0 -10 10 9 -2.5 abc 1.500 2x | sort -n; printf '%s\n' 5 40 -3 | sort -rn; printf 'b 2\na 10\nc 1\n' | sort -k2n
+###
+printf "1\n2\n3\n" | sed -n ':a;N;$!ba;s/\n/,/gp'; printf "aa\nb\n" | sed ':x;s/a/x/;tx;s/b/y/'; printf 'a\n\n\n\nb\n' | sed '/^$/{N;/^\n$/D;}'; seq 1 5 | sed '3b;s/^/n/'; seq 3 >q; sed -i 1q q; wc -l <q

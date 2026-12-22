@@ -9,7 +9,7 @@ void hal_exit2(void); void hal_go(void); void hal_wait(void);
 #define CV 41
 #define CK 42
 u8 fs_err; volatile u8 intr;
-static u8 ta[32], tax; u8 tan;            /* typed ahead */
+static u8 ta[32], tax; u8 keysw;            /* typed ahead */
 u32 t0;
 
 /* ---- console ------------------------------------------------------ */
@@ -18,19 +18,19 @@ static u8 kready(void) { fr.a = CK; fr.bc = 0; exos(9); return !(u8)fr.bc; }
 static u8 kread(void) { fr.a = CK; exos(5); return fr.bc >> 8; }
 static void kpoll(void) {
   u8 c;
-  while (tan < 32 && kready()) {
+  while (keysw < 32 && kready()) {
     c = kread();
-    if (c == 3) { intr = 1; tan = 0; } else { ta[(tax + tan) & 31] = c; tan++; }
+    if (c == 3) { intr = 1; keysw = 0; } else { ta[(tax + keysw) & 31] = c; keysw++; }
   }
 }
 i16 con_poll(void) {
   u8 c;
   kpoll();
-  if (!tan) return -1;
-  c = ta[tax]; tax = (tax + 1) & 31; tan--;
+  if (!keysw) return -1;
+  c = ta[tax]; tax = (tax + 1) & 31; keysw--;
   return c;
 }
-i16 con_key(void) { if (tan) return con_poll(); return kread(); }
+i16 con_key(void) { if (keysw) return con_poll(); return kread(); }
 void con_brk(void) { kpoll(); }
 void con_goto(u8 y, u8 x) { static char t[4]; t[0] = 27; t[1] = '='; t[2] = y + 33; t[3] = x + 33; con_write(t, 4); }
 void con_getpos(u8 *y, u8 *x) {

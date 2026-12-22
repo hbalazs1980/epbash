@@ -1,0 +1,156 @@
+# EPBASH: bash-szerű parancsértelmező Enterprise 128-ra
+
+Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint a Linuxon megszokott bash: változók, csövek,
+átirányítás, ciklusok, függvények, tömbök, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
+hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szövegszerkesztő (`edit`) és 80 beépített parancs.
+
+![Shell](kepek/shell.png)
+![Midnight Commander](kepek/mc.png)
+
+## 1. Mi kell hozzá, hogyan indul
+
+- Enterprise 128 **EXDOS**-szal (lemezvezérlő vagy SD kártyás illesztő). EXDOS nélkül hibaüzenettel leáll.
+- 128 KB memória elég. Ami e fölött van, azt is használja: a program részei bent maradnak a memóriában, a csövek a szabad
+  memóriát használják, az előzménylista és az `mc` fájllistája külön 16 KB-os szegmenst kap.
+- A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle.
+
+Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`.
+
+**Automatikus indítás:** ha a lemez gyökerében van egy `EXDOS.INI` nevű fájl ezzel az egy sorral, akkor bekapcsoláskor a shell indul:
+
+    LOAD BASH.COM
+
+A mellékelt lemezképen (`epbash.img`, 720 KB) ez már így van. Kilépés: `exit` (vissza a BASIC-be).
+
+Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
+
+## 2. A legfontosabb tudnivalók
+
+- **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
+  (alapérték: `.;/bin`). Az elindított program **a shell helyére töltődik**, a kilépése után a gép BASIC-be megy, onnan a shell újra indítható.
+- **Parancsfájl:** `./hello.sh`, `hello`, `sh hello.sh a b`, vagy `. hello.sh` (az aktuális környezetben).
+- **EXOS- és EXDOS-parancsok** kettősponttal: `:dir`, `:format b:`, `:help`.
+- **Útvonalak:** `/` és `\` is jó a könyvtárak közé, meghajtó: `b:/dir/fajl.txt`. A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
+- A STOP billentyű (vagy CTRL+C) megszakítja a futó parancsot.
+- Az első sor mutatja a build számát és a git azonosítót.
+
+## 3. Sorszerkesztő
+
+| Billentyű | Hatás |
+|---|---|
+| botkormány balra, jobbra | mozgás; CTRL-lal szavanként, SHIFT-tel a sor elejére vagy végére |
+| botkormány fel, le (CTRL+P, CTRL+N) | előzmények |
+| CTRL+R | keresés az előzményekben (még egy CTRL+R: a következő találat) |
+| TAB | kiegészítés: parancs, fájlnév, `$változó`; ha több lehetőség van, kilistázza |
+| ERASE, DEL | törlés balra, jobbra |
+| CTRL+A, CTRL+E | a sor eleje, vége |
+| CTRL+U, CTRL+K, CTRL+W | törlés a sor elejéig, végéig, egy szó balra |
+| CTRL+Y | az utoljára törölt rész vissza |
+| CTRL+T | két betű cseréje |
+| CTRL+L | képernyőtörlés |
+| ESC | a sor törlése |
+| CTRL+D | üres sorban: kilépés |
+
+Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HISTFILE=` a `bash.rc`-ben.
+
+## 4. A nyelv
+
+- **Vezérlés:** `if elif else fi`, `for x in ...`, `for ((i=0;i<9;i++))`, `while`, `until`, `case ... esac`,
+  `{ ...; }`, `( ... )` alshell, `break n`, `continue n`, `&&`, `||`, `!`, `;`, `time`.
+- **Függvények:** `f() { ...; }`, `function f { ...; }`, `local`, `return`, `$1..$9`, `${10}`, `$#`, `$@`, `$*`, `shift`.
+- **Átirányítás:** `<`, `>`, `>>`, `2>`, `2>&1`, `&>`, `&>>`, `<<VEGE`, `<<-`, `<<<szöveg`, `n>fájl`, `/dev/null`, `/dev/tty`.
+- **Csövek:** `a | b | c`, `|&`.
+- **Kifejtés:** `$v`, `${v}`, `${v:-alap}`, `:=`, `:?`, `:+`, `${#v}`, `${v#minta}`, `##`, `%`, `%%`, `${v/mit/mire}`, `//`, `/#`, `/%`,
+  `${v:honnan:hossz}`, `${v^}`, `^^`, `,`, `,,`, `${!v}`, `${!kezdet*}`, `$(parancs)`, `` `parancs` ``, `$(<fájl)`, `$((számítás))`,
+  `~`, `{a,b}`, `{1..10}`, `{1..9..2}`, `{a..e}`, `'...'`, `"..."`, `$'...\n'`.
+- **Fájlnévminták:** `*`, `?`, `[a-z]`, `[!x]`.
+- **Tömbök:** `a=(1 2 3)`, `a[5]=x`, `a+=(4)`, `${a[@]}`, `${#a[@]}`, `${!a[@]}`, `${a[@]:1:2}`.
+- **Számolás:** 32 bites egészek; `+ - * / % ** << >> & | ^ ~ ! && || ?: , = += ++ --`, összehasonlítások, `0x1F`, `017`, `2#101`; `((...))`, `let`.
+- **Feltételek:** `[ ... ]`, `test`, `[[ ... ]]` mintával (`==`) és reguláris kifejezéssel (`=~`, `BASH_REMATCH`).
+- **Különleges változók:** `$?`, `$$`, `$0`, `RANDOM`, `SECONDS`, `LINENO`, `PWD`, `OLDPWD`, `HOME`, `PATH`, `IFS`, `PS1`, `PS2`, `PS4`.
+- **Prompt (`PS1`):** `\w \W \u \h \s \t \A \d \v \n \$ \e \[ \]`. Színek: az ANSI-kódok közül 31 sárga, 32 zöld, 36 kék, 0 fehér.
+- **`set`:** `-e -u -x -f` (vagy `-o errexit` stb.; a `pipefail` szót elfogadja, de nincs hatása).
+
+## 5. Beépített parancsok
+
+**Shell:** `. source : alias unalias basic bash sh break continue builtin command cd pwd declare typeset local export readonly echo env eval exec
+exit logout false true getopts help history let mapfile readarray printf read return set shift test [ type unset`
+
+**Fájlok**
+
+| Parancs | Kapcsolók |
+|---|---|
+| `ls` | `-a -l -1 -r -t -S -h -d -p -R` |
+| `cp`, `mv` | `-r` (könyvtár is), `-i` kérdez, `-v` kiírja |
+| `rm` | `-r -f -i -v` |
+| `mkdir`, `rmdir`, `touch` | `mkdir -p` |
+| `chmod` | `+w -w` írható, `+h` rejtett, `+s` rendszer, `+a` archív |
+| `find` | `-name -iname -type f/d -size +10k -maxdepth -print -delete -exec ... {} ;` |
+| `du`, `df`, `free`, `file`, `which`, `basename`, `dirname` | |
+
+**Szöveg**
+
+| Parancs | Kapcsolók |
+|---|---|
+| `cat -n`, `more` (`less`), `head`, `tail` | `-n szám`, `-c szám` |
+| `grep`, `egrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x -e` |
+| `sed` | `-n -E -i -e -f`; `s y p d D a i c q n N g G h H x r w = b t { }`, címek számmal, `$`-ral, mintával |
+| `sort` | `-r -n -f -u -k 2,3n -t: -o fájl` |
+| `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
+| `cmp`, `diff`, `xxd` | |
+
+**Gép:** `date` (kiírás formátummal, `date -s` beállítás), `sleep`, `clear`, `uname`, `exos szám [érték]` (EXOS-változó olvasása, írása), `edit`, `mc`.
+
+A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja.
+
+## 6. Midnight Commander (`mc`)
+
+Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
+
+| Billentyű | Hatás |
+|---|---|
+| **ENTER** | **programot (.COM) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba belép, más fájlt megmutat |
+| fel, le; balra, jobbra | mozgás; lapozás |
+| CTRL + fel, le | első, utolsó fájl |
+| TAB | váltás a két panel között |
+| INS, CTRL+T, szóköz | kijelölés; `+` és `-` mintával jelöl és szüntet meg, `*` megfordít |
+| F1 | súgó |
+| F2 | meghajtóváltás |
+| F3, F4 | megnézés (bináris fájlt hexában), szerkesztés |
+| F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is) |
+| F7, F8 | új könyvtár, törlés |
+| SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
+| SHIFT+F2 (F10) | kilépés |
+| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC 5 = F5, ESC 0 = F10) |
+| betűk, ENTER | parancssor: a beírt parancs lefut; CTRL+P beírja az aktuális fájl nevét |
+| CTRL+R, CTRL+U, CTRL+E | újraolvasás, panelcsere, ugyanaz a könyvtár mindkét oldalon |
+
+A programot a saját könyvtárából indítja, így megtalálja az adatfájljait. BASIC-programot nem tud indítani, erre figyelmeztet.
+
+## 7. Szövegszerkesztő (`edit fájl`)
+
+![edit](kepek/edit.png)
+
+Rövid parancsfájlokhoz és jegyzetekhez való (kb. 7 KB-ig, 250 karakteres sorokig). Nagyobb fájlhoz az EPVI ajánlott.
+CTRL+S (F2) mentés, CTRL+X (ESC) kilépés, CTRL+F keresés, CTRL+G a következő találat, CTRL+K sor kivágása, CTRL+Y beillesztés,
+CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje, vége.
+
+## 8. Eltérések az igazi bash-től
+
+- Nincs párhuzamos futás: a cső tagjai egymás után futnak, a `&` végén álló parancs előtérben fut. A cső utolsó tagja az aktuális shellben fut
+  (mint `shopt -s lastpipe` esetén).
+- A shell változói és függvényei kb. 10 KB-ban férnek el, ezért nagy fájlt ne tölts változóba (`x=$(cat nagy.txt)`), csővel viszont bármekkora mehet.
+- A függvények legfeljebb 20 szint mélyen hívhatják egymást.
+- Nincs asszociatív tömb, `trap`, `select`, folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
+- 4 MHz-en egy ciklus egy köre kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
+
+## 9. Fordítás és teszt
+
+Kell hozzá: `sdcc` (4.2 vagy újabb), `gcc`, `python3`, `git`. Debian/Ubuntu: `apt install sdcc gcc python3`, Manjaro: `pacman -S sdcc gcc python`.
+
+    git clone epbash.bundle epbash && cd epbash
+    ./build.sh              # build/BASH.COM
+    ./mkdisk.sh             # build/epbash.img (mtools kell hozzá)
+
+Teszt: `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az igazi bash-sel hasonlítja össze; a `test/epdiff.py`
+ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.

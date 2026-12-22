@@ -60,7 +60,7 @@ void con_write(cc *p, u16 n);
 i16 con_key(void);
 void con_brk(void);                     /* sets intr, the keys are kept */
 void bank_reset(void);
-extern u8 tan;                          /* keys waiting (after con_brk) */
+extern u8 keysw;                          /* keys waiting (after con_brk) */
 i16 con_poll(void);                     /* -1 = no key */
 void con_goto(u8 y, u8 x);
 void con_getpos(u8 *y, u8 *x);

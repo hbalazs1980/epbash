@@ -211,6 +211,11 @@ static void param(char *t, u8 q) {
   if (kind && !sub) *name = 0;
   if (ind) {                            /* ${!v} ${!a[@]} */
     if (kind) { el = elems(name, &n, 1); list(el, n, kind, q); for (i = 0; i < n; i++) if (el[i][0] != '0' || el[i][1] || var_find(name)->fl & VF_ARR) xf(el[i]); xf(el); goto out; }
+    if ((op == '*' || op == '@') && !p[1]) {    /* ${!pre*}: the names */
+      Vec w; vec_init(&w);
+      for (v = vars; v; v = v->next) if ((v->val || v->el) && !strncmp(v->name, name, strlen(name))) vec_add(&w, sdup(v->name));
+      vec_sort(&w, 0); list(w.v, w.n, op, q); vec_free(&w); goto out;
+    }
     val = vgets(name); xf(name); name = sdup(val);
   }
   if (kind && len) { el = elems(name, &n, 0); xf(el); ltoa10(n, t); value(t, q); goto out; }

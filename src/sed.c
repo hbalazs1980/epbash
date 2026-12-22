@@ -131,6 +131,10 @@ static Sc *sparse(u8 in) {
       if (c->cmd == 'r') c->x = sb_done(&b);
       else { char *t = sb_done(&b); c->w = str_open(t, 1); if (!c->w) { errfs("sed", t); sh_abort(1); } xf(t); }
       break; }
+    case ':': case 'b': case 't': {
+      Sb b; sb_init(&b); while (*sp == ' ') sp++;
+      for (; *sp && *sp != '\n' && *sp != ';' && *sp != '}' && *sp != ' '; sp++) sb_c(&b, *sp);
+      c->x = sb_done(&b); break; }
     case 'd': case 'D': case 'p': case 'P': case 'q': case 'n': case 'N': case 'h': case 'H': case 'g': case 'G': case 'x': case '=': break;
     default: serr("unknown command");
     }
@@ -149,6 +153,7 @@ static u8 smatch(Sc *c) {
   return 0;
 }
 static char *sapp(char *a, cc *b) { char *t = xm(strlen(a) + strlen(b) + 2); strcpy(t, a); strcat(t, "\n"); strcat(t, b); xf(a); return t; }
+static u8 ssubd, srest; static char *sjmp;     /* t: a substitution was made; D: once more; b, t: the label */
 static void ssub(Sc *c) {
   Sb b; u16 f = 0, k, le = 0xFFFF; u8 done = 0, o = 0, q; cc *r; u8 m = 0; char ch;
   sb_init(&b);
@@ -181,7 +186,7 @@ static void ssub(Sc *c) {
     if (done && !c->g) break;
   }
   sb_s(&b, spat + f);
-  if (done) { xf(spat); spat = sb_done(&b); if (c->p) outln(spat); if (c->w) { cc *p; for (p = spat; *p; p++) sputc(c->w, *p); sputc(c->w, '\n'); } }
+  if (done) { ssubd = 1; xf(spat); spat = sb_done(&b); if (c->p) outln(spat); if (c->w) { cc *p; for (p = spat; *p; p++) sputc(c->w, *p); sputc(c->w, '\n'); } }
   else { char *t = sb_done(&b); xf(t); }
 }
 static i16 sargc, sargi; static char **sargv; static u8 sonce;
@@ -202,14 +207,16 @@ static u8 snextl(u8 app) {              /* n, N: 0 = no more input */
 }
 static void srun(Sc *c) {
   char *t; Str *f; i16 k; cc *p;
-  for (; c && !sdel && !squit; c = c->next) {
+  for (; c && !sdel && !squit && !sjmp; c = c->next) {
     if (smatch(c) == c->neg) continue;
     switch (c->cmd) {
     case '{': srun(c->sub); break;
     case 's': ssub(c); break;
     case 'y': for (t = spat; *t; t++) if ((p = strchr(c->x, *t)) != 0) *t = c->y[p - c->x]; break;
     case 'd': sdel = 1; break;
-    case 'D': t = strchr(spat, '\n'); if (t) { t = sdup(t + 1); xf(spat); spat = t; } else *spat = 0; sdel = 1; break;
+    case 'D': t = strchr(spat, '\n'); if (t) { t = sdup(t + 1); xf(spat); spat = t; srest = 1; } sdel = 1; break;
+    case 't': if (!ssubd) break; ssubd = 0; /* fall through */
+    case 'b': sjmp = c->x; break;
     case 'p': outln(spat); break;
     case 'P': for (t = spat; *t && *t != '\n'; t++) outc(*t); nl(); break;
     case 'q': squit = 1; break;
@@ -229,6 +236,15 @@ static void srun(Sc *c) {
     }
   }
 }
+static u8 sfrom(Sc *c, cc *lab) {       /* goes on after a label */
+  for (; c; c = c->next) if ((c->cmd == ':' && eq(c->x, lab)) || (c->sub && sfrom(c->sub, lab))) { srun(c->next); return 1; }
+  return 0;
+}
+static void sexec(Sc *prog) {
+  char *l;
+  srun(prog);
+  while ((l = sjmp) != 0) { sjmp = 0; chkint(); if (!*l || !sfrom(prog, l)) break; }
+}
 B(c_sed) {
   i16 i = 1; char *p, *scr = 0; Sc *prog; u8 inpl = 0; Str *o = fd[1]; i16 last;
   snq = sere = 0; fst = 0;
@@ -246,12 +262,13 @@ B(c_sed) {
     if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; fd[1] = str_open(sedtmp, 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }
     sargc = last; sargi = i; sargv = v;
     snext = sread();
-    while (snext && !squit) {
-      spat = snext; snext = 0; snl = lastnl; snext = sread(); if (snext) snl = 1;
-      sln++; sdel = 0;
-      srun(prog);
+    srest = 0; sjmp = 0;
+    while (srest || (snext && !squit)) {
+      if (!srest) { spat = snext; snext = 0; snl = lastnl; snext = sread(); if (snext) snl = 1; sln++; ssubd = 0; }
+      sdel = srest = 0;
+      sexec(prog);
       if (!sdel && !snq) { outs(spat); if (snl) nl(); }
-      xf(spat); spat = 0;
+      if (!srest) { xf(spat); spat = 0; }
       if (sapnd) { outln(sapnd); xf(sapnd); sapnd = 0; }
     }
     xf(snext); snext = 0; if (sin_) str_close(sin_);

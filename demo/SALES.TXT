@@ -1,0 +1,6 @@
+apple 12 budapest
+pear 7 szeged
+plum 31 budapest
+apple 5 pecs
+cherry 18 szeged
+plum 9 pecs

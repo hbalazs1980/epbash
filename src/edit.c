@@ -24,7 +24,7 @@ static void row(u16 l) {                /* draws a line of the text */
 static u8 hint;                         /* the right half of the status line is up to date */
 static void bar(void) {
   char t[12]; u8 n = strlen(name_);
-  con_brk(); if (tan) return;           /* more keys are waiting */
+  con_brk(); if (keysw) return;           /* more keys are waiting */
   if (n > 14) n = 14;
   at(H, 0); ik(5); os(name_ + strlen(name_) - n); os(dirty || chg ? " * " : "   ");
   ltoa10(cy + 1, t); n += strlen(t); os(t); oc(':'); ltoa10(cx + 1, t); n += strlen(t); os(t); oc('/'); ltoa10(nl_, t); n += strlen(t); os(t);

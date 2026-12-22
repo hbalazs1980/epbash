@@ -160,6 +160,7 @@ static void frame(u8 k) {
 static void list(u8 k) { u8 r; for (r = 0; r < ROWS; r++) row(k, r); mini(k); }
 static void cmdline(void) {
   u8 w = strlen(pn[act].path), s;
+  con_brk(); if (keysw) return;
   if (w > 40) w = 40;
   at(22, 0); ik(7); op(pn[act].path, w); ik(1); os("$ "); w = 76 - w;
   s = cn > w ? cn - w : 0; cl[cn] = 0; os(cl + s); ik(5); oc(' '); ik(1); oc(25); of();
@@ -198,7 +199,10 @@ static u8 input(cc *title, cc *a, char *b, u8 max) {
   i16 c; u8 n = strlen(b), s, first = 1;
   box(title, a, 3);
   for (;;) {
+    con_brk(); b[n] = 0;
+    if (keysw) goto next;                 /* more keys are waiting */
     at(11, bx + 3); ik(1); s = n > bw - 8 ? n - (bw - 8) : 0; b[n] = 0; op(b + s, bw - 6); at(11, bx + 3 + n - s); ik(3); oc('_'); ik(1);
+  next:
     c = key();
     if (c == 13) { undlg(); return 1; }
     if (c == 27) { undlg(); return 0; }
@@ -385,7 +389,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
     case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; act ^= 1; reload(); all_(); } break;
     case 5: strcpy(pn[act ^ 1].path, p->path); reload(); all_(); break;
     case 0xF1: help(); break;
-    case 0xF2: { char *b = xm(8); b[0] = 0; if (input("Drive", "The letter of the drive (a, b, c...)", b, 1) && isal((u8)*b)) { strcpy(b + 1, ":"); if (fs_chdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Drive", m); xf(m); } else { fs_getcwd(p->path); p->cur = p->top = 0; load(p, 0); frame(act); list(act); cmdline(); } } xf(b); } break;
+    case 0xF2: { char *b = xm(8); b[0] = 0; if (input("Drive", "The letter of the drive (a, b, c...)", b, 1) && isal((u8)*b)) { strcpy(b + 1, ":"); if (fs_chdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Drive", m); xf(m); all_(); } else { fs_getcwd(p->path); p->cur = p->top = 0; load(p, 0); frame(act); list(act); cmdline(); } } xf(b); } break;
     case 0xF3: case 0xF4: if (p->n) { char nm[13]; get(p, p->cur, &f1); if (f1.e.attr & A_DIR) { enter(); break; } strcpy(nm, f1.e.name);
         if (c == 0xF3) view(nm); else { char *a[2]; leave(); a[0] = sdup("edit"); a[1] = sdup(nm); run_argv(a, 2); xf(a[0]); xf(a[1]); back(0); } } break;
     case 0xF5: if (p->n) each(0); break;

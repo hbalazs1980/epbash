@@ -1,0 +1,2 @@
+# runs at every start of the shell
+alias l='ls -l'
