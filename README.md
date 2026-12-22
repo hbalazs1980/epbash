@@ -174,7 +174,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 | F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is) |
 | F7, F8 | új könyvtár, törlés |
 | SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
-| SHIFT+F2 (F10) | kilépés |
+| SHIFT+F2 (F10) | kilépés a shellbe (ugyanez az `exit` beírva) |
 | ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC 5 = F5, ESC 0 = F10) |
 | betűk, ENTER | parancssor: a beírt parancs lefut; CTRL+P beírja az aktuális fájl nevét |
 | CTRL+R, CTRL+U, CTRL+E | újraolvasás, panelcsere, ugyanaz a könyvtár mindkét oldalon |
@@ -236,6 +236,9 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.3.1** (2026-12-22)
+- Hibajavítás: az `mc`-ben beírt `exit` mindig a shellbe lép vissza. Eddig a BASIC-be vitt, ha az `mc`-t a promptból indítottad.
 
 **1.3** (2026-12-22)
 - Az `mc` sokkal gyorsabb: a képet közvetlenül a képernyő-memóriába rajzolja, nem az EXOS betűnkénti kiírásával.

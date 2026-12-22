@@ -418,7 +418,7 @@ on:
     case 0xB2: move(-16000); break;
     case 0xB6: move(16000); break;
     case 9: other(); break;
-    case 13: if (cn) { run_line(); if (flow == FL_EXIT) goto out; } else enter(); break;
+    case 13: if (cn) { run_line(); if (flow == FL_EXIT) { flow = 0; goto out; } }      /* exit: back to the shell, not to the BASIC */ else enter(); break;
     case 0xA4: case 8: if (cn) { cn--; cmdline(); } break;
     case ' ': case 0xA8: case 20: if (p->n) { tagit(p->cur, 2); if (p->cur + 1 < p->n) move(1); else { row(act, p->cur - p->top); mini(act); } mini(act); } break;
     case '+': group(1); break;
