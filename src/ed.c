@@ -129,7 +129,7 @@ static void compl(cc *prompt) {
     d = xm(sizeof(Dir)); e = xm(sizeof(Ent));
     if (!fs_opendir(d, dir)) while (fs_readdir(d, e)) if (pre(e->name, nm)) {
       k = strlen(e->name);
-      if (cmd && nm == w && !(e->attr & A_DIR) && (k < 4 || (!eq(e->name + k - 4, ".com") && !eq(e->name + k - 3, ".sh")))) continue;
+      if (cmd && nm == w && !(e->attr & A_DIR) && (k < 4 || (!eq(&e->name[k - 4], ".com") && !eq(&e->name[k - 3], ".sh")))) continue;
       t = xm(k + 2); strcpy(t, e->name); if (e->attr & A_DIR) { t[k] = '/'; t[k + 1] = 0; }
       vec_add(&v, t);
     }
