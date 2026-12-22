@@ -127,6 +127,7 @@ static void capture(void) {
 }
 /* the first variables and aliases */
 static void dflt(cc *n, cc *v) { var_set(n, v); }
+u8 ret_init(cc *cwd);
 void BANKED(init_env)(void) {
   char *cwd = xm(80);
   t0 = now(); capture();
@@ -138,6 +139,6 @@ void BANKED(init_env)(void) {
   dflt("HOSTTYPE", "z80"); dflt("HOSTNAME", "ep128"); dflt("SHELL", "bash");
   dflt("COLUMNS", "80"); dflt("LINES", "24"); dflt("EDITOR", "epvi"); dflt("HISTFILE", "bash.his");
   alias_set("ll", "ls -l"); alias_set("la", "ls -a"); alias_set("vi", "epvi"); alias_set("dir", "ls -l");
-  outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n");
+  if (!ret_init(var_get("HOME"))) { outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n"); }
 }
 #endif

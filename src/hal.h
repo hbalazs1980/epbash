@@ -9,5 +9,6 @@ u8 exos(u8 fn); u8 fish(u8 fn);
 extern u8 pflags; extern u32 t0;
 u8 setp(cc *p, char *d); u8 er(u8 e); u8 parse(u8 whole); u8 find(void); void all(void); void flush(void); u8 look1(cc *p);
 u32 now(void); void norm(char *d); void cwd_(u8 d, char *b);
+u8 ret_arm(void); char *mc_state(void); extern u8 noret, ret_st;
 extern char glyphs[8][9];
 #endif

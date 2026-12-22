@@ -27,12 +27,29 @@ Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhet
 ## 2. A legfontosabb tudnivalók
 
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
-  (alapérték: `.;/bin`). Az elindított program **a shell helyére töltődik**, a kilépése után a gép BASIC-be megy, onnan a shell újra indítható.
+  (alapérték: `.;/bin`). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
 - **Parancsfájl:** `./hello.sh`, `hello`, `sh hello.sh a b`, vagy `. hello.sh` (az aktuális környezetben).
 - **EXOS- és EXDOS-parancsok** kettősponttal: `:dir`, `:format b:`, `:help`.
 - **Útvonalak:** `/` és `\` is jó a könyvtárak közé, meghajtó: `b:/dir/fajl.txt`. A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
 - A STOP billentyű (vagy CTRL+C) megszakítja a futó parancsot.
 - Az első sor mutatja a build számát és a git azonosítót.
+
+### Visszatérés a programokból (1.1-től)
+
+Az első program indításakor a shell egy kis része (egy EXOS rendszerbővítő) a memóriában marad. Amikor a program kilép a BASIC-be,
+ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az előzmények, és az `mc` két panelje a kijelölt fájllal együtt.
+
+- **RESET:** ha a programból nem lehet kilépni, nyomd meg egyszer a RESET gombot, ez is a shellbe visz vissza. Kétszer gyorsan
+  megnyomva a gép a szokásos módon újraindul. Ha a program elrontotta a rendszer memóriáját vagy saját RESET-címet állít be, a RESET egyszerre is
+  újraindíthatja a gépet, illetve a programot.
+- **BASIC-ből indított program** a BASIC-be lép vissza, nem a shellbe. Az `exit` után a shell sem jön vissza magától.
+- `exec program`: visszatérés nélkül indít, a program a BASIC-be lép ki.
+- `BASHRET=0` kikapcsolja a visszatérést (tedd a `bash.rc`-be, ha mindig így kell). A rezidens rész 16 KB-ot foglal a gép kikapcsolásáig vagy a teljes újraindításig.
+- **192 KB-nál kisebb gépen** (pl. 128 KB) a visszatérés alapból ki van kapcsolva, mert a 16 KB hiányozhat a programnak (a THE DEEP például nem indul el így).
+  Bekapcsolás: `BASHRET=1`. Az EPVI így 128 KB-on is működik.
+- Ami elvész: a futó parancsfájl hátralévő része, a kézzel megadott függvények és a `set` beállításai. A `bash.rc` visszatéréskor is lefut, ezért
+  a függvényeket oda érdemes tenni. A benne lévő `mc` és programindítás ilyenkor kimarad.
+- A `BASH.COM` maradjon a lemezen ott, ahonnan indítottad, vagy legyen a gyökérben vagy a `/bin` könyvtárban.
 
 ## 3. Sorszerkesztő
 

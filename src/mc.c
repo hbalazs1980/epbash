@@ -1,11 +1,16 @@
 /* mc: the two-panel file manager */
 #include "sh.h"
+#ifdef HOST
+#define ret_st 0
+#else
+extern u8 ret_st;
+#endif
 #ifndef HOST
 extern u8 ed_on;
 #define ROWS 17
 #define ESZ sizeof(Fe)
 typedef struct { Ent e; u8 tag; } Fe;
-typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; } Pane;
+typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; } Pane;   /* at: the file under the cursor when mc was left */
 static Pane *pn; static u8 act;         /* the two panels, the active one */
 static char ob[120]; static u8 on;      /* a piece of output */
 static char *cl; static u8 cn;          /* the command line */
@@ -105,10 +110,10 @@ static void load(Pane *p, cc *at_) {    /* reads the directory p->path (it is th
 static u8 godir(Pane *p) { if (fs_chdir(p->path)) { fs_chdir(dot); fs_getcwd(p->path); return 1; } fs_getcwd(p->path); return 0; }
 static void reload(void) {              /* both, the active one last: its directory stays the current one */
   Pane *q = pn + (act ^ 1), *p = pn + act; char t1[13], t2[13];
-  t1[0] = t2[0] = 0;
+  strcpy(t1, p->at); strcpy(t2, q->at); p->at[0] = q->at[0] = 0;
   if (q->n) { get(q, q->cur, &f1); strcpy(t2, f1.e.name); }
   if (p->n) { get(p, p->cur, &f1); strcpy(t1, f1.e.name); }
-  godir(q); load(q, t2); godir(p); load(p, t1);
+  godir(q); load(q, *t2 ? t2 : 0); godir(p); load(p, *t1 ? t1 : 0);
 }
 
 /* ---- the picture -------------------------------------------------- */
@@ -258,7 +263,10 @@ static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged 
   eoff(ttl[what]);
   reload(); all_();
 }
-static void leave(void) { drop(pn); drop(pn + 1); scr(0); }
+static void leave(void) {
+  u8 i;
+  for (i = 0; i < 2; i++) if (pn[i].n) { get(pn + i, pn[i].cur, &f1); strcpy(pn[i].at, f1.e.name); }
+  drop(pn); drop(pn + 1); scr(0); }
 static void back(u8 wait) {             /* after a command: the panels again */
   if (wait) { if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); }
   godir(pn + act);
@@ -353,14 +361,35 @@ static void run_line(void) {
   hist_add(t); run_string(t); xf(t);
   if (flow != FL_EXIT) { flow = 0; fs_getcwd(pn[act].path); back(1); }
 }
+/* for a program that ends and comes back: mc -R active sort sort name name path path */
+char *BANKED(mc_state)(void) {
+  Sb b; u8 i; char *q;
+  if (!mc_on) return 0;
+  fs_getcwd(pn[act].path);
+  sb_init(&b); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '0' + pn[i].sort); }
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); q = quote(pn[i].at); sb_s(&b, q); xf(q); }
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); q = quote(pn[i].path); sb_s(&b, q); xf(q); }
+  sb_c(&b, '\n');
+  return sb_done(&b);
+}
 i16 BANKED(c_mc)(i16 n, char **v) {
   i16 c; Pane *p; u8 i, esc = 0; u16 g; char *t;
   if (!tty(1) || !tty(0)) { errs("mc", 0, "needs the screen"); return 1; }
+  if (ret_st && n == 1) return 0;       /* bash.rc after a return: the old mc comes later */
   if (mc_on) { errs("mc", 0, "already running"); return 1; }
   pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); cl = xm(CLM + 2); cn = act = 0; mc_on = 1;
   for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_get()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
+  if (n == 9 && eq(v[1], "-R")) {
+    for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
+    act = v[2][0] - '0';
+    scr(1);
+    for (i = 0; i < 2; i++) { godir(pn + i); load(pn + i, v[5 + i]); }
+    godir(pn + act); all_(); goto on;
+  }
   if (n > 1 && !fs_chdir(v[1])) { fs_getcwd(pn[0].path); if (n > 2 && !fs_chdir(v[2])) fs_getcwd(pn[1].path); }
   scr(1); reload(); all_();
+on:
   for (;;) {
     p = pn + act;
     c = key();

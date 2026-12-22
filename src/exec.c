@@ -3,6 +3,9 @@
 i16 status; u8 flow; i16 flown;
 u8 opt_e, opt_x, opt_u, opt_f, interactive, noerr;
 jmp_buf top;
+#ifndef HOST
+u8 ret_arm(void);
+#endif
 Func *funcs, *aliases;
 static u8 depth, cond;                  /* cond: set -e is off */
 static cc *const decl[] = { "local", "export", "declare", "typeset", "readonly", 0 };
@@ -183,6 +186,9 @@ i16 run_file(cc *path, char **v, u16 n, u8 child) {
   if (c == 0) {                         /* an Enterprise program */
     Sb b;
     str_close(s);
+#ifndef HOST
+    if (ret_arm()) return 0;
+#endif
     hist_save(); con_flush();
     sb_init(&b); sb_s(&b, "LOAD ");
     for (; *path; path++) sb_c(&b, *path == '/' ? '\\' : *path);

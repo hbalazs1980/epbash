@@ -125,7 +125,7 @@ static void ent(u8 *m, Ent *e) {
   m += 8;
   for (i = 0; i < 11; i++) {
     if (m[i] == ' ') { if (i < 8) i = 7; else break; if (m[8] != ' ') *d++ = '.'; continue; }
-    if (i == 8 && d - e->name == 8) *d++ = '.';
+    if (i == 8 && m[7] != ' ') *d++ = '.';
     *d++ = lo(m[i]);
   }
   *d = 0;

@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main', 'table']
-BANK = {1: ['parse', 'arith'], 2: ['expand'], 3: ['b1'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed'], 7: ['u2'], 8: ['u3', 'hal2'], 9: ['mc'], 10: ['edit', 'ed']}
+BANK = {1: ['parse', 'arith'], 2: ['expand'], 3: ['b1'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed'], 7: ['u2'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['edit', 'ed']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
@@ -60,7 +60,29 @@ bid = hashlib.md5(core + out).digest()[:8]
 o = sym['_banktab'] - 0x100
 for off, n in [(end, 0)] + tab: core[o:o + 6] = off.to_bytes(4, 'little') + n.to_bytes(2, 'little'); o += 6
 o = sym['_buildid'] - 0x100; core[o:o + 8] = bid
-open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid)
-print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8))
+# the resident part: assembled for two addresses, the words that differ need relocation
+def asm(base):
+    run(['sdasz80', '-plosgff', 'build/ret%d.rel' % base, 'src/ret.s'])
+    run(['sdcc', '-mz80', '--no-std-crt0', '--code-loc', '0x%X' % (0x4000 + base), '-o', 'build/ret%d.ihx' % base, 'build/ret%d.rel' % base])
+    m = {}
+    for l in open('build/ret%d.ihx' % base):
+        n, a, t = int(l[1:3], 16), int(l[3:7], 16), int(l[7:9], 16)
+        if t == 0:
+            for i, x in enumerate(bytes.fromhex(l[9:9 + 2 * n])): m[a + i - base - 0x4000] = x
+    return m
+r0, r1 = asm(0), asm(0x1111)
+rn = max(r0) + 1; RET = rn + 6142               # the code and the empty store
+bits = ''; i = 0
+while i < rn:                                   # 0 byte; 100 word (+ its address)
+    w = r0[i] | r0.get(i + 1, 0) << 8
+    if r0[i] != r1[i]:
+        assert (r1[i] | r1[i + 1] << 8) - w == 0x1111
+        v = (w - 0x4000 - i) & 0xFFFF; bits += '100' + format(v & 255, '08b') + format(v >> 8, '08b'); i += 2
+    else: bits += '0' + format(r0[i], '08b'); i += 1
+bits += '110'; bits += '0' * (-len(bits) % 8)
+ret = bytes([0, 7]) + RET.to_bytes(2, 'little') + bytes(12) + bytes(int(bits[k:k + 8], 2) for k in range(0, len(bits), 8)) + bytes([0, 10]) + bytes(14)
+open('build/ret.ext', 'wb').write(ret)
+open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
+print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8 + len(ret)))
 if sym['_heap_beg'] > 0xC380: print('DATA TOO BIG')
 if sym['_heap_beg'] > 0xC380 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)

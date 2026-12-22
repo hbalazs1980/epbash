@@ -108,6 +108,7 @@ int main(int argc, char **argv) {
     else if (cmd == "down") { int c; is >> std::hex >> c; vm.setKeyboardState(c, true); }
     else if (cmd == "up") { int c; is >> std::hex >> c; vm.setKeyboardState(c, false); }
     else if (cmd == "shot") { std::string fn; is >> fn; savePNGppm(disp, fn); }
+    else if (cmd == "reset") vm.reset(false);
     else if (cmd == "step") { int n; is >> n; vm.run(n); }
     else if (cmd == "pc") { auto &r = vm.getZ80Registers(); std::printf("pc %04X sp %04X\n", (unsigned)vm.getProgramCounter(), (unsigned)r.SP.W); }
     else if (cmd == "bt") { auto &r = vm.getZ80Registers(); unsigned sp=r.SP.W; std::printf("pc %04X pg %02X", (unsigned)vm.getProgramCounter(), vm.getMemoryPage(2)); for (int i=0;i<12;i++) std::printf(" %02X%02X", vm.readMemory((sp+2*i+1)&0xFFFF,true), vm.readMemory((sp+2*i)&0xFFFF,true)); std::printf("\n"); }

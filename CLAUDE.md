@@ -10,4 +10,7 @@
 - Heap: next fit; blocks without `xkeep` are swept at every prompt and after an abort (`sh_abort` = longjmp to main).
 - Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (EPHX = runner built
   from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow).
+- Coming back from programs: `src/ret.s` = relocatable EXOS system extension (module type 7) appended to BASH.COM by link.py (relocatable words
+  are stored low byte first in the bit stream), `src/ret.c` (bank 8) installs, arms and fills it. The store holds: armed, back, EXDOS commands (CD, drive, LOAD),
+  then shell text (declare -p, alias, cd, `mc -R ...`). Action code 2 "BASIC" / 1 = come back; code 8 (program start) sets RST_ADDR to a stub at 0x60 for RESET.
 - README.md must keep the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.

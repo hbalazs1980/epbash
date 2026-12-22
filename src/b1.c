@@ -73,6 +73,7 @@ B(c_set) {
   for (; i < n && (v[i][0] == '-' || v[i][0] == '+') && v[i][1]; i++) {
     if (eq(v[i], "--")) { i++; goto args; }
     on = v[i][0] == '-';
+    if (eq(v[i], "--")) { i++; break; }
     for (p = v[i] + 1; *p; p++) switch (*p) {
       case 'e': opt_e = on; break; case 'x': opt_x = on; break;
       case 'u': opt_u = on; break; case 'f': opt_f = on; break;
@@ -95,6 +96,7 @@ B(c_declare) {                          /* declare typeset local export readonly
   if (c == 'l' && !scope_lvl) { errs("local", 0, "can only be used in a function"); return 1; }
   for (; i < n && (v[i][0] == '-' || v[i][0] == '+') && v[i][1]; i++) {
     m = v[i][0] == '-' ? &on : &off;
+    if (eq(v[i], "--")) { i++; break; }
     for (p = v[i] + 1; *p; p++) switch (*p) {
       case 'x': *m |= VF_X; break; case 'r': *m |= VF_RO; break; case 'i': *m |= VF_INT; break;
       case 'a': *m |= VF_ARR; break; case 'g': g = 1; break; case 'p': prt = 1; break;
@@ -158,7 +160,13 @@ B(c_bash) {                             /* bash script args / bash -c 'commands'
     { char *t = sdup(v[2]); run_string(t); xf(t); } r = status; flow = 0; scope_pop(); pos = o; return r; }
   return run_file(v[1], v + 2, n - 2, 1);
 }
-B(c_exec) { if (n > 1) { run_argv(v + 1, n - 1); flow = FL_EXIT; } return n > 1 ? status : 0; }
+#ifdef HOST
+#define NR(x)
+#else
+extern u8 noret;
+#define NR(x) noret = x;
+#endif
+B(c_exec) { if (n > 1) { NR(1) run_argv(v + 1, n - 1); NR(0) flow = FL_EXIT; } return n > 1 ? status : 0; }
 B(c_command) {                          /* command [-v] name ...   builtin name ... */
   i16 i = 1; const Bi *b; char *p;
   if (n > 1 && v[1][0] == '-' && (v[1][1] | 32) == 'v') {

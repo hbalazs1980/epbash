@@ -163,3 +163,5 @@ i=5; echo $((i)) $(($i)) $((i*i)) $(( i<<2 )) $((i==5)) $((i!=5)) $((-i)) $((+i)
 x="one;two"; echo ${x%;*} ${x#*;}; echo ${x/;/ - }; y=${x//[^a-z]/_}; echo $y; z=abcabc; echo ${z/abc} ${z//b} ${z%%b*} ${z##*b}
 ###
 q_b=1; q_a=2; q_c=(1 2); echo ${!q_*}; for v in "${!q_@}"; do echo "$v ${!v}"; done; echo "${!nosuch*}"
+###
+declare -- a_z="1 2"; declare -p a_z; declare -x -- b_z=3; echo $a_z $b_z

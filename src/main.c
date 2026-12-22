@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
   return status;
 }
 #else
-void init_env(void);
+void init_env(void); void ret_back(void);
 static Src tt; static u8 started;
 void main(void) {
   u8 eof; Node *n; i16 st; Ent *e;
@@ -39,7 +39,7 @@ void main(void) {
     init_env(); hist_init();
     e = xm(sizeof(Ent)); st = fs_stat("bash.rc", e); xf(e);
     if (!st) run_file("bash.rc", 0, 0, 0);
-    flow = 0;
+    ret_back(); flow = 0;
   }
   interactive = 1; src = 0; pos0 = pos;
   src_push(&tt, SRC_TTY, "", 0);
