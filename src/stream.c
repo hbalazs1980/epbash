@@ -3,6 +3,7 @@
 Str *fd[10]; Str *con; static Str *all;
 u8 con_x, lastnl;
 static char cb[84]; static u8 cbn;      /* console output buffer */
+static u8 wrapped;                      /* column 80 was just printed: the cursor is on the next line */
 static u8 csi; static u16 cpar[2]; static u8 cpn;
 
 static void cflush1(void) { if (cbn) { con_write(cb, cbn); cbn = 0; } }
@@ -37,7 +38,7 @@ static void conc(char c) {
       cpar[1] = 0;
       return;
     }
-    csi = 0;
+    csi = wrapped = 0;
     if (c == 'J') { cb1(26); con_x = 0; }
     else if (c == 'K') cb1(25);
     else if (c == 'H') { cb1(27); cb1('='); cb1(32 + (a ? a : 1)); cb1(32 + (b ? b : 1)); con_x = b ? b - 1 : 0; }
@@ -49,8 +50,8 @@ static void conc(char c) {
   }
   switch (c) {
   case 27: csi = 1; return;
-  case '\n': cb1(13); cb1(10); con_x = 0; cflush1(); chkint(); return;
-  case '\r': cb1(13); con_x = 0; return;
+  case '\n': if (!wrapped) { cb1(13); cb1(10); } wrapped = 0; con_x = 0; cflush1(); chkint(); return;
+  case '\r': wrapped = 0; cb1(13); con_x = 0; return;
   case '\t': do conc(' '); while (con_x & 7); return;
   case 8: if (con_x) { cb1(8); con_x--; } return;
   case 7: return;
@@ -58,7 +59,7 @@ static void conc(char c) {
   }
   if ((u8)c < 32) return;
   cb1(c);
-  if (++con_x >= 80) con_x = 0;
+  wrapped = 0; if (++con_x >= 80) { con_x = 0; wrapped = 1; }
 }
 
 static Str *mk(u8 type) {
@@ -153,54 +154,94 @@ void str_abort(void) {
   for (i = 0; i < 10; i++) fd[i] = i < 3 ? con : 0;
   csi = 0; cbn = 0;
 }
-i16 sgetc(Str *s) {
+#ifdef HOST
+static u16 lfscan(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') break; return i; }
+#else
+u16 lfscan(cc *p, u16 n);
+u16 plain(cc *p, u16 max);
+#endif
+/* the next block of input: the number of bytes at s->buf + s->pos (0 = eof) */
+u16 sfill(Str *s) {
   char *l; i16 n; u16 k;
-  if (s->pos < s->len) return (u8)s->buf[s->pos++];
-  if (s->eof || s->type == S_NUL || (s->wr && s != con)) return -1;
+  if (s->pos < s->len) return s->len - s->pos;
+  if (s->eof || s->type == S_NUL || (s->wr && s != con)) return 0;
   if (s->type == S_CON) {
     if (s->buf) { xf(s->buf); s->buf = 0; s->pos = s->len = 0; }
     con_flush();
     l = readline_(0, 0);
-    if (!l) { s->pos = s->len = 0; return -1; }
+    if (!l) { s->pos = s->len = 0; return 0; }
     s->buf = l; s->len = strlen(l) + 1; s->pos = 0; l[s->len - 1] = '\n';
     xkeep(l);
-    return (u8)s->buf[s->pos++];
+    return s->len;
   }
   chkint();
   if (s->type == S_FILE) {
     n = fs_read(s->h, s->buf, BUFSZ);
-    if (n <= 0) { s->eof = 1; s->pos = s->len = 0; return -1; }
+    if (n <= 0) { s->eof = 1; s->pos = s->len = 0; return 0; }
     s->len = n;
   } else {
-    if (s->rp >= s->wp) { s->eof = 1; return -1; }
+    if (s->rp >= s->wp) { s->eof = 1; return 0; }
     mem_io(s, s->rp, 0);
     k = s->wp - s->rp > BUFSZ ? BUFSZ : (u16)(s->wp - s->rp);
     s->rp += k; s->len = k;
   }
   s->pos = 0;
+  return s->len;
+}
+i16 sgetc(Str *s) {
+  if (s->pos >= s->len && !sfill(s)) return -1;
   return (u8)s->buf[s->pos++];
+}
+static void full(Str *s) {
+  chkint();
+  if (s->type == S_FILE) str_flush(s);
+  else { mem_io(s, s->wp, 1); s->wp += BUFSZ; s->pos = 0; }
 }
 void sputc(Str *s, char c) {
   if (s->type == S_CON) { conc(c); return; }
   if (s->type == S_NUL || !s->wr) return;
   s->buf[s->pos++] = c;
-  if (s->pos >= BUFSZ) {
-    chkint();
-    if (s->type == S_FILE) str_flush(s);
-    else { mem_io(s, s->wp, 1); s->wp += BUFSZ; s->pos = 0; }
+  if (s->pos >= BUFSZ) full(s);
+}
+void sputn(Str *s, cc *p, u16 n) {
+  u16 k;
+  if (s->type == S_CON) {
+    while (n) {
+#ifndef HOST
+      if (!csi) {
+        k = 80 - con_x; if (k > n) k = n;
+        k = plain(p, k);
+        if (k > 4) { cflush1(); con_write(p, k); con_x += k; wrapped = 0; if (con_x >= 80) { con_x = 0; wrapped = 1; } p += k; n -= k; continue; }
+      }
+#endif
+      conc(*p++); n--;
+    }
+    return;
+  }
+  if (s->type == S_NUL || !s->wr) return;
+  while (n) {
+    k = BUFSZ - s->pos; if (k > n) k = n;
+    memcpy(s->buf + s->pos, p, k); p += k; n -= k; s->pos += k;
+    if (s->pos >= BUFSZ) full(s);
   }
 }
+void str_copy(Str *s, Str *d) { u16 n; while ((n = sfill(s)) != 0) { sputn(d, s->buf + s->pos, n); s->pos += n; } }
 char *sgets_(Str *s) {
-  Sb b; i16 c;
-  c = sgetc(s); lastnl = 0;
-  if (c < 0) return 0;
+  Sb b; u16 n, k;
+  lastnl = 0;
+  n = sfill(s);
+  if (!n) return 0;
   sb_init(&b);
-  while (c >= 0 && c != '\n') { sb_c(&b, (char)c); c = sgetc(s); }
-  if (c == '\n') { lastnl = 1; if (b.n && b.p[b.n - 1] == '\r') b.n--; }
+  do {
+    k = lfscan(s->buf + s->pos, n);
+    sb_sn(&b, s->buf + s->pos, k);
+    s->pos += k;
+    if (k < n) { s->pos++; lastnl = 1; if (b.n && b.p[b.n - 1] == '\r') b.n--; break; }
+  } while ((n = sfill(s)) != 0);
   return sb_done(&b);
 }
 void outc(char c) { if (fd[1]) sputc(fd[1], c); }
-void outs(cc *s) { while (*s) outc(*s++); }
+void outs(cc *s) { if (fd[1]) sputn(fd[1], s, strlen(s)); }
 void nl(void) { outc('\n'); }
 void outln(cc *s) { outs(s); outc('\n'); }
 void outn(i32 v) { char t[12]; ltoa10(v, t); outs(t); }

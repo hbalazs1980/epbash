@@ -156,7 +156,7 @@ char *cmdsub(cc *text) {
     Str *f; char *t;
     for (text++; isws((u8)*text); text++) ;
     t = expand1(text, 0); f = str_open(t, 0);
-    if (!f) errfs(t, 0); else { while ((c = sgetc(f)) >= 0) sputc(m, (char)c); str_close(f); }
+    if (!f) errfs(t, 0); else { str_copy(f, m); str_close(f); }
     xf(t);
   } else {
     char *t = sdup(text);

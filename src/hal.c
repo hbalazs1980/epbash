@@ -45,7 +45,7 @@ static void console(void) {
   hal_exosvar(1, 22, 2); hal_exosvar(1, 23, 0); hal_exosvar(1, 24, 40); hal_exosvar(1, 25, 24);
   hal_exosvar(1, 8, 1);                 /* STOP = Ctrl-C */
   if (vopen("VIDEO:", CV) || vopen("KEYBOARD:", CK)) hal_exit2();
-  con_write("\033C\0\377\0\222\0\266\0\333\033s\032\033O", 15);
+  con_write("\033C\0\377\0\222\0\266\0\333\033S\032\033O", 15);
   fr.a = CV; fr.bc = 0x0101; fr.de = 24 * 256 + 1; exos(11);
   for (i = 0; i < 16; i++) {            /* F1..F8 = F1h.., with SHIFT F9h.. */
     pb[0] = 1; pb[1] = 0xF1 + i; if (i == 15) pb[1] = 0xF0;
@@ -214,8 +214,9 @@ i16 fs_open(cc *p, u8 mode) {
 static i16 rw(u8 h, const void *b, u16 n, u8 fn) {
   u8 e; Fh *f = fh[h];
   memcpy(mf, f->m, 48);
-  fr.bc = n; fr.de = (u16)mf; fr.ix = (u16)b;
-  e = fish(fn);
+  fr.bc = n; fr.de = (u16)mf; fr.ix = ((u16)b & 0x3FFF) | 0x4000;  /* the buffer is seen through page 1 */
+  fseg = dseg;
+  e = fish(fn); fseg = 0;
   memcpy(f->m, mf, 48);
   if (e && fn == 16) { fs_err = e; return -1; }
   if (e && !fr.bc && (e == 0xA4 || (e > 0xB0 && e < 0xC0))) { fs_err = e; return -1; }  /* (not the end of file) */

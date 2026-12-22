@@ -53,7 +53,7 @@ void xf(void *p) {
   if (!p) return;
   p = (char *)p - HM;
   H(p) = SZ(H(p));
-  if ((char *)p < rov) rov = p;
+  if ((char *)p + H(p) == rov) rov = p; /* (next fit: only the last block is reused at once) */
 }
 void *xkeep(void *p) { H((char *)p - HM) |= PERM; return p; }
 void heap_sweep(void) {
@@ -85,7 +85,17 @@ void sb_c(Sb *b, char c) {
   }
   b->p[b->n++] = c;
 }
-void sb_s(Sb *b, cc *s) { while (*s) sb_c(b, *s++); }
+void sb_sn(Sb *b, cc *s, u16 n) {
+  char *q;
+  if (b->n + n + 1 >= b->cap) {
+    b->cap = b->n + n + 16 + (b->n >> 1);
+    q = xm(b->cap);
+    if (b->p) { memcpy(q, b->p, b->n); xf(b->p); }
+    b->p = q;
+  }
+  memcpy(b->p + b->n, s, n); b->n += n;
+}
+void sb_s(Sb *b, cc *s) { sb_sn(b, s, strlen(s)); }
 void sb_n(Sb *b, i32 v) { char t[12]; ltoa10(v, t); sb_s(b, t); }
 char *sb_done(Sb *b) {
   char *r;
@@ -132,9 +142,11 @@ void ltoa10(i32 v, char *buf) {
   *buf = 0;
 }
 i32 atol_(cc *s) {
-  i32 v = 0; u8 neg = 0;
+  i32 v; u16 w = 0; u8 neg = 0, k = 4;
   while (isws(*s)) s++;
   if (*s == '-') { neg = 1; s++; } else if (*s == '+') s++;
+  while (isdg(*s) && k--) w = w * 10 + (*s++ - '0');
+  v = w;
   while (isdg(*s)) v = v * 10 + (*s++ - '0');
   return neg ? -v : v;
 }

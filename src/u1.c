@@ -7,7 +7,8 @@ B(c_cat) {
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) if (v[i][1] == 'n') num = 1; else return usage(v, "[-n] [file ...]");
   while ((s = nextin(n, v, &i, &once)) != 0) {
-    while ((c = sgetc(s)) >= 0) {
+    if (!num && fd[1] && !tty(1)) str_copy(s, fd[1]);
+    else while ((c = sgetc(s)) >= 0) {
       if (num && bol) { ltoa10(++ln, t); outpad(t, -6); outc('\t'); }
       bol = c == '\n';
       if (c == '\r' && tty(1)) continue;
@@ -62,14 +63,18 @@ static void wcl(u8 f, i32 l, i32 w, i32 c, cc *nm, u8 pad) {
   nl();
 }
 B(c_wc) {
-  i16 i = 1, c; u8 f = 0, once = 0, in, many, st; char *p; Str *s; i32 l, w, b, tl = 0, tw = 0, tb = 0;
+  i16 i = 1; u16 k, nl_, nw; u8 f = 0, once = 0, in, many, st, ch; char *p, *q; Str *s; i32 l, w, b, tl = 0, tw = 0, tb = 0;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) f |= *p == 'l' ? 1 : *p == 'w' ? 2 : 4;
   if (!f) f = 7;
   many = n - i > 1; st = i >= n;
   while ((s = nextin(n, v, &i, &once)) != 0) {
     l = w = b = 0; in = 0;
-    while ((c = sgetc(s)) >= 0) { b++; if (c == '\n') l++; if (isws((u8)c)) in = 0; else if (!in) { in = 1; w++; } }
+    while ((k = sfill(s)) != 0) {
+      b += k; q = s->buf + s->pos; s->pos += k; nl_ = nw = 0;
+      do { ch = *q++; if (ch == '\n') nl_++; if (ch == ' ' || (ch < 14 && ch > 8)) in = 0; else if (!in) { in = 1; nw++; } } while (--k);
+      l += nl_; w += nw;
+    }
     str_close(s);
     wcl(f, l, w, b, st ? 0 : fname, (f & (f - 1)) != 0);
     tl += l; tw += w; tb += b;
@@ -97,7 +102,9 @@ static i32 fnum(cc *s) {                /* fixed point: 2 decimals */
   return v;
 }
 static i16 scmp(cc *a, cc *b) {
-  i16 r = 0; cc *x = skp(a, skey), *y = skp(b, skey), *xe = a + strlen(a), *ye = b + strlen(b);
+  i16 r = 0; cc *x, *y, *xe, *ye;
+  if (!skey && !snum && !sfold) { r = strcmp(a, b); return srev ? -r : r; }
+  x = skp(a, skey); y = skp(b, skey); xe = a + strlen(a); ye = b + strlen(b);
   if (skend) { xe = skp(x, skend - skey + 2); ye = skp(y, skend - skey + 2); if (ssep) { if (xe > x && xe[-1] == ssep) xe--; if (ye > y && ye[-1] == ssep) ye--; } }
   if (snum) { i32 p = fnum(x), q = fnum(y); r = p < q ? -1 : p > q; }
   else if (!skend && !sfold) r = strcmp(x, y);
@@ -108,25 +115,32 @@ static i16 scmp(cc *a, cc *b) {
   if (!r && !suniq) r = strcmp(a, b);
   return srev ? -r : r;
 }
-static void ssort(Vec *l) {
-  u16 i, j, g; char *t, **a = l->v;
-  for (g = l->n >> 1; g; g >>= 1) {
+static void ssort(Vec *l) {             /* shell sort */
+  u16 i, j, g, n = l->n; char *t, **a = l->v, **q; u8 plain_ = !skey && !snum && !sfold;
+  for (g = 1; g < n / 3; g = g * 3 + 1) ;
+  for (; g; g /= 3) {
     chkint();
-    for (i = g; i < l->n; i++) { t = a[i]; for (j = i; j >= g && scmp(a[j - g], t) > 0; j -= g) a[j] = a[j - g]; a[j] = t; }
+    for (i = g; i < n; i++) {
+      t = a[i]; j = i; q = a + i;
+      if (plain_) while (j >= g && strcmp(q[-(i16)g], t) > 0) { *q = q[-(i16)g]; q -= g; j -= g; }
+      else while (j >= g && scmp(q[-(i16)g], t) > 0) { *q = q[-(i16)g]; q -= g; j -= g; }
+      *q = t;
+    }
   }
+  if (plain_ && srev) for (i = 0, j = n - 1; n && i < j; i++, j--) { t = a[i]; a[i] = a[j]; a[j] = t; }
 }
 static void wrrun(Vec *l, Str *o) {
-  u16 i; cc *p; char *last = 0;
+  u16 i; char *last = 0;
   for (i = 0; i < l->n; i++) {
     if (suniq && last && !scmp(last, l->v[i])) continue;
     last = l->v[i];
-    for (p = last; *p; p++) sputc(o, *p);
+    sputn(o, last, strlen(last));
     sputc(o, '\n');
   }
   vec_free(l);
 }
 B(c_sort) {
-  i16 i = 1; u8 once = 0, k, nr = 0, b; char *p, *l, *of = 0; Str *s, *o, *run[12]; Vec x; char *top_[12], *last = 0;
+  i16 i = 1; u8 once = 0, k, nr = 0, b; char *p, *l, *of = 0; u16 chk = 0, hf; Str *s, *o, *run[12]; Vec x; char *top_[12], *last = 0;
   srev = snum = sfold = suniq = skey = skend = 0; ssep = 0; fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     if (*p == 'r') srev = 1; else if (*p == 'n' || *p == 'g') snum = 1; else if (*p == 'f') sfold = 1; else if (*p == 'u') suniq = 1;
@@ -139,7 +153,9 @@ B(c_sort) {
   while ((s = nextin(n, v, &i, &once)) != 0) {
     while ((l = sgets_(s)) != 0) {
       vec_add(&x, l);
-      if (!(x.n & 15) && heap_free() < 3500) {
+      if (x.n >= chk && (hf = heap_free()) >= 3500) chk = x.n + ((hf - 3500) >> 7) + 1;
+      else if (x.n >= chk) {
+        chk = 0;
         if (nr >= 11) { errs("sort", 0, "input too large"); sh_abort(2); }
         ssort(&x); run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
       }
@@ -156,7 +172,7 @@ B(c_sort) {
       for (b = 255, k = 0; k < nr; k++) if (top_[k] && (b == 255 || scmp(top_[b], top_[k]) > 0)) b = k;
       if (b == 255) break;
       l = top_[b]; top_[b] = sgets_(run[b]);
-      if (!suniq || !last || scmp(last, l)) { for (p = l; *p; p++) sputc(o, *p); sputc(o, '\n'); }
+      if (!suniq || !last || scmp(last, l)) { sputn(o, l, strlen(l)); sputc(o, '\n'); }
       xf(last); last = l;
     }
     xf(last);

@@ -50,8 +50,9 @@ u8 BANKED(fs_chdir)(cc *p) {
 }
 void BANKED(fs_getcwd)(char *b) {
   char *q;
-  b[0] = 'a' - 1 + FV(71); b[1] = ':'; b[2] = '/'; b[3] = 0;
-  fr.bc = 0; if (fish(3)) return;
+  u8 d = FV(71);
+  b[0] = 'a' - 1 + d; b[1] = ':'; b[2] = '/'; b[3] = 0;
+  fr.bc = (u16)d << 8; if (fish(3)) return;
   far_rd(0xFF, fr.hl & 0x3FFF, b + 3, 66);
   b[69] = 0;
   for (q = b + 3; *q; q++) if (*q == BS) *q = '/'; else *q = lo(*q);
@@ -96,7 +97,7 @@ void BANKED(init_env)(void) {
   dflt("PS1", "\\[\\e[32m\\]\\w\\[\\e[0m\\]\\$ "); dflt("PS2", "> "); dflt("PS4", "+ ");
   dflt("IFS", " \t\n");
   dflt("HOSTTYPE", "z80"); dflt("HOSTNAME", "ep128"); dflt("SHELL", "bash");
-  dflt("COLUMNS", "80"); dflt("LINES", "24"); dflt("EDITOR", "epvi");
+  dflt("COLUMNS", "80"); dflt("LINES", "24"); dflt("EDITOR", "epvi"); dflt("HISTFILE", "bash.his");
   alias_set("ll", "ls -l"); alias_set("la", "ls -a"); alias_set("vi", "epvi"); alias_set("dir", "ls -l");
   outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n");
 }

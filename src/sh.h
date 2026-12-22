@@ -84,6 +84,7 @@ typedef struct { char *p; u16 n, cap; } Sb;
 void sb_init(Sb *b);
 void sb_c(Sb *b, char c);
 void sb_s(Sb *b, cc *s);
+void sb_sn(Sb *b, cc *s, u16 n);
 void sb_n(Sb *b, i32 v);
 char *sb_done(Sb *b);
 typedef struct { char **v; u16 n, cap; } Vec;
@@ -120,6 +121,9 @@ void str_flush(Str *s);
 void str_abort(void);                   /* close everything but the console */
 i16 sgetc(Str *s);                      /* -1 = eof */
 void sputc(Str *s, char c);
+void sputn(Str *s, cc *p, u16 n);
+u16 sfill(Str *s);                      /* bytes ready at s->buf + s->pos, 0 = eof */
+void str_copy(Str *s, Str *d);
 char *sgets_(Str *s);                   /* a line without LF (heap) or 0 */
 extern u8 lastnl;                       /* the last line ended in LF */
 void outc(char c); void outs(cc *s); void outn(i32 v); void outln(cc *s); void nl(void);

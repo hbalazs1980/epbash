@@ -185,6 +185,6 @@ B(c_help) {
   for (b = bis; b->name; b++) { if (b->name[0] == '.' || b->name[0] == ':' || b->name[0] == '[') continue; outpad(b->name, 10); if (++x == 8) { x = 0; nl(); } }
   if (x) nl();
   outln("Others: name.com or name.sh from PATH;  :command = EXOS/EXDOS (e.g. :format a:)");
-  outln("Keys: TAB completes, UP/DOWN history, Ctrl-R search, STOP or Ctrl-C breaks. `mc' files.");
+  outln("Keys: TAB completes, UP/DOWN history, Ctrl-R search, STOP breaks.  mc = files");
   return 0;
 }

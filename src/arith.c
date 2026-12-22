@@ -13,7 +13,7 @@ static cc *getop(u8 lvl) {
   sp();
   for (o = ops; *o; o++) {
     n = strlen(*o) - 1;
-    if (!strncmp(ap, *o + 1, n)) {
+    if (*ap == (*o)[1] && !strncmp(ap, *o + 1, n)) {
       /* an assignment operator is not for us */
       if (ap[n] == '=' && (n == 1 ? !(*ap == '<' || *ap == '>') : ap[1] == ap[0] && (*ap == '<' || *ap == '>'))) return 0;
       if (**o < lvl) return 0;

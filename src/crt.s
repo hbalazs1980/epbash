@@ -276,6 +276,53 @@ far1:	ld	(sa), a
 	out	(B2), a
 	ld	hl, (shl)
 	jp	(hl)
+; u16 lfscan(cc *p, u16 n): how many characters stand before the LF (n: none)
+_lfscan::
+	ld	a, d
+	or	e
+	ret	z
+	push	hl
+	ld	b, d
+	ld	c, e
+	ld	a, #10
+	cpir
+	pop	bc
+	ret	nz
+	scf
+	sbc	hl, bc			; (- 1: the LF itself)
+	ex	de, hl
+	ret
+; u16 plain(cc *p, u16 max): the number of printable characters at p, 1..max bytes are looked at
+_plain::
+	ld	b, e
+	ld	c, #0
+1$:	ld	a, (hl)
+	cp	#32
+	jr	c, 2$
+	inc	hl
+	inc	c
+	djnz	1$
+2$:	ld	e, c
+	ld	d, #0
+	ret
+; i16 strcmp(cc *a, cc *b)
+_strcmp::
+1$:	ld	a, (de)
+	ld	c, a
+	ld	a, (hl)
+	cp	c
+	jr	nz, 2$
+	inc	hl
+	inc	de
+	or	a
+	jr	nz, 1$
+	ld	d, a
+	ld	e, a
+	ret
+2$:	ld	de, #1
+	ret	nc
+	ld	de, #0xFFFF
+	ret
 ; void hal_wait(void): one interrupt
 _hal_wait::
 	ei

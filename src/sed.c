@@ -39,6 +39,7 @@ B(c_grep) {
   many = (fs.n > 2 || rec) && !nofn; i = 1; col = tty(1);
   while ((s = nextin(fs.n, fs.v, &i, &once)) != 0) {
     ln = c = 0;
+    if (rec && sfill(s) && !s->buf[s->pos]) { str_close(s); continue; }  /* a program */
     while ((l = sgets_(s)) != 0) {
       ln++;
       hit = re_search(pat, l, 0, fl) != inv;

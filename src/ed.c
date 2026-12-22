@@ -1,11 +1,238 @@
+/* the line editor, its history and the TAB completion */
 #include "sh.h"
 #ifndef HOST
-char *BANKED(readline_)(cc *p, u8 fl) {
-  Sb b; i16 c; (void)fl;
-  if (p) outs(p); con_flush(); sb_init(&b);
-  for (;;) { c = con_key(); if (c == 13) break; if (c == 8) c = 0xA4; if (c == 0xA4) { if (b.n) { b.n--; sputc(con, 8); sputc(con, ' '); sputc(con, 8); con_flush(); } continue; } if (c == 4) return 0; sputc(con, (char)c); con_flush(); sb_c(&b, (char)c); }
-  sputc(con, '\n'); return sb_done(&b);
+u8 ed_on;                               /* waiting for the user (the tests look at it) */
+#define K_UP 0xB0
+#define K_DN 0xB4
+#define K_LF 0xB8
+#define K_RT 0xBC
+/* ---- history: entries <text> 0 in a ring; a RAM segment, or the heap -- */
+static u8 hseg, hdirty; static char *hmem; static u16 hsz, hbeg, hend, hcnt;
+static char hget(u16 o) { char c; if (!hseg) return hmem[o]; far_rd(hseg, o, &c, 1); return c; }
+static void hput(u16 o, char c) { if (!hseg) hmem[o] = c; else far_wr(hseg, o, &c, 1); }
+static u16 hinc(u16 o) { return ++o >= hsz ? 0 : o; }
+static u16 hdec(u16 o) { return o ? o - 1 : hsz - 1; }
+static u16 hnext(u16 o) { while (hget(o)) o = hinc(o); return hinc(o); }
+static u16 hprev(u16 o) { o = hdec(o); while (o != hbeg && hget(hdec(o))) o = hdec(o); return o; }
+static char *hstr(u16 o) { Sb b; char c; sb_init(&b); while ((c = hget(o)) != 0) { sb_c(&b, c); o = hinc(o); } return sb_done(&b); }
+static u16 hroom(void) { return hbeg <= hend ? hsz - (hend - hbeg) : hbeg - hend; }
+void BANKED(hist_add)(cc *s) {
+  char *p; u16 n = strlen(s) + 1; u8 same;
+  if (!hsz || n >= hsz / 2 || *s == ' ') return;
+  if (hcnt) { p = hstr(hprev(hend)); same = eq(p, s); xf(p); if (same) return; }
+  while (hcnt && hroom() <= n + 1) { hbeg = hnext(hbeg); hcnt--; }
+  do { hput(hend, *s); hend = hinc(hend); } while (*s++);
+  hcnt++; hdirty = 1;
 }
-void BANKED(hist_init)(void) {} void BANKED(hist_add)(cc *s) { (void)s; } void BANKED(hist_save)(void) {}
-i16 BANKED(c_history)(i16 n, char **v) { (void)n; (void)v; return 0; }
+static char *hfile(void) { return joinpath(vgets("HOME"), "bash.his"); }
+void BANKED(hist_init)(void) {
+  Str *s; char *f, *l; u16 g;
+  u8 mi[8];
+  hal_meminfo(mi);
+  if (mi[1] > 16 && (g = seg_get()) != 0) { hseg = (u8)g; hsz = 16384; }
+  else { hsz = 768; hmem = xkeep(xm(hsz)); }
+  f = hfile(); s = str_open(f, 0); xf(f);
+  if (!s) return;
+  while ((l = sgets_(s)) != 0) { hist_add(l); xf(l); }
+  str_close(s);
+  hdirty = 0;
+}
+void BANKED(hist_save)(void) {
+  Str *s, *o; char *f, *l; u16 h, k;
+  if (!hdirty || !*vgets("HISTFILE")) return;
+  f = hfile(); s = str_open(f, 1); xf(f);
+  if (!s) return;
+  o = fd[1]; fd[1] = s;
+  for (h = hbeg, k = hcnt; k; k--) { l = hstr(h); outln(l); xf(l); h = hnext(h); }
+  fd[1] = o; str_close(s);
+  hdirty = 0;
+}
+i16 BANKED(c_history)(i16 n, char **v) {
+  u16 h, k, m = 0; char *l; char t[12];
+  if (n > 1 && eq(v[1], "-c")) { hbeg = hend = hcnt = 0; hdirty = 1; return 0; }
+  if (n > 1 && eq(v[1], "-w")) { hdirty = 1; hist_save(); return 0; }
+  if (n > 1) { m = (u16)atol_(v[1]); m = m < hcnt ? hcnt - m : 0; }
+  for (h = hbeg, k = 0; k < hcnt; k++) {
+    if (k >= m) { l = hstr(h); ltoa10(k + 1, t); outpad(t, -5); outs("  "); outln(l); xf(l); }
+    h = hnext(h);
+  }
+  return 0;
+}
+
+/* ---- the line ----------------------------------------------------- */
+#define LMAX 500
+static char *lb; static u16 ln, cu, base, shown; static char *kill; static u8 noecho;
+/* screen: the text starts at the column base of a line; long lines wrap at 80 */
+static u16 at;                          /* where the cursor is (from the prompt's line start) */
+static void rawc(char c) { sputc(con, c); }
+static void moveto(u16 p) {             /* p: a position in the line */
+  p += base;
+  while (at / 80 > p / 80) { rawc(27); rawc('['); rawc('A'); at -= 80; }
+  while (at / 80 < p / 80) { rawc(27); rawc('['); rawc('B'); at += 80; }
+  while (at > p) { rawc(8); at--; }
+  while (at < p) { rawc(27); rawc('['); rawc('C'); at++; }
+}
+static void putat(u16 from) {           /* redraw from a position, the cursor goes to cu */
+  u16 i;
+  if (noecho) return;
+  moveto(from);
+  for (i = from; i < ln; i++) { rawc(lb[i]); at++; if (!(i & 7)) con_brk(); }
+  for (; i < shown; i++) { rawc(' '); at++; }
+  shown = ln;
+  if (!(at % 80)) { rawc(' '); rawc(8); }       /* (the cursor waits behind column 80) */
+  moveto(cu);
+}
+static void ins(cc *s, u16 n) {
+  u16 i, c = cu;
+  if (ln + n > LMAX) return;
+  for (i = ln; i > cu; i--) lb[i + n - 1] = lb[i - 1];
+  memcpy(lb + cu, s, n); ln += n; cu += n;
+  putat(c);
+}
+static void del(u16 a, u16 b, u8 keep) {        /* removes [a, b) */
+  u16 i;
+  if (a >= b) return;
+  if (keep) { xf(kill); kill = xm(b - a + 1); memcpy(kill, lb + a, b - a); kill[b - a] = 0; xkeep(kill); }
+  for (i = b; i < ln; i++) lb[a + i - b] = lb[i];
+  ln -= b - a; cu = a;
+  putat(a);
+}
+static void setl(cc *s) { u16 n = strlen(s); if (n > LMAX) n = LMAX; memcpy(lb, s, n); ln = cu = n; putat(0); }
+static u8 wch(char c) { return isal((u8)c) || isdg((u8)c) || c == '_' || (u8)c > 127; }
+static u16 wleft(void) { u16 p = cu; while (p && !wch(lb[p - 1])) p--; while (p && wch(lb[p - 1])) p--; return p; }
+static u16 wright(void) { u16 p = cu; while (p < ln && !wch(lb[p])) p++; while (p < ln && wch(lb[p])) p++; return p; }
+
+/* ---- completion --------------------------------------------------- */
+static u8 pre(cc *a, cc *w) { for (; *w; a++, w++) if (lo((u8)*a) != lo((u8)*w)) return 0; return 1; }
+static void compl(cc *prompt) {
+  u16 s = cu, i, k; char *w, *dir, *nm; Vec v; u8 cmd, q = 0; Dir *d; Ent *e; Var *x; Func *f; const Bi *b; char *t;
+  while (s && !strchr(" \t;|&<>()=\"'", lb[s - 1])) s--;
+  if (s && (lb[s - 1] == '"' || lb[s - 1] == '\'')) q = 1;
+  for (i = s - q; i && lb[i - 1] == ' '; i--) ;
+  cmd = !i || strchr(";|&(", lb[i - 1]) != 0;
+  w = xm(cu - s + 1); memcpy(w, lb + s, cu - s); w[cu - s] = 0;
+  vec_init(&v);
+  nm = w;
+  if (*w == '$') {
+    k = w[1] == '{' ? 2 : 1; nm = w + k;
+    for (x = vars; x; x = x->next) if (pre(x->name, nm)) vec_add(&v, sdup(x->name));
+    q = k == 2 ? 2 : 3;
+  } else {
+    nm = (char *)basen(w);
+    if (cmd && nm == w && *w) {
+      for (b = bis; b->name; b++) if (pre(b->name, w)) vec_add(&v, sdup(b->name));
+      for (f = funcs; f; f = f->next) if (pre(f->name, w)) vec_add(&v, sdup(f->name));
+      for (f = aliases; f; f = f->next) if (pre(f->name, w)) vec_add(&v, sdup(f->name));
+    }
+    if (nm == w && w[0] && w[1] == ':') nm = w + 2;
+    dir = xm(nm - w + 2); memcpy(dir, w, nm - w); dir[nm - w] = 0;
+    d = xm(sizeof(Dir)); e = xm(sizeof(Ent));
+    if (!fs_opendir(d, dir)) while (fs_readdir(d, e)) if (pre(e->name, nm)) {
+      k = strlen(e->name);
+      if (cmd && nm == w && !(e->attr & A_DIR) && (k < 4 || (!eq(e->name + k - 4, ".com") && !eq(e->name + k - 3, ".sh")))) continue;
+      t = xm(k + 2); strcpy(t, e->name); if (e->attr & A_DIR) { t[k] = '/'; t[k + 1] = 0; }
+      vec_add(&v, t);
+    }
+    xf(d); xf(e); xf(dir);
+  }
+  vec_sort(&v, 0);
+  if (v.n) {
+    k = strlen(v.v[0]);                 /* the common beginning */
+    for (i = 1; i < v.n; i++) { u16 j = 0; while (j < k && lo((u8)v.v[i][j]) == lo((u8)v.v[0][j])) j++; k = j; }
+    i = strlen(nm);
+    if (k > i || v.n == 1) {
+      cu -= i; memcpy(lb + cu, v.v[0], i); cu += i;
+      if (k > i) ins(v.v[0] + i, k - i); else putat(cu);
+      if (v.n == 1 && v.v[0][k - 1] != '/' && q != 2) ins(q == 1 ? "\" " : " ", q == 1 ? 2 : 1);
+      if (v.n == 1 && q == 2) ins("}", 1);
+      if (v.n == 1 && q == 1 && lb[s - 1] == '\'') { lb[cu - 2] = '\''; putat(cu - 2); }
+    } else {                            /* list them */
+      moveto(ln); rawc('\n');
+      for (i = 0; i < v.n && i < 120; i++) { outpad(v.v[i], 16); }
+      if (con_x) rawc('\n');
+      if (prompt) outs(prompt);
+      base = con_x; at = base; shown = 0; putat(0);
+    }
+  }
+  vec_free(&v); xf(w);
+}
+/* Ctrl-R: search backwards in the history */
+static void rsearch(cc *prompt) {
+  char pt[32]; u8 n = 0; u16 h = hend, k = hcnt, h2, k2; char *l = 0, *m; i16 c; u16 u;
+  pt[0] = 0;
+  for (;;) {
+    rawc('\r'); outs("\033[K(search) "); outs(pt); outs(": "); if (l) for (u = 0; l[u] && u < 45; u++) outc(l[u]); con_flush();
+    c = con_key();
+    if (c == 18) ;
+    else if (c == 0xA4 || c == 8) { if (n) pt[--n] = 0; h = hend; k = hcnt; }
+    else if (c >= 32 && c < 127 && n < 30) { pt[n++] = (char)c; pt[n] = 0; h = hend; k = hcnt; }
+    else break;
+    for (h2 = h, k2 = k; k2; ) {
+      h2 = hprev(h2); k2--;
+      m = hstr(h2);
+      if (n && strstr(m, pt)) { xf(l); l = m; h = h2; k = k2; break; }
+      xf(m);
+    }
+  }
+  rawc('\r'); outs("\033[K"); if (prompt) outs(prompt);
+  at = base; shown = 0;
+  if (l && c != 27 && c != 7) { setl(l); } else putat(0);
+  xf(l);
+  if (c == 13) { ed_on = 2; }
+}
+
+char *BANKED(readline_)(cc *prompt, u8 fl) {
+  i16 c; u16 h = hend, k = hcnt; char *save = 0, *t; Str *o1 = fd[1]; char ch;
+  fd[1] = con;
+  lb = xm(LMAX + 2); ln = cu = shown = 0; noecho = fl & 2;
+  if (prompt) outs(prompt);
+  base = at = con_x;
+  for (;;) {
+    con_flush();
+    if (ed_on == 2) c = 13; else { ed_on = 1; c = con_key(); }
+    ed_on = 0;
+    if (c == 3 || intr) {
+      intr = 0; cu = ln; putat(ln); outs("^C\n"); fd[1] = o1; xf(lb); lb = 0; xf(save);
+      sh_abort(130);
+    }
+    if (c == 13) break;
+    switch (c) {
+    case 4: if (!ln) { xf(lb); lb = 0; xf(save); fd[1] = o1; rawc('\n'); return 0; } /* fall through */
+    case 0xA0: if (cu < ln) del(cu, cu + 1, 0); break;
+    case 8: case 0xA4: if (cu) del(cu - 1, cu, 0); break;
+    case 0xBA: case 0xB9: case 1: if (c == 0xB9 || c == 1) cu = 0; else cu = wleft(); moveto(cu); break;
+    case 0xBE: cu = wright(); moveto(cu); break;
+    case 0xBD: case 5: cu = ln; moveto(cu); break;
+    case K_LF: case 2: if (cu) cu--; moveto(cu); break;
+    case K_RT: case 6: if (cu < ln) cu++; moveto(cu); break;
+    case 21: del(0, cu, 1); break;
+    case 11: h = h; { u16 z = cu; del(z, ln, 1); } break;
+    case 23: { u16 e = cu, z = cu; while (z && lb[z - 1] == ' ') z--; while (z && lb[z - 1] != ' ') z--; del(z, e, 1); } break;
+    case 0xA6: case 0xA5: del(wleft(), cu, 1); break;
+    case 25: if (kill) ins(kill, strlen(kill)); break;
+    case 20: if (cu > 1) { if (cu == ln) cu--; ch = lb[cu]; lb[cu] = lb[cu - 1]; lb[cu - 1] = ch; cu++; h = h; { u16 z = cu; cu = z; putat(z - 2); } } break;
+    case 12: outs("\033[J"); if (prompt) outs(prompt); at = base; shown = 0; putat(0); break;
+    case 9: if (fl & 1) compl(prompt); else ins("\t", 1); break;
+    case 18: if (fl & 1) rsearch(prompt); break;
+    case 27: setl(""); break;
+    case K_UP: case 16:
+      if (!(fl & 1) || !k) break;
+      if (k == hcnt) { xf(save); lb[ln] = 0; save = sdup(lb); }
+      h = hprev(h); k--; t = hstr(h); setl(t); xf(t); break;
+    case K_DN: case 14:
+      if (!(fl & 1) || k == hcnt) break;
+      h = hnext(h); k++;
+      if (k == hcnt) setl(save ? save : ""); else { t = hstr(h); setl(t); xf(t); }
+      break;
+    default:
+      if (c >= 32 && (c < 0xA0 || c > 0xF9) && c < 256) { ch = (char)c; ins(&ch, 1); }
+    }
+  }
+  ed_on = 0;
+  cu = ln; if (!noecho) moveto(ln);
+  rawc('\n'); con_flush();
+  fd[1] = o1; xf(save);
+  lb[ln] = 0; t = sdup(lb); xf(lb); lb = 0;
+  return t;
+}
 #endif

@@ -59,6 +59,12 @@ class Emu:
         s.c('shot /tmp/_%d.ppm' % os.getpid())
         Image.open('/tmp/_%d.ppm' % os.getpid()).crop((0, 40, 768, 560)).save(name)
         os.remove('/tmp/_%d.ppm' % os.getpid())
+    def ready(s, addr, n=400):
+        """wait until the line editor waits for a key (addr = _ed_on)"""
+        for i in range(n):
+            s.w(10)
+            if s.speek(s.dseg, addr & 0x3FFF, 1) == [1]: return True
+        return False
     def boot(s, prog, wait=700):
         s.w(wait); s.key(special['SPACE']); s.w(150)
         s.type('load "%s"\n' % prog)
