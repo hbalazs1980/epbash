@@ -243,7 +243,7 @@ B(c_sed) {
   for (;;) {
     sp = scr; prog = sparse(0);
     shold = sdup(""); sin_ = 0; sln = 0; squit = 0; sonce = 0; sapnd = 0;
-    if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; fd[1] = str_open("sed.tmp", 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }
+    if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; fd[1] = str_open(sedtmp, 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }
     sargc = last; sargi = i; sargv = v;
     snext = sread();
     while (snext && !squit) {
@@ -258,8 +258,8 @@ B(c_sed) {
     xf(shold); sfree(prog);
     if (!inpl) break;
     str_close(fd[1]); fd[1] = o;
-    if (sln) { fs_unlink(v[i]); if (fs_rename("sed.tmp", basen(v[i]))) errfs("sed", v[i]); else if (basen(v[i]) != v[i]) { char *d = sdup(v[i]); d[basen(v[i]) - v[i]] = 0; fs_move(basen(v[i]), d); xf(d); } }
-    else fs_unlink("sed.tmp");
+    if (sln) { fs_unlink(v[i]); if (fs_rename(sedtmp, basen(v[i]))) errfs("sed", v[i]); else if (basen(v[i]) != v[i]) { char *d = sdup(v[i]); d[basen(v[i]) - v[i]] = 0; fs_move(basen(v[i]), d); xf(d); } }
+    else fs_unlink(sedtmp);
     i++;
   }
   xf(scr);

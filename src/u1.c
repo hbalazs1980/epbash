@@ -93,20 +93,35 @@ static cc *skp(cc *s, u8 k) {
   }
   return s;
 }
-static i32 fnum(cc *s) {                /* fixed point: 2 decimals */
-  i32 v = atol_(s) * 100; u8 neg;
+/* numbers of any length, compared as text (no multiplications: that is slow here) */
+static cc *nskip(cc *s, u8 *neg) {
   while (isws((u8)*s)) s++;
-  neg = *s == '-'; if (neg) s++;
-  while (isdg((u8)*s)) s++;
-  if (*s == '.' && isdg((u8)s[1])) { i32 f = (s[1] - '0') * 10 + (isdg((u8)s[2]) ? s[2] - '0' : 0); v = neg ? v - f : v + f; }
-  return v;
+  *neg = *s == '-'; if (*neg) s++;
+  while (*s == '0') s++;
+  return s;
+}
+static u8 nzero(cc *s) { if (*s == '.') s++; while (*s == '0') s++; return !isdg((u8)*s); }
+static i16 ncmp(cc *a, cc *b) {
+  u8 na, nb, x, y; i16 d = 0;
+  a = nskip(a, &na); b = nskip(b, &nb);
+  if (na != nb) { if (nzero(a) && nzero(b)) return 0; return na ? -1 : 1; }
+  while (isdg((u8)*a) && isdg((u8)*b)) { if (!d) d = (i16)(u8)*a - (i16)(u8)*b; a++; b++; }
+  if (isdg((u8)*a)) d = 1; else if (isdg((u8)*b)) d = -1;
+  if (!d) {                             /* the decimals */
+    a = *a == '.' ? a + 1 : ""; b = *b == '.' ? b + 1 : "";
+    while (!d && (isdg((u8)*a) || isdg((u8)*b))) {
+      x = isdg((u8)*a) ? *a++ : '0'; y = isdg((u8)*b) ? *b++ : '0';
+      d = (i16)x - (i16)y;
+    }
+  }
+  return na ? -d : d;
 }
 static i16 scmp(cc *a, cc *b) {
   i16 r = 0; cc *x, *y, *xe, *ye;
   if (!skey && !snum && !sfold) { r = strcmp(a, b); return srev ? -r : r; }
   x = skp(a, skey); y = skp(b, skey); xe = a + strlen(a); ye = b + strlen(b);
   if (skend) { xe = skp(x, skend - skey + 2); ye = skp(y, skend - skey + 2); if (ssep) { if (xe > x && xe[-1] == ssep) xe--; if (ye > y && ye[-1] == ssep) ye--; } }
-  if (snum) { i32 p = fnum(x), q = fnum(y); r = p < q ? -1 : p > q; }
+  if (snum) r = ncmp(x, y);
   else if (!skend && !sfold) r = strcmp(x, y);
   else {
     while (x < xe && y < ye && (*x == *y || (sfold && up(*x) == up(*y)))) x++, y++;
@@ -139,8 +154,22 @@ static void wrrun(Vec *l, Str *o) {
   }
   vec_free(l);
 }
+/* merge n runs (they are closed); the result goes to o */
+static void merge(Str **run, u8 n, Str *o) {
+  char *top_[8], *l, *last = 0; u8 k, b;
+  for (k = 0; k < n; k++) top_[k] = sgets_(run[k]);
+  for (;;) {
+    for (b = 255, k = 0; k < n; k++) if (top_[k] && (b == 255 || scmp(top_[b], top_[k]) > 0)) b = k;
+    if (b == 255) break;
+    l = top_[b]; top_[b] = sgets_(run[b]);
+    if (!suniq || !last || scmp(last, l)) { sputn(o, l, strlen(l)); sputc(o, '\n'); }
+    xf(last); last = l;
+  }
+  xf(last);
+  for (k = 0; k < n; k++) str_close(run[k]);
+}
 B(c_sort) {
-  i16 i = 1; u8 once = 0, k, nr = 0, b; char *p, *l, *of = 0; u16 chk = 0, hf; Str *s, *o, *run[12]; Vec x; char *top_[12], *last = 0;
+  i16 i = 1; u8 once = 0, nr = 0; char *p, *l, *of = 0; u16 chk = 0, hf; Str *s, *o, *run[8]; Vec x;
   srev = snum = sfold = suniq = skey = skend = 0; ssep = 0; fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     if (*p == 'r') srev = 1; else if (*p == 'n' || *p == 'g') snum = 1; else if (*p == 'f') sfold = 1; else if (*p == 'u') suniq = 1;
@@ -156,8 +185,8 @@ B(c_sort) {
       if (x.n >= chk && (hf = heap_free()) >= 3500) chk = x.n + ((hf - 3500) >> 7) + 1;
       else if (x.n >= chk) {
         chk = 0;
-        if (nr >= 11) { errs("sort", 0, "input too large"); sh_abort(2); }
         ssort(&x); run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
+        if (nr == 6) { o = str_mem(); merge(run, 6, o); str_rewind(o); run[0] = o; nr = 1; }
       }
     }
     str_close(s);
@@ -167,16 +196,7 @@ B(c_sort) {
   if (!nr) wrrun(&x, o);
   else {
     run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
-    for (k = 0; k < nr; k++) top_[k] = sgets_(run[k]);
-    for (;;) {
-      for (b = 255, k = 0; k < nr; k++) if (top_[k] && (b == 255 || scmp(top_[b], top_[k]) > 0)) b = k;
-      if (b == 255) break;
-      l = top_[b]; top_[b] = sgets_(run[b]);
-      if (!suniq || !last || scmp(last, l)) { sputn(o, l, strlen(l)); sputc(o, '\n'); }
-      xf(last); last = l;
-    }
-    xf(last);
-    for (k = 0; k < nr; k++) str_close(run[k]);
+    merge(run, nr, o);
   }
   if (of) str_close(o);
   return fst;

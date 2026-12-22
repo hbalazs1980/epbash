@@ -59,3 +59,5 @@ EOF
 x=outer; bash s.sh q w 2>/dev/null | sed 's/.*script/script/' ; chmod +x s.sh; ./s.sh a b; echo $? $x; . ./s.sh; echo unreached
 ###
 i=0; cat big.txt | while read a b c; do i=$((i+a)); done; echo $i; cat big.txt big.txt big.txt big.txt big.txt | wc -c; x=$(cat big.txt); echo ${#x}
+###
+printf '%s\n' 1.5 -2 003 1.45 -0 0 -10 10 9 -2.5 abc 1.500 2x | sort -n; printf '%s\n' 5 40 -3 | sort -rn; printf 'b 2\na 10\nc 1\n' | sort -k2n

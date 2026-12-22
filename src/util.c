@@ -1,5 +1,6 @@
 /* heap, strings, vectors */
 #include "sh.h"
+cc dot[] = ".", sedtmp[] = "sed.tmp";
 /* block: u16 size (with header, even); bit 0 = used, bit 15 = permanent */
 #ifdef HOST
 typedef uint64_t hd; typedef uint32_t hs;

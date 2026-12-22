@@ -174,7 +174,7 @@ i16 BANKED(move_file)(cc *a, cc *b) {
   else if (same(da, db)) { if (!same(a, b) && fs_rename(a, nm)) { errfs("mv", a); st = 1; } }
   else {
     u16 l = strlen(db); if (l > 1 && db[l - 1] == '/' && db[l - 2] != ':') db[l - 1] = 0;
-    if (same(basen(a), nm) && !fs_move(a, *db ? db : ".")) ;
+    if (same(basen(a), nm) && !fs_move(a, *db ? db : dot)) ;
     else if (copy_tree(a, b)) st = 1;
     else st = rm_tree(a);
   }

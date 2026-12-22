@@ -14,6 +14,9 @@ typedef uint8_t u8; typedef uint16_t u16; typedef int16_t i16; typedef int32_t i
 typedef unsigned char u8; typedef unsigned int u16; typedef int i16; typedef long i32; typedef unsigned long u32;
 /* a function living in a code bank: defined as b_x, called through a page-0 thunk x */
 #define BANKED(x) b_##x
+#undef strchr                            /* the inline version of SDCC 4.2 makes wrong code */
+char *schr(const char *s, u16 c);
+#define strchr(s, c) schr(s, (u8)(c))
 #endif
 typedef const char cc;
 
@@ -69,6 +72,7 @@ u8 hal_exosvar(u8 op, u8 n, u8 v);
 void hal_meminfo(u8 *b);                /* 8 bytes, EXOS 20 */
 void hal_exit(void);
 extern cc version[];
+extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);

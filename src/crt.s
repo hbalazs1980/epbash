@@ -305,6 +305,18 @@ _plain::
 2$:	ld	e, c
 	ld	d, #0
 	ret
+; char *schr(cc *s, u16 c): strchr
+_schr::
+1$:	ld	a, (hl)
+	cp	e
+	jr	z, 2$
+	inc	hl
+	or	a
+	jr	nz, 1$
+	ld	l, a
+	ld	h, a
+2$:	ex	de, hl
+	ret
 ; i16 strcmp(cc *a, cc *b)
 _strcmp::
 1$:	ld	a, (de)
