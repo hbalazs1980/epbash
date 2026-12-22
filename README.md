@@ -14,7 +14,8 @@ hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szöveg
   memóriát használják, az előzménylista és az `mc` fájllistája külön 16 KB-os szegmenst kap.
 - A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle.
 
-Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`.
+Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`. IS-DOS-ból ne indítsd: a `BASH.COM` EXOS-program, nem IS-DOS-os.
+Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 
 **Automatikus indítás:** ha a lemez gyökerében van egy `EXDOS.INI` nevű fájl ezzel az egy sorral, akkor bekapcsoláskor a shell indul:
 
@@ -47,6 +48,8 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 - `BASHRET=0` kikapcsolja a visszatérést (tedd a `bash.rc`-be, ha mindig így kell). A rezidens rész 16 KB-ot foglal a gép kikapcsolásáig vagy a teljes újraindításig.
 - **192 KB-nál kisebb gépen** (pl. 128 KB) a visszatérés alapból ki van kapcsolva, mert a 16 KB hiányozhat a programnak (a THE DEEP például nem indul el így).
   Bekapcsolás: `BASHRET=1`. Az EPVI így 128 KB-on is működik, de a visszatérés hajlékonylemezről kb. fél percig tart (bővített memóriával kb. 6 másodperc).
+- **Kipróbálva** (emulátorban, 1,6 MB-tal): EPVI, THE DEEP, HAMI. Mások játékaival és valódi gépen még nem.
+- Az EPVI-t a shellből `epvi` vagy `vi` indítja, az `mc`-ből az `EPVI.COM`-on az ENTER. Üresen indul, a fájlt benne nyisd meg: `:e fajl.txt`.
 - Ami elvész: a futó parancsfájl hátralévő része, a kézzel megadott függvények és a `set` beállításai. A `bash.rc` visszatéréskor is lefut, ezért
   a függvényeket oda érdemes tenni. A benne lévő `mc` és programindítás ilyenkor kimarad.
 - A `BASH.COM` maradjon a lemezen ott, ahonnan indítottad, vagy legyen a gyökérben vagy a `/bin` könyvtárban.
@@ -171,3 +174,14 @@ Kell hozzá: `sdcc` (4.2 vagy újabb), `gcc`, `python3`, `git`. Debian/Ubuntu: `
 
 Teszt: `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az igazi bash-sel hasonlítja össze; a `test/epdiff.py`
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
+
+## 10. Változások
+
+**1.1** (BUILD 8, 2026-12-22)
+- A shellből indított program kilépéskor visszahoz a shellbe vagy az `mc`-be, a RESET gomb is (2. fejezet). Új beállítás: `BASHRET`.
+- Hibajavítás: a 7 betűs fájlnevek két ponttal jelentek meg, ezért például a `THEDEEP.COM` nem indult el az `mc`-ből.
+- A `declare --` alakot is elfogadja.
+- Az `mc` egy parancs vagy program után a kijelölt fájlra áll vissza.
+
+**1.0** (BUILD 6, 2026-12-22)
+- Első kiadás: parancsértelmező, beépített parancsok, `mc`, `edit`.
