@@ -8,10 +8,10 @@ subprocess.run(['/root/w/pr/mkimg.sh',d+'/d.img','/root/w/bash/build/BASH.COM',d
 subprocess.run('mmd -i d.img ::GAMES; mcopy -i d.img %s ::GAMES'%sys.argv[3].replace(',',' '),shell=True,cwd=d,check=True)
 if os.environ.get('BIN'): subprocess.run('mmd -i d.img ::BIN ::WORK; mcopy -i d.img ::BASH.COM b.tmp; mdel -i d.img ::BASH.COM; mcopy -i d.img b.tmp ::BIN/BASH.COM; rm b.tmp',shell=True,cwd=d,check=True)
 e=Emu(d,ram,disk=d+'/d.img',fio=False); e.boot('bin\\bash.com' if os.environ.get('BIN') else 'bash.com',wait=2500 if ram<200 else 3500); e.w(200)
-def rdy(n=150):
+def rdy(n=300):
     for i in range(n):
         e.dseg=e.peek(sym['_dseg'])[0]
-        if e.peek(sym['_kf']-0,1) and e.ready(sym['_ed_on'],1): return True
+        if e.ready(sym['_ed_on'],1): return i*10
     return False
 print('start',rdy()); n=0
 for k in sys.argv[4:]:

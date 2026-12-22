@@ -46,7 +46,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 - `exec program`: visszatérés nélkül indít, a program a BASIC-be lép ki.
 - `BASHRET=0` kikapcsolja a visszatérést (tedd a `bash.rc`-be, ha mindig így kell). A rezidens rész 16 KB-ot foglal a gép kikapcsolásáig vagy a teljes újraindításig.
 - **192 KB-nál kisebb gépen** (pl. 128 KB) a visszatérés alapból ki van kapcsolva, mert a 16 KB hiányozhat a programnak (a THE DEEP például nem indul el így).
-  Bekapcsolás: `BASHRET=1`. Az EPVI így 128 KB-on is működik.
+  Bekapcsolás: `BASHRET=1`. Az EPVI így 128 KB-on is működik, de a visszatérés hajlékonylemezről kb. fél percig tart (bővített memóriával kb. 6 másodperc).
 - Ami elvész: a futó parancsfájl hátralévő része, a kézzel megadott függvények és a `set` beállításai. A `bash.rc` visszatéréskor is lefut, ezért
   a függvényeket oda érdemes tenni. A benne lévő `mc` és programindítás ilyenkor kimarad.
 - A `BASH.COM` maradjon a lemezen ott, ahonnan indítottad, vagy legyen a gyökérben vagy a `/bin` könyvtárban.
