@@ -42,6 +42,11 @@ u8 fs_rename(cc *a, cc *b) { char t[300]; strcpy(t, a); strcpy(t + (basen(a) - a
 u8 fs_move(cc *a, cc *d) { char t[300]; sprintf(t, "%s/%s", *d ? d : ".", basen(a)); R(rename(a, t)); }
 u8 fs_setattr(cc *p, u8 a, u16 t, u16 d) { (void)p; (void)a; (void)t; (void)d; return 0; }
 u8 fs_chdir(cc *p) { R(chdir(p)); }
+char *fs_abs(cc *p) {
+  char t[1000], r[1000], *o = r, *q; if (*p == '/') *t = 0; else { getcwd(t, 400); strcat(t, "/"); } strcat(t, p);
+  for (q = strtok(t, "/"); q; q = strtok(0, "/")) { if (!strcmp(q, ".")) continue; if (!strcmp(q, "..")) { while (o > r && *--o != '/') ; continue; } o += sprintf(o, "/%s", q); }
+  if (o == r) *o++ = '/'; *o = 0; return sdup(r);
+}
 void fs_getcwd(char *b) { char t[400]; getcwd(t, 400); strncpy(b, t, 79); b[79] = 0; }
 u8 fs_df(u8 d, u32 *t, u32 *f) { *t = 737280; *f = 100000; return 0; }
 void fs_errstr(u8 c, char *b) { strncpy(b, strerror(c), 64); }

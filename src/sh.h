@@ -49,6 +49,7 @@ u8 fs_rename(cc *from, cc *name);       /* same directory */
 u8 fs_move(cc *from, cc *dir);          /* to another directory of the drive */
 u8 fs_setattr(cc *path, u8 attr, u16 time, u16 date);
 u8 fs_chdir(cc *path);
+char *fs_abs(cc *p);                    /* the one full spelling of a path (heap) */
 void fs_getcwd(char *buf);              /* buf: 80 bytes, a:/dir */
 u8 fs_df(u8 drive, u32 *total, u32 *freeb);
 void fs_errstr(u8 code, char *buf);     /* buf: 65 bytes */
@@ -245,6 +246,8 @@ extern u8 mc_on; void mc_end(void);
 #define B9 9
 #define B10 10
 i16 copy_tree(cc *a, cc *b);
+u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
+extern u8 mc_on;
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);

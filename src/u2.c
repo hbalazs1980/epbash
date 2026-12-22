@@ -97,11 +97,11 @@ B(c_ls) {
 #define CBUF 1024
 i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
   i16 h, g, k; char *t; Ent *e = xm(sizeof(Ent)); u8 r = 1;
+  t = xm(CBUF);                         /* (first: when there is no memory, nothing is touched) */
   h = fs_open(a, 0);
-  if (h < 0) { errfs("cp", a); xf(e); return 1; }
+  if (h < 0) { errfs("cp", a); xf(t); xf(e); return 1; }
   g = fs_open(b, 1);
-  if (g < 0) { errfs("cp", b); fs_close((u8)h); xf(e); return 1; }
-  t = xm(CBUF);
+  if (g < 0) { errfs("cp", b); fs_close((u8)h); xf(t); xf(e); return 1; }
   for (;;) {
     k = fs_read((u8)h, t, CBUF);
     if (k <= 0) { r = k < 0; break; }
@@ -115,24 +115,33 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
   if (r) fs_unlink(b);
   else if (!fs_stat(a, e)) fs_setattr(b, e->attr | A_ARC, e->time, e->date);
   xf(t); xf(e);
-  chkint();
+  if (!mc_on) chkint();                 /* (mc looks at intr itself) */
   return r;
 }
 static u8 same(cc *a, cc *b) { while (*a && lo(*a) == lo(*b)) a++, b++; return *a == *b; }
 static char *target(cc *src_, cc *dst) { char *t; if (!isdir(dst)) return sdup(dst); t = sdup(src_); { u16 l = strlen(t); if (l > 1 && t[l - 1] == '/') t[l - 1] = 0; } { char *r = joinpath(dst, basen(t)); xf(t); return r; } }
 static u8 vb;
-i16 BANKED(copy_tree)(cc *a, cc *b) {   /* a file or a whole directory */
+u8 BANKED(clash)(cc *a, cc *b) {
+  char *x = fs_abs(a), *y = fs_abs(b); u16 l = strlen(x); u8 r = 0;
+  if (eq(x, y)) r = 1; else if (!strncmp(x, y, l) && (y[l] == '/' || x[l - 1] == '/')) r = 2;
+  xf(x); xf(y);
+  return r;
+}
+static i16 ctree(cc *a, cc *b) {        /* a file or a whole directory */
   Dir *d; Ent *e; Vec l; u16 i; char *x, *y; i16 st = 0;
   if (!isdir(a)) { if (vb) { outs(a); outs(" -> "); outln(b); } return copy_file(a, b); }
   if (!isdir(b) && fs_mkdir(b)) { errfs("cp", b); return 1; }
   d = xm(sizeof(Dir)); e = xm(sizeof(Ent)); vec_init(&l);
   if (!fs_opendir(d, a)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
   xf(d); xf(e);
-  for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i]); y = joinpath(b, l.v[i]); if (copy_tree(x, y)) st = 1; xf(x); xf(y); }
+  for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i]); y = joinpath(b, l.v[i]); if (intr || ctree(x, y)) st = 1; xf(x); xf(y); }
   vec_free(&l);
   return st;
 }
-static u8 inside(cc *a, cc *b) { u16 l = strlen(a); return !strncmp(a, b, l) && (b[l] == '/' || !b[l]); }
+i16 BANKED(copy_tree)(cc *a, cc *b) {
+  if (clash(a, b)) { errs("cp", a, "the source and the target are the same"); return 1; }
+  return ctree(a, b);
+}
 B(c_cp) {
   i16 i = 1, st = 0; char *p, *t; u8 rec = 0, ask = 0; Ent *e;
   vb = 0;
@@ -144,8 +153,7 @@ B(c_cp) {
     if (fs_stat(v[i], e)) { errfs("cp", v[i]); st = 1; continue; }
     if ((e->attr & A_DIR) && !rec) { errs("cp", v[i], "is a directory (use -r)"); st = 1; continue; }
     t = target(v[i], v[n - 1]);
-    if (same(v[i], t) || ((e->attr & A_DIR) && inside(v[i], t))) { errs("cp", v[i], "source and target are the same"); st = 1; }
-    else if (ask && !fs_stat(t, e) && !yes("cp: overwrite", t)) ;
+    if (ask && !fs_stat(t, e) && !yes("cp: overwrite", t)) ;
     else if (copy_tree(v[i], t)) st = 1;
     xf(t);
   }
@@ -158,8 +166,9 @@ i16 BANKED(rm_tree)(cc *a) {
     d = xm(sizeof(Dir)); e = xm(sizeof(Ent)); vec_init(&l);
     if (!fs_opendir(d, a)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
     xf(d); xf(e);
-    for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i]); chkint(); if (rm_tree(x)) st = 1; xf(x); }
+    for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i]); if (!mc_on) chkint(); if (intr || rm_tree(x)) st = 1; xf(x); }
     vec_free(&l);
+    if (intr) return 1;
   }
   if (vb) { outs("removed "); outln(a); }
   if (fs_unlink(a)) { errfs("rm", a); st = 1; }
@@ -168,15 +177,16 @@ i16 BANKED(rm_tree)(cc *a) {
 /* move or rename; over the drive limit: copy and delete */
 i16 BANKED(move_file)(cc *a, cc *b) {
   char *db, *da, *nm; i16 st = 0; Ent *e; u8 ex;
-  e = xm(sizeof(Ent)); ex = !fs_stat(b, e) && !(e->attr & A_DIR) && !same(a, b); xf(e);
+  if (clash(a, b)) { errs("mv", a, "the source and the target are the same"); return 1; }
+  e = xm(sizeof(Ent)); ex = !fs_stat(b, e) && !(e->attr & A_DIR); xf(e);
   db = sdup(b); db[basen(b) - b] = 0; da = sdup(a); da[basen(a) - a] = 0; nm = (char *)basen(b);
   if (ex && fs_unlink(b)) { errfs("mv", b); st = 1; }
-  else if (same(da, db)) { if (!same(a, b) && fs_rename(a, nm)) { errfs("mv", a); st = 1; } }
+  else if (same(da, db)) { if (fs_rename(a, nm)) { errfs("mv", a); st = 1; } }
   else {
     u16 l = strlen(db); if (l > 1 && db[l - 1] == '/' && db[l - 2] != ':') db[l - 1] = 0;
     if (same(basen(a), nm) && !fs_move(a, *db ? db : dot)) ;
     else if (copy_tree(a, b)) st = 1;
-    else st = rm_tree(a);
+    else if (!intr) st = rm_tree(a);
   }
   xf(db); xf(da);
   return st;
@@ -191,8 +201,7 @@ B(c_mv) {
   for (; i < n - 1; i++) {
     if (fs_stat(v[i], e)) { errfs("mv", v[i]); st = 1; continue; }
     t = target(v[i], v[n - 1]);
-    if (inside(v[i], t) && !eq(v[i], t)) { errs("mv", v[i], "cannot move into itself"); st = 1; }
-    else if (ask && !fs_stat(t, e) && !yes("mv: overwrite", t)) ;
+    if (ask && !fs_stat(t, e) && !yes("mv: overwrite", t)) ;
     else if (move_file(v[i], t)) st = 1;
     xf(t);
   }

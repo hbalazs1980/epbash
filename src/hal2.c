@@ -57,6 +57,31 @@ void BANKED(cwd_)(u8 d, char *b) {       /* the current directory of a drive: a:
   for (q = b + 3; *q; q++) if (*q == BS) *q = '/'; else *q = lo(*q);
 }
 void BANKED(fs_getcwd)(char *b) { cwd_(FV(71), b); }
+/* the one spelling of a path, on the heap: a:/dir/file.txt (names cut to 8.3 as EXDOS does) */
+char *BANKED(fs_abs)(cc *p) {
+  char *w = xm(80), *r, *o; Sb b; u8 n, dot_;
+  sb_init(&b); w[0] = 0;
+  if (*p && p[1] == ':') { sb_c(&b, lo((u8)*p)); sb_c(&b, ':'); if (p[2] != '/' && p[2] != BS) cwd_(lo((u8)*p) - 'a' + 1, w); p += 2; }
+  else { fs_getcwd(w); if (*p == '/' || *p == BS) w[2] = 0; sb_sn(&b, w, 2); }
+  if (w[0] && w[2]) { sb_s(&b, w + 2); sb_c(&b, '/'); }
+  sb_s(&b, p); xf(w);
+  r = sb_done(&b); w = xm(strlen(r) + 3);
+  w[0] = r[0]; w[1] = ':'; o = w + 2; p = r + 2;
+  for (;;) {
+    while (*p == '/' || *p == BS) p++;
+    if (!*p) break;
+    if (*p == '.' && (!p[1] || p[1] == '/' || p[1] == BS)) { p++; continue; }
+    if (*p == '.' && p[1] == '.' && (!p[2] || p[2] == '/' || p[2] == BS)) { p += 2; while (o > w + 2 && *--o != '/') ; continue; }
+    *o++ = '/';
+    for (n = dot_ = 0; *p && *p != '/' && *p != BS; p++) {
+      if (*p == '.') { if (p[1] && p[1] != '/' && p[1] != BS) *o++ = '.'; dot_ = 1; n = 0; }
+      else if (n++ < (dot_ ? 3 : 8)) *o++ = lo((u8)*p);
+    }
+  }
+  if (o == w + 2) *o++ = '/';
+  *o = 0; xf(r);
+  return w;
+}
 /* removes the . and .. parts of a path */
 void BANKED(norm)(char *d) {
   char *t = xm(210), *o, *p, *e; u8 up_ = 0, drv = 0, abs;

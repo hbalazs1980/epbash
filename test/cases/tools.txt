@@ -63,3 +63,5 @@ i=0; cat big.txt | while read a b c; do i=$((i+a)); done; echo $i; cat big.txt b
 printf '%s\n' 1.5 -2 003 1.45 -0 0 -10 10 9 -2.5 abc 1.500 2x | sort -n; printf '%s\n' 5 40 -3 | sort -rn; printf 'b 2\na 10\nc 1\n' | sort -k2n
 ###
 printf "1\n2\n3\n" | sed -n ':a;N;$!ba;s/\n/,/gp'; printf "aa\nb\n" | sed ':x;s/a/x/;tx;s/b/y/'; printf 'a\n\n\n\nb\n' | sed '/^$/{N;/^\n$/D;}'; seq 1 5 | sed '3b;s/^/n/'; seq 3 >q; sed -i 1q q; wc -l <q
+###
+echo one >f; mkdir d d/e; echo two >d/g; cp f ./f 2>/dev/null; echo $?; cat f; mv f d/../f 2>/dev/null; echo $?; cat f; mv d/g d/./g 2>/dev/null; echo $?; cat d/g; cp -r d d/e 2>/dev/null; echo $?; mv d d/e 2>/dev/null; echo $?; cp f d/../f2; cat f2; mv f2 d/; cat d/f2; cp d/g .; cat g; cp -r d d3; cat d3/f2

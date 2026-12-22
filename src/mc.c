@@ -248,6 +248,7 @@ static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged 
     strcpy(nm, f1.e.name);
     if (what != 2) {
       a = isd ? joinpath(b, nm) : sdup(b);
+      if (clash(nm, a)) { xf(a); fd[2] = e0; say(ttl[what], what ? "The source and the target are the same" : "Copy to where? This is the same directory (TAB: other panel)"); fd[2] = em; break; }
       if (!fs_stat(a, e) && !(e->attr & A_DIR) && !all_yes) {
         t = xm(40); strcpy(t, e->name); strcat(t, " exists. Overwrite?");
         fd[2] = e0; if (!ask(ttl[what], t)) { fd[2] = em; xf(t); xf(a); continue; } fd[2] = em; xf(t);

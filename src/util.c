@@ -46,7 +46,7 @@ void *xm(u16 n) {
       return p + HM;
     }
   }
-  errs("out of memory", 0, 0);
+  fd[2] = con; errs("out of memory", 0, 0);
   sh_abort(12);
   return 0;
 }

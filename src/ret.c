@@ -64,6 +64,7 @@ u8 BANKED(ret_arm)(void) {
   if (b.n + strlen(q) < STORE - 500) { sb_s(&b, q); sb_c(&b, '\n'); }
   xf(q);
   q = xm(80); fs_getcwd(q); sb_s(&b, "cd '"); sb_s(&b, q); sb_s(&b, "'\n"); xf(q);
+  sb_c(&b, 0);                          /* (apart: the big text is freed before mc starts) */
   if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
   sb_c(&b, 0);
   far_wr(seg, a + 2, b.p, b.n);
@@ -88,7 +89,10 @@ void BANKED(ret_back)(void) {           /* after bash.rc: everything as it was *
   seg = query(&a); a += 2;
   for (i = 0; i < 3; i++) { far_rd(seg, a, &c, 1); a += c + 1; }
   a++;
-  t = xm(STORE + 1); far_rd(seg, a, t, STORE - 200); t[STORE - 200] = 0;
-  run_string(t); xf(t);
+  t = xm(STORE); far_rd(seg, a, t, STORE - 200); t[STORE - 200] = 0;
+  { char *m = t + strlen(t) + 1;
+    m = m < t + STORE - 200 ? sdup(m) : 0;
+    run_string(t); xf(t);
+    if (m) { run_string(m); xf(m); } }
 }
 #endif

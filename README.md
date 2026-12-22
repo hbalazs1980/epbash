@@ -39,14 +39,17 @@ A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
-### Kipróbálás emulátorban (ep128emu)
+### Futtatás emulátorban (ep128emu)
 
 A shellnek EXDOS-os gép és lemez kell, ezért a `FILE:` eszközről (az `ep128 mappa` indítóval) nem indul.
 
+Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu legyen (`~/ep128emu`). Más helyen lévő emulátorhoz: `EP128EMU=/hol/van bash epbash.sh`.
 1. Tedd az `epbash.img` és az `epbash.sh` fájlt egy mappába, például ide: `~/ep128emu/games/epbash/`.
 2. Indítás: `bash ~/ep128emu/games/epbash/epbash.sh`
 3. Várd meg a memóriatesztet (512 KB-nál kb. 25 másodperc), majd az ENTERPRISE feliratnál nyomj SPACE-t. A shell magától indul.
 
+- Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja.
+- 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
 - Saját programok a lemezre: `bash epbash.sh JATEK.COM JATEK.DAT`. A fájlok a `/bin` könyvtárba kerülnek (kell hozzá az `mtools` csomag). A lemezkép 720 KB-os.
 - A lemezre írt fájlok megmaradnak az `epbash.img`-ben. Új verzió letöltése előtt mentsd el a régi képet, ha kell belőle valami.
 - Az indító nélkül: File > Configuration > Load from ASCII file (`~/ep128emu/share/ep128emu/config/ep128uk/EP_128k_EXDOS.cfg`), Options > Disk > Configure (az A: meghajtóba az `epbash.img`), majd CTRL+F11.
@@ -193,16 +196,44 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
 ## 9. Fordítás és teszt
 
-Kell hozzá: `sdcc` (4.2 vagy újabb), `gcc`, `python3`, `git`. Debian/Ubuntu: `apt install sdcc gcc python3`, Manjaro: `pacman -S sdcc gcc python`.
+### A lemezkép (`epbash.img`) elkészítése a forráskódból
 
-    git clone epbash.bundle epbash && cd epbash
-    ./build.sh              # build/BASH.COM
-    ./mkdisk.sh             # build/epbash.img (mtools kell hozzá)
+1. A szükséges csomagok:
+   - Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`
+   - Debian/Ubuntu: `sudo apt install sdcc gcc python3 git mtools`
 
-Teszt: `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az igazi bash-sel hasonlítja össze; a `test/epdiff.py`
+   Az `sdcc` legalább 4.2-es legyen.
+2. A forrás kicsomagolása a git bundle-ből, majd fordítás:
+
+       git clone epbash.bundle epbash
+       cd epbash
+       ./build.sh                    # elkészül: build/BASH.COM
+       ./mkdisk.sh                   # elkészül: build/epbash.img
+
+3. Ha más program is kell a lemezre, add meg a `mkdisk.sh` után. Ezek a `/bin` könyvtárba kerülnek:
+
+       ./mkdisk.sh ~/letoltes/EPVI.COM ~/letoltes/HAMI.COM ~/letoltes/HAMI.DAT
+
+4. Futtatás emulátorban, ugyanebből a mappából: `./epbash.sh` (részletek az 1. fejezetben).
+
+- A `mkdisk.sh` minden alkalommal **új, üres lemezképet** készít, a régi `build/epbash.img` tartalma elvész.
+- A lemezre a `BASH.COM`, az automatikus indításhoz az `EXDOS.INI`, valamint a `demo/` mappából a `BASH.RC` és a minták kerülnek.
+- Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM ::`
+- Ha már van meg klónod, a frissítés: `git pull /ut/az/uj/epbash.bundle main`
+
+### Teszt
+
+A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az igazi bash-sel hasonlítja össze; a `test/epdiff.py`
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.2** (2026-12-22)
+- Hibajavítás: ha az `mc` egy program után tért vissza, az F5 (másolás) kilépett a shellbe, mert elfogyott a memória.
+- Hibajavítás: ha az F5 célja ugyanaz a könyvtár volt, a fájl önmagára másolódott és megsérült. Most figyelmeztet, és nem nyúl a fájlhoz.
+  Ugyanez a védelem van a `cp` és az `mv` parancsban, a másképp írt útvonalaknál is (`cp a.txt ./a.txt`).
+- Másolás közben a STOP csak a másolást szakítja meg, az `mc`-ből nem lép ki.
+- A lemezkép elkészítésének és az emulátoros futtatásnak a leírása.
 
 **1.1** (BUILD 8, 2026-12-22)
 - A shellből indított program kilépéskor visszahoz a shellbe vagy az `mc`-be, a RESET gomb is (2. fejezet). Új beállítás: `BASHRET`.
