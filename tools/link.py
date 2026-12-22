@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main', 'table']
 BANK = {1: ['parse', 'arith'], 2: ['expand'], 3: ['b1'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed'], 7: ['u2'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['edit', 'ed']}
-W = [x for n in (84, 85, 110, 126, 154, 185, 196) for x in ('--disable-warning', str(n))]
+W = [x for n in (84, 85, 110, 126, 154, 185, 196, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
     if r.returncode or 'error' in r.stdout.lower(): sys.exit(' '.join(c) + '\n' + r.stdout)

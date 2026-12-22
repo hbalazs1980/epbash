@@ -6,6 +6,7 @@
   (use the heap or a core literal like `dot`, `sedtmp`). Core functions are fine.
 - Banks are loaded on demand from BASH.COM and dropped when memory is full (128 KB: 3 slots).
 - EXDOS file calls: `fish()` (function numbers in hal.c). Transfers only work through page 1, hence `fseg`.
+- Must compile with SDCC 4.2 to 4.6 (Balázs has 4.6.0 on Manjaro). 4.6.0 dies with an internal error (validateLink, SDCCicode.c) on `e->name + k - 4` when name is an array in a struct: write `&e->name[k - 4]`.
 - The inline strchr of SDCC 4.2 is broken: sh.h maps it to `schr`.
 - Heap: next fit; blocks without `xkeep` are swept at every prompt and after an abort (`sh_abort` = longjmp to main).
 - Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (EPHX = runner built

@@ -206,7 +206,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
    - Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`
    - Debian/Ubuntu: `sudo apt install sdcc gcc python3 git mtools`
 
-   Az `sdcc` legalább 4.2-es legyen.
+   Az `sdcc` legalább 4.2-es legyen (4.2, 4.3, 4.4, 4.5 és 4.6 alatt is lefordul).
 2. A forrás kicsomagolása a git bundle-ből, majd fordítás:
 
        git clone epbash.bundle epbash
@@ -243,6 +243,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `C
   Ugyanez a védelem van a `cp` és az `mv` parancsban, a másképp írt útvonalaknál is (`cp a.txt ./a.txt`).
 - Másolás közben a STOP csak a másolást szakítja meg, az `mc`-ből nem lép ki.
 - A lemezkép elkészítésének és az emulátoros futtatásnak a leírása.
+- A forráskód az SDCC 4.6.0-val is lefordul (BUILD 15-től).
 
 **1.1** (BUILD 8, 2026-12-22)
 - A shellből indított program kilépéskor visszahoz a shellbe vagy az `mc`-be, a RESET gomb is (2. fejezet). Új beállítás: `BASHRET`.
