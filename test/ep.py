@@ -12,7 +12,7 @@ for k, v in {'!':'1','"':'2','#':'3','$':'4','%':'5','&':'6',"'":'7','(':'8',')'
              '=':'-','~':'^','`':'@','{':'[','+':';','*':':','}':']','<':',','>':'.','?':'/','|':'\\'}.items():
     km[k] = (km[v][0], True)
 special = {'ESC':0x1F,'ENTER':0x3E,'UP':0x3B,'DOWN':0x39,'LEFT':0x3D,'RIGHT':0x3A,'ERASE':0x2E,'DEL':0x41,
-           'TAB':0x17,'INS':0x47,'STOP':0x38,'SPACE':0x46}
+           'F4':0x20,'F8':0x21,'F3':0x22,'F6':0x23,'F5':0x24,'F7':0x25,'F2':0x26,'F1':0x27,'TAB':0x17,'INS':0x47,'STOP':0x38,'SPACE':0x46}
 SHIFT, CTRL = 0x07, 0x0F
 class Emu:
     def __init__(s, wd, ram=1600, disk=None, fio=True):
@@ -40,7 +40,7 @@ class Emu:
         o += ['up %02X' % m for m in mods] + ['wait %d' % gap]
         s.c(*o)
     def type(s, t, gap=3):
-        for m in re.finditer(r'\{([A-Z][A-Z]+|[CS]-[^}]+)\}|(.)', t, re.S):
+        for m in re.finditer(r'\{([A-Z][A-Z0-9]+|[CS]-[^}]+)\}|(.)', t, re.S):
             if m.group(1):
                 tok = m.group(1); mods = []
                 while tok[:2] in ('C-', 'S-'): mods.append(CTRL if tok[0] == 'C' else SHIFT); tok = tok[2:]

@@ -48,14 +48,41 @@ u8 BANKED(fs_chdir)(cc *p) {
   hal_exosvar(1, 71, d);
   return 0;
 }
-void BANKED(fs_getcwd)(char *b) {
+void BANKED(cwd_)(u8 d, char *b) {       /* the current directory of a drive: a:/dir */
   char *q;
-  u8 d = FV(71);
   b[0] = 'a' - 1 + d; b[1] = ':'; b[2] = '/'; b[3] = 0;
   fr.bc = (u16)d << 8; if (fish(3)) return;
   far_rd(0xFF, fr.hl & 0x3FFF, b + 3, 66);
   b[69] = 0;
   for (q = b + 3; *q; q++) if (*q == BS) *q = '/'; else *q = lo(*q);
+}
+void BANKED(fs_getcwd)(char *b) { cwd_(FV(71), b); }
+/* removes the . and .. parts of a path */
+void BANKED(norm)(char *d) {
+  char *t = xm(210), *o, *p, *e; u8 up_ = 0, drv = 0, abs;
+  p = d;
+  if (d[1] == ':') { drv = up((u8)d[0]) - 'A' + 1; p += 2; }
+  abs = *p == BS;
+  for (e = p; *e; e++) if (*e == '.' && e[1] == '.' && (e == p || e[-1] == BS) && (!e[2] || e[2] == BS)) up_ = 1;
+  strcpy(t, p); p = t;                  /* (the source; the result grows in d) */
+  o = d; if (drv) o += 2;
+  if (up_ && !abs) {
+    char *w = xm(80);
+    cwd_(drv ? drv : FV(71), w);
+    if (strlen(w) + strlen(t) < 126) { strcpy(o, w + 2); for (e = o; *e; e++) if (*e == '/') *e = BS; if (e[-1] == BS) e--; *e = 0; abs = 1; } else { e = o; *e = 0; }
+    xf(w);
+  } else { e = o; *e = 0; }
+  while (*p) {
+    while (*p == BS) p++;
+    if (!*p) break;
+    if (*p == '.' && (!p[1] || p[1] == BS)) { p++; continue; }
+    if (*p == '.' && p[1] == '.' && (!p[2] || p[2] == BS)) { p += 2; while (e > o && *--e != BS) ; *e = 0; continue; }
+    if (abs || e > o) *e++ = BS;
+    while (*p && *p != BS) *e++ = *p++;
+    *e = 0;
+  }
+  if (abs && e == o) { *e++ = BS; *e = 0; }
+  xf(t);
 }
 u8 BANKED(fs_df)(u8 d, u32 *t, u32 *f) {
   u16 sc;
@@ -86,11 +113,23 @@ u8 BANKED(hal_settime)(u8 *t) {
 }
 u32 BANKED(now)(void) { exos(32); return (u32)bcd((u8)fr.bc) * 3600 + bcd(fr.de >> 8) * 60 + bcd((u8)fr.de); }
 u16 BANKED(hal_ticks)(void) { u32 n = now(); if (n < t0) n += 86400; return (u16)(n - t0); }
+/* the shapes of the characters that mc redraws are read from the fresh screen */
+char glyphs[8][9];
+static void capture(void) {
+  u16 a; u8 i, j;
+  con_write("|\177{}`\\[]", 8);
+  fr.a = 41; fr.bc = 0x0300; exos(11); a = fr.bc;
+  for (i = 0; i < 9; i++) {
+    far_rd(0xFC + (a >> 14), a & 0x3FFF, pc, 8); a += 80;
+    for (j = 0; j < 8; j++) glyphs[j][i] = pc[j] & 0x7E;
+  }
+  con_write("\032", 1);
+}
 /* the first variables and aliases */
 static void dflt(cc *n, cc *v) { var_set(n, v); }
 void BANKED(init_env)(void) {
   char *cwd = xm(80);
-  t0 = now();
+  t0 = now(); capture();
   fs_getcwd(cwd);
   dflt("HOME", cwd); dflt("PWD", cwd); dflt("PATH", ".;/bin"); xf(cwd);
   var_find("HOME")->fl |= VF_X; var_find("PWD")->fl |= VF_X; var_find("PATH")->fl |= VF_X;

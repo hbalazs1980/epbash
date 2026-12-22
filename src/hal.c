@@ -96,10 +96,15 @@ void bank_load(u8 b) {
 }
 
 /* ---- files -------------------------------------------------------- */
-u8 setp(cc *p, char *d) {        /* our path -> an EXDOS path in page 0 */
-  u8 n = 0;
-  for (; *p; p++) { if (n > 126) { fs_err = 0xA8; return 1; } d[n++] = *p == '/' ? BS : *p; }
+u8 setp(cc *p, char *d) {               /* our path -> an EXDOS path in page 0 */
+  u8 n = 0, dot_ = 0;
+  for (; *p; p++) {
+    if (n > 126) { fs_err = 0xA8; return 1; }
+    if (*p == '.' && (!n || d[n - 1] == BS || d[n - 1] == ':')) dot_ = 1;
+    d[n++] = *p == '/' ? BS : *p;
+  }
   d[n] = 0;
+  if (dot_) norm(d);                    /* . and .. (EXDOS has none in the root) */
   return 0;
 }
 u8 er(u8 e) { if (e) fs_err = e; return e; }

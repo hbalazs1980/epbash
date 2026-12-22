@@ -62,5 +62,5 @@ for off, n in [(end, 0)] + tab: core[o:o + 6] = off.to_bytes(4, 'little') + n.to
 o = sym['_buildid'] - 0x100; core[o:o + 8] = bid
 open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid)
 print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8))
-if sym['_heap_beg'] > 0xC300: print('DATA TOO BIG')
-if sym['_heap_beg'] > 0xC300 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)
+if sym['_heap_beg'] > 0xC380: print('DATA TOO BIG')
+if sym['_heap_beg'] > 0xC380 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)

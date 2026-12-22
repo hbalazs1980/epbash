@@ -231,6 +231,7 @@ extern const Bi bis[];
 const Bi *bi_find(cc *name);
 void drop_func(Func *f);
 
+extern u8 mc_on; void mc_end(void);
 /* ---- banks */
 #define B3 3
 #define B4 4

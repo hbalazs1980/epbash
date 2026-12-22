@@ -420,8 +420,12 @@ chk:
   }
   return status;
 }
+u8 mc_on;                               /* the file manager is on the screen */
 void exec_reset(void) {                 /* after an abort */
   Func *f;
+#ifndef HOST
+  if (mc_on) { mc_on = 0; mc_end(); }
+#endif
   depth = cond = 0; flow = 0; nocase = 0;
   for (f = funcs; f; f = f->next) f->refs = 0;
   while (scope_lvl) scope_pop();
