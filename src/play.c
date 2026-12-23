@@ -283,27 +283,30 @@ static u8 load(cc *f, u32 size) {
   }
   fs_close((u8)h); return 0;
 }
-i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] file ... */
-  i16 i = 1, st = 0, c; u8 loop = 0, r, f, what; u16 sec; Ent *e;
-  if (n > 1 && eq(v[1], "-l")) { loop = 1; i++; }
-  if (i >= n || v[i][0] == '-') { errs("usage", v[0], "[-l] music ...   (.pt3, .psg)"); return 2; }
+i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-z] file ... */
+  i16 i = 1, st = 0, c; Vec l; u8 loop = 0, mix = 0, r, f, what; u16 sec; Ent *e;
+  for (; i < n && v[i][0] == '-'; i++) if (eq(v[i], "-l")) loop = 1; else if (eq(v[i], "-z")) mix = 1; else i = n;
+  if (i >= n) { errs("usage", v[0], "[-l] [-z] music ...   (.pt3, .psg, a list: .m3u)"); return 2; }
+  st = m3u(v + i, n - i, &l, mix); i = 0; n = l.n;
+  if (n == 1 && loop) loop = 2;         /* one tune again and again, or the whole list */
   cb = xm(40); e = xm(sizeof(Ent)); con_flush(); scr_cur(0);        /* (its bank must be here before the music starts) */
   while (i < n && !intr) {
+    char *f_ = l.v[i];
     c = 0; M->nseg = 0;
-    if (fs_stat(v[i], e) || e->attr & A_DIR) { errfs(v[0], v[i]); st = 1; i++; continue; }
-    r = e->size > 65536 ? 3 : e->size < 16 ? 4 : load(v[i], e->size);
+    if (fs_stat(f_, e) || e->attr & A_DIR) { errfs(v[0], f_); st = 1; i++; continue; }
+    r = e->size > 65536 ? 3 : e->size < 16 ? 4 : load(f_, e->size);
     if (!r && start()) r = 4;
     if (r) {
-      if (r == 1) errfs(v[0], v[i]); else errs(v[0], v[i], r == 2 ? "not enough memory" : r == 3 ? "too big" : "not a music I know (.pt3, .psg)");
+      if (r == 1) errfs(v[0], f_); else errs(v[0], f_, r == 2 ? "not enough memory" : r == 3 ? "too big" : "not a music I know (.pt3, .psg)");
       st = 1; c = 0;
     } else {
-      outs(M->title[0] ? M->title : v[i]); if (M->author[0]) { outs(" - "); outs(M->author); } nl();
+      outs(M->title[0] ? M->title : f_); if (M->author[0]) { outs(" - "); outs(M->author); } nl();
       sec = 0; f = 0; what = 0; c = -1; usr((u16)isr);
       for (;;) {
         frame(); ports(M->dv);
         if (M->type) tickp(); else tick3();
         dave();
-        if (M->loops && !loop) break;
+        if (M->loops && loop < 2) break;
         if (++f == 50) { f = 0; sec++; }
         /* one small thing at a time, and not in the frame of a new line: all must be ready before the next interrupt */
         if (M->type || M->cnt != M->delay) switch (what++) {
@@ -322,10 +325,11 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] file ... */
     }
     while (M->nseg) seg_put(M->seg[--M->nseg]);
     if (c == 27 || c == 'q') break;
-    if ((c == 0xB8 || c == 0xB0) && i > 1 + loop) i--; else i++;
+    if ((c == 0xB8 || c == 0xB0) && i) i--; else i++;
+    if (i == n && loop && !st) i = 0;
   }
   intr = 0;
-  xf(cb); xf(e);
+  xf(cb); xf(e); vec_free(&l);
   return st;
 }
 #endif

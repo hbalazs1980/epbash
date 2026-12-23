@@ -9,6 +9,7 @@ B(c_cat) {
     if (*p == 'n') num = 1; else if (*p == 'b') num = 2; else if (*p == 's') sq = 1; else if (*p == 'E') ends = 1; else return usage(v, "[-nbsE] [file ...]");
   }
   while ((s = nextin(n, v, &i, &once)) != 0) {
+    if (tty(1) && sfill(s) && !s->buf[0]) s = bas_str(s);
     if (!num && !sq && !ends && fd[1]) str_copy(s, fd[1]);
     else while ((c = sgetc(s)) >= 0) {
       if (bol && c == '\n') { if (emp && sq) continue; emp = 1; } else if (bol) emp = 0;

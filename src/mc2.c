@@ -69,7 +69,7 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
 }
 
 void BANKED(mc_help)(void) {
-  outs("\033[36mMidnight Commander for the Enterprise 128\033[0m\n\n"
+  outs("\033[36mMidnight Commander for the Enterprise 128\033[0m\n"
     " UP DOWN       move            LEFT RIGHT    page up / down\n"
     " Ctrl-UP/DOWN  first / last    TAB           the other panel\n"
     " ENTER         open a directory, start a program (.com, .bas),\n"
@@ -78,12 +78,14 @@ void BANKED(mc_help)(void) {
     " F1 help       F2 menu         F3 view       F4 edit\n"
     " F5 copy       F6 rename/move  F7 mkdir      F8 delete\n"
     " SHIFT-F1 (F9) sort order      SHIFT-F2 (F10) quit\n"
-    " ESC and a digit works as a function key (ESC 0 = F10), ESC ESC clears.\n\n"
+    " ESC and a digit works as a function key (ESC 0 = F10), ESC ESC clears.\n"
     " Ctrl-S quick search: type the beginning of the name, Ctrl-S = next one\n"
-    " Ctrl-F find a file  Ctrl-D compare the directories  Ctrl-L change drive\n"
-    " Ctrl-R read again   Ctrl-U swap the panels   Ctrl-E same directory in both\n\n"
-    " ENTER on a ZIP opens it like a directory: F5 copies files out, F3 shows them.\n"
-    " ENTER on a picture (.pic, .scr) or music (.pt3, .psg) shows or plays it.\n"
+    " Ctrl-F find a file  Ctrl-W find on the whole card   Ctrl-L change drive\n"
+    " Ctrl-D compare the directories  Ctrl-U swap the panels  Ctrl-R read again\n"
+    " Ctrl-E the same directory in both\n\n"
+    " ENTER on a ZIP or a disk image (.img, .dsk) opens it like a directory: F5\n"
+    " copies files out, F3 shows them. F3 on a BASIC program lists it.\n"
+    " ENTER on a picture (.pic, .scr) shows it, on music (.pt3, .psg, .m3u) plays.\n"
     " F2, 5 makes a ZIP. F2, 8 brings the other directory up to date (sync).\n"
     " F8, T puts the files into the trash (trash -l, trash -r).\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
@@ -169,7 +171,7 @@ char *BANKED(mc_zipnm)(void) {          /* a name for the ZIP: on the other pane
 }
 char *BANKED(mc_tar)(cc *nm) {          /* files with a command of their own: archives, pictures, music; 0: the viewer */
   Sb b; cc *c = 0; u8 g = extis(nm, ".gz") && !extis(nm, ".tgz");
-  if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (extis(nm, ".pt3") || extis(nm, ".psg")) c = "play %s";
+  if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (extis(nm, ".pt3") || extis(nm, ".psg") || extis(nm, ".m3u")) c = "play %s";
   if (!c && !g && !extis(nm, ".tar") && !extis(nm, ".tgz")) return 0;
   sb_init(&b);
   if (c) subst(&b, c); else { sb_s(&b, g ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less"); }
@@ -180,8 +182,9 @@ void BANKED(mc_zipcmd)(char *nm) {      /* nm: the ZIP; the selected files or th
   sb_init(&b); sb_s(&b, "zip -r "); qname(&b, nm); sb_c(&b, ' '); subst(&b, t); xf(t); mcmd = sb_done(&b);
 }
 static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare the directories    Ctrl-D", "3  Change the drive           Ctrl-L", "4  Go to a name               Ctrl-S",
-  "5  Pack into a ZIP file", "6  Games", "7  The trash", "8  Update the other directory from this one (sync)" };
-static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP };
+  "5  Pack into a ZIP file", "6  Games", "7  The trash", "8  Update the other directory from this one (sync)",
+  "9  Find on the whole card     Ctrl-W", "0  Read the names on the card again (for 9)" };
+static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC };
 u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
   Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
   vec_init(&v);
@@ -190,7 +193,7 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     str_close(s);
   }
   u = v.n;
-  for (i = 0; i < 8; i++) vec_add(&v, sdup(own[i]));
+  for (i = 0; i < 10; i++) vec_add(&v, sdup(own[i]));
   k = pick("Menu", &v, 1); vec_free(&v);
   if (k < 0) return 0;
   k -= u;
@@ -198,7 +201,7 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     sb_init(&b); subst(&b, "read -r -p \"Copy the new and changed files to %D? (y/n) \" a; [ \"$a\" = y ] && sync %d %D");
     mcmd = sb_done(&b); return K_RUN;
   }
-  if (k >= 5) { mcmd = sdup(k == 5 ? "games" : "trash -l"); return K_RUN; }
+  if (k >= 5 && k != 8) { mcmd = sdup(k == 5 ? "games" : k == 9 ? "locate -u" : "trash -l"); return K_RUN; }
   if (k >= 0) return okey[k];
   k += u;
   if (!(s = mnu())) return 0;
@@ -258,19 +261,36 @@ static void walk(char *dir, u8 deep) {
   }
   xf(d); xf(e);
 }
-char *BANKED(mc_find)(char *p, char *t) {
-  Sb b; char *r = 0; i16 k;
-  sb_init(&b); k = strchr(p, '*') || strchr(p, '?') || strchr(p, '[');
-  if (!k) sb_c(&b, '*'); sb_s(&b, p); if (!k) sb_c(&b, '*');
-  pat = sb_done(&b); txt = t; li = 0; ik(3);
-  for (p = pat; *p; p++) *p = lo((u8)*p);
-  for (p = txt; *p; p++) *p = lo((u8)*p);
-  vec_init(&res);
-  walk(pn[act].path, 0); intr = 0;
+/* asks for a name and looks for it from the directory of the panel down, or (whole) in the list of locate. The answer is
+   the name of the chosen file (heap), its directory is in the path of the panel; 0: none. mcmd: run this instead */
+char *BANKED(mc_find)(u8 whole) {
+  Sb b; char *r = 0, *p = xm(40), *t = xm(40), *q; i16 k; Pane *a = pn + act;
+  strcpy(p, "*"); t[0] = 0; mcmd = 0; vec_init(&res); pat = 0; if (whole) p[0] = 0;
+  q = sdup(whole ? "Find a file on the whole card" : "Find a file (from this directory down)");
+  r = sdup("Name or pattern, e.g. *.txt"); k = mc_input(q, r, p, 30); xf(q); xf(r); r = 0;
+  if (!k || !*p) goto end;
+  if (!whole) { q = sdup("Text in the file (empty: any file)"); k = mc_input(q, q, t, 30); xf(q); if (!k) goto end; }
+  li = 0; at(22, 0); ik(3); op("Searching... (STOP ends it)", 78); oc(25); of();
+  if (whole) {
+    if (loc_find(p, &res, 200, 0)) { mcmd = sdup("locate -u; echo The list of the card is ready, search again: F2, 9"); goto end; }
+  } else {
+    sb_init(&b); k = strchr(p, '*') || strchr(p, '?') || strchr(p, '[');
+    if (!k) sb_c(&b, '*'); sb_s(&b, p); if (!k) sb_c(&b, '*');
+    pat = sb_done(&b); txt = t;
+    for (q = pat; *q; q++) *q = lo((u8)*q);
+    for (q = txt; *q; q++) *q = lo((u8)*q);
+    walk(a->path, 0);
+  }
+  intr = 0;
   if (!res.n) vec_add(&res, sdup("(nothing was found)"));
   k = pick("Found: ENTER goes there", &res, 0);
-  if (k >= 0 && res.v[k][0] != '(') r = sdup(res.v[k]);
-  vec_free(&res); xf(pat);
+  if (k >= 0 && res.v[k][0] != '(') {
+    p[0] = 0; q = res.v[k]; if (q[strlen(q) - 1] == '/') q[strlen(q) - 1] = 0;
+    r = sdup(basen(q)); q[strlen(q) - strlen(r)] = 0; if (strlen(q) > 3) q[strlen(q) - 1] = 0;
+    strcpy(a->path, q);
+  }
+end:
+  vec_free(&res); xf(pat); xf(p); xf(t);
   return r;
 }
 

@@ -163,7 +163,10 @@ static u8 ask(cc *title, cc *a) {       /* yes / no; "Delete": 2 = to the trash 
   for (;;) { c = lo((u8)key()); if (d ? c == 'd' : c == 'y' || c == 'i' || c == 13) { undlg(); return 1; } if (d && (c == 't' || c == 13)) { undlg(); return 2; } if (c == 'n' || c == 27 || c == 0xFA) { undlg(); return 0; } }
 }
 static void say(cc *title, cc *a) { box(title, a, 3); at(11, 31); os("(press a key)"); key(); undlg(); }
-static u8 input(cc *title, cc *a, char *b, u8 max) {
+#ifndef HOST
+#define input b_mc_input
+#endif
+u8 input(cc *title, cc *a, char *b, u8 max) {
   i16 c; u8 n = strlen(b), s, first = 1;
   box(title, a, 3);
   for (;;) {
@@ -181,7 +184,7 @@ static u8 input(cc *title, cc *a, char *b, u8 max) {
   }
 }
 
-static void rdo(void) { say("ZIP", "A ZIP can only be read here: F5 copies files out of it"); }
+static void rdo(void) { say("ZIP", "It can only be read here: F5 copies files out of it"); }
 
 /* ---- the work ----------------------------------------------------- */
 static Str *e0, *em;
@@ -279,11 +282,12 @@ static u8 dive(cc *nm) {                /* the ZIP nm, or its directory nm, beco
 static void view(cc *nm_) {
   char *nm = mc_tar(nm_); u8 r;
   if (nm) { keep = pn->seg && pn[1].seg; leave(); run_string(nm); xf(nm); back(status != 0); return; }
-  nm = sdup(nm_); r = kind(nm) != 0;
+  nm = sdup(nm_); r = kind(nm); r = r && r != 3;
   keep = pn->seg && pn[1].seg; leave();
   r = viewf(nm, r); if (r) errfs("mc", nm);
   xf(nm); back(r);
 }
+static u8 in_(cc *e) { return eq(e, ".zip") || eq(e, ".img") || eq(e, ".dsk") || eq(e, ".ima"); }
 static void enter(void) {               /* ENTER on a file or a directory */
   Pane *p = pn + act; char nm[13], old[13]; u8 k; char *t; u16 i;
   if (!p->n) return;
@@ -306,7 +310,7 @@ static void enter(void) {               /* ENTER on a file or a directory */
     frame(act); list(act); cmdline();
     return;
   }
-  if (eq(ext(nm), ".zip")) { if (dive(nm)) say("ZIP", "This is not a ZIP file"); return; }
+  if (in_(ext(nm))) { if (dive(nm)) say("ZIP, disk image", "This file cannot be opened"); return; }
   k = kind(nm);
   if (k == 1 || k == 3 || eq(ext(nm), ".bas")) {      /* a program: it takes the place of the shell */
     leave(); hist_save(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); back(1);
@@ -379,21 +383,14 @@ static void drive(void) {
   all_();
 }
 static void wait_(cc *s) { at(22, 0); ik(3); op(s, 78); oc(25); of(); }
-static void find_(void) {
-  Pane *p = pn + act; char *b = xm(40), *t = xm(40), *r, *q; Ent *e;
-  strcpy(b, "*"); t[0] = 0;
-  if (input("Find a file (from this directory down)", "Name or pattern, e.g. *.txt", b, 30) && input("Find a file", "Text in the file (empty: any file)", t, 30)) {
-    wait_("Searching... (STOP ends it)");
-    r = mc_find(b, t); li = 0; xf(b); xf(t);
-    if (r) {                            /* the full name of the chosen file */
-      q = (char *)basen(r); b = sdup(q);
-      if (q - r > 3) q[-1] = 0; else *q = 0;
-      strcpy(p->path, r); p->zl = 0; godir(p); p->cur = p->top = 0; mc_load(p, b); xf(b); xf(r);
-    }
-    godir(p); all_();
-  } else { xf(b); xf(t); }
-}
 static void run_(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; cwdp(); back(1); }
+static void find_(u8 w) {               /* the file that was chosen gets under the cursor */
+  Pane *p = pn + act; char *b = mc_find(w);
+  li = 0;
+  if (mcmd) { run_(mcmd); return; }
+  if (b) { p->zl = 0; godir(p); p->cur = p->top = 0; mc_load(p, b); xf(b); }
+  godir(p); all_();
+}
 static void zip_(void) {                /* F2: the selected files into a ZIP on the other panel */
   char *b = mc_zipnm();
   if (input("Pack into a ZIP", "The name of the ZIP:", b, 120)) { mc_zipcmd(b); run_(mcmd); }
@@ -486,7 +483,7 @@ on:
     case 0xF2: c = mc_menu(); li = 0;
         if (c == K_RUN) run_(mcmd);
         else if (c) { all_(); goto again; } else all_(); break;
-    case K_FIND: find_(); break;
+    case K_FIND: case K_LOC: find_(c == K_LOC); break;
     case K_CMP: comp(); break;
     case K_ZIP: if (p->zl) rdo(); else if (p->n) zip_(); break;
     case K_DRV: drive(); break;

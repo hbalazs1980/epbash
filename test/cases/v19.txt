@@ -1,0 +1,15 @@
+echo "2+3; 7%3; 7.5%2; 10/4; scale=3; 10/4; 2^100; -7/2; 1.25*3.5" | bc
+###
+printf 'define f(n) { if (n<2) return 1; return n*f(n-1) }\nf(20)\nfor (i=0;i<3;i++) i\na[2]=5; a[2]*2\n' | bc
+###
+echo "scale=20; sqrt(2); 1/7; 4*a(1); e(1); l(2); s(1); c(1)" | bc -l
+###
+echo "obase=16; 255; 65535; obase=2; 10; ibase=2; 1011" | bc
+###
+echo "length(123.456); scale(1.250); x=5; x+=3; x; x++; ++x; last*2" | bc
+###
+echo "2^200*3^50-1; (2^90)/(3^20); 99999999999999999999+1; .001-.002" | bc
+###
+echo "i=5; while(i>0){ i-=2; if(i==1) break; print i,\" \" }; print \"x\\n\"" | bc
+###
+x=$(echo "scale=4; 22/7" | bc); echo "$x"; [ "$(echo "1.5 < 2" | bc)" = 1 ] && echo less

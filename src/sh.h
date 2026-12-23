@@ -80,7 +80,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC640u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC6C0u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -293,6 +293,9 @@ void mc_end(void);
 #define B18 18
 #define B19 19
 #define B20 20
+#define B21 21
+#define B22 22
+#define B23 23
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -309,6 +312,10 @@ i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
 u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex);      /* (view.c) */
 u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
+u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
+u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
+u8 loc_find(cc *p, Vec *v, u16 max, u8 count);     /* (loc.c) */
+i16 m3u(char **v, i16 n, Vec *o, u8 mix);     /* (cal.c) */
 u8 acckey(u8 c, u8 old); u8 utfin(char *s); char *utfout(cc *s);     /* (drv.c) */
 u8 games_state(char *t); u8 trash_put(cc *p);      /* (drv.c, trash.c) */
 i16 c_man(i16 n, char **v);

@@ -26,6 +26,16 @@ Függvények: length substr index split sub gsub match sprintf tolower toupper i
   $ ls -l | awk '{o += $2} END {print o/1024 " KB"}'
 Lásd: demo/awk.sh, demo/chart.awk
 
+@ baslist
+baslist - BASIC program listája
+  baslist [fájl ...]
+Úgy írja ki az elmentett IS-BASIC programot, ahogy a BASIC LIST parancsa. Ugyanez látszik a less, a cat és az mc-ben az F3 után, és a grep is ebben keres.
+A SAVE ALL-lal mentett fájl minden programját kiírja.
+#Példák
+  $ baslist jatek.bas | less
+  $ baslist jatek.bas > jatek.txt
+  $ grep -n GOSUB *.bas
+
 @ basename dirname
 basename, dirname - a név és a könyvtár egy útvonalból
   basename útvonal [végződés]
@@ -41,6 +51,30 @@ A BASIC-ből a :bash parancs hoz vissza ide. Tömör és szöveges BASIC-program
 #Példák
   $ basic
   $ basic demo/jatek.bas
+
+@ bc szamologep
+bc - számológép tetszőleges pontossággal
+  bc [-l] [-q] [fájl ...]
+  +  -  *  /  %  ^      scale=20  ennyi tizedesjegy osztásnál
+  sqrt(x)  length(x)  scale(x)      last  az előző eredmény
+  ibase  obase          számrendszer be és ki (2-16)
+  if  while  for  define f(x) { return x*x }  tömbök: a[i]
+  -l   s(x) c(x) a(x) l(x) e(x): szinusz, koszinusz, arkusz tangens, ln, exp
+Kilépés: quit vagy ESC. A shellben az egész számokhoz elég a $((...)).
+#Példák
+  $ echo "scale=10; 22/7" | bc
+  $ echo "2^200" | bc
+  $ echo "obase=16; 255" | bc
+  $ echo "4*a(1)" | bc -l
+
+@ cal naptar
+cal - naptár
+  cal [-3] [-s] [[hónap] év]
+  -3   az előző, ez és a következő hónap     -s   a hét vasárnappal kezdődik
+#Példák
+  $ cal
+  $ cal 12 2026
+  $ cal 2027 | less
 
 @ cat
 cat - fájlok kiírása egymás után
@@ -231,11 +265,13 @@ Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, a
   F2          indítás visszatérés nélkül       ESC     kilépés
   F4          a játék adatai: cím, év, kiadó, irányítás, jegyzet
   F6 (INS)    kedvenc be vagy ki               F5      új lista
+  F7          a játék képe
 A játékok kezdőbetű szerint csoportokban vannak (a legelső a számoké):
   ENTER       a csoport kinyitása, becsukása   F3      mindet
   balra       becsukás                         jobbra  kinyitás
 Elöl a Kedvencek és az utoljára indítottak csoportja áll.
 A címek, évek és kiadók a GAMES.DAT fájlból jönnek (a BASH.COM mellett kell lennie), a fájlnév alapján. A Spectrum-eredeti adatai ezek. Ami hibás vagy hiányzik, azt az F4-gyel írhatod át. A saját adataid a games.usr fájlba kerülnek, ezt egy frissítés nem írja felül, és másnak is odaadhatod.
+Kép (F7): a játék mellett vagy a BASH.COM melletti pics könyvtárban a játék nevével, .pic vagy .scr végződéssel, például pics/dizzy.scr.
 #Példák
   $ games
   $ games g:/ h:/arcade
@@ -266,7 +302,7 @@ grep - sorok keresése szövegben
   -F   nem minta, hanem szöveg     -E   kiterjesztett minta (egrep)
   -r   alkönyvtárakban is          -q   nem ír ki semmit
   -A 2, -B 2, -C 2   2 sor utána, előtte, körülötte     -m 3   csak 3 találat
-A minta reguláris kifejezés: man regkif
+A minta reguláris kifejezés: man regkif. Elmentett BASIC programnak a listájában keres.
 #Példák
   $ grep -in enterprise *.txt
   $ ls | grep '\.com$'
@@ -309,7 +345,7 @@ less, more - szöveg lapozása
   g, G         az eleje, a vége           1 - 9     10 - 90 százalék
   /szó         keresés                    n, N      következő, előző
   h            hexa vagy szöveg           q         kilépés
-A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz.
+A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz. Elmentett BASIC programnak a listáját mutatja.
 #Példák
   $ less readme.txt
   $ ls -lR / | less
@@ -321,6 +357,18 @@ join - két rendezett fájl összekapcsolása egy közös mező szerint
   -a 1   az első fájl pár nélküli sorai is      -v 1   csak azok
 #Példa
   $ join -t : nevek.txt cimek.txt
+
+@ locate keres
+locate - fájl keresése az egész kártyán, listából
+  locate [-c] [-n szám] név vagy minta ...
+  locate -u [könyvtár ...]      a lista újra elkészítése
+  -c   csak a darabszám     -n   legfeljebb ennyit ír ki
+Az első használatkor végigolvassa a kártya partícióit, és a neveket a BASH.COM mellé, a locate.db fájlba írja. Utána a keresés szinte azonnali. Ha új fájlok kerültek a kártyára: locate -u. Könyvtárral csak azokat veszi fel.
+Ha a mintában / van, a teljes névre illeszti. Az mc-ben: CTRL+W.
+#Példák
+  $ locate dizzy
+  $ locate "*.pt3"
+  $ locate "g:/*.bas"
 
 @ ls dir
 ls - a könyvtár tartalma
@@ -381,14 +429,16 @@ Az mc-ben az ENTER és az F3 is ezt indítja; ha többet jelölsz ki, sorban meg
 
 @ play zene
 play - zenelejátszó
-  play [-l] zene ...
+  play [-l] [-z] zene vagy lista ...
   .pt3   ProTracker 3 és Vortex Tracker      .psg   az AY regiszterei
-  -l     ismétlés, amíg meg nem állítod
+  .m3u   lejátszási lista: soronként egy fájlnév (a # megjegyzés)
+  -l     ismétlés, amíg meg nem állítod      -z   összekeverve
   SPACE  szünet      jobbra, balra  a következő, az előző      ESC  vége
 A ZX Spectrum AY-zenéit a Dave hangján szólaltatja meg. A Dave-nek nincs burkológenerátora, ezért néhány basszus másképp szól. Az mc-ben az ENTER indítja.
 #Példák
   $ play demo/sail.pt3
   $ play -l zene/*.pt3
+  $ ls zene/*.pt3 > kedvenc.m3u; play -z kedvenc.m3u
 
 @ read
 read - egy sor beolvasása a billentyűzetről vagy fájlból
@@ -556,15 +606,17 @@ Előtte rendezni kell.
   $ sort nevek.txt | uniq -c
 
 @ unzip
-unzip - ZIP kibontása
+unzip - ZIP és lemezkép kibontása
   unzip fájl.zip [név ...] [-d könyvtár]
   -l   csak a lista          -t   ellenőrzés
   -o   kérdés nélkül felülír -n   ami megvan, azt kihagyja
   -j   alkönyvtárak nélkül   -p   a képernyőre vagy csőbe     -q   csendben
 A hosszú neveket 8+3 karakterre rövidíti (ha kettő egyforma lenne, name~2 a második). A lista ilyenkor az eredeti nevet is kiírja. Jelszavas ZIP-et nem tud. Az mc-ben a ZIP könyvtárként nyílik meg.
+Lemezképet (.img, .dsk) ugyanígy bont ki, a kapcsolók is ugyanazok.
 #Példák
   $ unzip -l jatek.zip
   $ unzip jatek.zip -d /jatek
+  $ unzip lemez.img -d /jatek
   $ unzip -p doksi.zip olvass.txt | less
 
 @ wc

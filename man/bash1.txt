@@ -275,17 +275,18 @@ Rövid szövegekhez és parancsfájlokhoz (kb. 7 KB-ig).
 @ mc commander
 mc - Midnight Commander, kétpaneles fájlkezelő
   mc [bal_könyvtár [jobb_könyvtár]]
-  ENTER     könyvtárba vagy ZIP-be belép, programot indít, fájlt megmutat
+  ENTER     könyvtárba, ZIP-be, lemezképbe belép, programot indít
   TAB       a másik panel
   INS       kijelölés    + - *  kijelölés mintával
   F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
   F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés vagy kuka
   F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
   CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
+  CTRL+W  keresés az egész kártyán (locate)
   CTRL+D  összehasonlítás     CTRL+L  meghajtók listája
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP: ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet. ZIP készítése a kijelöltekből: F2, 5.
-ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén (.pt3, .psg) lejátssza. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
+ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet. ZIP készítése a kijelöltekből: F2, 5.
+ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén (.pt3, .psg, .m3u) lejátssza. F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
 #Példák
   $ mc a:/ b:/

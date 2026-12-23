@@ -474,7 +474,7 @@ static u8 zdata(u8 method, u32 csize, i16 h, Str *s) {
 }
 
 /* ---- the directory of a ZIP --------------------------------------- */
-typedef struct { Str *s, *d; u16 left; u16 flags, method, time, date; u32 crc, csize, usize, off, base; char ln[130]; char sn[SN + 16]; } Zip;
+typedef struct { u8 dk; Str *s, *d; u16 left; u16 flags, method, time, date; u32 crc, csize, usize, off, base; char ln[130]; char sn[SN + 16]; } Zip;
 static u16 g2(Str *s) { u16 a = (u8)sgetc(s); return a | (u16)(u8)sgetc(s) << 8; }
 static u32 g4(Str *s) { u16 a = g2(s); return a | (u32)g2(s) << 16; }
 static void skip(Str *s, u16 n) { while (n) { u16 k = sfill(s); if (!k) return; if (k > n) k = n; s->pos += k; n -= k; } }
@@ -527,6 +527,7 @@ void BANKED(uniq_)(char *n) {
 }
 static Zip *zopen(cc *f) {              /* 0: no such file or no ZIP (fs_err = 0) */
   Ent *e = xm(sizeof(Ent)); Zip *z; Str *s; u32 sz, o, b; u16 n, i; char *t;
+  if (!dk_open(f)) { xf(e); z = xm(sizeof(Zip)); memset(z, 0, sizeof(Zip)); z->dk = 1; return z; }      /* a disk image */
   i = fs_stat(f, e); sz = e->size; xf(e);
   if (i || !(s = str_open(f, 0))) return 0;
   z = xm(sizeof(Zip)); memset(z, 0, sizeof(Zip)); z->s = s; b_uniq0();
@@ -543,9 +544,10 @@ static Zip *zopen(cc *f) {              /* 0: no such file or no ZIP (fs_err = 0
   sseek(s, z->off + z->base);
   return z;
 }
-static void zclose(Zip *z) { str_close(z->s); if (z->d) str_close(z->d); xf(hs); hs = 0; xf(z); }
+static void zclose(Zip *z) { if (z->dk) { dk_close(); xf(z); return; } str_close(z->s); if (z->d) str_close(z->d); xf(hs); hs = 0; xf(z); }
 static u8 znext(Zip *z) {               /* the next entry */
-  Str *s = z->s; u16 nl, xl, cl; u8 i;
+  Str *s = z->s; u16 nl, xl, cl; u8 i; static Ent de;
+  if (z->dk) { if (!dk_next(&de, z->sn)) return 0; z->time = de.time; z->date = de.date; z->usize = de.size; strcpy(z->ln, z->sn); return 1; }
 again:
   if (!z->left--) { z->left = 0; return 0; }
   if (g4(s) != 0x02014B50ul) { z->left = 0; errs("unzip", 0, "damaged directory"); return 0; }
@@ -568,6 +570,13 @@ static cc *zbegin(Zip *z, cc *f) {      /* to the data of the entry; an error te
   skip(zin, 22); { u16 a = g2(zin); skip(zin, g2(zin)); skip(zin, a); }
   return 0;
 }
+static cc *zone(Zip *z, cc *f, Str *s) {        /* the entry to the stream s, or only read (0) */
+  cc *m = 0;
+  if (z->dk) return dk_data(-1, s) ? "damaged file" : 0;
+  m = zbegin(z, f);
+  if (!m && (zdata((u8)z->method, z->csize, -1, s) || zcrc != z->crc)) m = "bad CRC";
+  return m;
+}
 u8 BANKED(mkdirs)(char *p, u8 self) {    /* the directories of a path */
   char *q; Ent *e = xm(sizeof(Ent)); u8 r = 0;
   for (q = p; *q; q++) if (*q == '/' && q > p && q[-1] != ':') { *q = 0; if (fs_stat(p, e)) r = fs_mkdir(p); *q = '/'; }
@@ -576,13 +585,14 @@ u8 BANKED(mkdirs)(char *p, u8 self) {    /* the directories of a path */
 }
 /* writes the entry of z to the file t (the name is in RAM); quiet: no message about the damage */
 static u8 zsave_(Zip *z, cc *zf, char *t) {
-  cc *m = zbegin(z, zf); i16 h;
+  cc *m = z->dk ? 0 : zbegin(z, zf); i16 h; u8 r = 0;
   if (m) { errs("unzip", z->sn, m); return 1; }
   h = b_zcreate(t);
   if (h < 0) { errfs("unzip", t); return 1; }
-  zdata((u8)z->method, z->csize, h, 0);
+  if (z->dk) r = dk_data(h, 0); else zdata((u8)z->method, z->csize, h, 0);
   fs_close((u8)h);
   fs_setattr(t, A_ARC, z->time, z->date);
+  if (z->dk) { if (r) errs("unzip", t, r == 1 ? "damaged file" : "cannot write"); return r != 0; }
   if (zerr & 1 || zcrc != z->crc) { errs("unzip", t, "bad CRC, the file is damaged"); return 1; }
   return 0;
 }
@@ -622,7 +632,7 @@ B(c_unzip) {
   for (r = i; r < n; r++) if (eq(v[r], "-d")) { if (r + 1 < n) dir = v[r + 1]; n = r; break; }
   z = zopen(f);
   if (!z && fs_err && !extis(f, ".zip")) { tz = xm(strlen(f) + 5); strcpy(tz, f); strcat(tz, ".zip"); f = tz; z = zopen(f); }
-  if (!z) { if (fs_err) errfs(v[0], f); else errs(v[0], f, "not a ZIP file"); xf(tz); return 9; }
+  if (!z) { if (fs_err) errfs(v[0], f); else errs(v[0], f, "not a ZIP file or a disk image"); xf(tz); return 9; }
   if (!q && !(o & 4)) { outs("Archive:  "); outln(f); }
   if (o & 1) { outln("  Length      Date    Time    Name"); outln("---------  ---------- -----   ----"); }
   else zinit();
@@ -638,9 +648,8 @@ B(c_unzip) {
     }
     if (o & 6) {
       if (zdir(z)) continue;
-      m = zbegin(z, f);
       if (o & 2) { outs("    testing: "); outpad(z->sn, 22); con_flush(); }
-      if (!m && (zdata((u8)z->method, z->csize, -1, o & 4 ? fd[1] : 0) || zcrc != z->crc)) m = "bad CRC";
+      m = zone(z, f, o & 4 ? fd[1] : 0);
       if (o & 2) outln(m ? m : " OK"); else if (m) errs(v[0], z->sn, m);
       if (m) st = 2;
       continue;
@@ -698,7 +707,7 @@ i16 BANKED(zip_get)(cc *f, cc *in, Vec *names, cc *to, Str *s) {
     p = b_under(z->sn, in); if (!p) continue;
     for (i = 0; i < names->n; i++) if (eq(p, names->v[i]) || b_under(p, names->v[i])) break;
     if (i == names->n) continue;
-    if (s) { m = zbegin(z, f); if (m || zdata((u8)z->method, z->csize, -1, s) || zcrc != z->crc) { errs("unzip", z->sn, m ? m : "bad CRC"); st = 1; } break; }
+    if (s) { m = zone(z, f, s); if (m) { errs("unzip", z->sn, m); st = 1; } break; }
     t = joinpath(to, p);
     if (zdir(z)) { t[strlen(t) - 1] = 0; b_mkdirs(t, 1); }
     else {

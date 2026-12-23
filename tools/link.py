@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'edit'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['pic', 'play'], 20: ['diff', 'sync']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'edit'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['pic', 'play'], 20: ['diff', 'sync'], 21: ['dsk', 'bas', 'loc'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196, 346, 357, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
@@ -13,7 +13,7 @@ def run(c, **k):
 def newer(o, *d): return os.path.exists(o) and all(os.path.getmtime(o) > os.path.getmtime(x) for x in d)
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
-    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/crc.h', 'src/heap.h', 'src/awk.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
+    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/bc.h', 'src/crc.h', 'src/heap.h', 'src/awk.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
     o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
     if o_.strip(): print(o_)
@@ -85,5 +85,5 @@ ret = bytes([0, 7]) + RET.to_bytes(2, 'little') + bytes(12) + bytes(int(bits[k:k
 open('build/ret.ext', 'wb').write(ret)
 open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
 print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8 + len(ret)))
-if sym['_heap_beg'] > 0xC640: print('DATA TOO BIG')
-if sym['_heap_beg'] > 0xC640 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)
+if sym['_heap_beg'] > 0xC6C0: print('DATA TOO BIG')
+if sym['_heap_beg'] > 0xC6C0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)

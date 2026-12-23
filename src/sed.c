@@ -45,6 +45,7 @@ B(c_grep) {
   many = (fs.n > 2 || rec) && !nofn; i = 1; col = tty(1);
   while ((s = nextin(fs.n, fs.v, &i, &once)) != 0) {
     ln = c = lp = aft = 0; cmx = 0; vec_init(&bf);
+    if (sfill(s) && !s->buf[0]) s = bas_str(s);      /* (a BASIC program is listed) */
     if (rec && sfill(s) && !s->buf[s->pos]) { str_close(s); continue; }  /* a program */
     while ((l = sgets_(s)) != 0) {
       ln++;

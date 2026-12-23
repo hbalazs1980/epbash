@@ -16,11 +16,11 @@ static cc *kind(cc *c) {
   if (in("man help type which", c)) return "3";
   if (eq(c, "sync")) return "1";
   if (eq(c, "pic")) return "pic scr";
-  if (eq(c, "play")) return "pt3 psg";
-  if (eq(c, "unzip")) return "zip";
+  if (eq(c, "play")) return "pt3 psg m3u";
+  if (eq(c, "unzip")) return "zip img dsk ima";
   if (eq(c, "tar")) return "tar tgz";
   if (in("gunzip zcat", c)) return "gz tgz";
-  if (eq(c, "basic")) return "bas";
+  if (in("basic baslist", c)) return "bas";
   return 0;
 }
 /* v: the names; the result: how many letters of them are typed already */

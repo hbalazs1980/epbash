@@ -220,3 +220,20 @@ shift; set -- $(echo a b c); echo $((1/0))
 set a b c; shift 2; f1() { set -- x y; shift; echo $1; echo $((1/0)); }; f1 p q
 ( set -- a b; shift; echo $((1/0)) ); echo $@
 . ./s.sh a b; set -- 1 2 3 4 5; echo $(shift; echo $@ $((1/0)))
+split -l 5 f p; cat paa pab
+split -b 50 -d f q; split -b 1k f; split -x
+comm f f; comm -12 f d/g; comm nofile f
+fold -s -w 5 f; fold -3 f; echo a b c | fold -w 2
+join f f | tail -1; join -a 1 -t x f d/g; join nofile f; join -v 2 -i f f
+diff f d/g; diff -u f s.sh; diff nofile f; diff -q f s.sh
+diff -r d . ; diff -rN d e; diff -w -b -i f s.sh; diff - f < s.sh
+sync d out; echo z >> d/g; sync -c d out; sync -n -d e out; sync -t d out
+sync nofile out; sync d f; sync d d/x; sync -x; sync -q d out2
+seq 80 > a1; seq 3 90 > a2; diff a1 a2; diff -U 1 a1 a2 | tail -2
+echo "scale=20; 2/3; x=5; x^30; sqrt(7)" | bc
+printf 'define f(n) { if (n<2) return 1; return n*f(n-1) }\nf(9)\nz[3]=f(4); z[3]\n' | bc -l
+echo "s(1); l(2); a(1); 1/0; 2+; for(i=0;i<3;i++) i" | bc -l
+cal; cal 2 2024; cal -3; cal 2027 | tail -3; cal 13 1
+locate -u d; locate g; locate -c '*'; locate nothing; locate -n 1 'd/*'; rm -f locate.db
+baslist b.bas; baslist f; grep -n PRINT b.bas; cat b.bas | wc -c; baslist nofile
+unzip -l i.dsk; unzip -qo i.dsk -d di; unzip -p i.dsk | wc -c; unzip -t i.dsk; unzip -l f

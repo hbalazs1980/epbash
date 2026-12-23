@@ -165,7 +165,7 @@ erh:	ld	a, b
 	ret
 erc:	.db	0
 
-HEAP0	.equ	0xC640			; (sh.h)
+HEAP0	.equ	0xC6C0			; (sh.h)
 HEAP1H	.equ	0xF0
 ; ---- code banks -------------------------------------------------------
 ; a thunk is: call bsw / .db bank / .dw function
@@ -721,10 +721,10 @@ sa:	.db	0
 sptr:	.dw	0
 _curbank:: .db	0
 _bsp::	.dw	bstk
-_banktab:: .ds	126			; bank: offset (4), size (2); filled by the linker script
+_banktab:: .ds	144			; bank: offset (4), size (2); filled by the linker script
 _buildid:: .ds	8			; the same 8 bytes end the file
-_bankseg:: .ds	21
-_bankuse:: .ds	21
+_bankseg:: .ds	24
+_bankuse:: .ds	24
 _kf::	.ds	48
 _mf::	.ds	48
 _mg::	.ds	48

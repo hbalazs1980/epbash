@@ -1,13 +1,13 @@
 import subprocess,os,sys,shutil,random
 from concurrent.futures import ThreadPoolExecutor
 a,b=int(sys.argv[1]),int(sys.argv[2]); STEP=int(sys.argv[3]) if len(sys.argv)>3 else 3
-C=[l.rstrip('\n') for l in open('/tmp/lk/cmds') if l.strip()]
+C=[l.rstrip('\n') for l in open(os.environ.get('CMDS','/tmp/lk/cmds')) if l.strip()]
 bad={}
 def one(k):
-    c=C[k]; d='/tmp/lk/v%d'%k; n=1+k%STEP; out=[]
+    c=C[k]; d='/tmp/lk/v%d_%d'%(os.getpid(),k); n=1+k%STEP; out=[]
     while n<1500:
         shutil.rmtree(d,ignore_errors=True); os.makedirs(d+'/d/e')
-        open(d+'/f','w').write('a b 1\nb a 2\nabc x 3\n'*3); open(d+'/d/g','w').write('x\n'); open(d+'/s.sh','w').write('y=1; echo $1\nfor i in 1 2; do echo $i; done\n'); shutil.copy('/tmp/lk/z.zip',d)
+        open(d+'/f','w').write('a b 1\nb a 2\nabc x 3\n'*3); open(d+'/d/g','w').write('x\n'); open(d+'/s.sh','w').write('y=1; echo $1\nfor i in 1 2; do echo $i; done\n'); [shutil.copy('/tmp/lk/'+a,d+'/'+b) for a,b in (('z.zip','z.zip'),('d12.dsk','i.dsk'),('t1.bas','b.bas'))]
         open(d+'/t.sh','w').write('v=1\n%s\n%s\n%s\necho E1\nx=$(echo abc | cat); echo "$x${v}"\nseq 20 | sort -n | tail -1\nq() { local z=5; echo E$z; }\nq\n'%(c,c,c))
         try: r=subprocess.run(['/tmp/lk/hf','t.sh'],cwd=d,capture_output=True,text=True,errors='replace',timeout=20,stdin=subprocess.DEVNULL,env=dict(os.environ,FAILAT=str(n)))
         except subprocess.TimeoutExpired: out.append((n,'TIMEOUT',c)); break

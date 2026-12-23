@@ -6,6 +6,7 @@ i16 BANKED(c_less)(i16 n, char **v) {   /* not on a screen: cat */
   do {
     s = i < n ? str_open(v[i], 0) : fd[0];
     if (!s) { errfs(v[0], v[i]); return 1; }
+    if (i < n) s = bas_str(s);
     str_copy(s, fd[1]); if (i < n) str_close(s);
   } while (++i < n);
   return 0;
@@ -236,6 +237,7 @@ u8 BANKED(viewf)(cc *f, u8 hex) {       /* a file; 0 = ok */
   Ent *e = xm(sizeof(Ent)); Str *s; u32 z; u8 r;
   r = fs_stat(f, e); z = e->size; xf(e);
   if (r || !(s = str_open(f, 0))) return 1;
+  if (!hex) { Str *t = s; s = bas_str(s); if (s != t) z = s->wp; }
   viewer(s, z, f, hex); str_close(s);
   return 0;
 }
@@ -244,7 +246,7 @@ i16 BANKED(c_less)(i16 n, char **v) {
   for (i = 1; i < n; i++) {
     if (v[i][0] == '-' && v[i][1]) continue;        /* (-R, -S...: nothing to do) */
     any = 1;
-    if (!tty(1)) { if ((s = str_open(v[i], 0)) != 0) { str_copy(s, fd[1]); str_close(s); } else goto bad; }
+    if (!tty(1)) { if ((s = str_open(v[i], 0)) != 0) { s = bas_str(s); str_copy(s, fd[1]); str_close(s); } else goto bad; }
     else if (viewf(v[i], 0)) { bad: errfs(v[0], v[i]); st = 1; }
   }
   if (any) return st;

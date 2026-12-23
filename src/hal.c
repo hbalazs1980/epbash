@@ -113,8 +113,8 @@ u8 setp(cc *p, char *d) {               /* our path -> an EXDOS path in page 0 *
 }
 u8 er(u8 e) { if (e) fs_err = e; return e; }
 /* only the drive of the file in kf: with "all" a drive without a disk would stop the flush of the others */
-static u8 wdrv;                         /* a file was written on this drive since its last flush */
-static void fldrv(u8 d) { if (d == wdrv) wdrv = 0; fr.bc = (u16)d << 8; fish(14); }
+u8 wdrv;                                /* a file was written on this drive since its last flush */
+void fldrv(u8 d) { if (d == wdrv) wdrv = 0; fr.bc = (u16)d << 8; fish(14); }
 void flush(void) { fldrv(kf[7]); }
 /* parse the path in pb into kf (whole: everything is a directory path) */
 u8 pflags;
@@ -218,6 +218,7 @@ i16 fs_open(cc *p, u8 mode) {
     if (!(pflags & 0x18)) { if (parse(1) || (all(), !find()) || fs_err == 0xCF) fs_err = 0xA6; return -1; }
     fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb;
     if (er(fish(6))) return -1;
+    wdrv = kf[7];                       /* (its entry in the directory is not on the disk yet either) */
   }
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(12))) return -1;

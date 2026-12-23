@@ -12,7 +12,7 @@ B(c_df) {
 #else
 #include "hal.h"
 #include "mc.h"
-extern u8 fs_seg;
+extern u8 fs_seg, wdrv; void fldrv(u8 d);
 
 /* ---- the drives --------------------------------------------------- */
 #define FLOPPY 1                        /* kinds: EXDOS numbers its own units first, then those of the SD card or the hard disk */
@@ -33,6 +33,7 @@ static u8 label(u8 d, char *t) {        /* the name of the disk; 1: it can't be 
 u8 BANKED(curd)(void) { return hal_exosvar(0, 71, 0); }
 void BANKED(drives)(void) {              /* fills dk and dn: the card first; floppies are not touched */
   u8 d; u32 m;
+  if (wdrv) fldrv(wdrv);                /* (an empty drive makes EXDOS forget what is not written yet) */
   fish(20); m = (u32)fr.de << 16 | fr.hl;
   dn = xm(27 * 12); memset(dk, 0, 27);
   for (d = 1; d < 27; d++, m >>= 1) {

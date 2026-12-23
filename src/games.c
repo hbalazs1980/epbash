@@ -369,7 +369,7 @@ static void gbar(cc *b) {
   ltoa10(ri == NOREC ? gn : ri + 1, t); os(t); if (ri != NOREC) { oc('/'); ltoa10(gn, t); op(t, 5); } else op(" games", 7);
   if (*b) { os("Search: "); op(b, 13); op("ENTER start  F2 start alone  ESC clear", 47); }
   else if (ri == NOREC) op("type: search  ENTER open, close  F3 all  F5 new list  ESC end", 68);
-  else op("type: search  ENTER start  F2 alone  F4 data  F6 favourite  ESC end", 68);
+  else op("type: search  ENTER start  F4 data  F6 favourite  F7 picture  ESC end", 68);
   eol();
 }
 static void gall(u8 o) { memset(gr->op, o, NG); rows(); }
@@ -464,6 +464,11 @@ show:
     if ((c == 0xA4 || c == 8) && k) { b[--k] = 0; continue; }
     if (c == 0xF4 || c == 0xF6 || c == 0xA8) { k = 0; b[0] = 0; }
     if (c == 0xF4) { if (ri != NOREC) { grd(ri, ra); form(); dirty = 1; } continue; }
+    if (c == 0xF7 && ri != NOREC) {
+      grd(ri, ra);
+      if (gpic(ra->dir, ra->nm)) { at(22, 1); ik(3); os(" No picture: put NAME.PIC into the directory pics (next to BASH.COM)"); eol(); key(); }
+      gcur = o; continue;
+    }
     if (c == 0xF6 || c == 0xA8) {                                       /* a favourite, or not any more */
       if (ri == NOREC) continue;
       grd(ri, ra); t = gline(); y = isfav(ri); if (y || gr->nf < NF) relist("fav", t, 0, y ? 0 : 2, 200); xf(t);

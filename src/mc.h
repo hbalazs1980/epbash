@@ -19,6 +19,7 @@ extern u8 ed_on; extern char *sdir;
 #define K_DRV 12
 #define K_QS 19
 #define K_ZIP 26
+#define K_LOC 23                        /* Ctrl-W: find on the whole card */
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
@@ -26,7 +27,8 @@ extern Fe f1, f2;
 void mc_put(Pane *p, u16 k, Fe *e); void mc_drop(Pane *p); u8 mc_load(Pane *p, cc *at_);
 void mc_help(void); u8 mc_drv(void); char *mc_edit(cc *nm); void mc_zipcmd(char *nm); char *mc_zipnm(void); char *mc_tar(cc *nm);
 u8 mc_menu(void); extern char *mcmd;
-char *mc_find(char *pat, char *txt);
+char *mc_find(u8 whole); u8 mc_input(cc *title, cc *a, char *b, u8 max);
 u16 mc_cmp(u8 full);
+u8 gpic(cc *dir, cc *nm);                /* (gpic.c) */
 extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);       /* (drv.c, for games.c) */
 #define CARD 3
