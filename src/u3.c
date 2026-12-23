@@ -33,52 +33,18 @@ B(c_xxd) {
   if (n > 1) str_close(s);
   return 0;
 }
+static Str *cin(cc *f) { if (!eq(f, "-")) return str_open(f, 0); if (fd[0] && fd[0] != con) fd[0]->refs++; return fd[0]; }
 B(c_cmp) {
   Str *a, *b; i16 x, y; i32 p = 1, l = 1; u8 s = 0, i = 1;
   if (n > 1 && eq(v[1], "-s")) { s = 1; i = 2; }
   if (n - i < 2) return usage(v, "[-s] file1 file2");
-  a = str_open(v[i], 0); if (!a) { errfs("cmp", v[i]); return 2; }
-  b = str_open(v[i + 1], 0); if (!b) { errfs("cmp", v[i + 1]); str_close(a); return 2; }
+  a = cin(v[i]); if (!a) { errfs("cmp", v[i]); return 2; }
+  b = cin(v[i + 1]); if (!b) { errfs("cmp", v[i + 1]); str_close(a); return 2; }
   for (;; p++) { x = sgetc(a); y = sgetc(b); if (x != y || x < 0) break; if (x == '\n') l++; }
   str_close(a); str_close(b);
   if (x == y) return 0;
   if (!s) { if (x < 0 || y < 0) { outs("cmp: EOF on "); outln(x < 0 ? v[i] : v[i + 1]); } else { outs(v[i]); outc(' '); outs(v[i + 1]); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
   return 1;
-}
-/* diff: line by line with resynchronisation, the usual "normal" format */
-static char **dfa, **dfb; static u16 da, db;
-static void drng(u16 a, u16 b) { outn(a); if (b > a) { outc(','); outn(b); } }
-static u8 rdall(cc *f, Vec *o) { Str *s = str_open(f, 0); char *l; if (!s) { errfs("diff", f); return 1; } while ((l = sgets_(s)) != 0) vec_add(o, l); str_close(s); return 0; }
-B(c_diff) {
-  Vec a, b; u16 i = 0, j = 0, k, x, y, d; i16 st = 0; u8 found, q = 0, o = 1;
-  if (n > 1 && eq(v[1], "-q")) { q = 1; o = 2; }
-  if (n - o < 2) return usage(v, "[-q] file1 file2");
-  vec_init(&a); vec_init(&b);
-  if (rdall(v[o], &a) || rdall(v[o + 1], &b)) { vec_free(&a); vec_free(&b); return 2; }
-  dfa = a.v; dfb = b.v; da = a.n; db = b.n;
-  while (i < da || j < db) {
-    if (i < da && j < db && eq(dfa[i], dfb[j])) { i++; j++; continue; }
-    st = 1; if (q) break;
-    found = 0; x = da; y = db;
-    for (d = 1; !found && d <= (da - i) + (db - j); d++) {
-      chkint();
-      for (k = 0; k <= d; k++) if (i + k <= da && j + d - k <= db) {
-        u16 p = i + k, r = j + d - k;
-        if ((p == da && r == db) || (p < da && r < db && eq(dfa[p], dfb[r]) && (d > 1 || 1))) { x = p; y = r; found = 1; break; }
-      }
-    }
-    if (x > i && y > j) { drng(i + 1, x); outc('c'); drng(j + 1, y); }
-    else if (x > i) { drng(i + 1, x); outc('d'); outn(j); }
-    else { outn(i); outc('a'); drng(j + 1, y); }
-    nl();
-    for (k = i; k < x; k++) { outs("< "); outln(dfa[k]); }
-    if (x > i && y > j) outln("---");
-    for (k = j; k < y; k++) { outs("> "); outln(dfb[k]); }
-    i = x; j = y;
-  }
-  vec_free(&a); vec_free(&b);
-  if (st && q) { outs("Files "); outs(v[o]); outs(" and "); outs(v[o + 1]); outln(" differ"); }
-  return st;
 }
 B(c_date) {
   Sb b; char *s; u8 t[6]; i16 i = 1;

@@ -1,0 +1,23 @@
+seq 30 > a; sed -e 5d -e 's/^12$/twelve/' -e '20a new' a > b; diff a b; echo $?; diff -u a b | tail -n +3; diff -U1 a b | tail -n +3; diff -q a b; diff a a; echo $?
+###
+printf 'a\nb\nc' > x; printf 'a\nb\nc\n' > y; diff x y; diff -u x y | tail -n +3; diff y x; printf '' > z; diff z y; diff -u y z | tail -n +3; echo $?
+###
+printf 'int a;\n\nint f()\n{\n  x;\n}\n\nint g()\n{\n  y;\n}\n' > p; printf 'int a;\n\nint f()\n{\n  x;\n}\n\nint h()\n{\n  z;\n}\n\nint g()\n{\n  y;\n}\n' > q; diff p q; diff -u p q | tail -n +3; diff q p
+###
+mkdir a b a/d b/d a/only; echo 1 > a/f; echo 2 > b/f; echo s > a/s; echo s > b/s; echo x > a/d/k; echo y > b/d/k; echo n > b/new; diff -r a b; echo $?; diff -rq a b; diff a b; diff -r a a; echo $?; diff -ruN a b | grep -v '^[-+][-+][-+] '
+###
+echo 'A  b c' > a; echo 'a b   C' > b; diff -i a b; echo $?; diff -ib a b; echo $?; diff -iw a b; echo $?; echo 'ab c' > c; diff -w c a; diff -iw c a; echo $?; diff a nofile 2>/dev/null; echo $?; mkdir k; echo q > k/a; diff a k; diff k a; echo 'A  b c' | diff - a; echo $?; diff - b < a
+###
+seq 2500 | split; ls x*; cat xaa | wc -l; cat xac | wc -l; rm x*; seq 25 | split -l 10 - p; ls p*; cat pac; seq 25 | split -10 -d - q; seq 25 > t25; ls q*; cat pa? | cmp - t25 && echo same
+###
+seq 1000 > s; split -b 1k s z; ls z*; cat zad | wc -c; cat z* | cmp - s && echo ok; split -b 700 -a 3 s w; ls w*; split -l 3 -a 1 s v 2>/dev/null; echo $?
+###
+printf 'a\nb\nd\ne\n' > x; printf 'b\nc\ne\nf\n' > y; comm x y; comm -12 x y; comm -23 x y; comm -13 x y; comm -3 x y; comm - y < x; comm -123 x y; comm x 2>/dev/null; echo $?
+###
+echo 'the quick brown fox jumps over the lazy dog' | fold -w 10; echo 'the quick brown fox jumps over the lazy dog' | fold -s -w 10; echo 'the quick brown fox' | fold -sw12; printf 'abcdefghij' | fold -w 4; echo; printf 'a\tb\tc\n\nxyz\n' | fold -w 9; echo abcdef | fold -3
+###
+printf '1 anna\n2 bela\n4 dora\n' > x; printf '1 x 5\n2 y 6\n2 z 7\n3 w 8\n' > y; join x y; join -a 1 x y; join -a 2 x y; join -v 1 x y; join -v2 x y; join -a1 -a2 x y
+###
+printf 'k1:a:b\nk2:c:d\n' > x; printf 'z:k1:7\ny:k2:\n' > y; join -t: -2 2 x y; join -t : -j 1 x x; printf 'A 1\nB 2\n' > c; printf 'a x\nb y\n' > d; join -i c d; join c d; printf '  b   2\n  c  3\n' > e; printf 'b 9\nc 8\n' | join e -
+###
+seq 200 > a; awk '{ if ($1 % 7 == 0) print "x" $1; else if ($1 % 11) print }' a > b; diff a b; diff -u b a | tail -n +3

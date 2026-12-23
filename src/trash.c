@@ -3,6 +3,7 @@
 #define B(x) i16 BANKED(x)(i16 n, char **v)
 #ifdef HOST
 B(c_trash) { (void)n; (void)v; return 0; }
+u8 trash_put(cc *p) { return rm_tree(p) != 0; }
 #else
 static cc *const lst = "trash.lst";
 static u8 pre(char *t, cc *p) { t[0] = p[0]; strcpy(t + 1, ":/trash"); return memcmp(p + 2, "/trash", 6) || (p[8] && p[8] != '/'); }    /* 0: p is in the trash */
