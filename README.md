@@ -6,6 +6,7 @@ hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szöveg
 
 ![Shell](kepek/shell.png)
 ![Midnight Commander](kepek/mc.png)
+![awk, select, trap](kepek/awk.png)
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -120,7 +121,8 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
 - **Fájlnévminták:** `*`, `?`, `[a-z]`, `[!x]`.
 - **Tömbök:** `a=(1 2 3)`, `a[5]=x`, `a+=(4)`, `${a[@]}`, `${#a[@]}`, `${!a[@]}`, `${a[@]:1:2}`.
 - **Asszociatív tömbök** (szöveges index): `declare -A a`, `a[alma]=1`, `a=([alma]=1 ["két szó"]=2)`, `a+=([x]=3)`, `${a[alma]}`, `${a[$k]}`,
-  `${!a[@]}` (a kulcsok), `${#a[@]}`, `unset 'a[alma]'`, `((a[$k]++))`, `[[ -v a[k] ]]`, `local -A`, `declare -p a`. A kulcsok a felvétel sorrendjében jönnek.
+  `${!a[@]}` (a kulcsok), `${#a[@]}`, `unset 'a[alma]'`, `((a[$k]++))`, `[[ -v a[k] ]]`, `local -A`, `declare -p a`. A kulcsok a felvétel sorrendjében jönnek. A listában a szóközös kulcsot
+  tedd idézőjelbe: `["két szó"]=2`.
 - **`select`:** `select x in egy kettő; do ...; done` számozott menüt ír ki, a választ a `REPLY`, a kiválasztott szót az `x` kapja. A kérdés szövege a
   `PS3`. Üres ENTER újra kiírja a menüt, `break` lép ki.
 - **`trap`:** `trap 'parancs' EXIT` a parancsfájl, alshell vagy a shell végén fut le (STOP után is), `trap 'parancs' INT` a STOP (CTRL+C) megnyomásakor
@@ -223,6 +225,8 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
 - `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.
 - Programból visszatérve a `trap` beállításai elvesznek, a változók és tömbök megmaradnak.
+- **128 KB-os gépen** minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban.
+  Az elindított programból alapból nem tér vissza (2. fejezet, `BASHRET`), nagy fájlok rendezése (`sort`) pedig nem fér el.
 - 4 MHz-en egy ciklus egy köre kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
 
 ## 9. Fordítás és teszt
