@@ -418,8 +418,26 @@ static void head(cc *nm, Ent *e, u8 local, u16 m, u32 cs, u32 off) {   /* a loca
   if (!local) { sputn(z->cd, (char *)p, zo - p); zo = p; }
 }
 static u32 cb;
+/* (functions of their own: SDCC 4.6.0 cannot compile them in one) */
+static void sizes(u32 off, u32 cs, u32 done) {
+  u8 *p;
+  drain(1);                             /* the sizes into the local header: it may be still in the segment */
+  w4(zcrc); w4(cs); w4(done);
+  cb = zpos - zon;
+  if (zos && off >= cb) { cb = off - cb; far_wr(zos, (u16)cb, obuf, 12); }
+  else {
+    zo = obuf + 12; p = xm(12); memcpy(p, obuf, 12); zflush(1);
+    fs_seek((u8)zh, off); if (fs_write((u8)zh, p, 12) != 12) zwerr = 1; xf(p); fs_seek((u8)zh, zpos);
+  }
+}
+static void chunk(u8 half, u16 k, u16 m) {
+  static u16 n;
+  n = k; zp = (u16)half << 8; ze = zp + n;
+  if (m) pack(); else { far_rd(zws, zp & 0x3FFF, zo, n); zo += n; }
+}
 static i16 zfile(cc *path, cc *nm, Ent *e) {
-  i16 h = 0, k; u32 off, cs, done = 0; u16 m; char *f; u8 *p; u8 half = 0x40;
+  i16 h = 0, k; u32 off, cs, done = 0; u16 m; u8 *p; static u8 half;
+  half = 0x40;
   if (e->attr & A_DIR) e->size = 0;
   else { h = fs_open(path, 0); if (h < 0) { errfs("zip", path); return 1; } }
   if (!z->q) { outs("  adding: "); outs(nm); con_flush(); }
@@ -434,23 +452,17 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
 #endif
     if (k <= 0) break;
     zcs = half; crc_(k); done += k;
-    if (m) { zp = (u16)half << 8; ze = zp + k; pack(); } else { far_rd(zws, (half - 0x40) << 8, zo, k); zo += k; }
+    chunk(half, k, m);
     zhis = half; half ^= 0x20;
+    if (!z->q && tty(1) && done < e->size) { outc('.'); con_flush(); }    /* it takes long: a dot for every 8 KB */
     con_brk(); if (intr || zwerr) break;
   }
   if (!(e->attr & A_DIR)) fs_close((u8)h);
   if (m) { if (opn) bits(0, 7); bits(3, 10); while (zbuf != 0x80) bits(0, 1); }       /* (an empty last block) */
   e->size = done; zcrc = ~zcrc; if (e->attr & A_DIR) zcrc = 0;
   cs = zpos + (zo - obuf) - cs;
-  drain(1);                             /* the sizes into the local header: it may be still in the segment */
-  w4(zcrc); w4(cs); w4(done); off += 14;
-  cb = zpos - zon;                      /* (a variable: SDCC 4.6.0 cannot compile this in one) */
-  if (zos && off >= cb) { cb = off - cb; far_wr(zos, (u16)cb, obuf, 12); }
-  else {
-    zo = obuf + 12; p = xm(12); memcpy(p, obuf, 12); zflush(1);
-    fs_seek((u8)zh, off); if (fs_write((u8)zh, p, 12) != 12) zwerr = 1; xf(p); fs_seek((u8)zh, zpos);
-  }
-  zo = obuf; off -= 14;
+  sizes(off + 14, cs, done);
+  zo = obuf;
   head(nm, e, 0, m, cs, off); z->cnt++;
   if (!z->q) { if (m) { outs(" (deflated "); cb = 0; if (done > cs) { cb = done - cs; cb = cb * 100 / done; } outn((i32)cb); outln("%)"); } else outln(" (stored 0%)"); }
   if (intr || zwerr) return 1;
