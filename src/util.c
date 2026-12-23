@@ -15,7 +15,7 @@ typedef u16 hs;
 
 #define hbeg ((char *)HEAP0)
 #define hend ((char *)HEAP1)
-static char *rov;
+char *rov;
 #define H(p) (*(hs *)(p))
 #endif
 #define SZ(h) ((h) & ~(PERM | 1u))
@@ -27,12 +27,11 @@ void heap_init(void) {
   H(hbeg) = (hs)(hend - hbeg);
   rov = hbeg;
 }
+void xm_fail(void) { fd[2] = con; errs("out of memory", 0, 0); sh_abort(12); }
+#ifdef HOST                             /* (crt.s has these in assembly: they are half of the work of a loop) */
 void *xm(u16 n) {
   char *p, *q; hs s, need; u8 pass;
   need = (n + HM + HM - 1) & ~(hs)(HM - 1);
-#ifndef HOST
-  if (need < 4) need = 4;
-#endif
   for (pass = 0; pass < 2; pass++) {
     if (pass) rov = hbeg;
     for (p = rov; p < hend; p += SZ(s)) {
@@ -46,8 +45,7 @@ void *xm(u16 n) {
       return p + HM;
     }
   }
-  fd[2] = con; errs("out of memory", 0, 0);
-  sh_abort(12);
+  xm_fail();
   return 0;
 }
 void xf(void *p) {
@@ -56,6 +54,7 @@ void xf(void *p) {
   H(p) = SZ(H(p));
   if ((char *)p + H(p) == rov) rov = p; /* (next fit: only the last block is reused at once) */
 }
+#endif
 void *xkeep(void *p) { H((char *)p - HM) |= PERM; return p; }
 void heap_sweep(void) {
   char *p = hbeg; hs s;
@@ -76,16 +75,16 @@ char *sdup(cc *s) { u16 n = strlen(s) + 1; char *p = xm(n); memcpy(p, s, n); ret
 char *kdup(cc *s) { return xkeep(sdup(s)); }
 
 void sb_init(Sb *b) { b->p = 0; b->n = b->cap = 0; }
-void sb_c(Sb *b, char c) {
+void sb_grow(Sb *b) {
   char *q;
-  if (b->n + 1 >= b->cap) {
-    b->cap = b->cap ? b->cap + (b->cap >> 1) + 16 : 16;
-    q = xm(b->cap);
-    if (b->p) { memcpy(q, b->p, b->n); xf(b->p); }
-    b->p = q;
-  }
-  b->p[b->n++] = c;
+  b->cap += (b->cap >> 1) + 16;
+  q = xm(b->cap);
+  if (b->p) { memcpy(q, b->p, b->n); xf(b->p); }
+  b->p = q;
 }
+#ifdef HOST
+void sb_c(Sb *b, char c) { if (b->n + 1 >= b->cap) sb_grow(b); b->p[b->n++] = c; }
+#endif
 void sb_sn(Sb *b, cc *s, u16 n) {
   char *q;
   if (b->n + n + 1 >= b->cap) {
@@ -108,16 +107,23 @@ char *sb_done(Sb *b) {
   return r;
 }
 void vec_init(Vec *v) { v->v = 0; v->n = v->cap = 0; }
-void vec_add(Vec *v, char *s) {
+void vec_grow(Vec *v) {
   char **q;
-  if (v->n + 1 >= v->cap) {
-    v->cap += (v->cap >> 1) + 6;
-    q = xm(v->cap * sizeof(char *));
-    if (v->v) { memcpy(q, v->v, v->n * sizeof(char *)); xf(v->v); }
-    v->v = q;
-  }
-  v->v[v->n++] = s; v->v[v->n] = 0;
+  v->cap += (v->cap >> 1) + 6;
+  q = xm(v->cap * sizeof(char *));
+  if (v->v) { memcpy(q, v->v, v->n * sizeof(char *)); xf(v->v); }
+  v->v = q;
 }
+#ifdef HOST
+void vec_add(Vec *v, char *s) { if (v->n + 1 >= v->cap) vec_grow(v); v->v[v->n++] = s; v->v[v->n] = 0; }
+/* the number of characters at s before the first one with a bit of m in chtab */
+u16 span(cc *s, u16 m) { cc *p = s; for (; *p && ((u8)*p > 127 || !(chtab[(u8)*p] & m)); p++) ; return p - s; }
+#endif
+#define Q3 (C_SP | C_VAL | C_BAL)
+const u8 chtab[128] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, C_WS, C_WS, 0, 0, C_WS, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  C_WS, 0, C_SP | C_BAL, 0, C_SP, 0, 0, C_SP | C_BAL, C_BAL, C_BAL, C_SP | C_VAL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, C_SP | C_VAL,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Q3, Q3, C_VAL | C_BAL | C_RB, 0, 0,
+  C_SP, 0, 0, C_BAL, 0, C_BAL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, C_BAL | C_BR, 0, C_BAL, C_BR, 0 };
 void vec_free(Vec *v) {
   u16 i;
   for (i = 0; i < v->n; i++) xf(v->v[i]);
@@ -134,8 +140,17 @@ void vec_sort(Vec *v, u16 from) {
     }
 }
 void ltoa10(i32 v, char *buf) {
-  char t[11]; u8 i = 0; u32 u; u16 w;
+  static const u16 p10[] = { 10000, 1000, 100, 10, 0 }; const u16 *p;
+  char t[11]; u8 i = 0, c; u32 u; u16 w;
   if (v < 0) { *buf++ = '-'; u = -(u32)v; } else u = v;
+  if (u <= 0xFFFF) {                    /* the usual case without divisions */
+    w = (u16)u;
+    for (p = p10; *p; p++) {
+      for (c = '0'; w >= *p; c++) w -= *p;
+      if (c != '0' || i) { *buf++ = c; i = 1; }
+    }
+    *buf++ = '0' + (u8)w; *buf = 0; return;
+  }
   while (u > 0xFFFF) { t[i++] = '0' + (u8)(u % 10); u /= 10; }
   w = (u16)u;
   do { t[i++] = '0' + (u8)(w % 10); w /= 10; } while (w);
@@ -144,11 +159,14 @@ void ltoa10(i32 v, char *buf) {
 }
 i32 atol_(cc *s) {
   i32 v; u16 w = 0; u8 neg = 0, k = 4;
-  while (isws(*s)) s++;
-  if (*s == '-') { neg = 1; s++; } else if (*s == '+') s++;
-  while (isdg(*s) && k--) w = w * 10 + (*s++ - '0');
+  if (!isdg(*s)) {
+    while (isws(*s)) s++;
+    if (*s == '-') { neg = 1; s++; } else if (*s == '+') s++;
+  }
+  for (; k && isdg(*s); k--) { w += w << 2; w += w; w += (u8)(*s++ - '0'); }
+  if (!isdg(*s)) return neg ? -(i32)w : (i32)w;
   v = w;
-  while (isdg(*s)) v = v * 10 + (*s++ - '0');
+  while (isdg(*s)) { v += (u32)v << 2; v += v; v += (u8)(*s++ - '0'); }
   return neg ? -v : v;
 }
 u8 isnum(cc *s) {
@@ -159,10 +177,11 @@ u8 isnum(cc *s) {
 }
 u8 up(u8 c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
 u8 lo(u8 c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
-u8 isdg(u8 c) { return c >= '0' && c <= '9'; }
 u8 isal(u8 c) { c |= 32; return c >= 'a' && c <= 'z'; }
+#ifdef HOST
 u8 isid(u8 c) { return c == '_' || isal(c) || isdg(c); }
 u8 isws(u8 c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
+#endif
 char *joinpath(cc *a, cc *b) {
   Sb s; u16 n = strlen(a);
   sb_init(&s); sb_s(&s, a);
@@ -177,7 +196,8 @@ cc *basen(cc *p) {
 }
 
 char *unesc(char *s) {
-  char *p = s, *q = s;
+  char *p = strchr(s, '\\'), *q = p;
+  if (!p) return s;
   while (*p) { if (*p == '\\' && p[1]) p++; *q++ = *p++; }
   *q = 0;
   return s;

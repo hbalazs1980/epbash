@@ -14,3 +14,4 @@
 const Bi bis[] = {
 #include "table.h"
   { 0, 0, 0 } };
+const u8 nbis = sizeof(bis) / sizeof(bis[0]) - 1;

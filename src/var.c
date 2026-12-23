@@ -9,11 +9,13 @@ static Save *saves;
 char *arr_key;                          /* the key of the element which is made next */
 static char sbuf[12];
 
+#ifdef HOST                             /* (crt.s) */
 Var *var_find(cc *name) {
   Var *v; char c = *name;
   for (v = vars; v; v = v->next) if (*v->name == c && eq(v->name, name)) return v;
   return 0;
 }
+#endif
 static void el_free(Elem *e) { Elem *n; for (; e; e = n) { n = e->next; xf(e->k); xf(e->v); xf(e); } }
 void var_clear(Var *v) { xf(v->val); v->val = 0; el_free(v->el); v->el = 0; }
 static void vfree(Var *v) { var_clear(v); xf(v->name); xf(v); }
@@ -24,8 +26,8 @@ static Var *vnew(cc *name) {
   return v;
 }
 static Var *detach(cc *name) {
-  Var **q, *v;
-  for (q = &vars; (v = *q) != 0; q = &v->next) if (eq(v->name, name)) { *q = v->next; return v; }
+  Var **q, *v; char c = *name;
+  for (q = &vars; (v = *q) != 0; q = &v->next) if (*v->name == c && eq(v->name, name)) { *q = v->next; return v; }
   return 0;
 }
 static Var *vcopy(Var *o) {
@@ -138,9 +140,8 @@ u8 var_ro(Var *v) {
   return 0;
 }
 static char *vint(Var *v, cc *val) {
-  char *t, *r = xm(12);
-  if (v->fl & VF_INT) { t = sdup(val); ltoa10(arith(t), r); xf(t); return xkeep(r); }
-  xf(r);
+  char *t, *r;
+  if (v->fl & VF_INT) { r = xm(12); t = sdup(val); ltoa10(arith(t), r); xf(t); return xkeep(r); }
   return kdup(val);
 }
 void var_set(cc *name, cc *val) {

@@ -140,6 +140,8 @@ _fish::
 	pop	ix
 	ret
 
+HEAP0	.equ	0xC500			; (sh.h)
+HEAP1H	.equ	0xF0
 ; ---- code banks -------------------------------------------------------
 ; a thunk is: call bsw / .db bank / .dw function
 bsw::	ld	(shl), hl
@@ -312,6 +314,323 @@ _plain::
 	djnz	1$
 2$:	ld	e, c
 	ld	d, #0
+	ret
+; ---- the busiest functions of the core ---------------------------------
+	.globl	_vars, _rov, _chtab, _xm_fail, _sb_grow, _vec_grow
+; Var *var_find(cc *name), Func *func_find(Func *list, cc *name): both begin with next, name
+_var_find::
+	ex	de, hl
+	ld	hl, (_vars)
+_func_find::
+	ld	b, d
+	ld	c, e
+1$:	ld	a, h
+	or	l
+	jr	z, 9$
+	push	hl
+	inc	hl
+	inc	hl
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	a, (bc)
+	ex	de, hl
+	cp	(hl)
+	jr	nz, 2$
+	push	bc
+3$:	ld	a, (bc)
+	cp	(hl)
+	jr	nz, 4$
+	inc	bc
+	inc	hl
+	or	a
+	jr	nz, 3$
+	pop	bc
+	pop	de
+	ret
+4$:	pop	bc
+2$:	pop	hl
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ex	de, hl
+	jr	1$
+9$:	ex	de, hl
+	ret
+; void *xm(u16 n): next fit from _rov. A block: u16 size with this word, bit 0 used, bit 15 permanent
+_xm::
+	inc	hl
+	inc	hl
+	inc	hl
+	res	0, l
+	ld	a, h
+	or	a
+	jr	nz, 10$
+	ld	a, l
+	cp	#4
+	jr	nc, 10$
+	ld	l, #4
+10$:	ld	b, h
+	ld	c, l
+	xor	a
+	ld	(xpass), a
+	ld	hl, (_rov)
+1$:	ld	a, h
+	cp	#HEAP1H
+	jr	nc, 8$
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	dec	hl
+	bit	0, e
+	jr	z, 2$
+	res	0, e
+	res	7, d
+	add	hl, de
+	jr	1$
+2$:	push	hl			; free: join what follows
+	add	hl, de
+	ld	a, h
+	cp	#HEAP1H
+	jr	nc, 3$
+	bit	0, (hl)
+	jr	nz, 3$
+	ld	a, (hl)
+	add	a, e
+	ld	e, a
+	inc	hl
+	ld	a, (hl)
+	adc	a, d
+	ld	d, a
+	pop	hl
+	jr	2$
+3$:	pop	hl
+	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	dec	hl
+	ex	de, hl			; HL size, DE block
+	or	a
+	sbc	hl, bc
+	jr	c, 7$
+	ld	a, h
+	or	a
+	jr	nz, 4$
+	ld	a, l
+	cp	#4
+	jr	c, 5$
+4$:	push	de			; the rest stays free
+	ex	de, hl
+	add	hl, bc
+	ld	(_rov), hl
+	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	pop	hl
+	ld	a, c
+	or	#1
+	ld	(hl), a
+	inc	hl
+	ld	(hl), b
+	inc	hl
+	ex	de, hl
+	ret
+5$:	add	hl, bc			; the whole block
+	ld	a, l
+	or	#1
+	ld	(de), a
+	inc	de
+	ld	a, h
+	ld	(de), a
+	dec	de
+	add	hl, de
+	inc	de
+	inc	de
+	ld	a, h
+	cp	#HEAP1H
+	jr	c, 6$
+	ld	hl, #HEAP0
+6$:	ld	(_rov), hl
+	ret
+7$:	add	hl, bc			; too small
+	add	hl, de
+	jr	1$
+8$:	ld	hl, #xpass
+	ld	a, (hl)
+	inc	(hl)
+	ld	hl, #HEAP0
+	or	a
+	jr	z, 1$
+	jp	_xm_fail
+xpass:	.db	0
+; void xf(void *p)
+_xf::
+	ld	a, h
+	or	l
+	ret	z
+	dec	hl
+	res	7, (hl)
+	ld	d, (hl)
+	dec	hl
+	res	0, (hl)
+	ld	e, (hl)
+	ex	de, hl
+	add	hl, de
+	ld	a, (_rov)
+	cp	l
+	ret	nz
+	ld	a, (_rov+1)
+	cp	h
+	ret	nz
+	ld	(_rov), de		; (the last block is reused at once)
+	ret
+; void sb_c(Sb *b, char c)
+_sb_c::
+	pop	de
+	dec	sp
+	pop	bc			; B = c
+	push	de
+1$:	push	hl
+	push	bc
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	inc	hl
+	ld	c, (hl)
+	inc	hl
+	ld	b, (hl)
+	inc	hl
+	ld	a, (hl)
+	inc	hl
+	ld	h, (hl)
+	ld	l, a
+	or	a
+	sbc	hl, bc
+	ld	a, h
+	or	a
+	jr	nz, 2$
+	ld	a, l
+	cp	#2
+	jr	c, 3$
+2$:	ex	de, hl
+	add	hl, bc
+	pop	af
+	ld	(hl), a
+	pop	hl
+	jr	incn
+3$:	pop	bc
+	pop	hl
+	push	hl
+	push	bc
+	call	_sb_grow
+	pop	bc
+	pop	hl
+	jr	1$
+incn:	inc	hl			; one more in n (Sb, Vec)
+	inc	hl
+	inc	(hl)
+	ret	nz
+	inc	hl
+	inc	(hl)
+	ret
+; void vec_add(Vec *v, char *s)
+_vec_add::
+	push	hl
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	inc	hl
+	ld	c, (hl)
+	inc	hl
+	ld	b, (hl)
+	inc	hl
+	ld	a, (hl)
+	inc	hl
+	ld	h, (hl)
+	ld	l, a
+	or	a
+	sbc	hl, bc
+	ld	a, h
+	or	a
+	jr	nz, 2$
+	ld	a, l
+	cp	#2
+	jr	c, 3$
+2$:	ex	de, hl
+	add	hl, bc
+	add	hl, bc
+	pop	de
+	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	inc	hl
+	xor	a
+	ld	(hl), a
+	inc	hl
+	ld	(hl), a
+	pop	hl
+	jr	incn
+3$:	pop	de
+	pop	hl
+	push	hl
+	push	de
+	call	_vec_grow
+	pop	de
+	pop	hl
+	jr	_vec_add
+; u8 isid(u8 c): letter, digit or _
+_isid::
+	cp	#0x30
+	jr	c, 9$
+	cp	#0x3A
+	jr	c, 1$
+	cp	#0x5F
+	jr	z, 1$
+	and	#0xDF
+	sub	#0x41
+	cp	#26
+	jr	nc, 9$
+1$:	ld	a, #1
+	ret
+9$:	xor	a
+	ret
+; u8 isws(u8 c)
+_isws::
+	cp	#0x20
+	jr	z, 1$
+	cp	#9
+	jr	z, 1$
+	cp	#10
+	jr	z, 1$
+	cp	#13
+	jr	z, 1$
+	xor	a
+	ret
+1$:	ld	a, #1
+	ret
+; u16 span(cc *s, u16 m): characters before the first one with a bit of m in _chtab
+_span::
+	ld	b, e
+	push	hl
+1$:	ld	a, (hl)
+	or	a
+	jr	z, 3$
+	jp	m, 2$
+	add	a, #<_chtab
+	ld	e, a
+	ld	a, #>_chtab
+	adc	a, #0
+	ld	d, a
+	ld	a, (de)
+	and	b
+	jr	nz, 3$
+2$:	inc	hl
+	jr	1$
+3$:	pop	de
+	or	a
+	sbc	hl, de
+	ex	de, hl
 	ret
 ; char *schr(cc *s, u16 c): strchr
 _schr::

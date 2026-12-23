@@ -4,14 +4,14 @@ static Vec *xo;                         /* the fields go here */
 static Sb cur;                          /* the field being built, \ = literal next */
 static u8 have;                         /* the field exists (even if empty) */
 static u8 xfl;
-static u8 wild;                         /* an active * ? [ in cur */
+static u8 wild;                         /* bit 0: an active * ? or [ ] in cur, bit 1: a [ */
 static cc *ifs;
 
 static void endfield(void) {
   char *s;
   if (!have && !cur.n) return;
   s = sb_done(&cur);
-  if (wild && (xfl & X_GLOB) && !opt_f) glob(s, xo);
+  if (wild & 1 && (xfl & X_GLOB) && !opt_f) glob(s, xo);
   else { if (!(xfl & X_PAT)) unesc(s); vec_add(xo, s); }
   have = wild = 0;
 }
@@ -21,11 +21,14 @@ static void lit(char c) {               /* a quoted character */
 }
 static void act(char c) {               /* an unquoted one */
   if (c == '\\') { lit(c); return; }
-  if (c == '*' || c == '?' || c == '[') wild = 1;
+  if (c == '*' || c == '?' || (c == ']' && wild)) wild |= 1; else if (c == '[') wild |= 2;
   sb_c(&cur, c); have = 1;
 }
 static void value(cc *s, u8 q) {        /* the value of an expansion */
-  char c;
+  char c; u16 n; u8 m = q ? C_VAL : !(xfl & X_SPLIT) ? C_SP | C_RB : C_SP | C_RB | C_WS;
+  if (q || !(xfl & X_SPLIT) || !strcmp(ifs, " \t\n")) {       /* (the usual case in pieces) */
+    if (*s && !s[n = span(s, m)]) { sb_sn(&cur, s, n); have = 1; return; }
+  }
   while ((c = *s++) != 0) {
     if (q) lit(c);
     else if ((xfl & X_SPLIT) && strchr(ifs, c)) {
@@ -40,7 +43,7 @@ static void value(cc *s, u8 q) {        /* the value of an expansion */
 
 /* ---- file names --------------------------------------------------- */
 static u8 haswild(cc *p, cc *e) {
-  for (; p < e; p++) { if (*p == '\\') p++; else if (*p == '*' || *p == '?' || *p == '[') return 1; }
+  for (; p < e; p++) { if (*p == '\\') p++; else if (*p == '*' || *p == '?') return 1; else if (*p == '[') { cc *q; for (q = p; q < e; q++) if (*q == ']') return 1; } }
   return 0;
 }
 static void globr(char *base, char *pat, Vec *out) {
@@ -99,12 +102,12 @@ static void xrest(Xs *x) { xo = x->o; cur = x->c; have = x->have; xfl = x->fl; w
 /* the end of a balanced part; p is behind the opening character */
 static cc *skipbal(cc *p, char op, char cl) {
   u8 d = 1; cc *b = p; u8 cs = 0;
-  for (; *p; p++) {
+  for (; *(p += span(p, C_BAL)); p++) {
     if (*p == '\\' && p[1]) p++;
     else if (*p == '\'' && op != 1) { p++; while (*p && *p != '\'') p++; }
     else if (*p == '"') { for (p++; *p && *p != '"'; p++) { if (*p == '\\' && p[1]) p++; else if (*p == '$' && p[1] == '(') p = skipbal(p + 2, '(', ')') - 1; else if (*p == '$' && p[1] == '{') p = skipbal(p + 2, '{', '}') - 1; } }
-    else if (cl == ')' && (p == b || !isid((u8)p[-1])) && !isid((u8)p[4]) && !strncmp(p, "case", 4)) cs++;
-    else if (cl == ')' && cs && (p == b || !isid((u8)p[-1])) && !isid((u8)p[4]) && !strncmp(p, "esac", 4)) cs--;
+    else if (*p == 'c' && cl == ')' && (p == b || !isid((u8)p[-1])) && !isid((u8)p[4]) && !strncmp(p, "case", 4)) cs++;
+    else if (*p == 'e' && cl == ')' && cs && (p == b || !isid((u8)p[-1])) && !isid((u8)p[4]) && !strncmp(p, "esac", 4)) cs--;
     else if (*p == cl) { if (cs && d == 1) continue; if (!--d) return p + 1; }
     else if (*p == op) d++;
     if (!*p) break;
@@ -335,13 +338,16 @@ static cc *dollar(cc *p, u8 q) {
   else if (*e && strchr("@*#?$!-", *e)) e++;
   else { lit('$'); return p; }
   t = xm(e - p + 12); memcpy(t, p, e - p); t[e - p] = 0;
-  param(t, q); xf(t);
+  if (*p != '@' && *p != '*' && (r = (char *)var_get(t)) != 0) value(r, q);
+  else param(t, q);
+  xf(t);
   return e;
 }
 /* mode: 0 a whole word, 1 inside "..." or a here-document, 2 the word of ${v:-word} */
 static cc *scan(cc *p, u8 q) {
-  char c; char *t, *r; cc *e; Xs x; Sb b;
+  char c; char *t, *r; cc *e; Xs x; Sb b; u16 n; u8 m = q == 1 ? C_SP | C_VAL : C_SP | C_RB | C_WS;
   while ((c = *p) != 0) {
+    if ((n = span(p, m)) != 0) { sb_sn(&cur, p, n); have = 1; p += n; continue; }
     p++;
     if (c == '$' && *p == '\'' && q != 1) {
       for (e = ++p; *e && *e != '\''; e++) if (*e == '\\' && e[1]) e++;
@@ -371,6 +377,7 @@ static cc *scan(cc *p, u8 q) {
     }
     else if (c == '\'') { have = 1; while (*p && *p != '\'') lit(*p++); if (*p) p++; }
     else if (c == '"') {
+      if (p[n = span(p, C_SP | C_VAL)] == '"') { sb_sn(&cur, p, n); have = 1; p += n + 1; continue; }
       e = p;
       for (; *e && *e != '"'; e++) {
         if (*e == '\\' && e[1]) e++;
@@ -462,7 +469,8 @@ static void one(cc *w) {
   }
 }
 void BANKED(expand)(cc *raw, u8 fl, Vec *out) {
-  Xs x; Var *v;
+  Xs x; Var *v; u16 i = span(raw, C_SP | C_BR);
+  if (!raw[i]) { if (i || !(fl & X_SPLIT)) vec_add(out, sdup(raw)); return; }     /* nothing to do in it */
   xsave(&x);
   xo = out; sb_init(&cur); have = wild = 0; xfl = fl;
   v = var_find("IFS"); ifs = v ? (v->val ? v->val : "") : " \t\n";

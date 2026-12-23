@@ -18,7 +18,9 @@ void chkint(void) {
   if (intr && tr_set & 2) { intr = 0; tr_pend = 1; return; }
   if (intr) { intr = 0; fd[1] = fd[2] = con; outs("^C\n"); sh_abort(130); }
 }
+#ifdef HOST                             /* (crt.s) */
 Func *func_find(Func *l, cc *name) { for (; l; l = l->next) if (eq(l->name, name)) return l; return 0; }
+#endif
 void alias_del(cc *name) {
   Func **q, *f;
   for (q = &aliases; (f = *q) != 0; q = &f->next) if (eq(f->name, name)) { *q = f->next; xf(f->name); xf(f->body); xf(f); return; }
@@ -84,8 +86,12 @@ static void unredirect(Sv *v) {
 
 /* ---- commands ----------------------------------------------------- */
 const Bi *bi_find(cc *name) {
-  const Bi *b;
-  for (b = bis; b->name; b++) if (*b->name == *name && eq(b->name, name)) return b;
+  u8 a = 0, z = nbis, m; i16 r;         /* the table is sorted (build_host.sh checks it) */
+  while (a < z) {
+    m = (u8)(a + z) >> 1; r = strcmp(bis[m].name, name);
+    if (!r) return &bis[m];
+    if (r < 0) a = m + 1; else z = m;
+  }
   return 0;
 }
 /* a file to run: name, name.sh, name.com in the directories of PATH */

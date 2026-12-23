@@ -5,26 +5,36 @@ static i32 expr(u8 lvl);
 static void aerr(cc *m) { errs(astart, 0, m); sh_abort(1); }
 static void sp(void) { while (isws((u8)*ap)) ap++; }
 /* operators by level: 1 , 2 = 3 ?: 4 || 5 && 6 | 7 ^ 8 & 9 ==!= 10 <> 11 shift 12 +- 13 star/% 14 ** */
-static cc *const ops[] = { "\4||", "\5&&", "\12<=", "\12>=", "\11==", "\11!=", "\13<<", "\13>>", "\16**",
-  "\6|", "\7^", "\10&", "\12<", "\12>", "\14+", "\14-", "\15*", "\15/", "\15%", 0 };
-static u8 opl;                          /* length of the operator found */
-static cc *getop(u8 lvl) {
-  cc *const *o; u8 n;
+static u8 opl, opc, ope;                /* the operator found: length, first character, a = is the second one */
+static u8 getop(u8 lvl) {               /* its level or 0 */
+  u8 c, d, n = 1, l;
   sp();
-  for (o = ops; *o; o++) {
-    n = strlen(*o) - 1;
-    if (*ap == (*o)[1] && !strncmp(ap, *o + 1, n)) {
-      /* an assignment operator is not for us */
-      if (ap[n] == '=' && (n == 1 ? !(*ap == '<' || *ap == '>') : ap[1] == ap[0] && (*ap == '<' || *ap == '>'))) return 0;
-      if (**o < lvl) return 0;
-      opl = n; return *o;
-    }
+  c = *ap; if (!c) return 0;
+  d = ap[1];
+  switch (c) {
+  case '+': case '-': l = 12; break;
+  case '*': if (d == c) { n = 2; l = 14; } else l = 13; break;
+  case '/': case '%': l = 13; break;
+  case '<': case '>': l = 10; if (d == '=') n = 2; else if (d == c) { n = 2; l = 11; } break;
+  case '=': case '!': if (d != '=') return 0; n = 2; l = 9; break;
+  case '|': if (d == c) { n = 2; l = 4; } else l = 6; break;
+  case '&': if (d == c) { n = 2; l = 5; } else l = 8; break;
+  case '^': l = 7; break;
+  default: return 0;
   }
-  return 0;
+  /* an assignment operator is not for us */
+  if (ap[n] == '=' && (n == 1 ? l != 10 : l == 11)) return 0;
+  if (l < lvl) return 0;
+  opl = n; opc = c; ope = d == '=';
+  return l;
 }
 static i32 apow(i32 a, i32 b) { i32 r = 1; if (b < 0) aerr("exponent less than 0"); while (b--) r *= a; return r; }
 static i32 number(void) {
-  i32 v = 0; u8 base = 10, d, c;
+  i32 v = 0; u8 base = 10, d, c; u16 w; cc *p;
+  if (*ap != '0') {                     /* up to 4 digits: quick */
+    for (w = 0, d = 4, p = ap; d && isdg((u8)*p); d--) { w += w << 2; w += w; w += (u8)(*p++ - '0'); }
+    if (!isid((u8)*p) && *p != '#') { ap = p; return w; }
+  }
   if (*ap == '0' && (ap[1] | 32) == 'x') { base = 16; ap += 2; }
   else if (*ap == '0' && isdg((u8)ap[1])) base = 8;
   for (;; ap++) {
@@ -101,27 +111,27 @@ static i32 prim(void) {
   return v;
 }
 static i32 bin(u8 lvl) {
-  i32 a = prim(), b; cc *o; u8 l; u8 save;
-  while ((o = getop(lvl)) != 0) {
-    l = *o; o++; ap += opl;
+  i32 a = prim(), b; u8 l, o, e, save;
+  while ((l = getop(lvl)) != 0) {
+    o = opc; e = ope; ap += opl;
     save = noev;
     if ((l == 4 && a) || (l == 5 && !a)) noev = 1;
     b = bin(l == 14 ? l : l + 1);
     noev = save;
-    switch (*o) {
+    switch (o) {
     case '|': a = l == 4 ? (a || b) : (a | b); break;
     case '&': a = l == 5 ? (a && b) : (a & b); break;
     case '^': a ^= b; break;
     case '=': a = a == b; break;
     case '!': a = a != b; break;
-    case '<': a = l == 11 ? a << (u8)b : o[1] == '=' ? a <= b : a < b; break;
-    case '>': a = l == 11 ? a >> (u8)b : o[1] == '=' ? a >= b : a > b; break;
+    case '<': a = l == 11 ? a << (u8)b : e ? a <= b : a < b; break;
+    case '>': a = l == 11 ? a >> (u8)b : e ? a >= b : a > b; break;
     case '+': a += b; break;
     case '-': a -= b; break;
     case '*': a = l == 14 ? apow(a, b) : a * b; break;
     case '/': case '%':
       if (!b) { if (noev) b = 1; else aerr("division by 0"); }
-      a = *o == '/' ? a / b : a % b; break;
+      a = o == '/' ? a / b : a % b; break;
     }
   }
   return a;

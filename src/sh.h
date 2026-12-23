@@ -108,7 +108,16 @@ void ltoa10(i32 v, char *buf);          /* buf: 12 */
 i32 atol_(cc *s);
 u8 isnum(cc *s);
 u8 up(u8 c); u8 lo(u8 c);
-u8 isal(u8 c); u8 isdg(u8 c); u8 isid(u8 c); u8 isws(u8 c);
+u8 isal(u8 c); u8 isid(u8 c); u8 isws(u8 c);
+#define C_SP 1                          /* classes of characters: $ ` ' " \ * ? [ */
+#define C_VAL 2                         /* \ * ? [ ] */
+#define C_WS 4
+#define C_BAL 8                         /* what skipbal() looks at */
+#define C_BR 16                         /* { ~ */
+#define C_RB 32                         /* ] */
+extern const u8 chtab[128];
+u16 span(cc *s, u16 m);
+#define isdg(c) ((u8)((c) - '0') < 10)
 #define eq(a,b) (!strcmp(a,b))
 char *joinpath(cc *a, cc *b);
 cc *basen(cc *p);
@@ -240,7 +249,7 @@ void alias_set(cc *name, cc *text);
 void alias_del(cc *name);
 typedef i16 (*Bfn)(i16 argc, char **argv);
 typedef struct { cc *name; Bfn fn; u8 bank; } Bi;
-extern const Bi bis[];
+extern const Bi bis[]; extern const u8 nbis;
 const Bi *bi_find(cc *name);
 void drop_func(Func *f);
 
