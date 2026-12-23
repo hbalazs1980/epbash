@@ -702,6 +702,12 @@ _hal_wait::
 	ei
 	halt
 	ret
+_icnt::	.db	0			; interrupts, counted while USR_ISR of the EXOS (BFEDh) points to _isr
+_isr::	push	hl
+	ld	hl, #_icnt
+	inc	(hl)
+	pop	hl
+	ret
 
 _fr::	.ds	10
 _fiy::	.dw	0

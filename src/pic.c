@@ -13,7 +13,12 @@ static u8 newseg(void) { u8 r = exos(24), s = (u8)fr.bc; if (!r) return s; if (r
 extern u8 bankseg[], curbank; void bank_load(u8 b);
 __sfr __at (0xB2) P_B2;
 static u8 fe; static u8 *fnt;           /* FEh is lent by the EXOS: the segment with the copy; the character set of the screen's bank */
-static void sgcpy(u8 to, u8 from) { u8 *t = xm(256); u16 a; for (a = 0; a < 16384; a += 256) { far_rd(from, a, t, 256); far_wr(to, a, t, 256); } xf(t); }
+void sgcpy(u8 to, u8 from) { u8 *t = xm(256); u16 a; for (a = 0; a < 16384; a += 256) { far_rd(from, a, t, 256); far_wr(to, a, t, 256); } xf(t); }
+u8 slow(u8 s) {                         /* the video memory is slow: this bank changes places with the segment s. What is free then */
+  u8 v = bankseg[curbank];
+  if (v < 0xFC || s >= 0xFC) return s;
+  sgcpy(s, v); bankseg[curbank] = P_B2 = s; return v;
+}
 /* n segments of the video memory (FCh-FEh): the machine gives them in its own order, the others go back */
 static u8 vget(u8 n) {
   u8 *o = xm(256), k = 0, s;
@@ -21,7 +26,7 @@ static u8 vget(u8 n) {
   if (n == 3 && nv == 2 && k && vs[0] != 0xFE && vs[1] != 0xFE) { fe = o[--k]; sgcpy(fe, 0xFE); vs[nv++] = 0xFE; }     /* the upper part belongs to the screen of the EXOS */
   while (nv < n && k < 250 && (s = seg_force()) != 0) if (s >= 0xFC) vs[nv++] = s; else o[k++] = s;
   if (nv < n && k && (s = bankseg[curbank]) >= 0xFC) {   /* 128 KB: this very bank moves away */
-    sgcpy(o[--k], s); bankseg[curbank] = P_B2 = o[k]; vs[nv++] = s;
+    slow(o[--k]); vs[nv++] = s;
   }
   if (nv < n && (s = bankseg[10]) >= 0xFC) { fnt = xm(1152); far_rd(s, 0x3B80, fnt, 1152); bankseg[10] = 0; vs[nv++] = s; }     /* and the one of the screen */
   while (k) seg_put(o[--k]);

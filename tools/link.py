@@ -53,7 +53,7 @@ if top > 0x8000: print('CORE TOO BIG by', top - 0x8000)
 out = bytearray(); tab = []
 for b in BANK:
     d = img((b << 16) + 0x8000, (b << 16) + 0x10000)
-    lim = 0x3B80 if b == 10 else 0x4000          # (scrn.c keeps the character set behind the code)
+    lim = 0x3B80 if b == 10 else 0x3E00 if b == 19 else 0x4000          # (scrn.c keeps the character set behind the code)
     if len(d) > lim: print('BANK %d TOO BIG by %d' % (b, len(d) - lim))
     tab.append((16 + len(core) + len(out), len(d))); out += d
 end = 16 + len(core) + len(out)
