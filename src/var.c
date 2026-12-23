@@ -124,7 +124,7 @@ cc *var_get(cc *name) {
     }
     break;
   case 'S': if (eq(name, "SECONDS")) { ltoa10(hal_ticks(), sbuf); return sbuf; } break;
-  case 'L': if (eq(name, "LINENO")) { ltoa10(src ? src->line : 0, sbuf); return sbuf; } break;
+  case 'L': if (eq(name, "LINENO")) { ltoa10(src ? src->l0 : 0, sbuf); return sbuf; } break;
   }
   if (isdg(*name)) {
     n = (u16)atol_(name);

@@ -39,7 +39,7 @@ B(c_set) {
     for (p = v[i] + 1; *p; p++) switch (*p) {
       case 'e': opt_e = on; break; case 'x': opt_x = on; break;
       case 'u': opt_u = on; break; case 'f': opt_f = on; break;
-      case 'o': if (i + 1 < n) { i++; if (eq(v[i], "errexit")) opt_e = on; else if (eq(v[i], "xtrace")) opt_x = on; else if (eq(v[i], "nounset")) opt_u = on; else if (eq(v[i], "noglob")) opt_f = on; } p = "o"; break;
+      case 'o': if (i + 1 < n) { i++; if (eq(v[i], "errexit")) opt_e = on; else if (eq(v[i], "xtrace")) opt_x = on; else if (eq(v[i], "nounset")) opt_u = on; else if (eq(v[i], "noglob")) opt_f = on; else if (eq(v[i], "pipefail")) opt_p = on; } p = "o"; break;
       default: errs("set", v[i], "invalid option"); return 2;
     }
   }

@@ -198,7 +198,7 @@ typedef struct Word { struct Word *next; char s[]; } Word;
 enum { R_IN = 1, R_OUT, R_APP, R_HERE, R_HSTR, R_DUP, R_BOTH, R_BAPP, R_RW };
 typedef struct Redir { struct Redir *next; Word *w; u8 op, fd, q; } Redir;
 typedef struct Node { u8 t; u8 fl; struct Node *a, *b, *c; Word *w; Redir *r; } Node;
-typedef struct Src { struct Src *up; u8 kind; cc *p; Str *st; i16 un; char *own; char *alias; u16 line; } Src;
+typedef struct Src { struct Src *up; u8 kind; cc *p; Str *st; i16 un; char *own; char *alias; u16 line, l0; } Src;     /* l0: where the command begins */
 enum { SRC_STR = 1, SRC_STREAM, SRC_TTY, SRC_ALIAS };
 extern Src *src;
 extern u8 ps2;
@@ -234,7 +234,7 @@ char *cmdsub(cc *text);
 extern i16 status;
 extern u8 flow; extern i16 flown;
 enum { FL_BRK = 1, FL_CONT, FL_RET, FL_EXIT };
-extern u8 opt_e, opt_x, opt_u, opt_f, interactive, noerr;
+extern u8 opt_e, opt_x, opt_u, opt_f, opt_p, interactive, noerr;
 extern jmp_buf top;
 void sh_abort(i16 st);                  /* ends the line of a script, or what was typed */
 void sh_die(i16 st);                    /* ends everything */
@@ -253,7 +253,7 @@ i16 run_string(cc *s);
 i16 run_argv(char **v, u16 n);
 i16 run_file(cc *path, char **v, u16 n, u8 child);
 char *find_cmd(cc *name);
-typedef struct Sub { struct Sub *up; void *tr; Args p; char *cwd; u8 e, x, u, f; } Sub;
+typedef struct Sub { struct Sub *up; void *tr; Args p; char *cwd; u8 e, x, u, f, p_; } Sub;
 typedef struct Func { struct Func *next; char *name; Node *body; u8 refs, dead; } Func;
 extern Func *funcs, *aliases;           /* alias: body = (Node*)text */
 Func *func_find(Func *l, cc *name);

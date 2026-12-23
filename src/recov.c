@@ -18,7 +18,7 @@ void BANKED(run_top)(void) {
   if (setjmp(rj)) {                     /* what the line has left behind */
     Str *t; u8 i;
     bsp = bs; rbk = bk; lon = 0;
-    if (rin) { fs_chdir(rsb.cwd); opt_e = rsb.e; opt_x = rsb.x; opt_u = rsb.u; opt_f = rsb.f; }
+    if (rin) { fs_chdir(rsb.cwd); opt_e = rsb.e; opt_x = rsb.x; opt_u = rsb.u; opt_f = rsb.f; opt_p = rsb.p_; }
     subs = rsub; depth = dp; cond = 0; nocase = 0; interactive = in; src = sc; pos = p;
     while (scope_lvl > sl) scope_pop();
     for (i = 0; i < 10; i++) { t = f[i]; fd[i] = t; }

@@ -1,7 +1,7 @@
 /* running the syntax tree */
 #include "sh.h"
 i16 status; u8 flow; i16 flown; u8 tr_set, tr_pend;
-u8 opt_e, opt_x, opt_u, opt_f, interactive, noerr;
+u8 opt_e, opt_x, opt_u, opt_f, opt_p, interactive, noerr;
 jmp_buf top;
 #ifndef HOST
 #include "hal.h"
@@ -140,7 +140,7 @@ static void sub_in(Sub *s) {
   s->p = pos; pos.own = 0; if (pos.v) { /* a private vector of the same strings */
     char **v = xm((pos.n + 1) * sizeof(char *)); memcpy(v, pos.v, (pos.n + 1) * sizeof(char *)); pos.v = v; }
   s->cwd = xm(80); fs_getcwd(s->cwd);
-  s->e = opt_e; s->x = opt_x; s->u = opt_u; s->f = opt_f;
+  s->e = opt_e; s->x = opt_x; s->u = opt_u; s->f = opt_f; s->p_ = opt_p;
 }
 static void sub_out(Sub *s) {
   char *t;
@@ -151,7 +151,7 @@ static void sub_out(Sub *s) {
   pos = s->p;
   fs_getcwd(t); if (!eq(t, s->cwd)) fs_chdir(s->cwd);
   xf(t); xf(s->cwd);
-  opt_e = s->e; opt_x = s->x; opt_u = s->u; opt_f = s->f;
+  opt_e = s->e; opt_x = s->x; opt_u = s->u; opt_f = s->f; opt_p = s->p_;
   scope_pop();
   if (tr_set || s->tr) trap_out(s->tr);
 }
@@ -225,7 +225,7 @@ i16 run_file(cc *path, char **v, u16 n, u8 child) {
   if (child) {
     sub_in(&sb); xf(pos.v);
     nv = xm((n + 1) * sizeof(char *)); for (i = 0; i < n; i++) nv[i] = v[i]; nv[n] = 0;
-    pos.v = nv; pos.n = n; pos.name = sdup(path); pos.own = 0; interactive = 0; opt_e = opt_x = opt_u = opt_f = 0;
+    pos.v = nv; pos.n = n; pos.name = sdup(path); pos.own = 0; interactive = 0; opt_e = opt_x = opt_u = opt_f = opt_p = 0;
   } else if (n) {
     old = pos; nv = xm((n + 1) * sizeof(char *)); for (i = 0; i < n; i++) nv[i] = v[i]; nv[n] = 0;
     pos.v = nv; pos.n = n; pos.own = 0;
@@ -382,6 +382,7 @@ static void pipe_(Node *n) {
     if (m) { str_rewind(m); fd[0] = m; } else fd[0] = in;
   }
   fd[1] = o; tr_set |= e; npst = k;
+  if (opt_p) while (!status && k) status = pst[--k];
 }
 i16 exec(Node *n) {
   Sv *sv = 0; Word *w; Node *i; char *t, *u; u16 k; u8 any;

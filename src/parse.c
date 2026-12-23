@@ -11,7 +11,7 @@ static u8 cmdpos;                       /* aliases are looked up for the next wo
 static Redir *hdocs[8]; static u8 nhd;  /* here-documents waiting for a new line */
 
 void BANKED(src_push)(Src *s, u8 kind, cc *p, Str *st) {
-  s->up = src; s->kind = kind; s->p = p; s->st = st; s->un = -1; s->own = 0; s->alias = 0; s->line = 1;
+  s->up = src; s->kind = kind; s->p = p; s->st = st; s->un = -1; s->own = 0; s->alias = 0; s->line = s->l0 = 1;
   src = s;
 }
 void BANKED(src_pop)(void) {
@@ -306,22 +306,27 @@ static Node *p_if(void) {
   return n;
 }
 /* the text of (( ... )) : both parentheses are read, returns up to )) */
-static char *dparen(void) {
-  Sb b; u16 l; char *s;
-  sb_init(&b); copy_bal(&b, ')');
+static char *dparen(u8 sub) {            /* sub: ((a) b) is a subshell in a subshell: 0, and the text comes again */
+  Sb b; u16 l; char *s; i16 c;
+  sb_init(&b); if (sub) sb_c(&b, '('); copy_bal(&b, ')');
   s = sb_done(&b); l = strlen(s);
+  c = gc();
+  if (c != ')') {
+    if (!sub) synerr("((");
+    ug(c); { Src *a = xm(sizeof(Src)); src_push(a, SRC_ALIAS, s, 0); a->own = s; a->alias = sdup(""); a->line = src->up->line; }
+    return 0;
+  }
   s[l - 1] = 0;
-  if (gc() != ')') synerr("((");
   return s;
 }
 static u8 nest;                         /* in a loop or a function: a function here may be defined more than once */
-static Node *do_group(void) { Node *b; need("do"); nest++; b = block(); nest--; need("done"); return b; }
+static Node *do_group(void) { Node *b; u8 br = isw("{"); if (br) eat(); else need("do"); nest++; b = block(); nest--; need(br ? "}" : "done"); return b; }
 static Node *p_for(u8 sel) {
   Node *n; Word **q; i16 c; char *s, *p, *e;
   if (!sel && peek() == T_LP) {
     tok = 0; if (gc() != '(') synerr("(");
     n = mknode(N_CFOR, 0, 0); q = &n->w;
-    s = dparen();
+    s = dparen(0);
     for (p = s; ; p = e + 1) {
       e = strchr(p, ';'); if (e) *e = 0;
       *q = mkword(p); q = &(*q)->next;
@@ -396,8 +401,9 @@ static Node *command(void) {
   t = peek();
   if (t == T_LP) {
     tok = 0; c = gc();
-    if (c == '(') { s = dparen(); n = mknode(N_ARI, 0, 0); n->w = mkword(s); xf(s); }
-    else { ug(c); n = mknode(N_SUB, block(), 0); if (peek() != T_RP) unexpected(); eat(); }
+    s = 0; if (c == '(') s = dparen(1); else ug(c);
+    if (s) { n = mknode(N_ARI, 0, 0); n->w = mkword(s + 1); xf(s); }
+    else { n = mknode(N_SUB, block(), 0); if (peek() != T_RP) unexpected(); eat(); }
   } else if (t == T_WORD) {
     c = tokw[0];
     if (c == '{' && isw("{")) { eat(); n = mknode(N_GRP, block(), 0); need("}"); }
@@ -475,6 +481,7 @@ static Node *list(void) {
 }
 Node *BANKED(parse_cmd)(u8 *eof) {
   Node *n = 0, *m, *k = 0; u8 t;
+  if (src) src->l0 = src->line;
   *eof = 0; tok = 0; nhd = 0; ps2 = 0; nest = 0;
   for (;;) {
     cmdpos = 1;

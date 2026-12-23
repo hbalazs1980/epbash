@@ -157,7 +157,9 @@ static Sc *sparse(u8 in) {
   }
 }
 static void sfree(Sc *c) { Sc *k; for (; c; c = k) { k = c->next; if (c->sub) sfree(c->sub); if (c->w) str_close(c->w); xf(c->a1); xf(c->a2); xf(c->x); xf(c->y); xf(c); } }
-static u8 sone(char *a, u16 k, u16 st) { return st ? sln >= k && !((sln - k) % st) : a ? re_search(a, spat, 0, sere) : k == 0xFFFF ? snext == 0 : k == sln; }
+static char *slast;                     /* // = the last expression again */
+static u8 sre(char *a, u16 f, u8 fl) { if (*a) slast = a; else if (slast) a = slast; else serr("no previous regular expression"); return re_search(a, spat, f, fl); }
+static u8 sone(char *a, u16 k, u16 st) { return st ? sln >= k && !((sln - k) % st) : a ? sre(a, 0, sere) : k == 0xFFFF ? snext == 0 : k == sln; }
 static void slist(cc *p) {               /* l: every character visible, lines of 69 */
   static cc cs[] = "\\\\\aa\bb\ff\nn\rr\tt\vv"; char t[6]; cc *q; u8 x = 0, k;
   for (; *p; p++) {
@@ -185,7 +187,7 @@ static u8 ssubd, srest; static char *sjmp;     /* t: a substitution was made; D:
 static void ssub(Sc *c) {
   Sb b; u16 f = 0, k, le = 0xFFFF; u8 done = 0, o = 0, q; cc *r; u8 m = 0; char ch;
   sb_init(&b);
-  while (re_search(c->x, spat, f, c->fl)) {
+  while (sre(c->x, f, c->fl)) {
     for (k = f; k < re_so[0]; k++) sb_c(&b, spat[k]);
     f = re_so[0];
     if (f == re_eo[0] && f == le) { if (!spat[f]) break; sb_c(&b, spat[f++]); continue; }
@@ -287,7 +289,7 @@ B(c_sed) {
   last = n;
   for (;;) {
     sp = scr; prog = sparse(0);
-    shold = sdup(""); sin_ = 0; sln = 0; squit = 0; sonce = 0; sapnd = 0;
+    slast = 0; shold = sdup(""); sin_ = 0; sln = 0; squit = 0; sonce = 0; sapnd = 0;
     if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; fd[1] = str_open(sedtmp, 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }
     sargc = last; sargi = i; sargv = v;
     snext = sread();
@@ -303,7 +305,8 @@ B(c_sed) {
     xf(snext); snext = 0; if (sin_) str_close(sin_);
     xf(shold); sfree(prog);
     if (!inpl) break;
-    str_close(fd[1]); fd[1] = o;
+    fs_err = 0; str_close(fd[1]); fd[1] = o;
+    if (fs_err) { fs_unlink(sedtmp); return 4; }  /* the disk is full: the old file stays */
     if (sln) { fs_unlink(v[i]); if (fs_rename(sedtmp, basen(v[i]))) errfs("sed", v[i]); else if (basen(v[i]) != v[i]) { char *d = sdup(v[i]); d[basen(v[i]) - v[i]] = 0; fs_move(basen(v[i]), d); xf(d); } }
     else fs_unlink(sedtmp);
     i++;

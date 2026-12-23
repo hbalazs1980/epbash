@@ -106,16 +106,16 @@ static u32 dsum(cc *p, u8 show) {
   return s;
 }
 B(c_du) {
-  i16 i = 1; u8 sm = 0; Ent *e = xm(sizeof(Ent)); static char *dot[] = { "." };
+  i16 i = 1; u8 sm = 0; Ent *e = xm(sizeof(Ent)); static char *dot[] = { "." }; i16 st = 0;
   for (; i < n && v[i][0] == '-'; i++) if (strchr(v[i], 's')) sm = 1;
   if (i >= n) { v = dot; i = 0; n = 1; }
   for (; i < n; i++) {
-    if (fs_stat(v[i], e)) { errfs("du", v[i]); continue; }
+    if (fs_stat(v[i], e)) { errfs("du", v[i]); st = 1; continue; }
     if (e->attr & A_DIR) { u32 s = dsum(v[i], !sm); if (sm) { outn(s); outc('\t'); outln(v[i]); } }
     else { outn((e->size + 1023) >> 10); outc('\t'); outln(v[i]); }
   }
   xf(e);
-  return 0;
+  return st;
 }
 B(c_free) {
   u8 b[8]; (void)n; (void)v;

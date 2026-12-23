@@ -238,6 +238,7 @@ static void param(char *t, u8 q) {
   if (op) p++;
   if (op == ':' && *p && strchr("-=+?", *p)) { col = 1; op = *p++; }
   if (op && op == *p && strchr("#%/^,", op)) { dbl = 1; p++; }
+  if (op == '@' && *p && strchr("UuL", *p)) { op = *p == 'L' ? ',' : '^'; dbl = *p != 'u'; *p = 0; }    /* ${v@U} */
   if (op == '-' || op == '=' || op == '+' || op == '?') {
     set = kind ? n > 0 : (val != 0 && !(col && !*val));
     if (kind && n == 1 && col && !*el[0]) set = 0;
