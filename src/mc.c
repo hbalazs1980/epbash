@@ -57,7 +57,15 @@ void BANKED(mc_end)(void) { on = 0; scr(0); }   /* after an abort */
 /* ---- the lists ---------------------------------------------------- */
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
 static cc *ext(cc *s) { s = strchr(s, '.'); return s ? s : ""; }
-static u8 godir(Pane *p) { if (fs_chdir(p->path)) { fs_chdir(dot); fs_getcwd(p->path); return 1; } fs_getcwd(p->path); return 0; }
+static u8 godir(Pane *p) {
+  if (p->zl) {                          /* the directory of the ZIP */
+    char *t = sdup(p->path); u8 i = p->zl; while (t[i - 1] != '/') i--;
+    t[i > 3 ? i - 1 : i] = 0; i = fs_chdir(t); xf(t);
+    if (!i) return 0;
+    p->zl = 0; strcpy(p->path, dot);
+  }
+  if (fs_chdir(p->path)) { fs_chdir(dot); fs_getcwd(p->path); return 1; } fs_getcwd(p->path); return 0; }
+static void cwdp(void) { if (!pn[act].zl) fs_getcwd(pn[act].path); }
 static void reload(void) {              /* both, the active one last: its directory stays the current one */
   Pane *q = pn + (act ^ 1), *p = pn + act; char t1[13], t2[13];
   strcpy(t1, p->at); strcpy(t2, q->at); p->at[0] = q->at[0] = 0;
@@ -172,6 +180,8 @@ static u8 input(cc *title, cc *a, char *b, u8 max) {
   }
 }
 
+static void rdo(void) { say("ZIP", "A ZIP can only be read here: F5 copies files out of it"); }
+
 /* ---- the work ----------------------------------------------------- */
 static Str *e0, *em;
 static void eon(void) { e0 = fd[2]; em = str_mem(); fd[2] = em; }       /* messages are collected */
@@ -179,11 +189,13 @@ static void eoff(cc *title) {
   char *l; fd[2] = e0; str_rewind(em); l = sgets_(em); str_close(em);
   if (l) { say(title, l + 6); xf(l); }
 }
+static void unz(char *to);
 static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged files or the current one */
   Pane *p = pn + act, *q = pn + (act ^ 1); char *b = xm(130), *a, *t; Ent *e = xm(sizeof(Ent)); u16 i, cnt = p->tags, one = p->cur; u8 isd = 0, all_yes = 0; char nm[13]; char num[12];
   static cc *const ttl[] = { "Copy", "Rename / Move", "Delete" };
   get(p, one, &f1); strcpy(nm, f1.e.name);
   if (!cnt && nm[0] == '.') { xf(b); xf(e); return; }
+  if ((p->zl && what) || (q->zl && what != 2)) { rdo(); xf(b); xf(e); return; }
   if (cnt) { ltoa10(cnt, num); strcpy(b, num); strcat(b, " files"); } else { strcpy(b, "\""); strcat(b, nm); strcat(b, "\""); }
   if (what == 2) { strcat(b, " will be deleted"); if (!ask(ttl[2], b)) { xf(b); xf(e); return; } }
   else {
@@ -191,6 +203,7 @@ static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged 
     if (b[strlen(b) - 1] != '/' && b[1] == ':') strcat(b, "/");
     { char *u = xm(40); strcpy(u, t); strcat(u, "  to:"); i = input(ttl[what], u, b, 120); xf(u); } xf(t);
     if (!i || !*b) { xf(b); xf(e); return; }
+    if (p->zl) { xf(e); unz(b); xf(b); return; }
     i = strlen(b); if (b[i - 1] == '/') { isd = 1; if (i > 1 && b[i - 2] != ':') b[i - 1] = 0; }
     if (fs_stat(b, e) == 0 && e->attr & A_DIR) isd = 1;
     else if (isd || cnt > 1) { say(ttl[what], cnt > 1 && !isd ? "The target must be a directory" : "The directory does not exist"); xf(b); xf(e); return; }
@@ -230,14 +243,38 @@ static void back(u8 wait) {             /* after a command: the panels again */
   intr = 0; con_x = 0; scr(1); if (!keep) reload(); keep = 0; all_();
 }
 static char *quote(cc *s) { Sb b; sb_init(&b); sb_c(&b, '\''); sb_s(&b, s); sb_c(&b, '\''); return sb_done(&b); }
-static u8 kind(cc *nm) {                /* the first bytes: 0 text, 1 a loadable program, 2 binary, 3 BASIC */
-  Str *s = str_open(nm, 0); u16 n; u8 r = 0, i, c;
-  if (!s) return 0;
+static u8 kinds(Str *s) {               /* the first bytes: 0 text, 1 a loadable program, 2 binary, 3 BASIC */
+  u16 n; u8 r = 0, i, c;
   n = sfill(s);
   if (n > 1 && !s->buf[0]) { c = s->buf[1]; r = c == 4 ? 3 : c == 5 || c == 6 || c == 7 || c == 2 ? 1 : 2; }
   else for (i = 0; i < 100 && i < n; i++) { c = s->buf[i]; if (c < 9 || (c > 13 && c < 26)) r = 2; }
-  str_close(s);
   return r;
+}
+static u8 kind(cc *nm) { Str *s = str_open(nm, 0); u8 r; if (!s) return 0; r = kinds(s); str_close(s); return r; }
+/* files of a ZIP: the selected ones to a directory (to), or the one under the cursor to the viewer (to = 0) */
+static void unz(char *to) {
+  Pane *p = pn + act; Vec v; u16 i, k; char *z = sdup(p->path), *in; Str *m = 0; i16 st;
+  vec_init(&v); z[p->zl] = 0; in = sdup(p->path[p->zl] ? p->path + p->zl + 1 : "");
+  for (i = 0; i < p->n; i++) { get(p, i, &f1); if (to && p->tags ? f1.tag : i == p->cur) vec_add(&v, sdup(f1.e.name)); }
+  k = to ? strlen(to) : 0; if (k > 1 && to[k - 1] == '/' && to[k - 2] != ':') to[k - 1] = 0;
+  keep = pn->seg && pn[1].seg && !to; leave();
+  outs("\033[36mUnpacking...\033[0m\n"); con_flush();
+  if (!to) m = str_mem();
+  st = zip_get(z, in, &v, to, m);
+  if (m) { str_rewind(m); if (!st) { u32 n = m->wp; viewer(m, n, v.v[0], kinds(m) != 0); } str_close(m); }
+  xf(z); xf(in); vec_free(&v);
+  back(st != 0);
+}
+static u8 dive(cc *nm) {                /* the ZIP nm, or its directory nm, becomes the directory of the panel */
+  Pane *p = pn + act; char *o = sdup(p->path); u8 z = p->zl, k = strlen(o);
+  if (k + strlen(nm) + 2 > sizeof(p->path)) { xf(o); return 1; }
+  if (p->path[k - 1] != '/') strcat(p->path, "/");
+  strcat(p->path, nm); if (!z) p->zl = strlen(p->path);
+  p->cur = p->top = 0;
+  k = mc_load(p, 0);
+  if (k) { p->zl = z; strcpy(p->path, o); mc_load(p, 0); }
+  xf(o); frame(act); list(act); cmdline();
+  return k;
 }
 static void view(cc *nm_) {
   char *nm = sdup(nm_); u8 r = kind(nm) != 0;
@@ -249,6 +286,15 @@ static void enter(void) {               /* ENTER on a file or a directory */
   Pane *p = pn + act; char nm[13], old[13]; u8 k; char *t; u16 i;
   if (!p->n) return;
   get(p, p->cur, &f1); strcpy(nm, f1.e.name);
+  if (p->zl) {
+    if (!(f1.e.attr & A_DIR)) { unz(0); return; }
+    if (nm[0] != '.') { dive(nm); return; }
+    for (t = p->path + strlen(p->path); t[-1] != '/'; t--) ;
+    strcpy(old, t); if (t - p->path > 3) t--;
+    *t = 0; if (t - p->path < p->zl) p->zl = 0;
+    p->cur = p->top = 0; mc_load(p, old); frame(act); list(act); cmdline();
+    return;
+  }
   if (f1.e.attr & A_DIR) {
     old[0] = 0;
     if (nm[0] == '.') { t = p->path + strlen(p->path); while (t > p->path && t[-1] != '/') t--; strcpy(old, t); }
@@ -257,6 +303,11 @@ static void enter(void) {               /* ENTER on a file or a directory */
     fs_getcwd(p->path); p->cur = p->top = 0; mc_load(p, old);
     frame(act); list(act); cmdline();
     return;
+  }
+  if (eq(ext(nm), ".zip")) { if (dive(nm)) say("ZIP", "This is not a ZIP file"); return; }
+  if (eq(ext(nm), ".tar") || eq(ext(nm), ".tgz") || eq(ext(nm), ".gz")) {
+    Sb b; sb_init(&b); sb_s(&b, nm[strlen(nm) - 2] == 'g' ? "zcat " : "tar tvf "); if (eq(ext(nm), ".tgz")) { b.n = 0; sb_s(&b, "tar tvf "); }
+    t = quote(nm); sb_s(&b, t); xf(t); sb_s(&b, " | less"); t = sb_done(&b); keep = pn->seg && pn[1].seg; leave(); run_string(t); xf(t); back(status != 0); return;
   }
   k = kind(nm);
   if (k == 1 || k == 3 || eq(ext(nm), ".bas")) {      /* a program: it takes the place of the shell */
@@ -325,7 +376,7 @@ static void drive(void) {
   if (input("Drive", "The letter of the drive (a, b, c...)", b, 1) && isal((u8)*b)) {
     strcpy(b + 1, ":");
     if (fs_chdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Drive", m); xf(m); all_(); }
-    else { fs_getcwd(p->path); p->cur = p->top = 0; mc_load(p, 0); frame(act); list(act); cmdline(); }
+    else { p->zl = 0; fs_getcwd(p->path); p->cur = p->top = 0; mc_load(p, 0); frame(act); list(act); cmdline(); }
   }
   xf(b);
 }
@@ -339,13 +390,14 @@ static void find_(void) {
     if (r) {                            /* the full name of the chosen file */
       q = (char *)basen(r); b = sdup(q);
       if (q - r > 3) q[-1] = 0; else *q = 0;
-      strcpy(p->path, r); godir(p); p->cur = p->top = 0; mc_load(p, b); xf(b); xf(r);
+      strcpy(p->path, r); p->zl = 0; godir(p); p->cur = p->top = 0; mc_load(p, b); xf(b); xf(r);
     }
     godir(p); all_();
   } else { xf(b); xf(t); }
 }
 static void comp(void) {
   u8 i, full; u16 n; char *t;
+  if (pn[0].zl || pn[1].zl) { rdo(); return; }
   if (eq(pn[0].path, pn[1].path)) { say("Compare", "Both panels show the same directory"); return; }
   full = ask("Compare the directories", "Read the contents of the files too? (slow)");
   for (i = 0; i < 2; i++) if (pn[i].sort) { pn[i].sort = 0; godir(pn + i); mc_load(pn + i, 0); }
@@ -365,19 +417,7 @@ static void run_line(void) {
   char *t; cl[cn] = 0; t = sdup(cl); cn = 0; leave();
   outs("\033[32m"); outs(pn[act].path); outs("\033[0m$ "); outln(t);
   hist_add(t); run_string(t); xf(t);
-  if (flow != FL_EXIT) { flow = 0; fs_getcwd(pn[act].path); back(1); }
-}
-/* for a program that ends and comes back: mc -R active sort sort name name path path */
-char *BANKED(mc_state)(void) {
-  Sb b; u8 i; char *q;
-  if (!mc_on) return 0;
-  fs_getcwd(pn[act].path);
-  sb_init(&b); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
-  for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '0' + pn[i].sort); }
-  for (i = 0; i < 2; i++) { sb_c(&b, ' '); q = quote(pn[i].at); sb_s(&b, q); xf(q); }
-  for (i = 0; i < 2; i++) { sb_c(&b, ' '); q = quote(pn[i].path); sb_s(&b, q); xf(q); }
-  sb_c(&b, '\n');
-  return sb_done(&b);
+  if (flow != FL_EXIT) { flow = 0; cwdp(); back(1); }
 }
 /* is ALT or CTRL held down? The keyboard driver gives the same code for ENTER with them */
 static u8 mc_alt(void) {
@@ -435,21 +475,21 @@ on:
     case '*': group(2); break;
     case 16: name: if (p->n) { get(p, p->cur, &f1); for (t = f1.e.name; *t && cn < CLM; ) cl[cn++] = *t++; if (cn < CLM) cl[cn++] = ' '; cmdline(); } break;
     case 18: reload(); all_(); break;
-    case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; act ^= 1; reload(); all_(); } break;
-    case 5: strcpy(pn[act ^ 1].path, p->path); reload(); all_(); break;
+    case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; i = pn[0].zl; pn[0].zl = pn[1].zl; pn[1].zl = i; act ^= 1; reload(); all_(); } break;
+    case 5: strcpy(pn[act ^ 1].path, p->path); pn[act ^ 1].zl = p->zl; reload(); all_(); break;
     case 0xF1: help(); break;
     case 0xF2: c = mc_menu(); li = 0;
-        if (c == K_RUN) { leave(); run_string(mcmd); xf(mcmd); if (flow) flow = 0; fs_getcwd(pn[act].path); back(1); }
+        if (c == K_RUN) { leave(); run_string(mcmd); xf(mcmd); if (flow) flow = 0; cwdp(); back(1); }
         else if (c) { all_(); goto again; } else all_(); break;
     case K_FIND: find_(); break;
     case K_CMP: comp(); break;
     case K_DRV: drive(); break;
     case K_QS: if (p->n && (c = quick()) != 0) goto again; break;
     case 0xF3: case 0xF4: if (p->n) { char nm[13]; get(p, p->cur, &f1); if (f1.e.attr & A_DIR) { enter(); break; } strcpy(nm, f1.e.name);
-        if (c == 0xF3) view(nm); else edit_(nm); } break;
+        if (p->zl) { if (c == 0xF3) unz(0); else rdo(); } else if (c == 0xF3) view(nm); else edit_(nm); } break;
     case 0xF5: if (p->n) each(0); break;
     case 0xF6: if (p->n) each(1); break;
-    case 0xF7: { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); mc_load(p, b); all_(); } } xf(b); } break;
+    case 0xF7: if (p->zl) rdo(); else { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); mc_load(p, b); all_(); } } xf(b); } break;
     case 0xF8: case 0xA0: if (p->n) each(2); break;
     case 0xF9: p->sort = (p->sort + 1) & 3; mc_load(p, 0); frame(act); list(act); break;
     case 0xFA: goto out;

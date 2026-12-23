@@ -2,7 +2,7 @@
 #define ROWS 17
 #define ESZ sizeof(Fe)
 typedef struct { Ent e; u8 tag; } Fe;
-typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; } Pane;   /* at: the file under the cursor when mc was left */
+typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; u8 zl; } Pane;   /* at: the file under the cursor when mc was left; zl: the length of the name of a ZIP in the path (0: a real directory) */
 extern Pane *pn; extern u8 act;         /* the two panels, the active one */
 extern u8 ed_on; extern char *sdir;
 /* the frame borrows these characters (restored at the end) */
@@ -22,7 +22,7 @@ extern u8 ed_on; extern char *sdir;
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
 extern Fe f1, f2;
-void mc_put(Pane *p, u16 k, Fe *e); void mc_drop(Pane *p); void mc_load(Pane *p, cc *at_);
+void mc_put(Pane *p, u16 k, Fe *e); void mc_drop(Pane *p); u8 mc_load(Pane *p, cc *at_);
 void mc_help(void);
 u8 mc_menu(void); extern char *mcmd;
 char *mc_find(char *pat, char *txt);

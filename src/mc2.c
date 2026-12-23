@@ -29,19 +29,29 @@ static i16 cmpe(Fe *a, Fe *b, u8 s) {
   return r ? r : strcmp(a->e.name, b->e.name);
 }
 void BANKED(mc_drop)(Pane *p) { xf(p->ix); xf(p->mem); p->ix = 0; p->mem = 0; p->n = 0; }
-void BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
-  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = p->path[3] != 0;
+static u8 od(Pane *p, Dir *d) {         /* opendir and readdir, for a ZIP too */
+  char c; u8 r;
+  if (!p->zl) return fs_opendir(d, dot);
+  c = p->path[p->zl]; p->path[p->zl] = 0;
+  r = zip_dir(p->path, p->path + p->zl + (c != 0), 0);
+  p->path[p->zl] = c;
+  return r;
+}
+static u8 rd(Pane *p, Dir *d, Ent *e) { return p->zl ? zip_dir(0, 0, e) : fs_readdir(d, e); }
+u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
+  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = p->path[3] != 0, r;
   b_mc_drop(p); p->tags = 0; p->tagsz = 0; p->more = 0;
   if (p->seg) max = 16384 / ESZ;
   else {
-    if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) n++;
+    if (!od(p, d)) while (rd(p, d, &f1.e)) n++;
     n += dd; max = (heap_free() - 3000) / (ESZ + 2); if (max > 32000) max = 0; if (p == pn) max >>= 1;
     if (n < max) max = n;
     p->mem = xm(max * ESZ + 1); n = 0;
   }
   if (dd && max) { memset(&f1, 0, ESZ); strcpy(f1.e.name, ".."); f1.e.attr = A_DIR; b_mc_put(p, n++, &f1); o = ESZ; }
   f1.tag = 0;
-  if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) { if (n >= max) { p->more = 1; break; } b_mc_put(p, o, &f1); n++; o += ESZ; }
+  r = od(p, d);
+  if (!r) while (rd(p, d, &f1.e)) { if (n >= max) { p->more = 1; if (!p->zl) break; } else { b_mc_put(p, o, &f1); n++; o += ESZ; } }
   xf(d);
   p->n = n; p->ix = xm(n * 2 + 2);
   for (i = t = 0; i < n; i++, t += ESZ) p->ix[i] = t;
@@ -55,6 +65,7 @@ void BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it i
   if (p->cur >= n) p->cur = n ? n - 1 : 0;
   if (at_) for (i = 0; i < n; i++) { get(p, i, &f1); if (eq(f1.e.name, at_)) { p->cur = i; break; } }
   if (p->cur < p->top || p->cur >= p->top + ROWS) p->top = p->cur > ROWS / 2 ? p->cur - ROWS / 2 : 0;
+  return r;
 }
 
 void BANKED(mc_help)(void) {
@@ -71,6 +82,7 @@ void BANKED(mc_help)(void) {
     " Ctrl-S quick search: type the beginning of the name, Ctrl-S = next one\n"
     " Ctrl-F find a file  Ctrl-D compare the directories  Ctrl-L change drive\n"
     " Ctrl-R read again   Ctrl-U swap the panels   Ctrl-E same directory in both\n\n"
+    " ENTER on a ZIP opens it like a directory: F5 copies files out, F3 shows them.\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */
@@ -112,6 +124,20 @@ static Str *mnu(void) {
 }
 static u8 head(cc *l) { return *l && !isws((u8)*l) && *l != '#' && *l != '+' && *l != '='; }
 static void qname(Sb *b, cc *s) { sb_c(b, '\''); sb_s(b, s); sb_c(b, '\''); }
+/* for a program that ends and comes back: mc -R active sort sort name name path path */
+char *BANKED(mc_state)(void) {
+  Sb b; u8 i, k; Pane *p;
+  if (!mc_on) return 0;
+  for (i = 0, p = pn; i < 2; i++, p++)
+    if (p->zl) { for (k = p->zl; p->path[k - 1] != '/'; k--) ; p->path[k > 3 ? k - 1 : k] = 0; p->zl = 0; }     /* (the directory of the ZIP) */
+    else if (i == act) fs_getcwd(p->path);
+  sb_init(&b); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '0' + pn[i].sort); }
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].at); }
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].path); }
+  sb_c(&b, '\n');
+  return sb_done(&b);
+}
 static void curf(Sb *b, Pane *p) { Fe *e = xm(ESZ); if (p->n) { get(p, p->cur, e); qname(b, e->e.name); } xf(e); }
 static void subst(Sb *b, cc *l) {       /* %f %F file (here, other panel), %d %D directory, %t selected files, %s selected or the current */
   Pane *p = pn + act, *q = pn + (act ^ 1); u16 i; Fe *e;
