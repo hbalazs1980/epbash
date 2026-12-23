@@ -1,0 +1,94 @@
+awk '{print $1}' a.txt | head -3; echo 'a b  c' | awk '{print $2, NF; print $NF; $2="x"; print; print NF}'
+###
+printf 'joe 10 3.5\nann 20 2\nbob 5 1.25\n' > d; awk '{s+=$2*$3; print $1, $2*$3} END{print "total", s, s/NR, NR}' d; awk '$2>=10' d; awk '$2>=10{print $1}END{print FILENAME, FNR}' d
+###
+awk 'BEGIN{print 1/3, 2/3, 10/4, 1e6, 1e5*1e5, 0.1+0.2, 100000*3, 3.0, 1e-5, 123456789, 1234567.891; print 7%3, -7%3, 7.5%2, 2^10, 2^0.5, -2^2, 2^-2; print int(3.9), int(-3.9), int("12abc"), sqrt(16), sqrt(2), sqrt(1e10)}'
+###
+awk 'BEGIN{print exp(1), exp(0), log(10), log(1), exp(-3), log(0.5), sin(1), cos(1), atan2(1,1), atan2(0,-1), atan2(-1,2), sin(10), cos(0), exp(10), log(12345), atan2(3,1)}'
+###
+awk 'BEGIN{printf "%d %5d|%-5d|%05d %x %X %o %c %c %s %10s|%-10s|%.2s %%\n", 42.9, 42, 42, 42, 255, 255, 8, 65, "hello", "str", "right", "left", "cut"; printf "%f %.2f %8.3f|%-8.1f|%e %g %g %g %G\n", 3.14159, 2.5, 1.0006, 9.96, 12345.678, 0.0001, 1e10, 123456789, 1e-10; printf "%+d % d %+.1f %o %#x %.3d %5.3d|%*d\n", 5, 5, 1.25, 8, 255, 7, 7, 6, 9}'
+###
+awk 'BEGIN{print length("hello"), length(""), substr("hello",2,3), substr("hello",0), substr("hello",4,100), substr("hello",2,2) "|" substr("hello",9) "|"; print index("hello","ll"), index("hello","z"), toupper("abcX1"), tolower("ABCx1")}'
+###
+awk 'BEGIN{n=split("a:b:c",a,":"); print n,a[1],a[3]; n=split("  x  y z ",b); print n,b[1],b[3]; n=split("a1b22c",c,/[0-9]+/); print n,c[1],c[2],c[3]; n=split("",d); print n, length(d); n=split("a.b.c",e,"."); print n, e[2]; n=split("a|b",f,"|"); print n, f[2]}'
+###
+awk 'BEGIN{s="hello world"; n=gsub(/o/,"0",s); print n,s; sub(/l+/,"[&]",s); print s; gsub(/x*/,"-",s); print s; t="aaa"; print gsub(/a/,"b",t), t; u="a.b.c"; gsub(/\./,"\\&",u); print u; w="abc"; gsub(/$/,"!",w); print w; w="abc"; gsub("^","!",w); print w; z="path/to/x"; gsub("/","\\",z); print z}'
+###
+echo 'foo bar foo' | awk '{sub("foo","baz"); print; print NF; $0="new rec here"; print $2, NF; gsub(/e/,"E"); print $1; $5="five"; print; print NF; NF=2; print; $1=$1; print}'
+###
+awk 'BEGIN{if (match("foobar", /o+/)) print RSTART, RLENGTH; print match("abc",/z/), RSTART, RLENGTH; print "x" ~ /x/, "x" !~ "x", "ab" ~ "^a.$"}'
+###
+printf 'a 1\nb 2\na 3\nc 4\nb 5\n' | awk '{c[$1]++; s[$1]+=$2} END{for(k in c) print k, c[k], s[k]}' | sort
+###
+awk 'BEGIN{a["x"]=1; a["y"]=2; delete a["x"]; print ("x" in a), ("y" in a), length(a); if (!("z" in a)) print "no z"; print length(a); a[1,2]=3; for (k in a) if (split(k,p,SUBSEP)==2) print p[1], p[2]; if ((1,2) in a) print "yes"; delete a; print length(a)}'
+###
+awk 'function fact(n){return n<=1?1:n*fact(n-1)} function fill(arr,n,  i){for(i=1;i<=n;i++)arr[i]=i*i} function noret(x){x=5} BEGIN{print fact(10), fact(12), fact(15); fill(q,5); print q[5], length(q); y=1; noret(y); print y, i "" }'
+###
+awk 'function fib(n){return n<2?n:fib(n-1)+fib(n-2)} BEGIN{print fib(12); i=0; while(i<5){i++; if(i==2)continue; if(i==4)break; print i}; do{i--}while(i>0); print i; for(;;){if(++j>3)break}; print j}'
+###
+awk 'BEGIN{x="10"; y=9; print (x<y), (x+0<y), ("a"<"b"), ("10"<"9"), (10<9), 1==1.0, "1"==1, "abc"<1; print 1 " " 2, 1+1 "x", -1 " " -1, 2-1 3; print 1,2 > "/dev/stdout"; print !0, !1, !"", !"a", !x}'
+###
+echo '10 9 abc 0 0x' | awk '{print ($1<$2), ($1>$2), ($3>$1), ($4?"t":"f"), ($5?"t":"f"), ($4==0), $1==10.0, $1=="10"; if($9) print "bad"; else print "empty", $9==""}'
+###
+printf '1\n2\n3\n4\n5\n6\n' | awk 'NR==2,NR==4{print "r",$0} /5/{print "five"; next} {n++} END{print n}'
+###
+printf '1\n2\n3\n' | awk 'NR==2{exit 3} {print} END{print "end"}'; echo $?; awk 'BEGIN{exit} END{print "e"}' /dev/null; awk 'BEGIN{exit 1}'; echo $?
+###
+awk -F: '{print $1 "-" $3}' <<< 'root:x:0'; awk -F, -v OFS=';' '{$1=$1; print}' <<< 'a,b,c'; awk -v n=5 -v s='a\tb' 'BEGIN{print n+1, s}'; awk '{print x, $1}' x=1 a.txt x=2 | head -2; awk -F'\t' '{print $2}' <<< $'a b\tc d'; awk -F'[:,]' '{print $2 $3}' <<< 'a:b,c'; awk -F'|' '{print $2}' <<< 'a|b|c'
+###
+printf 'one two\nthree\n\nfour\nfive six\n\n\nseven\n' > d; awk -v RS= '{print NR": "$1"/"$NF, NF} END{print NR}' d; awk 'BEGIN{RS=";"}{print NR,$0}' <<< 'a;b;c'; awk 'BEGIN{RS="";FS="\n"}{print $1 "+" $2}' <<< $'a b\nc d'
+###
+printf 'l1\nl2\nl3\n' > d; awk 'BEGIN{while((getline l < "d")>0) print "got",l; close("d"); getline < "d"; print $0; print (getline x < "nofile")}'; awk 'NR==1{getline; print "after",$0,NR; getline z; print z, NR}' d
+###
+awk 'BEGIN{"echo hi there" | getline v; print v; "echo a b" | getline; print $2; while (("printf \"1\\n2\\n\"" | getline q) > 0) t+=q; print t}'
+###
+awk 'BEGIN{print "b" | "sort"; print "a" | "sort"; close("sort"); print "done"; print "x" > "o1"; print "y" > "o1"; close("o1"); print "z" >> "o1"; close("o1"); while((getline l < "o1")>0) print l; r=system("exit 3"); print r; system("echo sys")}'
+###
+awk '
+# a comment
+BEGIN {
+  x = 5   # another
+  if (x > 3) {
+    print "big"
+  } else
+    print "small"
+  if (x < 3) print "lt"; else print "ge"
+  if (x) ; else print "no"
+  y = x > 4 ? "a" : \
+      "b"
+  print y
+  a["k"] = 1; for (k in a) { print k; }
+}
+function f(a, b) { return a + b }
+END { print f(1,
+  2) }' /dev/null
+###
+awk 'BEGIN { x += 5; x -= 2; x *= 4; x /= 3; x %= 3; x ^= 2; print x; print x++ + ++x, x--, --x; a = b = 3; print a b; $3 = "c"; print; print NF; print length }' 
+###
+echo 'a b c d' | awk '{for(i=NF;i>0;i--) printf "%s ", $i; print ""; print $(1+1), $NF, $(NF-1); i=1; print $i++; print i; $2=""; print; print NF}'
+###
+awk 'BEGIN{print length(12345), 1e3 "", 0.1 "", 1e300*0 ; print substr(12345,2,2); x = 0.1; y = x*3; CONVFMT="%.2g"; a = 3.14159; b = a ""; print b; OFMT="%.3f"; print a, 17, 17.0; print 1==1, 2<1}'
+###
+awk 'BEGIN{print toupper(substr("word",1,1)) substr("word",2); print "a" > "/dev/stderr"; printf "no newline"; printf("%s %s\n", "p", "q"); print("a","b"); print "tab\there", "quote\"q", "back\\slash", "\101"}' 2>/dev/null
+###
+awk '/a/&&/b/{print "both"} /a/||/b/{print "any"} !/a/{print "not a"} $1~/^x/{print "x"}' <<< $'ab\nb\nxa'
+###
+awk 'BEGIN{print (}' 2>/dev/null; echo $?; awk '{print' 2>/dev/null; echo $?; awk 'BEGIN{print 5 5' 2>/dev/null; echo $?; awk 'BEGIN{print 1}}' 2>/dev/null; echo $?; awk '1' nofile 2>/dev/null; echo $?
+###
+awk 'BEGIN{x["a"]=1; x["b"]=2; x["c"]=3; for(k in x) delete x[k]; print length(x); n=0; for(i=0;i<50;i++) t[i]=i; for(k in t) if(k%2) delete t[k]; for(k in t) n+=t[k]; print n; srand(1); r=rand(); print (r>=0 && r<1), rand()!=rand()}'
+###
+seq 1 20 | awk '{a[NR]=$1} END{for(i=NR;i>NR-3;i--) print a[i]; s=0; for(i in a) s+=a[i]; print s, s/NR; printf "%.3f\n", s/7}'
+###
+printf 'x=1\ny=2\n' | awk -F= '{v[$1]=$2} END{print v["x"]+v["y"], v["x"] v["y"]}'; echo '5 apples' | awk '{print $1*2, $2+1, $0+0}'; awk 'END{print $0, NR}' <<< $'q\nw'
+###
+awk 'function swap(a,i,j, t){t=a[i];a[i]=a[j];a[j]=t} function qs(a,l,r, i,m){if(l>=r)return; m=l; for(i=l+1;i<=r;i++) if(a[i]<a[l]) swap(a,++m,i); swap(a,l,m); qs(a,l,m-1); qs(a,m+1,r)} {v[NR]=$1} END{qs(v,1,NR); for(i=1;i<=NR;i++) printf "%s ", v[i]; print ""}' <<< $'5\n3\n9\n1\n7\n10\n2'
+###
+awk 'BEGIN{printf "%.0f %.0f %.0f %.0f %.1f %.3g %g %g %g\n", 0.5, 1.5, 2.5, 99.5, 0.05, 1234.5, 100000, 1000000, 0.00001234; printf "%s %s %s\n", 1e20, 2^30, 5^20*0; printf "%d %d\n", 2147483647, -2147483647; print 2147483646+1, 30000*70000, 1e9*2, 3000000000/3}'
+###
+echo "ENV" | awk '{print ENVIRON["PATH"]!="", ARGC, ARGV[0], ARGV[1]}' - ; awk 'BEGIN{print ARGC, ARGV[2]}' q w; echo 'NR==1{print "f:" $1}' > p; awk -f p a.txt
+###
+awk 'BEGIN { while (i < 3) { i++; print i } ; print substr("abc", 2) }'; awk 'BEGIN { print (1>2) ? "a" : "b"; print 1 in x; print 3 " " (4 > 3) }'
+###
+printf 'a,b;c\n' | awk '{ n = split($0, p, /[,;]/); while (n) print p[n--] }'; awk 'BEGIN { s = sprintf("%03d-%s", 7, "x"); print s, length(s); print index("a.b", "."), "A" < "a", "a" "b" == "ab" }'
+###
+awk 'length > 6 {print length, $0}' a.txt | head -3; awk 'NF' <<< $'a\n\nb'; awk '!seen[$0]++' <<< $'x\ny\nx\nz\ny'; awk '{$1=""; print substr($0,2)}' <<< 'one two three'

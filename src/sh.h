@@ -5,13 +5,13 @@
 #include <stdint.h>
 #include <string.h>
 #include <setjmp.h>
-typedef uint8_t u8; typedef uint16_t u16; typedef int16_t i16; typedef int32_t i32; typedef uint32_t u32;
+typedef uint8_t u8; typedef uint16_t u16; typedef int16_t i16; typedef int32_t i32; typedef uint32_t u32; typedef int8_t i8;
 #define BANKED(x) x
 #define HEAPSZ 400000
 #else
 #include <string.h>
 #include <setjmp.h>
-typedef unsigned char u8; typedef unsigned int u16; typedef int i16; typedef long i32; typedef unsigned long u32;
+typedef unsigned char u8; typedef unsigned int u16; typedef int i16; typedef long i32; typedef unsigned long u32; typedef signed char i8;
 /* a function living in a code bank: defined as b_x, called through a page-0 thunk x */
 #define BANKED(x) b_##x
 #undef strchr                            /* the inline version of SDCC 4.2 makes wrong code */
@@ -79,7 +79,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC400u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC440u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -238,7 +238,7 @@ extern const Bi bis[];
 const Bi *bi_find(cc *name);
 void drop_func(Func *f);
 
-extern u8 mc_on, re_on; void mc_end(void);
+void mc_end(void);
 /* ---- banks */
 #define B3 3
 #define B4 4
@@ -248,9 +248,10 @@ extern u8 mc_on, re_on; void mc_end(void);
 #define B8 8
 #define B9 9
 #define B10 10
+#define B11 11
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
-extern u8 mc_on, re_on;
+extern u8 mc_on, re_on, awk_on;
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);

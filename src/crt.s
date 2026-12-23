@@ -354,10 +354,10 @@ sa:	.db	0
 sptr:	.dw	0
 _curbank:: .db	0
 _bsp::	.dw	bstk
-_banktab:: .ds	72			; bank: offset (4), size (2); filled by the linker script
+_banktab:: .ds	78			; bank: offset (4), size (2); filled by the linker script
 _buildid:: .ds	8			; the same 8 bytes end the file
-_bankseg:: .ds	12
-_bankuse:: .ds	12
+_bankseg:: .ds	13
+_bankuse:: .ds	13
 _kf::	.ds	48
 _mf::	.ds	48
 _mg::	.ds	48
