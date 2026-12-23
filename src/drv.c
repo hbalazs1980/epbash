@@ -1,4 +1,4 @@
-/* the drives (df, the list of mc), the game launcher (games), the accented letters of the editors */
+/* the drives (df, the list of mc), the accented letters of the editors */
 #include "sh.h"
 #define B(x) i16 BANKED(x)(i16 n, char **v)
 #ifdef HOST
@@ -9,7 +9,6 @@ B(c_df) {
   ltoa10(t, x); outpad("a:", 6); outpad("", 11); outpad(x, -9); ltoa10(t - f, x); outpad(x, -10); ltoa10(f, x); outpad(x, -10); outln("");
   return 0;
 }
-B(c_games) { (void)n; (void)v; return 0; }
 #else
 #include "hal.h"
 #include "mc.h"
@@ -18,8 +17,7 @@ extern u8 fs_seg;
 /* ---- the drives --------------------------------------------------- */
 #define FLOPPY 1                        /* kinds: EXDOS numbers its own units first, then those of the SD card or the hard disk */
 #define RAMD 2
-#define CARD 3
-static u8 dk[27]; static char (*dn)[12];    /* the kind of each drive (1 = A:), the names */
+u8 dk[27]; char (*dn)[12];    /* the kind of each drive (1 = A:), the names */
 static u8 kindof(u8 d) {
   u8 p;
   fr.bc = (u16)d << 8; p = fish(22) ? d : (u8)fr.bc;    /* (ASSIGN may give another letter) */
@@ -32,8 +30,8 @@ static u8 label(u8 d, char *t) {        /* the name of the disk; 1: it can't be 
   memcpy(t, mf + 8, 11); for (i = 11; i && t[i - 1] == ' '; i--) ; t[i] = 0;
   return 0;
 }
-static u8 curd(void) { return hal_exosvar(0, 71, 0); }
-static void drives(void) {              /* fills dk and dn: the card first; floppies are not touched */
+u8 BANKED(curd)(void) { return hal_exosvar(0, 71, 0); }
+void BANKED(drives)(void) {              /* fills dk and dn: the card first; floppies are not touched */
   u8 d; u32 m;
   fish(20); m = (u32)fr.de << 16 | fr.hl;
   dn = xm(27 * 12); memset(dk, 0, 27);
@@ -118,256 +116,6 @@ u8 BANKED(mc_drv)(void) {
   }
   xf(sz); xf(dn);
   return r;
-}
-
-/* ---- the game launcher -------------------------------------------- */
-#define RS 48                           /* a record: the name (13), the directory (35) */
-#define PER 341                         /* records in a segment */
-#define GR 20                           /* lines of the list */
-#define GSEG 12
-typedef struct { char nm[13], dir[35]; } Rec;
-static u8 gs[GSEG], ng; static u16 gn, gmax; static char *gm; static i16 gf; static u16 *gx;
-static Rec *ra, *rb; static u8 ga_on; static u16 gcur;
-static cc *const sig = "EPGAMES2";
-#define HDR 4                           /* the file begins with this many records: sig, gn, directories; from record 2: the starts of the groups */
-/* the groups: 0 = digits and signs, 1-26 = the first letter. A row of the screen is the line of a group or, below an open one, a game */
-typedef struct { u16 st[28]; u8 op[27]; } Grp;                   /* st: the first record; st[27] = gn */
-static Grp *gr; static u16 gv, gpos, ri; static u8 rg;           /* gv: rows; rowat: ri = record (NOREC: the line of the group), rg = group */
-#define NOREC 0xFFFF
-static u8 grp(u8 c) { return c < 'a' ? 0 : c > 'z' ? 26 : c - 'a' + 1; }
-static u16 gcnt(u8 g) { return gr->st[g + 1] - gr->st[g]; }
-static void rows(void) { u8 g; u16 n; for (g = 0, gv = 0; g < 27; g++) if ((n = gcnt(g)) != 0) gv += gr->op[g] ? n + 1 : 1; }
-static void rowat(u16 v) {
-  u16 n;
-  for (rg = 0; rg < 27; rg++) if ((n = gcnt(rg)) != 0) {
-    if (!v--) { ri = NOREC; return; }
-    if (gr->op[rg]) { if (v < n) { ri = gr->st[rg] + v; return; } v -= n; }
-  }
-}
-static u16 rowof(u8 g) { u8 i; u16 r = 0, n; for (i = 0; i < g; i++) if ((n = gcnt(i)) != 0) r += gr->op[i] ? n + 1 : 1; return r; }
-/* the row of the record i, its group gets open */
-static u16 gshow(u16 i) { u8 g = 0; while (gr->st[g + 1] <= i) g++; gr->op[g] = 1; rows(); return rowof(g) + 1 + i - gr->st[g]; }
-/* the list: records in RAM segments (gs), in the heap (gm, small machines, only while searching), or in the file (gf) */
-static void grd(u16 i, Rec *r) {
-  if (gx) i = gx[i];
-  if (ng) far_rd(gs[i / PER], i % PER * RS, r, RS);
-  else if (gm) memcpy(r, gm + i * RS, RS);
-  else { fs_seek((u8)gf, (u32)(i + HDR) * RS); fs_read((u8)gf, r, RS); }
-}
-static void segs(u16 n) {               /* room for n records */
-  u16 g;
-  while (ng < GSEG && (u16)ng * PER < n && (g = seg_get()) != 0) gs[ng++] = (u8)g;
-}
-static void gfree(void) { while (ng) seg_put(gs[--ng]); xf(gm); xf(gx); gm = 0; gx = 0; if (gf >= 0) fs_close((u8)gf); gf = -1; }
-static u8 gadd(void) {                  /* ra -> the list */
-  if (gn >= gmax) return 1;
-  if (!gm && gn == (u16)ng * PER) { u8 o = ng; segs(gn + 1); if (o == ng) return 1; }
-  if (gm) memcpy(gm + gn * RS, ra, RS); else far_wr(gs[gn / PER], gn % PER * RS, ra, RS);
-  gn++; gr->st[grp((u8)ra->nm[0])]++;
-  return 0;
-}
-static u8 isgame(cc *path, cc *nm) {    /* a program with a header: 5 a machine code program, 4 a BASIC program */
-  i16 h; u8 b[2]; cc *e = strchr(nm, '.');
-  if (e && !eq(e, ".com") && !eq(e, ".bas") && !eq(e, ".prg")) return 0;
-  h = fs_open(path, 0); if (h < 0) return 0;
-  b[0] = 1; fs_read((u8)h, b, 2); fs_close((u8)h);
-  return !b[0] && (b[1] == 5 || b[1] == 4);
-}
-static u8 full;
-static void walk(cc *dir, u8 deep) {
-  Dir *d = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent)); char *t;
-  outs("\r\033[K"); outn(gn); outs(" programs   "); outs(dir); con_flush();
-  if (!fs_opendir(d, dir)) while (!full && fs_readdir(d, e)) {
-    con_brk(); chkint();
-    if (e->name[0] == '.') continue;
-    t = joinpath(dir, e->name);
-    if (e->attr & A_DIR) { if (deep < 5 && strlen(t) < 35 && !eq(e->name, "trash")) walk(t, deep + 1); }
-    else if (isgame(t, e->name) && !(eq(e->name, "bash.com") || eq(e->name, "epvi.com"))) {
-      strcpy(ra->nm, e->name); memset(ra->dir, 0, 35); strcpy(ra->dir, dir); full = gadd();
-    }
-    xf(t);
-  }
-  xf(d); xf(e);
-}
-static i16 gcmp(void) { i16 r = strcmp(ra->nm, rb->nm); return r ? r : strcmp(ra->dir, rb->dir); }
-static char *gfile(void) { return joinpath(sdir, "games.lst"); }
-static u8 gscan(char *dirs) {           /* searches the directories (separated by spaces), sorts, writes the file. dirs: heap, stays */
-  u16 i, j, g; char *p, *q, *t, c; Str *s; u16 *x;
-  gfree(); gn = 0; full = 0; memset(gr, 0, sizeof(Grp));
-  g = (heap_free() - 3500) / 2; gmax = g > 4000 ? 4000 : g;
-  segs(1);
-  if (!ng) { gmax = (heap_free() - 3000) / (RS + 2); gm = xm(gmax * RS); }
-  for (p = dirs; *p; p = q) {
-    while (*p == ' ') p++;
-    for (q = p; *q && *q != ' '; q++) ;
-    if (q == p) break;
-    c = *q; *q = 0; t = fs_abs(p); *q = c; walk(t, 0); xf(t);
-  }
-  outs("\r\033[K"); outn(gn); outln(full ? " programs, the memory is full" : " programs"); con_flush();
-  if (!gn) { gfree(); return 1; }
-  outs("Sorting..."); con_flush();
-  x = xm(gn * 2); for (i = 0; i < gn; i++) x[i] = i;
-  gx = x;
-  for (g = 1; g < gn / 3; g = g * 3 + 1) ;
-  for (; g; g /= 3) for (i = g; i < gn; i++) {
-    u16 z = x[i]; grd(i, ra); con_brk(); chkint();
-    for (j = i; j >= g; j -= g) { grd(j - g, rb); if (gcmp() >= 0) break; x[j] = x[j - g]; }
-    x[j] = z;
-  }
-  t = gfile(); s = str_open(t, 1);
-  if (!s) { errfs("games", t); xf(t); gfree(); return 1; }
-  xf(t);
-  for (i = 0, g = 0; i < 28; i++) { j = gr->st[i]; gr->st[i] = g; g += j; }      /* counts -> starts */
-  t = xm(RS * HDR); memset(t, 0, RS * HDR); strcpy(t, sig); *(u16 *)(t + 14) = gn; strncpy(t + 16, dirs, RS * 2 - 17); memcpy(t + RS * 2, gr->st, 56); sputn(s, t, RS * HDR); xf(t);
-  for (i = 0; i < gn; i++) { grd(i, ra); sputn(s, (char *)ra, RS); }
-  str_close(s); gfree(); nl();
-  return 0;
-}
-static char *gload(void) {              /* opens the list of the disk: the directories it was made from (heap), or 0 */
-  char *t = gfile(), *b = xm(RS * HDR); u8 i; u16 m, k;
-  gfree(); gf = fs_open(t, 0); xf(t);
-  if (gf < 0 || fs_read((u8)gf, b, RS * HDR) != RS * HDR || strcmp(b, sig)) { xf(b); gfree(); return 0; }
-  gn = *(u16 *)(b + 14); memcpy(gr->st, b + RS * 2, 56); segs(gn);
-  if ((u16)ng * PER < gn) while (ng) seg_put(gs[--ng]);                /* (then the lines are read when they are needed) */
-  for (i = 0, m = gn; i < ng; i++) {
-    k = m > PER ? PER : m; m -= k;
-    fs_seg = gs[i]; fs_read((u8)gf, (void *)0x4000, k * RS); fs_seg = 0;
-  }
-  t = sdup(b + 16); xf(b);
-  if (ng) { fs_close((u8)gf); gf = -1; }
-  return t;
-}
-static char *gdirs(void) {              /* the partitions called GAME..., without them the whole card, without a card the current drive */
-  Sb b; u8 d, k; char t[4];
-  drives(); sb_init(&b); t[1] = ':'; t[2] = '/'; t[3] = 0;
-  for (k = 0; k < 2 && !b.n; k++) for (d = 1; d < 27; d++) if (dk[d] == CARD && (k || !memcmp(dn[d], "GAME", 4))) { t[0] = 'a' - 1 + d; if (b.n) sb_c(&b, ' '); sb_s(&b, t); }
-  if (!b.n) { t[0] = 'a' - 1 + curd(); sb_s(&b, t); }
-  xf(dn);
-  return sb_done(&b);
-}
-static void gpal(cc *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
-static void gscr(u8 open) {
-  li = 0; on = 0;
-  if (open) { con_flush(); os("\033o\033s"); ik(1); oc(26); gpal("\4\377\4\333\266\0\4\222"); }
-  else { ik(1); oc(26); gpal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0; }
-}
-static void gname(Sb *s) { char *p = strchr(ra->nm, '.'); if (p) *p = 0; sb_s(s, ra->nm); }
-static void grow(u16 i, u8 y) {
-  char *p, *t2; u8 c = i == gcur ? 5 : 1;
-  at(y, 2);
-  if (i >= gv) { ik(1); oc(25); of(); return; }
-  rowat(i); ik(c);
-  if (ri == NOREC) {                    /* + H    12  hami ... hunchy */
-    char t[8]; u16 a = gr->st[rg], n = gcnt(rg);
-    if (c == 1) ik(3);
-    t[0] = ' '; t[1] = gr->op[rg] ? '-' : '+'; t[2] = ' '; t[3] = 'A' - 1 + rg; t[4] = 0; if (!rg) strcpy(t + 3, "0-9"); op(t, 7);
-    if (c == 1) ik(1);
-    ltoa10(n, t); op(t, 6);
-    if (gr->op[rg]) op("", 45);
-    else { Sb s; sb_init(&s); grd(a, ra); gname(&s); if (n > 1) { sb_s(&s, n > 2 ? " ... " : ", "); grd(a + n - 1, ra); gname(&s); } op(t2 = sb_done(&s), 45); xf(t2); }
-    ik(1); return;
-  }
-  grd(ri, ra); os("   ");
-  p = strchr(ra->nm, '.'); { u8 b = p && eq(p, ".bas"); if (p) *p = 0; if (c == 1) ik(3); op(ra->nm, 12); ik(c); op(b ? "BASIC" : "", 7); }
-  op(ra->dir, 36); ik(1);
-}
-static u16 gseek(cc *b, u16 from) {     /* the first name that begins with b; without one the next directory with b in it; gn: none */
-  u16 a = 0, z = gn, m; u8 n = strlen(b);
-  while (a < z) { m = (a + z) >> 1; grd(m, ra); if (strncmp(ra->nm, b, n) < 0) a = m + 1; else z = m; }
-  if (a < gn) { grd(a, ra); if (!strncmp(ra->nm, b, n)) return a; }
-  for (a = 0; a < gn; a++) { m = from + a; if (m >= gn) m -= gn; grd(m, ra); if (strstr(ra->dir, b)) return m; con_brk(); if (keysw) break; }
-  return gn;
-}
-/* after a program: what the shell runs when it comes back (mc_state in mc2.c) */
-u8 BANKED(games_state)(char *t) {       /* t: 20 bytes; 0: no game was started */
-  if (!ga_on) return 0;
-  strcpy(t, "games -p "); ltoa10(gpos, t + 9); strcat(t, "\n");
-  return 1;
-}
-static void gbar(cc *b) {
-  char t[12];
-  at(23, 0); ik(5); os(" ");
-  rowat(gcur); ltoa10(ri == NOREC ? gn : ri + 1, t); os(t); if (ri != NOREC) { oc('/'); ltoa10(gn, t); op(t, 6); } else op(" games", 8);
-  if (*b) { os("Search: "); op(b, 13); os("ENTER start  F2 start alone  ESC clear"); }
-  else if (ri == NOREC) os("type: search   ENTER open, close  F3 all  F5 new list  ESC end");
-  else os("type: search  ENTER start  F2 start alone  LEFT close  ESC end");
-  oc(25); of();
-}
-static void gall(u8 o) { memset(gr->op, o, 27); rows(); }
-B(c_games) {                            /* games [-r] [directory ...] */
-  i16 i = 1, c; u8 re = 0, y, k = 0, dirty; char *dirs, *t; u16 top, o; char b[13]; Sb s;
-  if (!tty(0) || !tty(1)) { errs(v[0], 0, "needs the screen"); return 1; }
-  gf = -1; ng = 0; gm = 0; gx = 0; gcur = 0; gpos = NOREC; ga_on = 0;
-  if (i < n && eq(v[i], "-r")) { re = 1; i++; }
-  else if (i + 1 < n && eq(v[i], "-p")) { gpos = (u16)atol_(v[i + 1]); i += 2; }
-  else if (i < n && v[i][0] == '-') { errs("usage", v[0], "[-r] [directory ...]"); return 2; }
-  ra = xm(2 * sizeof(Rec) + sizeof(Grp)); rb = ra + 1; gr = (Grp *)(rb + 1); memset(gr, 0, sizeof(Grp)); dirs = 0;
-  if (i < n) { sb_init(&s); for (; i < n; i++) { t = fs_abs(v[i]); if (s.n) sb_c(&s, ' '); sb_s(&s, t); xf(t); } dirs = sb_done(&s); }
-  if (!dirs && !re) { dirs = gload(); if (dirs) goto show; }
-rescan:
-  gpos = NOREC;
-  if (!dirs) dirs = gdirs();
-  if (strlen(dirs) > RS * 2 - 18) { errs(v[0], 0, "too many directories"); goto err; }
-  outs("Searching for programs in "); outs(dirs); outln(" (STOP ends it)");
-  if (gscan(dirs)) { if (!gn) outln("No programs were found."); goto err; }
-  xf(dirs); dirs = gload();
-  if (!dirs) { errfs(v[0], "games.lst"); goto err; }
-show:
-  gscr(1); b[0] = 0; k = 0;
-  rows(); if (gn + gv <= GR) gall(1);                                   /* a short list is open */
-  gcur = gpos < gn ? gshow(gpos) : 0;
-  at(0, 2); ik(3); os("Games"); at(1, 2); os("   Name                Directory"); ik(1);
-  top = gcur > GR / 2 ? gcur - GR / 2 : 0; dirty = 1;
-  for (;;) {
-    if (gcur < top) { top = gcur; dirty = 1; }
-    if (gcur >= top + GR) { top = gcur - GR + 1; dirty = 1; }
-    if (dirty) { for (y = 0; y < GR; y++) { grow(top + y, 2 + y); of(); con_brk(); if (keysw) break; } dirty = y < GR; }
-    con_brk(); if (!keysw) gbar(b);
-    o = gcur; c = key(); rowat(gcur);
-    if ((c == 13 || c == 0xF2) && ri != NOREC) {                        /* start: from its own directory */
-      gpos = ri; grd(ri, ra); gscr(0);
-      t = sdup(ra->dir); y = fs_chdir(t);
-      if (y) errfs(v[0], t);
-      xf(t);
-      if (!y) { t = sdup(ra->nm); gfree(); ga_on = 1; noret = c == 0xF2; hist_save(); run_file(t, 0, 0, 1); noret = 0; ga_on = 0; xf(t); }
-      if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); con_key(); nl(); intr = 0;       /* it did not start */
-      xf(dirs); dirs = gload(); if (dirs) goto show;
-      goto err;
-    }
-    if (c == 0xF5) { gscr(0); goto rescan; }
-    if (c == 27 && k) { k = 0; b[0] = 0; continue; }
-    if (c == 27 || c == 0xFA) break;
-    if ((c == 0xA4 || c == 8) && k) { b[--k] = 0; continue; }
-    if (c > 32 && c < 127) {
-      if (k < 12) {
-        b[k++] = lo((u8)c); b[k] = 0; o = gseek(b, ri == NOREC ? gr->st[rg] : ri);
-        if (o == gn) b[--k] = 0;
-        else { c = gv; o = gshow(o); if (gv != (u16)c) dirty = 1; c = gcur; gcur = o; o = c; }
-      }
-    } else {
-      k = 0; b[0] = 0;
-      if (c == 13 || c == 0xF2) { gr->op[rg] ^= 1; dirty = 1; }
-      else if (c == 0xB8) { gcur = rowof(rg); if (gr->op[rg]) { gr->op[rg] = 0; dirty = 1; } }                  /* left: close */
-      else if (c == 0xBC) { if (!gr->op[rg]) { gr->op[rg] = 1; dirty = 1; } else if (ri == NOREC) gcur++; }     /* right: open, then into it */
-      else if (c == 0xF3) { for (y = 0; y < 27 && !gr->op[y]; y++) ; gall(y == 27); gcur = rowof(rg); if (gr->op[rg] && ri != NOREC) gcur += 1 + ri - gr->st[rg]; dirty = 1; }
-      else if (c == 0xB0) { if (gcur) gcur--; }
-      else if (c == 0xB4) { if (gcur + 1 < gv) gcur++; }
-      else if (c == 0xB1) gcur = gcur > GR ? gcur - GR : 0;
-      else if (c == 0xB5) gcur = gcur + GR < gv ? gcur + GR : gv - 1;
-      else if (c == 0xB2) gcur = 0;
-      else if (c == 0xB6) gcur = gv - 1;
-      if (dirty) rows();
-    }
-    if (o != gcur && !dirty) {
-      if (o >= top && o < top + GR) { grow(o, 2 + (u8)(o - top)); of(); }
-      if (gcur >= top && gcur < top + GR) { grow(gcur, 2 + (u8)(gcur - top)); of(); }
-      else if (gcur == top + GR || gcur + 1 == top) { top = gcur > GR / 2 ? gcur - GR / 2 : 0; dirty = 1; }     /* half a page at once */
-    }
-  }
-  gscr(0);
-err:
-  gfree(); xf(dirs); xf(ra);
-  return gn ? 0 : 1;
 }
 
 /* ---- accented letters --------------------------------------------- */

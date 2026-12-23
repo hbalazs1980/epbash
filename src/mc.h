@@ -28,3 +28,5 @@ void mc_help(void); u8 mc_drv(void); char *mc_edit(cc *nm); void mc_zipcmd(char 
 u8 mc_menu(void); extern char *mcmd;
 char *mc_find(char *pat, char *txt);
 u16 mc_cmp(u8 full);
+extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);       /* (drv.c, for games.c) */
+#define CARD 3
