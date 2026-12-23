@@ -80,7 +80,7 @@ static void fatal(cc *s) {
 void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
   if (!s) {                             /* the memory is full: drop another bank */
-    for (k = 0; k < 30; k++) {
+    for (k = 0; k < 3 * NBK; k++) {   /* (twice around: the first time only clears the marks) */
       if (++hand >= NBK) hand = 1;
       if (!bankseg[hand] || hand == b || hand == 10) continue;       /* (the screen stays) */
       if (bankuse[hand]) { bankuse[hand] = 0; continue; }

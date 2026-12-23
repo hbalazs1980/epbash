@@ -20,6 +20,8 @@
   (assign.c) turns a subscript into an index, a new key waits in `arr_key`.
 - The inline strchr of SDCC 4.2 is broken: sh.h maps it to `schr`.
 - Heap: next fit; blocks without `xkeep` are swept at every prompt and after an abort (`sh_abort` = longjmp to main).
+- v16 cases in the emulator: at most 4 in one run (the archives fill the 720K disk).
+- Bank dropping (`bank_load`) needs up to two rounds over all banks; speed: crt.s has heap, Sb, Vec, var_find, span (chtab classes) in assembly, `expand` copies plain words at once.
 - Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (also tools, awk, v14, v16; `awk` on the PC = mawk) (EPHX = runner built
   from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow).
 - Coming back from programs: `src/ret.s` = relocatable EXOS system extension (module type 7) appended to BASH.COM by link.py (relocatable words

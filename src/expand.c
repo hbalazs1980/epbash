@@ -343,9 +343,19 @@ static cc *dollar(cc *p, u8 q) {
   xf(t);
   return e;
 }
+/* `command`: p is behind the ` (apart from scan, which needs little of the stack so) */
+static cc *btick(cc *p, u8 q) {
+  char *t, *r; Xs x; Sb b;
+  sb_init(&b);
+  for (; *p && *p != '`'; p++) { if (*p == '\\' && p[1] && strchr("\\`$\"", p[1])) p++; sb_c(&b, *p); }
+  if (*p) p++;
+  t = sb_done(&b); xsave(&x); sb_init(&cur); r = cmdsub(t); xrest(&x);
+  xf(t); value(r, q); xf(r);
+  return p;
+}
 /* mode: 0 a whole word, 1 inside "..." or a here-document, 2 the word of ${v:-word} */
 static cc *scan(cc *p, u8 q) {
-  char c; char *t, *r; cc *e; Xs x; Sb b; u16 n; u8 m = q == 1 ? C_SP | C_VAL : C_SP | C_RB | C_WS;
+  char c; char *t, *r; cc *e; u16 n; u8 m = q == 1 ? C_SP | C_VAL : C_SP | C_RB | C_WS;
   while ((c = *p) != 0) {
     if ((n = span(p, m)) != 0) { sb_sn(&cur, p, n); have = 1; p += n; continue; }
     p++;
@@ -356,13 +366,7 @@ static cc *scan(cc *p, u8 q) {
       p = *e ? e + 1 : e;
     }
     else if (c == '$') p = dollar(p, q == 1);
-    else if (c == '`') {
-      sb_init(&b);
-      for (; *p && *p != '`'; p++) { if (*p == '\\' && p[1] && strchr("\\`$\"", p[1])) p++; sb_c(&b, *p); }
-      if (*p) p++;
-      t = sb_done(&b); xsave(&x); sb_init(&cur); r = cmdsub(t); xrest(&x);
-      xf(t); value(r, q == 1); xf(r);
-    }
+    else if (c == '`') p = btick(p, q == 1);
     else if (c == '\\') {
       if (!*p) { lit('\\'); break; }
       if (*p == '\n') { p++; continue; }
@@ -414,6 +418,15 @@ static void piece(cc *w, u16 pre, cc *a, u16 n, cc *post) {
   sb_s(&b, post);
   t = sb_done(&b); one(t); xf(t);
 }
+static void word1(cc *p) {              /* a word without braces to work on */
+  cc *e; char *nm;
+  if (*p == '~' && !(xfl & (X_HERE))) {
+    for (e = p + 1; *e && *e != '/' && *e != ':'; e++) ;
+    if (e == p + 1) { nm = sdup(vgets("HOME")); value(nm, 1); xf(nm); p = e; }
+  }
+  scan(p, xfl & X_HERE ? 1 : 0);
+  endfield();
+}
 static void one(cc *w) {
   cc *p, *b, *e, *s; u8 d, comma; char *t, *m, *m2; i32 x, y, st; char nb[12]; u8 ch, wd = 0;
   for (b = w; *b; b = qskip(b)) {
@@ -458,15 +471,7 @@ static void one(cc *w) {
     }
     xf(t);
   }
-  { cc *h; char *nm;
-    p = w;
-    if (*p == '~' && !(xfl & (X_HERE))) {
-      for (e = p + 1; *e && *e != '/' && *e != ':'; e++) ;
-      if (e == p + 1) { h = vgets("HOME"); nm = sdup(h); value(nm, 1); xf(nm); p = e; }
-    }
-    scan(p, xfl & X_HERE ? 1 : 0);
-    endfield();
-  }
+  word1(w);
 }
 void BANKED(expand)(cc *raw, u8 fl, Vec *out) {
   Xs x; Var *v; u16 i = span(raw, C_SP | C_BR);
@@ -474,7 +479,7 @@ void BANKED(expand)(cc *raw, u8 fl, Vec *out) {
   xsave(&x);
   xo = out; sb_init(&cur); have = wild = 0; xfl = fl;
   v = var_find("IFS"); ifs = v ? (v->val ? v->val : "") : " \t\n";
-  if (fl & X_BRACE) one(raw);
+  if (fl & X_BRACE) { if (strchr(raw, '{')) one(raw); else word1(raw); }
   else {
     u16 n = out->n;
     if (*raw == '~' && !(fl & X_HERE) && (!raw[1] || raw[1] == '/')) { value(vgets("HOME"), 1); raw++; }

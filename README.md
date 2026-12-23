@@ -381,6 +381,8 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `C
 - Magyar kézikönyv a gépen: `man parancs`, `man`, `man -k szó`. Új fájl a lemezen: `BASH.MAN`.
 - Magyar ékezetes betűk a képernyőn, UTF-8 szövegekből.
 - Okosabb TAB: a parancshoz illő neveket ajánl, a listából nyilakkal is lehet választani.
+- Gyorsabb parancsfájlok, 512 KB-on, emulátorban mérve: `for ((i=0;i<150;i++)); do x=$((x+i)); done` 14 helyett 5,9 másodperc;
+  `while [ $i -lt 100 ]; do i=$((i+1)); done` 14,4 helyett 4,9 másodperc (a `[` eddig feleslegesen a könyvtárat is elolvasta).
 - A README elején funkciólista. Új minta: `demo/minta.zip`.
 
 **1.5.1** (2026-12-23)
