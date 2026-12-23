@@ -23,7 +23,7 @@
 - v16 cases in the emulator: at most 4 in one run (the archives fill the 720K disk).
 - Bank dropping (`bank_load`) needs up to two rounds over all banks; speed: crt.s has heap, Sb, Vec, var_find, span (chtab classes) in assembly, `expand` copies plain words at once.
 - Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (also tools, awk, v14, v16; `awk` on the PC = mawk) (EPHX = runner built
-  from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow).
+  from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: v17 #21 at 128 KB (memory), lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow).
 - Coming back from programs: `src/ret.s` = relocatable EXOS system extension (module type 7) appended to BASH.COM by link.py (relocatable words
   are stored low byte first in the bit stream), `src/ret.c` (bank 8) installs, arms and fills it. The store holds: armed, back, EXDOS commands (CD, drive, LOAD),
   then shell text (declare -p, alias, cd, `mc -R ...`). Action code 2 "BASIC" / 1 = come back; code 8 (program start) sets RST_ADDR to a stub at 0x60 for RESET.
@@ -41,6 +41,7 @@
 - Accents: scrn.c puts 18 letters over characters 0-17 of its own copy of the font; scr_out decodes UTF-8 (C3, C5), scr_put takes them as 80h-91h.
 - Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; paths are for /root/w/vid).
 - 1.7: drv.c (17) = drives, df, games, accents; zipw.c (18) = zip (deflate, fixed codes; the output buffer and the code tables are in RAM segment `zos`); trash.c (18); recov.c (14); expr.c (4); u4.c (6).
+- xm: blocks of 256 bytes and more are searched from HEAP0 and `rov` goes back there after them, so nothing small lands behind them and they can grow.
 - HEAP0 (C5C0h) is in sh.h, crt.s and tools/link.py: raise all three when link.py says DATA TOO BIG. heap.h = block macros. Strings grow in place (`resize` in util.c). `xm` must set `rov` when it starts again at HEAP0.
 - Errors: `sh_abort` in a script ends only the line (`run_top`, recov.c: restores the state, closes files, `sweep` frees what the line left), in commands flagged `| 128` in table.h only the command (`leaf`).
   `sh_die` = everything (Ctrl-C, syntax error). After an error static heap pointers are stale: never free them at the next start (ak_free(1), re_done(1)). `pos_top` after every change of $1 ... outside of functions.
