@@ -147,7 +147,7 @@ env, export, set, unset - a környezet
   env                az exportált változók
   unset név          törli
 #Példák
-  $ export EDITOR=epvi
+  $ export EDITOR=edit
   $ set -x
 
 @ eval exec exit logout . source

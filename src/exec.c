@@ -272,6 +272,7 @@ i16 run_argv(char **v, u16 n) {
     if (tty(1)) con_flush();
     return status;
   }
+  if (v[0][0] && v[0][1] == ':' && !v[0][2]) { char *c[3]; c[0] = "cd"; c[1] = v[0]; c[2] = 0; return run_argv(c, 2); }     /* b: = the other drive */
   if (v[0][0] == ':' && v[0][1]) {      /* :command = an EXOS / EXDOS command */
     Sb s; u16 i;
     sb_init(&s); sb_s(&s, v[0] + 1);

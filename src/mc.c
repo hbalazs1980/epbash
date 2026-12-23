@@ -410,7 +410,8 @@ static void comp(void) {
 }
 static void edit_(cc *nm) {             /* the built-in editor or $EDITOR */
   Sb b; char *q, *t = sdup("EDITOR"); cc *v = var_get(t);
-  sb_init(&b); sb_s(&b, v && *v ? v : "edit"); sb_c(&b, ' '); q = quote(nm); sb_s(&b, q); xf(q); xf(t);
+  q = v && *v && !bi_find(v) && !strchr(v, ' ') ? find_cmd(v) : 0;
+  sb_init(&b); sb_s(&b, q || (v && strchr(v, ' ')) ? v : "edit"); xf(q); sb_c(&b, ' '); q = quote(nm); sb_s(&b, q); xf(q); xf(t);
   t = sb_done(&b); leave(); run_string(t); xf(t); back(status > 1);
 }
 static void run_line(void) {

@@ -243,7 +243,8 @@ Külön program (/bin/epvi.com). A vi billentyűit ismeri.
   dd  yy  p    sor törlése, másolása, beillesztése
   /szó  n      keresés, következő
   u            visszavonás
-Az mc F4 is ezt nyitja meg, ha a bash.rc-ben benne van: EDITOR=epvi
+Az mc F4 is ezt nyitja meg, ha a /bin könyvtárban van.
+A beépített szerkesztőhöz a bash.rc-be: EDITOR=edit
 #Példák
   $ epvi level.txt
 

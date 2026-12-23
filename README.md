@@ -4,7 +4,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.6)
+## Mit tud? (1.6.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 90 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs`.
@@ -77,6 +77,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 
 ## 2. A legfontosabb tudnivalók
 
+- **Meghajtóváltás:** `f:` vagy `cd f:/`. Több partíciós SD-kártyán minden partíció külön meghajtó.
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
   (alapérték: `.;/bin`). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
 - **BASIC-program:** `jatek.bas` vagy `basic jatek.bas` betölti és elindítja az IS-BASIC-ben. A BASIC-ből a **`:bash`** hoz vissza (lásd lejjebb).
@@ -313,7 +314,8 @@ Utána az F5 átmásolja a kijelölteket. A könyvtárakat nem nézi.
 
 A nevek idézőjelben kerülnek a parancsba. A lemezképen van egy minta (`/mc.mnu`): EPVI, BASIC, hexa nézet, szövegkeresés, `.bak` másolat és méretösszeg.
 
-**Szerkesztő (F4).** Alapból a beépített szerkesztő nyílik meg. Ha a `bash.rc`-be beírod, hogy `EDITOR=epvi`, az F4 az EPVI-ben nyitja meg a fájlt.
+**Szerkesztő (F4).** Ha az EPVI rajta van a lemezen (`/bin/epvi.com`), az F4 abban nyitja meg a fájlt, kilépés után visszajön az `mc`. Különben, és 192 KB memória alatt, a beépített szerkesztő nyílik meg.
+Mást a `bash.rc`-ben állíthatsz be, például `EDITOR=edit`: mindig a beépített.
 
 ## 7. Szövegszerkesztő (`edit fájl`)
 
@@ -374,6 +376,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.6.1** (2026-12-23)
+- `mc` F4: az EPVI nyílik meg, ha a lemezen van, különben a beépített szerkesztő. Eddig EPVI nélkül hibát írt ki.
+- Több meghajtó (partíció): az `f:` tényleg átvált a meghajtóra, eddig hibát írt ki.
+- A `/bin` programjai (például az `epvi`) bármelyik meghajtóról elindulnak. A `PATH` kezdőértéke `.;a:/bin`, az indulási meghajtó betűjével.
 
 **1.6** (2026-12-23)
 - Új fájlnéző: a `less` és az `mc` F3 előre és hátra lapoz, keres, és hexában is mutat (5. fejezet).

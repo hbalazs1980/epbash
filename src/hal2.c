@@ -148,12 +148,14 @@ void BANKED(init_env)(void) {
   char *cwd = xm(80);
   t0 = now(); capture(); scr_sync(0);
   fs_getcwd(cwd);
-  dflt("HOME", cwd); dflt("PWD", cwd); dflt("PATH", ".;/bin"); xf(cwd);
+  dflt("HOME", cwd); dflt("PWD", cwd); 
+  { char p[10]; strcpy(p, ".;?:/bin"); p[2] = cwd[0]; dflt("PATH", p); }        /* the drive of the start */
+  xf(cwd);
   var_find("HOME")->fl |= VF_X; var_find("PWD")->fl |= VF_X; var_find("PATH")->fl |= VF_X;
   dflt("PS1", "\\[\\e[32m\\]\\w\\[\\e[0m\\]\\$ "); dflt("PS2", "> "); dflt("PS4", "+ ");
   dflt("IFS", " \t\n");
   dflt("HOSTTYPE", "z80"); dflt("HOSTNAME", "ep128"); dflt("SHELL", "bash");
-  dflt("COLUMNS", "80"); dflt("LINES", "24"); dflt("EDITOR", "epvi"); dflt("HISTFILE", "bash.his");
+  dflt("COLUMNS", "80"); dflt("LINES", "24"); { u8 m[8]; hal_meminfo(m); dflt("EDITOR", m[5] < 12 ? "edit" : "epvi"); } dflt("HISTFILE", "bash.his");
   alias_set("ll", "ls -l"); alias_set("la", "ls -a"); alias_set("vi", "epvi"); alias_set("dir", "ls -l");
   if (!ret_init(var_get("HOME"))) { outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n"); }
 }
