@@ -75,13 +75,26 @@ clear - törli a képernyőt
   clear           (CTRL+L ugyanaz)
 
 @ cmp diff
-cmp, diff - két fájl összehasonlítása
+cmp, diff - fájlok és könyvtárak összehasonlítása
   cmp [-s] a b       az első eltérő bájt helye
-  diff [-q] a b      az eltérő sorok (szövegekhez)
-  -s, -q             csak az eredmény kell
+  diff a b           az eltérő sorok
+  -u, -U n           egyesített alak, n sor környezettel (patch is érti)
+  -r                 könyvtárak, az alkönyvtárakkal együtt
+  -N                 a hiányzó fájl üresnek számít
+  -i -b -w           kis- és nagybetű, szóközök száma, minden szóköz mindegy
+  -q                 csak azt írja ki, hogy eltérnek-e
+A képernyőn a törölt sor piros, az új zöld. A - a bemenetet jelenti.
 #Példák
   $ cmp -s a.com b.com && echo egyforma
-  $ diff regi.txt uj.txt
+  $ diff -u regi.txt uj.txt > valtozas.dif
+  $ diff -rq f:/ i:/mentes
+
+@ comm
+comm - két rendezett fájl közös és eltérő sorai
+  comm [-123] a b
+Három oszlop: csak az elsőben, csak a másodikban, mindkettőben. A -1, -2, -3 elhagyja az oszlopot.
+#Példa
+  $ comm -12 a.txt b.txt
 
 @ command builtin type which
 type, which, command - mi ez a parancs?
@@ -214,15 +227,25 @@ games - játékindító
   games -r           új lista (F5), ha játékokat másoltál fel
   games könyvtár ... csak ezekben keres
 Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, az egész kártyát.
-  betűk       keresés a név elejére     ENTER   indítás, utána ide jön vissza
+  betűk       keresés a cím elejére     ENTER   indítás, utána ide jön vissza
   F2          indítás visszatérés nélkül       ESC     kilépés
+  F4          a játék adatai: cím, év, kiadó, irányítás, jegyzet
+  F6 (INS)    kedvenc be vagy ki               F5      új lista
 A játékok kezdőbetű szerint csoportokban vannak (a legelső a számoké):
   ENTER       a csoport kinyitása, becsukása   F3      mindet
   balra       becsukás                         jobbra  kinyitás
-A lista a games.lst fájlban van.
+Elöl a Kedvencek és az utoljára indítottak csoportja áll.
+A címek, évek és kiadók a GAMES.DAT fájlból jönnek (a BASH.COM mellett kell lennie), a fájlnév alapján. A Spectrum-eredeti adatai ezek. Ami hibás vagy hiányzik, azt az F4-gyel írhatod át. A saját adataid a games.usr fájlba kerülnek, ezt egy frissítés nem írja felül, és másnak is odaadhatod.
 #Példák
   $ games
   $ games g:/ h:/arcade
+
+@ fold
+fold - hosszú sorok tördelése
+  fold [-s] [-w oszlop] [fájl ...]
+  -w 60   ilyen széles (alapból 80)     -s   szóköznél tör
+#Példa
+  $ fold -s -w 60 level.txt | less
 
 @ getopts
 getopts - kapcsolók feldolgozása parancsfájlban
@@ -291,6 +314,14 @@ A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A m
   $ less readme.txt
   $ ls -lR / | less
 
+@ join
+join - két rendezett fájl összekapcsolása egy közös mező szerint
+  join [-t jel] [-1 mező] [-2 mező] [-a 1|2] [-v 1|2] [-i] a b
+  -t :   az elválasztó jel      -1 2   az első fájlban a 2. mező
+  -a 1   az első fájl pár nélküli sorai is      -v 1   csak azok
+#Példa
+  $ join -t : nevek.txt cimek.txt
+
 @ ls dir
 ls - a könyvtár tartalma
   ls [-la1htrSdpR] [név ...]
@@ -335,6 +366,29 @@ nl, rev, tac, paste - sorok átalakítása
 #Példák
   $ tac naplo.txt | head -5
   $ paste -d: nevek.txt pontok.txt
+
+@ pic kep kepek
+pic - képek megnézése
+  pic [-t másodperc] kép ...
+  .pic   az IVIEW (epimgconv, tömörítetlen) és a VLOAD képei
+  .scr   ZX Spectrum képernyő
+  bármelyik gomb: a következő    balra: az előző    ESC: vége
+  -t 5   magától lép, 5 másodpercenként
+Az mc-ben az ENTER és az F3 is ezt indítja; ha többet jelölsz ki, sorban megmutatja őket. PC-s képből (jpg, png) a tools/kep.py készít .pic fájlt Linuxon.
+#Példák
+  $ pic hajo.pic
+  $ pic -t 5 kepek/*.pic
+
+@ play zene
+play - zenelejátszó
+  play [-l] zene ...
+  .pt3   ProTracker 3 és Vortex Tracker      .psg   az AY regiszterei
+  -l     ismétlés, amíg meg nem állítod
+  SPACE  szünet      jobbra, balra  a következő, az előző      ESC  vége
+A ZX Spectrum AY-zenéit a Dave hangján szólaltatja meg. A Dave-nek nincs burkológenerátora, ezért néhány basszus másképp szól. Az mc-ben az ENTER indítja.
+#Példák
+  $ play demo/sail.pt3
+  $ play -l zene/*.pt3
 
 @ read
 read - egy sor beolvasása a billentyűzetről vagy fájlból
@@ -407,6 +461,29 @@ sort - sorok rendezése
   $ sort -k 2n demo/sales.txt
   $ sort nevek.txt -o nevek.txt
   $ du | sort -rn | head
+
+@ split
+split - egy nagy fájl darabolása
+  split [-l sorok] [-b méret] [-d] [-a betűk] [fájl [név]]
+  -b 700k   darabok mérete (k, m)     -l 100   sorok száma
+  -d        számozott darabok (alapból xaa, xab ...)
+Összerakni a cat tudja.
+#Példák
+  $ split -b 700k nagy.zip b:/nagy.
+  $ cat nagy.aa nagy.ab > nagy.zip
+
+@ sync mentes
+sync - egy könyvtár vagy partíció mentése
+  sync [-ndtcq] honnan hová
+Csak az új és a megváltozott fájlokat másolja, alkönyvtárakkal együtt. Nem töröl semmit, hacsak nem kéred.
+  -n   csak megmutatja, mit tenne
+  -d   ami az eredetiben már nincs, azt a másolatból is törli
+  -t   ugyanaz, de a kukába teszi       -c   a tartalmukat is összehasonlítja
+  -q   csendben
+A méretet és a dátumot nézi. Ha a gép órája nincs beállítva (1980), magától a tartalmat hasonlítja. Az mc-ben: F2, 8.
+#Példák
+  $ sync -n f:/ i:/mentes
+  $ sync f:/ i:/mentes
 
 @ tar tgz
 tar - több fájl egy archívumban
