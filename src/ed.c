@@ -118,7 +118,7 @@ static void compl(cc *prompt) {
     for (x = vars; x; x = x->next) if (pre(x->name, nm)) vec_add(&v, sdup(x->name));
     q = k == 2 ? 2 : 3;
   } else {
-    nm = (char *)basen(w);
+    for (t = w; *t; t++) if (*t == '/' || *t == '\\') nm = t + 1;      /* (basen("dir/") is not "") */
     if (cmd && nm == w && *w) {
       for (b = bis; b->name; b++) if (pre(b->name, w)) vec_add(&v, sdup(b->name));
       for (f = funcs; f; f = f->next) if (pre(f->name, w)) vec_add(&v, sdup(f->name));
@@ -149,6 +149,7 @@ static void compl(cc *prompt) {
     } else {                            /* list them */
       moveto(ln); rawc('\n');
       for (i = 0; i < v.n && i < 120; i++) { outpad(v.v[i], 16); }
+      if (i < v.n) outs("...");
       con_flush(); if (con_x) rawc('\n');
       if (prompt) outs(prompt);
       con_flush(); base = con_x; at = base; shown = 0; putat(0);

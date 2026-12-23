@@ -63,6 +63,13 @@ _hal_go::
 basic:	.db	5
 	.ascii	"BASIC"
 
+; u8 kb_row(u8 v): writes v (its low 4 bits: a row of the keyboard) to port B5 and reads the row, 0 bit = pressed
+_kb_row::
+	di
+	out	(0xB5), a
+	in	a, (0xB5)
+	ei
+	ret
 ; u8 exos(u8 fn): registers in _fr
 _exos::
 	ld	(5$), a

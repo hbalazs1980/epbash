@@ -29,7 +29,7 @@ void BANKED(mc_help)(void) {
     " Ctrl-S quick search: type the beginning of the name, Ctrl-S = next one\n"
     " Ctrl-F find a file  Ctrl-D compare the directories  Ctrl-L change drive\n"
     " Ctrl-R read again   Ctrl-U swap the panels   Ctrl-E same directory in both\n\n"
-    " Type a command and press ENTER to run it. Ctrl-P puts the file name there.\n");
+    " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */
 static i16 pick(cc *title, Vec *v, u8 hot) {

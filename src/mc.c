@@ -420,6 +420,13 @@ char *BANKED(mc_state)(void) {
   sb_c(&b, '\n');
   return sb_done(&b);
 }
+/* is ALT or CTRL held down? The keyboard driver gives the same code for ENTER with them */
+static u8 mc_alt(void) {
+  u8 b5, a, c;
+  far_rd(0xFF, 0x3FFF, &b5, 1);         /* PORTB5: what the EXOS wrote there last (tape and printer bits) */
+  c = kb_row((b5 & 0xF0) | 1); a = kb_row((b5 & 0xF0) | 7); kb_row(b5);
+  return !(a & 0x80) || !(c & 0x80);
+}
 i16 BANKED(c_mc)(i16 n, char **v) {
   i16 c; Pane *p; u8 i, esc = 0; u16 g; char *t;
   if (!tty(1) || !tty(0)) { errs("mc", 0, "needs the screen"); return 1; }
@@ -461,13 +468,13 @@ on:
     case 0xB2: move(-16000); break;
     case 0xB6: move(16000); break;
     case 9: other(); break;
-    case 13: if (cn) { run_line(); if (flow == FL_EXIT) { flow = 0; goto out; } }      /* exit: back to the shell, not to the BASIC */ else enter(); break;
+    case 13: if (mc_alt()) goto name; if (cn) { run_line(); if (flow == FL_EXIT) { flow = 0; goto out; } }      /* exit: back to the shell, not to the BASIC */ else enter(); break;
     case 0xA4: case 8: if (cn) { cn--; cmdline(); } break;
     case ' ': case 0xA8: case 20: if (p->n) { tagit(p->cur, 2); if (p->cur + 1 < p->n) move(1); else { row(act, p->cur - p->top); mini(act); } mini(act); } break;
     case '+': group(1); break;
     case '-': group(0); break;
     case '*': group(2); break;
-    case 16: if (p->n) { get(p, p->cur, &f1); for (t = f1.e.name; *t && cn < CLM; ) cl[cn++] = *t++; if (cn < CLM) cl[cn++] = ' '; cmdline(); } break;
+    case 16: name: if (p->n) { get(p, p->cur, &f1); for (t = f1.e.name; *t && cn < CLM; ) cl[cn++] = *t++; if (cn < CLM) cl[cn++] = ' '; cmdline(); } break;
     case 18: reload(); all_(); break;
     case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; act ^= 1; reload(); all_(); } break;
     case 5: strcpy(pn[act ^ 1].path, p->path); reload(); all_(); break;

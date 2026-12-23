@@ -104,7 +104,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | botkormány balra, jobbra | mozgás; CTRL-lal szavanként, SHIFT-tel a sor elejére vagy végére |
 | botkormány fel, le (CTRL+P, CTRL+N) | előzmények |
 | CTRL+R | keresés az előzményekben (még egy CTRL+R: a következő találat) |
-| TAB | kiegészítés: parancs, fájlnév, `$változó`; ha több lehetőség van, kilistázza |
+| TAB | kiegészítés: parancs, fájlnév, `$változó`; ha több lehetőség van, kilistázza (`epvi demo/` és TAB: a könyvtár fájljai) |
 | ERASE, DEL | törlés balra, jobbra |
 | CTRL+A, CTRL+E | a sor eleje, vége |
 | CTRL+U, CTRL+K, CTRL+W | törlés a sor elejéig, végéig, egy szó balra |
@@ -216,7 +216,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 | SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
 | SHIFT+F2 (F10) | kilépés a shellbe (ugyanez az `exit` beírva) |
 | ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC 5 = F5, ESC 0 = F10) |
-| betűk, ENTER | parancssor: a beírt parancs lefut; CTRL+P beírja az aktuális fájl nevét |
+| betűk, ENTER | parancssor: a beírt parancs lefut; **ALT+ENTER** (vagy CTRL+ENTER, CTRL+P) beírja az aktuális fájl nevét. Az emulátorban az ALT a jobb oldali Alt (AltGr) |
 | CTRL+R, CTRL+U, CTRL+E | újraolvasás, panelcsere, ugyanaz a könyvtár mindkét oldalon |
 
 A programot a saját könyvtárából indítja, így megtalálja az adatfájljait.
@@ -308,6 +308,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.5.1** (2026-12-23)
+- `mc`: az ALT+ENTER és a CTRL+ENTER is beírja az aktuális fájl nevét a parancssorba, mint az eredetiben (eddig csak a CTRL+P).
+- Hibajavítás: a könyvtárnév utáni TAB (`epvi demo/`) nem listázta ki a könyvtár fájljait.
+- A lemezkép `bash.rc` fájljában az `epvim` ugyanaz, mint az `epvi`.
 
 **1.5** (2026-12-23)
 - BASIC-programok indítása: `prog.bas`, `basic prog.bas`, vagy az `mc`-ben ENTER. Vissza a `:bash` paranccsal.

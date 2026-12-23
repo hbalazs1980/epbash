@@ -20,6 +20,7 @@ extern u8 ed_on; extern char *sdir;
 #define K_QS 19
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
+u8 kb_row(u8 v);                        /* (crt.s) */
 void mc_help(void);
 u8 mc_menu(void); extern char *mcmd;
 char *mc_find(char *pat, char *txt);

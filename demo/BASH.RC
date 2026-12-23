@@ -1,4 +1,5 @@
 # runs at every start of the shell
 alias l='ls -l'
+alias epvim=epvi
 # F4 in mc opens the file with this editor (without it: the built-in one)
 # EDITOR=epvi

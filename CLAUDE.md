@@ -28,5 +28,5 @@
 - Typing for a program: `run_prog` (ret.c) puts keys into `feed` of the resident part. At EXOS action code 8 `hookin` redirects the EXOS entry (rst 30h; 28h-37h and 0-7 of page 0), and `hook`
   answers functions 5 and 9 on channel `fch` until the keys are used up, then restores the entry. IS-BASIC reads channel 0 (`RUN "x"`), EPVI channel 2 (`:e x`). `:bash` in the BASIC = command string BASH.
   Memory reserved with .ds in ret.s is NOT zero after loading.
-- mc: `mc.h`, mc.c (bank 9, 280 bytes left), mc2.c (bank 13: help, F2 menu, find, compare; about 9 KB left). After a call into mc2 set `li = 0` (the ink is not known).
+- mc: `mc.h`, mc.c (bank 9, 200 bytes left), mc2.c (bank 13: help, F2 menu, find, compare; about 9 KB left). After a call into mc2 set `li = 0` (the ink is not known).
 - README.md must keep the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.
