@@ -42,7 +42,7 @@
 - Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; demo17.txt = 1.7 from an SD card, needs ephvs = ephv.patch + -DENABLE_SDEXT; EXDOS sees partitions up to 31.7 MB only; paths are for /root/w/vid).
 - 1.7: drv.c (17) = drives, df, games, accents; zipw.c (18) = zip (deflate, fixed codes; the output buffer and the code tables are in RAM segment `zos`); trash.c (18); recov.c (14); expr.c (4); u4.c (6).
 - xm: blocks of 256 bytes and more are searched from HEAP0 and `rov` goes back there after them, so nothing small lands behind them and they can grow.
-- HEAP0 (C5C0h) is in sh.h, crt.s and tools/link.py: raise all three when link.py says DATA TOO BIG. heap.h = block macros. Strings grow in place (`resize` in util.c). `xm` must set `rov` when it starts again at HEAP0.
+- HEAP0 (C640h) is in sh.h, crt.s and tools/link.py: raise all three when link.py says DATA TOO BIG. heap.h = block macros. Strings grow in place (`resize` in util.c). `xm` must set `rov` when it starts again at HEAP0.
 - Errors: `sh_abort` in a script ends only the line (`run_top`, recov.c: restores the state, closes files, `sweep` frees what the line left), in commands flagged `| 128` in table.h only the command (`leaf`).
   `sh_die` = everything (Ctrl-C, syntax error). After an error static heap pointers are stale: never free them at the next start (ak_free(1), re_done(1)). `pos_top` after every change of $1 ... outside of functions.
 - EXDOS: FISH calls return with DI (crt.s does `ei`, so an asm function must not let SP rise above its arguments). Disk errors come through the hook at IY-3Ah (`erh`). A failed create on an empty drive throws away the
@@ -52,5 +52,12 @@
 - More tests: fuzz.py (random programs against bash; fuzzmin.py shortens one), leak.py and oom.py with oom_cmds.txt (every command, memory runs out at the n-th allocation, build with oom_build.sh). Their paths are for /tmp/lk and /tmp/fz.
 - SDCC 4.6.0 dies in gen.c:1278 on some functions with many live 16/32-bit values: make one static or cut the function (chunk, sizes in zipw.c). Always build a release with 4.6.0 too.
 - README.md must keep a short feature list at the top (Balázs: always, current for every release), and the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.
-- games (drv.c): games.lst = 4 header records of 48 bytes (sig EPGAMES2, count, directories, at 96 the first record of the 27 letter groups), then the sorted records; `rowat`/`rowof` turn rows of the screen into records.
+- games (games.c): games.lst = header records, then records of 128 bytes (sig EPGAMES3); groups 0 favourites, 1 last started, 2 digits, 3-28 letters; `rowat`/`rowof` turn rows of the screen into records.
+  games.usr = own data (F4), games.fav, games.rec; GAMES.DAT = tools/mkgames.py from the ZXDB dump.
 - kiadas/ = binaries kept in git (his wish): commit the sources, ./release.sh, commit kiadas. UJDONSAGOK.md = what is new in this version, rewrite it for every release.
+- 1.8 banks: 2 expand + command table, 16 tar + man + drv, 17 games, 18 zipw + trash + u5 (split join comm fold), 19 pic + play, 20 diff + sync. link.py must not print TOO BIG.
+- pic.c: LP_POINTER (FFh:3FF4) is a page 2 address, OR it with C000h for the Nick. The Nick finishes the old LPT first: wait 3 interrupts before freeing it. Interlaced pictures need 3 video segments: FEh is lent (saved, restored).
+- play.c: state at a fixed address (BE00h of bank 19, limit 3E00h in link.py), interrupt counter `_icnt` through USR_ISR keeps the tempo when a frame takes too long; at 128 KB `slow()` moves the bank out of the video memory.
+  Checked with an own tune only (tools/mktune.py).
+- sync must never delete after a read error of the source (fs_readdir: d->first = 3).
+- Emulator test disks are 1440 KB. Video of 1.7 + 1.8: test/video/demo18.txt.

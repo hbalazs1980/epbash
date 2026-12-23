@@ -83,7 +83,7 @@ cmp, diff - fájlok és könyvtárak összehasonlítása
   -N                 a hiányzó fájl üresnek számít
   -i -b -w           kis- és nagybetű, szóközök száma, minden szóköz mindegy
   -q                 csak azt írja ki, hogy eltérnek-e
-A képernyőn a törölt sor piros, az új zöld. A - a bemenetet jelenti.
+A képernyőn a törölt sor sárga, az új zöld. A - a bemenetet jelenti.
 #Példák
   $ cmp -s a.com b.com && echo egyforma
   $ diff -u regi.txt uj.txt > valtozas.dif

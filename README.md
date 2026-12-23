@@ -4,18 +4,22 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.7)
+## Mit tud? (1.8)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
-- **Közel 100 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs expr`.
+- **Több mint 100 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
 - **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP könyvtárként nyílik meg**.
 - **Játékindító (`games`):** összegyűjti a kártya játékait, kezdőbetű szerint lecsukható csoportokba; a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
+  Kiírja a játékok **címét, évét, kiadóját és irányítását** egy 3900 játékot ismerő adatbázisból, elöl a **kedvencek** és az utoljára indítottak.
+- **Képnézegető (`pic`):** EP128-as képek (IVIEW, VLOAD) és Spectrum képernyők, vetítés is. A `tools/kep.py` a PC-n fotóból készít EP128-as képet.
+- **Zenelejátszó (`play`):** ZX Spectrumos ProTracker 3 (`.pt3`) és `.psg` zenék a Dave hangján.
+- **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 76 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Magyar kézikönyv a gépen (`man`):** 83 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **Beépített szövegszerkesztő (`edit`)**.
@@ -27,6 +31,7 @@ hasonlítva teszteltem.
 ![A kézikönyv](kepek/man.png)
 ![ZIP az mc-ben](kepek/mc_zip.png)
 ![Játékindító](kepek/games.png)
+![Képnézegető](kepek/pic.png)
 ![Partíciók](kepek/drives.png)
 
 ## Kész csomag, fordítás nélkül
@@ -37,7 +42,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 |---|---|
 | `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI egyben |
 | `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
-| `BASH.COM`, `BASH.MAN` | csak a shell és a kézikönyve, például frissítéshez |
+| `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
     git clone epbash.bundle epbash
     cd epbash/kiadas
@@ -50,18 +55,18 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
-**Frissítés:** elég a `BASH.COM`-ot és a `BASH.MAN`-t lecserélni, így a beállításaid megmaradnak. A kettő mindig ugyanabból a kiadásból legyen.
+**Frissítés:** elég a `BASH.COM`-ot és a `BASH.MAN`-t lecserélni, és 1.7 után a `GAMES.DAT`-ot melléjük másolni, így a beállításaid megmaradnak. A fájlok mindig ugyanabból a kiadásból legyenek.
 
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
-Az 1.7 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó: `epbash_1.7_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az 1.8 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.7 és az 1.8 újdonságaival: `epbash_1.8_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
 - Enterprise 128 **EXDOS**-szal (lemezvezérlő vagy SD kártyás illesztő). EXDOS nélkül hibaüzenettel leáll.
 - 128 KB memória elég. Ami e fölött van, azt is használja: a program részei bent maradnak a memóriában, a csövek a szabad
   memóriát használják, az előzménylista és az `mc` fájllistája külön 16 KB-os szegmenst kap.
-- A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle. A kézikönyvhöz (`man`) másold mellé a `BASH.MAN` fájlt is.
+- A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle. A kézikönyvhöz (`man`) másold mellé a `BASH.MAN` fájlt is, a játékok címéhez és évéhez (`games`) a `GAMES.DAT`-ot.
 
 Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`. IS-DOS-ból ne indítsd: a `BASH.COM` EXOS-program, nem IS-DOS-os.
 Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
@@ -224,6 +229,8 @@ exit expr logout false true getopts help man history let mapfile readarray print
 | `rm` | `-r -f -i -v`, végleges törlés |
 | `trash` | törlés a kukába, `-l` lista, `-r` vissza, `-e` ürítés; lásd lejjebb |
 | `games` | játékindító, lásd lejjebb |
+| `sync` | mentés másik könyvtárba vagy partícióra, lásd lejjebb |
+| `split` | nagy fájl darabolása: `-b 700k`, `-l sorok`, `-d`, `-a`; összerakni a `cat` tudja |
 | `mkdir`, `rmdir`, `touch` | `mkdir -p` |
 | `chmod` | `+w -w` írható, `+h` rejtett, `+s` rendszer, `+a` archív |
 | `find` | `-name -iname -type f/d -size +10k -maxdepth -print -delete -exec ... {} ;` |
@@ -244,14 +251,25 @@ Kilépve egy játékból annak a csoportja nyitva marad. Ha minden játék elfé
 
 | Billentyű | Hatás |
 |---|---|
-| betűk | keresés a név elejére, a csoportot is kinyitja; ESC törli |
+| betűk | keresés a cím vagy a fájlnév elejére, a csoportot is kinyitja; ESC törli |
 | fel, le; SHIFT + fel, le | mozgás; lapozás |
 | jobbra, balra | a csoport kinyitása, becsukása |
 | F3 | minden csoport kinyitása, becsukása |
 | ENTER | csoporton: nyitás, zárás; játékon: indítás; kilépés után ugyanide jössz vissza (128 KB-os gépen a BASIC-be) |
 | F2 | indítás a shell visszatérése nélkül, olyan játékhoz, amelyik különben nem indul el |
+| F4 | a játék adatai: cím, év, kiadó, játékosok, irányítás, jegyzet; itt át is írhatod |
+| F6 vagy INS | kedvenc be vagy ki |
 | F5 | új lista, ha játékokat másoltál a kártyára (ugyanez: `games -r`) |
 | ESC | kilépés |
+
+![A játék adatai, F4](kepek/games_f4.png)
+
+Elöl két külön csoport áll: a **Kedvencek** és az **utoljára indítottak**.
+
+A címek, évek, kiadók és az irányítás a `GAMES.DAT` fájlból jönnek (3900 játék), amelynek a `BASH.COM` mellett kell lennie. A játékot a **fájlneve** alapján keresi meg, ezért másnak a kártyáján is működik,
+a felismerhetetlen nevűeknél viszont csak a fájlnév látszik. Az adatok a Spectrum-eredetiről szólnak, az EP128-as átirat ettől eltérhet. Ami hibás vagy hiányzik, azt az F4-gyel írhatod át:
+a saját adataid a `games.usr` fájlba kerülnek, ezt a frissítés nem írja felül, és másnak is odaadhatod.
+A `GAMES.DAT` a [ZXDB](https://github.com/zxdb/ZXDB) nyílt adatbázisból készült (ODbL 1.0 licenc), a `tools/mkgames.py`-vel.
 
 Más helyről: `games g:/ h:/arcade`. A játékot a saját könyvtárából indítja, hogy megtalálja az adatfájljait.
 
@@ -263,6 +281,40 @@ Más helyről: `games g:/ h:/arcade`. A játékot a saját könyvtárából ind�
     trash -e                 végleg kiüríti (kérdez)
 
 Minden meghajtónak saját kukája van (`trash -l g:`). Az `rm` és az `mc` F8 „Delete” gombja végleg töröl. Ha mindig a kukát szeretnéd: `alias rm=trash` a `bash.rc`-be.
+
+**Mentés (`sync`)**
+
+    sync -n f:/ i:/mentes    csak megmutatja, mit másolna
+    sync f:/ i:/mentes       átmásolja az új és a megváltozott fájlokat, alkönyvtárakkal együtt
+
+Alapból semmit nem töröl. A `-d` a másolatból is törli, ami az eredetiben már nincs, a `-t` ugyanezt a kukába teszi. A méretet és a dátumot nézi, `-c`-vel a tartalmat is.
+Ha a gép órája nincs beállítva, magától a tartalmat hasonlítja. Az `mc`-ben F2, majd `8`: az aktuális panelről a másikra ment.
+
+**Képek (`pic`)**
+
+![Képnézegető](kepek/pic.png)
+
+    pic hajo.pic             egy kép
+    pic -t 5 kepek/*.pic     vetítés, 5 másodpercenként lép
+
+Ismeri az IVIEW tömörítetlen `.pic` képeit (2, 4 és 16 színű, váltottsoros is), a VLOAD képeit és a Spectrum `.scr` képernyőit. Bármelyik gomb a következő képre lép, a balra nyíl az előzőre, az ESC kilép.
+Az `mc`-ben az ENTER és az F3 is ezt indítja, több kijelölt képet sorban mutat. 128 KB-os gépen a nagy váltottsoros képekhez nincs elég videomemória, erről üzenetet ír ki.
+
+PC-s képből (jpg, png, gif) Linuxon készíthetsz EP128-as képet (Manjaro: `sudo pacman -S python-pillow python-numpy`):
+
+    tools/kep.py foto.jpg                 foto.pic: 16 szín soronként, 160 x 240; fotókhoz
+    tools/kep.py -m 4 rajz.png            4 szín soronként, 320 x 240; rajzhoz, szöveghez
+    tools/kep.py -f -o /a/kartya/kepek *.jpg
+
+A `-f` kitölti a képernyőt (a széleket levághatja), a `-s 368x288` nagyobb képet kér, a `-p` egy PC-n is megnézhető előnézetet is készít.
+
+**Zene (`play`)**
+
+    play demo/sail.pt3       lejátszás
+    play -l zene/*.pt3       több szám, ismételve
+
+A `.pt3` (ProTracker 3, Vortex Tracker) és a `.psg` fájlokat játssza le. SPACE szünet, jobbra és balra a következő és az előző szám, ESC vége. Az `mc`-ben az ENTER indítja.
+A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológenerátora, ezért a burkolóval játszott basszusok másképp szólnak.
 
 **Tömörített fájlok**
 
@@ -294,7 +346,10 @@ Minden meghajtónak saját kukája van (`trash -l g:`). Az `rm` és az `mc` F8 �
 | `awk` | `-F elválasztó -v név=érték -f program`, részletesen lejjebb |
 | `sort` | `-r -n -f -u -b -t: -o fájl`, `-k 2,2n -k 1,1r` (legfeljebb 4 kulcs) |
 | `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
-| `cmp`, `diff`, `xxd`, `expr` | |
+| `diff` | `-u`, `-U n` egyesített alak, `-r` könyvtárak, `-N -q -i -b -w`; a képernyőn színes |
+| `comm`, `join` | két rendezett fájl közös sorai (`-1 -2 -3`), összekapcsolás közös mező szerint (`-t -1 -2 -a -v -i`) |
+| `fold` | hosszú sorok tördelése, `-w szélesség`, `-s` szóköznél |
+| `cmp`, `xxd`, `expr` | |
 
 **A fájlnéző (`less fájl`, `parancs | less`, az `mc`-ben F3)**
 
@@ -314,7 +369,7 @@ Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat sz�
 
 `man grep` vagy `help grep` egy parancs leírása példákkal, `man` az összes téma, `man -k rendez` keresés. Általános témák is vannak: `man bash`, `valtozok`, `idezojel`,
 `atiranyitas`, `ciklus`, `felteteles`, `fuggveny`, `tomb`, `szamolas`, `mintak`, `regkif`, `sorszerkeszto`, `programok`, `lemez`, `memoria`, `ekezet`, `mc`, `edit`, `epvi`.
-A szöveg a `BASH.MAN` fájlban van (32 KB). A forrása a `man/` mappa két szövegfájlja, a `build.sh` ebből készíti el.
+A szöveg a `BASH.MAN` fájlban van (36 KB). A forrása a `man/` mappa két szövegfájlja, a `build.sh` ebből készíti el.
 
 **Ékezetes betűk.** Az UTF-8 kódolású szövegekben (ilyet ment a Linux) a magyar ékezetes betűk ékezettel látszanak a `cat`, a `less`, a `man` és a többi parancs kiírásában.
 Beírni az **ALT + magánhangzóval** lehet a parancssorban, az `mc` parancssorában és az `edit`-ben (3. fejezet); a fájlba UTF-8-ként kerülnek. Az emulátorban az ALT a jobb oldali Alt (AltGr).
@@ -348,7 +403,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 
 | Billentyű | Hatás |
 |---|---|
-| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba és **ZIP-be belép**, más fájlt megmutat (`.tar`, `.tgz`: a tartalomjegyzékét) |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba és **ZIP-be belép**, képet megmutat, zenét lejátszik, más fájlt megnéz (`.tar`, `.tgz`: a tartalomjegyzékét) |
 | fel, le; balra, jobbra | mozgás; lapozás |
 | CTRL + fel, le | első, utolsó fájl |
 | TAB | váltás a két panel között |
@@ -379,7 +434,7 @@ a másik panelre. A ZIP-be írni, abból törölni vagy programot indítani nem 
 ![ZIP az mc-ben](kepek/mc_zip.png)
 
 **ZIP készítése.** Jelöld ki a fájlokat vagy könyvtárakat, majd F2 és `5`. A ZIP a másik panel könyvtárába kerül, a nevét átírhatod.
-Ugyanebben a menüben van a játékindító (`6`) és a kuka tartalma (`7`).
+Ugyanebben a menüben van a játékindító (`6`), a kuka tartalma (`7`) és a mentés a másik panelre (`8`, `sync`).
 
 ![Partíciók](kepek/drives.png)
 
@@ -478,6 +533,15 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.8** (2026-12-24)
+- `games`: cím, év, kiadó, irányítás a `GAMES.DAT` adatbázisból, saját adatok és jegyzet (F4), kedvencek (F6), utoljára indított játékok.
+- Új: `pic` képnézegető és hozzá PC-n a `tools/kep.py` képátalakító; `play` zenelejátszó; `sync` mentés; `split`, `join`, `comm`, `fold`.
+- `diff -u -U -r -N -q -i -b -w`, színes kiírással.
+- Az `mc`-ben az ENTER és az F3 képet mutat és zenét játszik, F2 és `8`: mentés a másik panelre.
+- A TAB ismeri az új parancsokat (a `pic` után csak képeket ajánl, a `play` után zenéket). A kézikönyv 83 oldalas.
+- A `sort` 512 KB-os gépen gyorsabb. A mellékelt EPVI 1.11-es.
+- Az alapos tesztben talált hibák, még kiadás előtt javítva: a `sync -d` olvasási hiba után törölhetett volna a másolatból, a `diff` bizonyos fájloknál rossz eltérést írt ki.
 
 **1.7** (2026-12-23)
 - Új: `games` játékindító, kezdőbetű szerint lecsukható listával, `trash` kuka, `zip`, `expr`.
