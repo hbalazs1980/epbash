@@ -455,7 +455,12 @@ _xm::
 	ld	(hl), e
 	inc	hl
 	ld	(hl), d
-	pop	hl
+	ld	a, b			; nothing small directly behind a big block: it may grow
+	or	a
+	jr	z, 12$
+	ld	hl, #HEAP0
+	ld	(_rov), hl
+12$:	pop	hl
 	ld	a, c
 	or	#1
 	ld	(hl), a
@@ -490,7 +495,7 @@ _xm::
 	ld	hl, #HEAP0
 	ld	(_rov), hl		; (it may get inside a joined block)
 	or	a
-	jr	z, 1$
+	jp	z, 1$
 	jp	_xm_fail
 xpass:	.db	0
 ; void xf(void *p)

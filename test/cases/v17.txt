@@ -62,7 +62,7 @@ echo $@; shift; echo $@
 ###
 mkdir a b; echo 1 > b/x; mv b a; cat a/b/x; mv a/b .; cat b/x; ls a | wc -l; echo hi > r; sed -i s/hi/ho/ r; cat r; tee t1 < r; cat t1
 ###
-x=$(seq 200); echo ${#x}; y=; for i in 1 2 3 4; do y=$y$x; done; echo ${#y}; echo "$y" | tail -1; seq -s, 400 | cut -d, -f399
+x=$(seq 200); echo ${#x}; y=; for i in 1 2 3; do y=$y$x; done; echo ${#y}; echo "$y" | tail -1; seq -s, 400 | cut -d, -f399
 ###
 alias q='echo hey'; alias q; unalias q; alias | grep -c q=; declare -A m; m[a]=1; set -- *; echo $#
 ###

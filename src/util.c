@@ -29,7 +29,7 @@ void *xm(u16 n) {
       while ((q = p + s) < hend && !(H(q) & 1)) s += H(q);     /* join */
       H(p) = s;
       if (s < need) continue;
-      if (s - need >= HM * 2) { q = p + need; H(q) = s - need; H(p) = need | 1; rov = q; }
+      if (s - need >= HM * 2) { q = p + need; H(q) = s - need; H(p) = need | 1; rov = need >= 256 ? hbeg : q; }
       else { H(p) = s | 1; rov = p + s; if (rov >= hend) rov = hbeg; }
       return p + HM;
     }
@@ -59,7 +59,7 @@ static char *resize(char *p, u16 n, u16 m) {
     if (t >= need) {
       H(h) += need - s; h += need; t -= need;
       if (!t) h = hbeg; else H(h) = t;
-      rov = h;
+      rov = need >= 256 ? hbeg : h;
       return p;
     }
     if (t > s) { H(h + s) = t - s; rov = h + s; }
