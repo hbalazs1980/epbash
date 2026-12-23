@@ -1,13 +1,17 @@
-/* the fast picture (used by mc) */
+/* the screen: every output of the shell to the console ends here */
 #include "sh.h"
 #ifndef HOST
 #include "hal.h"
 u16 plain(cc *p, u16 max);
-/* The fast picture: EXOS needs about 2 ms for a character, so the text is drawn straight into the video memory.
-   ra: the Nick addresses of the screen lines (scrolling mixes them).
+/* EXOS needs about 2 ms for a character, so the text is drawn straight into the video memory (fast = 1).
+   The line parameter table of EXOS (segment FFh, 3910h: 16 bytes for a text line, the video address at +4) tells where
+   the lines are; scrolling turns the addresses round, as EXOS does. If the table is not as expected: fast = 0, all through EXOS.
    FNT: a copy of the character set (9 * 128 bytes) behind the code of this bank (tools/link.py keeps the place free) */
 #define FNT ((u8 *)0xBB80)
-static u16 *ra; static u8 fast, cy, cx, ci;    /* fast = 0: the slow way through EXOS */
+#define LPT 0x3914u
+static u8 fast, cy, cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: the address of the line cy */
+u8 csi; static u16 cpar[2]; static u8 cpn;
+extern u8 con_x;
 extern u8 fok;                          /* FNT is filled (the bank may have been loaded again) */
 /* n characters (one per byte) to the Nick address va; m: the colour bits. No line may cross a segment */
 static void draw(u16 va, cc *s, u8 n, u8 m) __naked {
@@ -118,49 +122,227 @@ dl3:	djnz	dl1
 _fok:	.db	0
   __endasm;
 }
-static void vrun(cc *s, u8 n) {
-  u16 a = ra[cy] + cx; u8 m = ci >> 1; m = (m & 1) << 7 | m >> 1;
-  cx += n;
-  if ((a ^ (a + 640 + n)) & 0xC000) while (n--) draw(a++, s++, 1, m); else draw(a, s, n, m);
+/* zeros from va, inside a segment */
+static void zero(u16 va, u16 n) __naked {
+  (void)va; (void)n;
+  __asm
+	ld	b, d
+	ld	c, e
+	in	a, (0xB1)
+	push	af
+	ld	a, h
+	rlca
+	rlca
+	or	#0xFC
+	out	(0xB1), a
+	res	7, h
+	set	6, h
+	ld	(hl), #0
+	dec	bc
+	ld	a, b
+	or	c
+	jr	z, 1$
+	ld	d, h
+	ld	e, l
+	inc	de
+	ldir
+1$:	pop	af
+	out	(0xB1), a
+	ret
+  __endasm;
+}
+static void fill(u16 va, u16 n) {
+  u16 k;
+  while (n) { k = 0x4000 - (va & 0x3FFF); if (k > n) k = n; zero(va, k); va += k; n -= k; }
+}
+/* the first line becomes the last one */
+static void turn(void) __naked {
+  __asm
+	in	a, (0xB1)
+	push	af
+	ld	a, #0xFF
+	out	(0xB1), a
+	ld	hl, #0x7914
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	push	de
+	ld	a, #23
+1$:	ld	bc, #16
+	add	hl, bc
+	ld	d, (hl)
+	dec	hl
+	ld	e, (hl)
+	ld	c, #0xF0
+	dec	b
+	add	hl, bc
+	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	ld	c, #16
+	inc	b
+	add	hl, bc
+	dec	a
+	jr	nz, 1$
+	pop	de
+	ld	(hl), d
+	dec	hl
+	ld	(hl), e
+	pop	af
+	out	(0xB1), a
+	ret
+  __endasm;
+}
+static void line(void) { far_rd(0xFF, LPT + ((u16)cy << 4), &la, 2); }
+static void c1(char c) { con_write(&c, 1); }
+static void ctl(char b, char c, char d) {       /* an escape sequence for EXOS */
+  char t[4]; t[0] = 27; t[1] = b; t[2] = c; t[3] = d;
+  con_write(t, b == '=' ? 4 : b == 'I' ? 3 : 2);
+}
+static void go(u8 y, u8 x) { cy = y > 23 ? 23 : y; cx = x > 79 ? 79 : x; if (fast) line(); else ctl('=', cy + 33, cx + 33); }
+static void ink(u8 n) { ci = n; if (!fast) ctl('I', n, 0); }
+static void down(void) {
+  if (cy < 23) { cy++; la = 0; line(); return; }
+  if (noscr) return;
+  turn(); line(); fill(la, 720);
 }
 static void getfont(void) {
   char b[128]; u8 i;
   for (i = 0; i < 9; i++) { u8 *q = FNT + i * 128, k; far_rd(0xFF, 0x3480 + i * 128, b, 128); for (k = 0; k < 128; k++) *q++ = b[k] & 0x7E; }   /* (bits 0 and 7 are the colour) */
   fok = 1;
 }
-/* text with ESC = y x, ESC I ink, Ctrl-Y (the rest of the line is cleared) */
-void BANKED(scr_put)(char *p, u8 n) {
-  char *e = p + n;
-  if (!fast) { con_write(p, n); return; }
+static void run(cc *s, u8 n) {          /* printable characters */
+  u8 k, m; u16 a;
+  if (!fast) { con_write(s, n); a = cx + n; while (a >= 80) { a -= 80; if (cy < 23) cy++; } cx = (u8)a; wrapped = !cx; return; }
   if (!fok) getfont();
-  while (p < e) {
-    if (*p == 27) { if (p[1] == '=') { cy = p[2] - 33; cx = p[3] - 33; p += 4; } else { ci = p[2]; p += 3; } }
-    else if (*p == 25) { n = cx; while (cx < 80) vrun("                ", cx > 64 ? 80 - cx : 16); cx = n; p++; }
-    else { n = plain(p, e - p); if (!n) { *p = '?'; n = 1; } { char *q = p; u8 i = n; do *q++ &= 127; while (--i); } vrun(p, n); p += n; }
+  m = ci >> 1; m = (m & 1) << 7 | m >> 1;
+  while (n) {
+    k = 80 - cx; if (k > n) k = n;
+    n -= k; a = la + cx; cx += k;
+    if ((a ^ (a + 640 + k)) & 0xC000) while (k--) draw(a++, s++, 1, m); else { draw(a, s, k, m); s += k; }
+    wrapped = 0;
+    if (cx == 80) { cx = 0; wrapped = 1; down(); }
   }
 }
-/* 0: back to EXOS. Else: where are the 24 lines (t)? A letter goes to every line through EXOS and is looked for in the memory */
-void BANKED(scr_find)(u16 *t) {
-  u8 i, j, k, n, f = 0; char l[80]; u16 b, v; char m[5];
-  fast = 0; ci = 1; if (!t) return;
-  m[0] = 27; m[1] = '='; m[3] = 33;
-  for (i = 0; i < 24; i++) { m[2] = i + 33; m[4] = 'A' + i; con_write(m, 5); }
-  getfont(); fr.a = 41; fr.bc = 0x0301; exos(11); b = fr.bc;
-  for (j = i = 0; j < 24; j++, b += 720) {
-    for (k = 0, v = b; k < 9; k++, v += 80) far_rd(0xFC | v >> 14, v & 0x3FFF, l + k, 1);
-    for (n = 0; n < 24; n++) {          /* (mostly the line after the last one) */
-      for (k = 0; k < 9; k++) if (l[k] != (char)FNT[k * 128 + 'A' + i]) break;
-      if (k == 9) { t[i] = b; f++; }
-      if (++i == 24) i = 0;
-      if (k == 9) break;
+static void eol(void) { u8 i; u16 a = la + cx; if (!fast) { c1(25); return; } for (i = 0; i < 9; i++, a += 80) fill(a, 80 - cx); }
+static void cls(void) {
+  u16 a, m = 0xFFFF; u8 i;
+  wrapped = 0; cy = cx = 0;
+  if (!fast) { c1(26); return; }
+  for (i = 0; i < 24; i++) { cy = i; line(); if (la < m) m = la; }
+  fill(m, 17280); cy = 0; line();
+}
+/* the codes of EXOS, for mc and edit: ESC = y x, ESC I ink, ESC C 8 colours, ESC K character 9 bytes, ESC s S o O, ^Y, ^Z */
+void BANKED(scr_put)(char *p, u8 n) {
+  char *e = p + n; u8 k;
+  while (p < e) {
+    if (*p == 27) {
+      switch (p[1]) {
+      case '=': go(p[2] - 33, p[3] - 33); p += 4; break;
+      case 'I': ink(p[2]); p += 3; break;
+      case 'C': con_write(p, 10); p += 10; break;
+      case 'K': con_write(p, 12); p += 12; fok = 0; break;
+      case 's': case 'S': noscr = p[1] == 's'; goto two;
+      case 'o': case 'O': nocur = p[1] == 'o';
+      two: if (!fast) con_write(p, 2);
+      default: p += 2;
+      }
     }
+    else if (*p == 25) { eol(); p++; }
+    else if (*p == 26) { cls(); p++; }
+    else { k = plain(p, e - p); if (!k) { *p = '?'; k = 1; } run(p, k); p += k; }
   }
-  ra = t; fast = f == 24;
-  if (!fast) { con_write("\032", 1); return; }
-  memset(l, 0, 80); v = b - 17280u;       /* a blank screen (EXOS needs 0.4 s for this) */
-  for (n = 0; n < 216; n++, v += 80) {
-    if ((v ^ (v + 79)) & 0xC000) for (k = 0; k < 80; k++) far_wr(0xFC | v + k >> 14, v + k & 0x3FFF, l, 1);
-    else far_wr(0xFC | v >> 14, v & 0x3FFF, l, 80);
+}
+static void csi_(char c) {              /* a part of the ANSI escape sequences */
+  u8 a, b, i;
+  if (csi == 1) {
+    if (c == '[') { csi = 2; cpar[0] = cpar[1] = 0; cpn = 0; } else csi = 0;
+    return;
   }
+  if (isdg(c)) { cpar[cpn] = cpar[cpn] * 10 + (c - '0'); return; }
+  a = (u8)cpar[0]; b = (u8)cpar[1];
+  if (c == ';' || c == 'm') {
+    if (c == ';' && !cpn) { cpn = 1; return; }
+    csi = c == 'm' ? 0 : 2;
+    for (i = 0; i <= cpn; i++) {
+      a = (u8)cpar[i];
+      if (a == 0 || a == 37 || a == 39) ink(1);
+      else if (a == 32) ink(3);
+      else if (a == 34 || a == 36) ink(5);
+      else if (a == 31 || a == 33 || a == 35 || a == 7) ink(7);
+    }
+    cpar[1] = 0;
+    return;
+  }
+  csi = wrapped = 0;
+  i = a ? a : 1;
+  switch (c) {
+  case 'J': cls(); break;
+  case 'K': eol(); break;
+  case 'H': go(i - 1, b ? b - 1 : 0); break;
+  case 'A': go(cy > i ? cy - i : 0, cx); break;
+  case 'B': go(cy + i, cx); break;
+  case 'C': go(cy, cx + i); break;
+  case 'D': go(cy, cx > i ? cx - i : 0); break;
+  }
+}
+void BANKED(scr_out)(char *p, u8 n) {   /* the text of the commands */
+  char *e = p + n; char c; u8 k;
+  while (p < e) {
+    if (!csi && (k = plain(p, e - p)) != 0) { run(p, k); p += k; continue; }
+    c = *p++;
+    if (csi) { csi_(c); continue; }
+    switch (c) {
+    case 27: csi = 1; continue;
+    case '\n':
+      if (!wrapped) { cx = 0; if (fast) down(); else { c1(13); c1(10); if (cy < 23) cy++; } }
+      wrapped = 0; continue;
+    case '\r': if (!wrapped) go(cy, 0); continue;
+    case '\t': k = 8 - (cx & 7); p--; *p = ' '; while (k--) run(p, 1); p++; continue;
+    case 8: if (cx) go(cy, cx - 1); continue;
+    case 12: cls(); continue;
+    }
+    c &= 127; if (c >= 32) run(&c, 1);  /* (there are only 128 characters) */
+  }
+  con_x = cx;
+}
+/* the cursor: the character in inverse green, only while we wait for a key */
+void BANKED(scr_cur)(u8 on) {
+  static u8 sv[9]; u8 i, b; u16 a = la + cx;
+  if (!fast || nocur) return;
+  for (i = 0; i < 9; i++, a += 80) {
+    if (on) { far_rd(0xFC | a >> 14, a & 0x3FFF, sv + i, 1); b = ~sv[i] & 0x7E | 0x80; } else b = sv[i];
+    far_wr(0xFC | a >> 14, a & 0x3FFF, &b, 1);
+  }
+}
+/* EXOS has its own table of the lines (behind its bitmap and its 24 * 80 characters: 24 words, the place of the line in the characters)
+   and its cursor (line, column from 1); both are made right before EXOS prints something. w: 0 at the start, 1 before, 2 after that */
+static u16 vb;                          /* the Nick address of the bitmap */
+#define TAB (vb + 19200)
+#define CUR (vb + 19317)
+static void wr2(u16 a, u16 v) { far_wr(0xFC | a >> 14, a & 0x3FFF, &v, 2); }
+static u16 rd2(u16 a) { u16 v; far_rd(0xFC | a >> 14, a & 0x3FFF, &v, 2); return v; }
+void BANKED(scr_sync)(u8 w) {
+  u8 i, r[4];
+  if (!fast && w) { if (w == 2) goto pos; return; }
+  if (w == 1) {
+    { u8 y = cy; for (i = 0; i < 24; i++) { cy = i; line(); wr2(TAB + i * 2, (la - vb) / 9); } cy = y; }
+    line(); wr2(CUR, cy + 1 | (cx + 1) << 8); ctl('=', cy + 33, cx + 33); ctl('I', ci, 0);
+    return;
+  }
+  if (w == 2) {
+    pos: con_getpos(&cy, &cx); if (cx > 79) cx = 0;
+    con_x = cx; wrapped = 0; if (fast) line();
+    return;
+  }
+  cy = cx = fok = 0; ci = 1; fast = 1;
+  fr.a = 41; fr.bc = 0x0301; exos(11); vb = fr.bc;
+  for (i = 0; i < 24; i++) {
+    far_rd(0xFF, LPT - 4 + ((u16)i << 4), r, 4); cy = i; line(); la -= vb;
+    if (r[0] != 0xF7 || la >= 17280u || la % 720 || rd2(TAB + i * 2) != la / 9) fast = 0;
+  }
+  cy = 0; line();
+  if (rd2(CUR) != 0x0101) fast = 0;
+  if (fast) ctl('o', 0, 0);
 }
 #endif

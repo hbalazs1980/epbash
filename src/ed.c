@@ -149,9 +149,9 @@ static void compl(cc *prompt) {
     } else {                            /* list them */
       moveto(ln); rawc('\n');
       for (i = 0; i < v.n && i < 120; i++) { outpad(v.v[i], 16); }
-      if (con_x) rawc('\n');
+      con_flush(); if (con_x) rawc('\n');
       if (prompt) outs(prompt);
-      base = con_x; at = base; shown = 0; putat(0);
+      con_flush(); base = con_x; at = base; shown = 0; putat(0);
     }
   }
   vec_free(&v); xf(w);
@@ -186,7 +186,7 @@ char *BANKED(readline_)(cc *prompt, u8 fl) {
   fd[1] = con;
   lb = xm(LMAX + 2); ln = cu = shown = 0; noecho = fl & 2;
   if (prompt) outs(prompt);
-  base = at = con_x;
+  con_flush(); base = at = con_x;
   for (;;) {
     con_flush();
     if (ed_on == 2) c = 13; else { ed_on = 1; c = con_key(); }

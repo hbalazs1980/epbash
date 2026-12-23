@@ -6,7 +6,7 @@
 #ifndef HOST
 #define STORE 6144u                     /* also in tools/link.py */
 #define CR 43
-extern struct { u32 off; u16 size; } banktab[11]; extern u8 bankseg[11];
+extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 bankseg[NBK];
 static char *sdir;                      /* where the shell was started */
 u8 ret_st;                              /* not 0: a return, bash.rc is running */
 u8 noret;                               /* exec: don't come back */
@@ -17,7 +17,7 @@ static u8 query(u16 *a) {               /* the segment and the address of the st
 }
 static u8 install(char *path, u16 *a) {
   u8 r; char *p;
-  for (r = 1; r < 11; r++) if (r != 8 && bankseg[r]) { seg_put(bankseg[r]); bankseg[r] = 0; }   /* room for it; they are loaded again */
+  for (r = 1; r < NBK; r++) if (r != 8 && bankseg[r]) { seg_put(bankseg[r]); bankseg[r] = 0; }   /* room for it; they are loaded again */
   strcpy(pb + 1, path); pb[0] = strlen(path);
   for (p = pb + 1; *p; p++) if (*p == '/') *p = BS;
   fr.a = CR; fr.de = (u16)pb;

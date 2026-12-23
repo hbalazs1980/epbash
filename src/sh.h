@@ -59,7 +59,9 @@ void far_rd(u8 seg, u16 off, void *buf, u16 n);
 void far_wr(u8 seg, u16 off, const void *buf, u16 n);
 void con_write(cc *p, u16 n);
 void scr_put(char *p, u8 n);            /* (scrn.c) */
-void scr_find(u16 *t);
+void scr_out(char *p, u8 n);
+void scr_cur(u8 on);
+void scr_sync(u8 w);
 i16 con_key(void);
 void con_brk(void);                     /* sets intr, the keys are kept */
 void bank_reset(void);
@@ -77,7 +79,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC380u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC400u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -236,7 +238,7 @@ extern const Bi bis[];
 const Bi *bi_find(cc *name);
 void drop_func(Func *f);
 
-extern u8 mc_on; void mc_end(void);
+extern u8 mc_on, re_on; void mc_end(void);
 /* ---- banks */
 #define B3 3
 #define B4 4
@@ -248,7 +250,7 @@ extern u8 mc_on; void mc_end(void);
 #define B10 10
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
-extern u8 mc_on;
+extern u8 mc_on, re_on;
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);

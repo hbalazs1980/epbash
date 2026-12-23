@@ -44,12 +44,12 @@ void main(void) {
   interactive = 1; src = 0; pos0 = pos;
   src_push(&tt, SRC_TTY, "", 0);
   for (;;) {
-    if (con_x) nl();
+    con_flush(); if (con_x) nl();
     n = parse_cmd(&eof);
     if (n) { exec(n); node_free(n); }
     if (flow == FL_EXIT || (eof && !tt.p)) { hist_save(); con_flush(); hal_exit(); }
     flow = 0; pos0 = pos;
-    re_done(1); heap_sweep();           /* nothing temporary lives here */
+    if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */
     xf(tt.own); tt.own = 0; tt.p = ""; tt.un = -1;
   }
 }

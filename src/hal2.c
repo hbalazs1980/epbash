@@ -48,15 +48,6 @@ u8 BANKED(fs_chdir)(cc *p) {
   hal_exosvar(1, 71, d);
   return 0;
 }
-void BANKED(cwd_)(u8 d, char *b) {       /* the current directory of a drive: a:/dir */
-  char *q;
-  b[0] = 'a' - 1 + d; b[1] = ':'; b[2] = '/'; b[3] = 0;
-  fr.bc = (u16)d << 8; if (fish(3)) return;
-  far_rd(0xFF, fr.hl & 0x3FFF, b + 3, 66);
-  b[69] = 0;
-  for (q = b + 3; *q; q++) if (*q == BS) *q = '/'; else *q = lo(*q);
-}
-void BANKED(fs_getcwd)(char *b) { cwd_(FV(71), b); }
 /* the one spelling of a path, on the heap: a:/dir/file.txt (names cut to 8.3 as EXDOS does) */
 char *BANKED(fs_abs)(cc *p) {
   char *w = xm(80), *r, *o; Sb b; u8 n, dot_;
@@ -155,7 +146,7 @@ static void dflt(cc *n, cc *v) { var_set(n, v); }
 u8 ret_init(cc *cwd);
 void BANKED(init_env)(void) {
   char *cwd = xm(80);
-  t0 = now(); capture();
+  t0 = now(); capture(); scr_sync(0);
   fs_getcwd(cwd);
   dflt("HOME", cwd); dflt("PWD", cwd); dflt("PATH", ".;/bin"); xf(cwd);
   var_find("HOME")->fl |= VF_X; var_find("PWD")->fl |= VF_X; var_find("PATH")->fl |= VF_X;

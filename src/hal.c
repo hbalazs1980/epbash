@@ -3,7 +3,7 @@
 #include "hal.h"
 #ifndef HOST
 extern u8 selfk[48], selfm[48], fseg, dseg, curbank;
-extern struct { u32 off; u16 size; } banktab[11]; extern u8 buildid[8], bankseg[11], bankuse[11];
+extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 buildid[8], bankseg[NBK], bankuse[NBK];
 void hal_exit2(void); void hal_go(void); void hal_wait(void);
 #include "../build/version.inc"
 #define CV 41
@@ -30,7 +30,7 @@ i16 con_poll(void) {
   c = ta[tax]; tax = (tax + 1) & 31; keysw--;
   return c;
 }
-i16 con_key(void) { if (keysw) return con_poll(); return kread(); }
+i16 con_key(void) { u8 c; if (keysw) return con_poll(); scr_cur(1); c = kread(); scr_cur(0); return c; }
 void con_brk(void) { kpoll(); }
 void con_getpos(u8 *y, u8 *x) {
   con_write("\033?", 2);
@@ -63,7 +63,7 @@ static u8 segnew(void) {
 void seg_put(u8 s) { fr.bc = s; exos(25); }
 u16 seg_get(void) {                     /* some room is left for the code banks */
   u8 i, k = 1;
-  for (i = 1; i < 11; i++) if (!bankseg[i]) k++;
+  for (i = 1; i < NBK; i++) if (!bankseg[i]) k++;
   fr.de = (u16)pb; exos(20);
   if ((u8)pb[1] <= k) return 0;
   return segnew();
@@ -76,8 +76,8 @@ void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
   if (!s) {                             /* the memory is full: drop another bank */
     for (k = 0; k < 30; k++) {
-      if (++hand > 10) hand = 1;
-      if (!bankseg[hand] || hand == b) continue;
+      if (++hand >= NBK) hand = 1;
+      if (!bankseg[hand] || hand == b || hand == 10) continue;       /* (the screen stays) */
       if (bankuse[hand]) { bankuse[hand] = 0; continue; }
       s = bankseg[hand]; bankseg[hand] = 0; break;
     }
@@ -254,7 +254,7 @@ u8 fs_unlink(cc *p) {
 void hal_sleep(u16 n) { while (n--) { hal_wait(); if (!(n & 7)) { kpoll(); if (intr) return; } } }
 static u8 allfree(void) {               /* everything is given back; 0 = done */
   u8 i;
-  for (i = 1; i < 11; i++) if (bankseg[i]) { seg_put(bankseg[i]); bankseg[i] = 0; }
+  for (i = 1; i < NBK; i++) if (bankseg[i]) { seg_put(bankseg[i]); bankseg[i] = 0; }
   conclose();
   return 0;
 }

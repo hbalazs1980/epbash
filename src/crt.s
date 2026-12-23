@@ -292,13 +292,14 @@ _lfscan::
 	sbc	hl, bc			; (- 1: the LF itself)
 	ex	de, hl
 	ret
-; u16 plain(cc *p, u16 max): the number of printable characters at p, 1..max bytes are looked at
+; u16 plain(cc *p, u16 max): the number of printable characters (32..127) at p, 1..max bytes are looked at
 _plain::
 	ld	b, e
 	ld	c, #0
 1$:	ld	a, (hl)
-	cp	#32
-	jr	c, 2$
+	sub	#32
+	cp	#96
+	jr	nc, 2$
 	inc	hl
 	inc	c
 	djnz	1$
@@ -353,10 +354,10 @@ sa:	.db	0
 sptr:	.dw	0
 _curbank:: .db	0
 _bsp::	.dw	bstk
-_banktab:: .ds	66			; bank: offset (4), size (2); filled by the linker script
+_banktab:: .ds	72			; bank: offset (4), size (2); filled by the linker script
 _buildid:: .ds	8			; the same 8 bytes end the file
-_bankseg:: .ds	11
-_bankuse:: .ds	11
+_bankseg:: .ds	12
+_bankuse:: .ds	12
 _kf::	.ds	48
 _mf::	.ds	48
 _mg::	.ds	48

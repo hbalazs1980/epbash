@@ -265,8 +265,7 @@ i16 run_argv(char **v, u16 n) {
     sb_init(&s); sb_s(&s, v[0] + 1);
     for (i = 1; i < n; i++) { sb_c(&s, ' '); sb_s(&s, v[i]); }
     p = sb_done(&s); con_flush();
-    status = hal_ext(p);
-    { u8 y, x; con_getpos(&y, &x); con_x = x; }
+    scr_sync(1); status = hal_ext(p); scr_sync(2);
     if (status) errs(p, 0, "not understood");
     xf(p);
     return status;

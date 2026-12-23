@@ -1,65 +1,23 @@
 /* buffered streams: console, files, memory (pipes), null */
 #include "sh.h"
 Str *fd[10]; Str *con; static Str *all;
-u8 con_x, lastnl;
+u8 con_x, lastnl; extern u8 csi;
 static char cb[84]; static u8 cbn;      /* console output buffer */
-static u8 wrapped;                      /* column 80 was just printed: the cursor is on the next line */
-static u8 csi; static u16 cpar[2]; static u8 cpn;
-
-static void cflush1(void) { if (cbn) { con_write(cb, cbn); cbn = 0; } }
-static void cb1(char c) { if (cbn >= 80) cflush1(); cb[cbn++] = c; }
-static void ink(u8 n) { cb1(27); cb1('I'); cb1(n); }
-void con_flush(void) { cflush1(); }
-
-/* console: tabs, LF -> CR LF, a part of the ANSI escape sequences */
-static void conc(char c) {
-  u8 a, b, i;
 #ifdef HOST
-  cb1(c); if (c == '\n') { con_x = 0; cflush1(); } else con_x++;
-  return;
+#define scr_out(p, n) con_write(p, n)
 #endif
-  if (csi) {
-    if (csi == 1) {
-      if (c == '[') { csi = 2; cpar[0] = cpar[1] = 0; cpn = 0; } else csi = 0;
-      return;
-    }
-    if (isdg(c)) { cpar[cpn] = cpar[cpn] * 10 + (c - '0'); return; }
-    a = (u8)cpar[0]; b = (u8)cpar[1];
-    if (c == ';' || c == 'm') {
-      if (c == ';' && !cpn) { cpn = 1; return; }
-      csi = c == 'm' ? 0 : 2;
-      for (i = 0; i <= cpn; i++) {
-        a = (u8)cpar[i];
-        if (a == 0 || a == 37 || a == 39) ink(1);
-        else if (a == 32) ink(3);
-        else if (a == 34 || a == 36) ink(5);
-        else if (a == 31 || a == 33 || a == 35 || a == 7) ink(7);
-      }
-      cpar[1] = 0;
-      return;
-    }
-    csi = wrapped = 0;
-    if (c == 'J') { cb1(26); con_x = 0; }
-    else if (c == 'K') cb1(25);
-    else if (c == 'H') { cb1(27); cb1('='); cb1(32 + (a ? a : 1)); cb1(32 + (b ? b : 1)); con_x = b ? b - 1 : 0; }
-    else if (c == 'A' || c == 'B' || c == 'C' || c == 'D') {
-      if (!a) a = 1;
-      while (a--) { cb1(c == 'A' ? 11 : c == 'B' ? 22 : c == 'C' ? 9 : 8); if (c == 'C') con_x++; if (c == 'D') con_x--; }
-    }
-    return;
+void con_flush(void) { u8 n = cbn; cbn = 0; if (n) scr_out(cb, n); }
+static void conn(cc *p, u16 n) {        /* (con_x is right only after con_flush) */
+  u8 k; char c = p[n - 1];
+#ifdef HOST
+  u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') con_x = 0; else con_x++;
+#endif
+  while (n) {
+    k = 80 - cbn; if (k > n) k = (u8)n;
+    memcpy(cb + cbn, p, k); p += k; n -= k; cbn += k;
+    if (cbn >= 80) { con_flush(); chkint(); }
   }
-  switch (c) {
-  case 27: csi = 1; return;
-  case '\n': if (!wrapped) { cb1(13); cb1(10); } wrapped = 0; con_x = 0; cflush1(); chkint(); return;
-  case '\r': wrapped = 0; cb1(13); con_x = 0; return;
-  case '\t': do conc(' '); while (con_x & 7); return;
-  case 8: if (con_x) { cb1(8); con_x--; } return;
-  case 7: return;
-  case 12: cb1(26); con_x = 0; return;
-  }
-  if ((u8)c < 32) return;
-  cb1(c);
-  wrapped = 0; if (++con_x >= 80) { con_x = 0; wrapped = 1; }
+  if (c == '\n') { con_flush(); chkint(); }
 }
 
 static Str *mk(u8 type) {
@@ -117,7 +75,7 @@ static void mem_io(Str *s, u32 off, u8 wr) {
   }
 }
 void str_flush(Str *s) {
-  if (s->type == S_CON) { cflush1(); return; }
+  if (s->type == S_CON) { con_flush(); return; }
   if (!s->wr || !s->pos) return;
   if (s->type == S_FILE) {
     if (fs_write(s->h, s->buf, s->pos) != (i16)s->pos) { s->pos = 0; s->wr = 0; errfs("write error", 0); sh_abort(1); }
@@ -152,13 +110,15 @@ void str_abort(void) {
   Str *s, *n; u8 i;
   for (s = all; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
   for (i = 0; i < 10; i++) fd[i] = i < 3 ? con : 0;
-  csi = 0; cbn = 0;
+#ifndef HOST
+  csi = 0;
+#endif
+  cbn = 0;
 }
 #ifdef HOST
 static u16 lfscan(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') break; return i; }
 #else
 u16 lfscan(cc *p, u16 n);
-u16 plain(cc *p, u16 max);
 #endif
 /* the next block of input: the number of bytes at s->buf + s->pos (0 = eof) */
 u16 sfill(Str *s) {
@@ -198,7 +158,10 @@ static void full(Str *s) {
   else { mem_io(s, s->wp, 1); s->wp += BUFSZ; s->pos = 0; }
 }
 void sputc(Str *s, char c) {
-  if (s->type == S_CON) { conc(c); return; }
+#ifdef HOST
+  if (s->type == S_CON) { conn(&c, 1); return; }
+#endif
+  if (s->type == S_CON) { if (cbn < 79 && c != '\n') cb[cbn++] = c; else conn(&c, 1); return; }
   if (s->type == S_NUL || !s->wr) return;
   s->buf[s->pos++] = c;
   if (s->pos >= BUFSZ) full(s);
@@ -206,16 +169,7 @@ void sputc(Str *s, char c) {
 void sputn(Str *s, cc *p, u16 n) {
   u16 k;
   if (s->type == S_CON) {
-    while (n) {
-#ifndef HOST
-      if (!csi) {
-        k = 80 - con_x; if (k > n) k = n;
-        k = plain(p, k);
-        if (k > 4) { cflush1(); con_write(p, k); con_x += k; wrapped = 0; if (con_x >= 80) { con_x = 0; wrapped = 1; } p += k; n -= k; continue; }
-      }
-#endif
-      conc(*p++); n--;
-    }
+    if (n) conn(p, n);
     return;
   }
   if (s->type == S_NUL || !s->wr) return;

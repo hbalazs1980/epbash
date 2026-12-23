@@ -72,3 +72,4 @@ void hist_init(void) {} void hist_add(cc *s) { (void)s; } void hist_save(void) {
 i16 c_history(i16 n, char **v) { (void)n; (void)v; return 0; }
 i16 c_mc(i16 n, char **v) { (void)n; (void)v; return 0; }
 i16 c_edit(i16 n, char **v) { (void)n; (void)v; return 0; }
+void scr_sync(u8 w) { (void)w; }

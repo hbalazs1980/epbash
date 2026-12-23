@@ -7,7 +7,7 @@ B(c_cat) {
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) if (v[i][1] == 'n') num = 1; else return usage(v, "[-n] [file ...]");
   while ((s = nextin(n, v, &i, &once)) != 0) {
-    if (!num && fd[1] && !tty(1)) str_copy(s, fd[1]);
+    if (!num && fd[1]) str_copy(s, fd[1]);
     else while ((c = sgetc(s)) >= 0) {
       if (num && bol) { ltoa10(++ln, t); outpad(t, -6); outc('\t'); }
       bol = c == '\n';
@@ -33,10 +33,10 @@ B(c_head) {
   return fst;
 }
 B(c_tail) {
-  i16 i = 1; u8 once = 0, from = 0, many, first = 1; u16 k = 10, j, c; Str *s; char **r, *l; char *a; u8 lnl;
+  i16 i = 1; u8 once = 0, from = 0, many, first = 1; u16 k = 10, j, c; Str *s; char **r, *l; char *a; u8 lnl, by = 0;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) {
-    a = v[i][1] == 'n' ? optarg_(v, n, &i, v[i] + 1) : v[i] + 1;
+    by = v[i][1] == 'c'; a = by || v[i][1] == 'n' ? optarg_(v, n, &i, v[i] + 1) : v[i] + 1;
     if (*a == '+') from = 1;
     if (*a == '-') a++;
     k = (u16)atol_(a);
@@ -44,7 +44,15 @@ B(c_tail) {
   many = n - i > 1;
   while ((s = nextin(n, v, &i, &once)) != 0) {
     if (many) { if (!first) nl(); first = 0; outs("==> "); outs(fname); outln(" <=="); }
-    if (from) { for (j = 1; (l = sgets_(s)) != 0; j++) { if (j >= k) { outs(l); if (lastnl) nl(); } xf(l); if (j == 65000u) j--; } }
+    if (by && from) { i16 x; for (j = 1; (x = sgetc(s)) >= 0; ) if (j >= k) outc((char)x); else j++; }
+    else if (by) {                      /* the last bytes: a ring */
+      i16 x; a = xm(k + 1); j = c = 0;
+      while ((x = sgetc(s)) >= 0) if (k) { a[j] = (char)x; if (++j >= k) j = 0; if (c < k) c++; }
+      if (c < k) j = 0;
+      for (; c; c--) { outc(a[j]); if (++j >= k) j = 0; }
+      xf(a);
+    }
+    else if (from) { for (j = 1; (l = sgets_(s)) != 0; j++) { if (j >= k) { outs(l); if (lastnl) nl(); } xf(l); if (j == 65000u) j--; } }
     else {
       r = xm((k + 1) * sizeof(char *)); memset(r, 0, (k + 1) * sizeof(char *)); j = c = 0; lnl = 1;
       while ((l = sgets_(s)) != 0) { lnl = lastnl; if (!k) { xf(l); continue; } xf(r[j]); r[j] = l; if (++j >= k) j = 0; if (c < k) c++; }

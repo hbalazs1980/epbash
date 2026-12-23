@@ -1,5 +1,6 @@
 /* backtracking regular expressions (BRE and ERE) and [[ ]] , test */
 #include "sh.h"
+u8 re_on;                               /* there is a compiled program */
 u16 re_so[10], re_eo[10];
 /* nodes: 3-byte records in a heap block */
 enum { O_CHR = 1, O_ANY, O_SET, O_BOL, O_EOL, O_GRP, O_END, O_REF, O_WB, O_NWB };
@@ -143,7 +144,7 @@ u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
     xf(cpat); cpat = 0;
     cpat = sdup(pat); cfl = fl & 3;
     rp = cpat; ere = fl & 1; ng = 0;
-    cprog = ralt(0);
+    cprog = ralt(0); re_on = 1;
     if (*rp) rerr();
   }
   ere = fl & 1; ic = (fl >> 1) & 1; nbol = fl >> 2 & 1; subj = s;
@@ -158,7 +159,7 @@ u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
 }
 void BANKED(re_done)(u8 lost) {         /* free the program (lost: the heap was swept) */
   if (!lost) { afree(cprog); xf(cpat); }
-  cprog = 0; cpat = 0;
+  cprog = 0; cpat = 0; re_on = 0;
 }
 
 /* ---- test, [ and [[ ----------------------------------------------- */

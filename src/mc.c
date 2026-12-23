@@ -49,18 +49,17 @@ static void op(cc *s, i16 w) {          /* exactly |w| columns; w < 0: right ali
 static void rep(char c, u8 n) { while (n--) oc(c); }
 static void font(const char (*g)[9]) {
   u8 i, j;
-  for (i = 0; i < 8; i++) { oc(27); oc('K'); oc(gc[i]); for (j = 0; j < 9; j++) oc(g[i][j]); }
+  for (i = 0; i < 8; i++) { if (on > 100) of(); oc(27); oc('K'); oc(gc[i]); for (j = 0; j < 9; j++) oc(g[i][j]); }
   of();
 }
+static void pal(cc *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
 static void scr(u8 open) {
   li = 0;
   if (open) {
-    scr_find(0); os("\033o\033s\033C"); rep(4, 8); ik(1); of();       /* (blue on blue) */
-    font(glyph); scr_find((u16 *)(pn + 2));
-    os("\033C"); oc(4); oc((char)255); oc(4); oc((char)0xDB); oc((char)0xB6); oc(0); oc(4); oc((char)0x92); con_write(ob, on); on = 0;
+    con_flush(); os("\033o\033s"); ik(1); pal("\4\4\4\4\4\4\4\4"); oc(26); of();     /* (blue on blue) */
+    font(glyph); pal("\4\377\4\333\266\0\4\222");
   } else {
-    scr_find(0); oc(27); oc('C'); oc(0); oc((char)255); oc(0); oc((char)0x92); oc(0); oc((char)0xB6); oc(0); oc((char)0xDB); os("\033S\033O"); ik(1); font(glyphs);
-    outs("\033[J"); con_flush();
+    pal("\0\0\0\0\0\0\0\0"); ik(1); oc(26); font(glyphs); pal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0;
   }
 }
 static i16 key(void) { i16 c; of(); con_brk(); if (intr) { intr = 0; return 27; } ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
@@ -279,7 +278,7 @@ static void leave(void) {
   for (i = 0; i < 2; i++) if (pn[i].n) { get(pn + i, pn[i].cur, &f1); strcpy(pn[i].at, f1.e.name); }
   drop(pn); drop(pn + 1); scr(0); }
 static void back(u8 wait) {             /* after a command: the panels again */
-  if (wait) { if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); }
+  if (wait) { con_flush(); if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); }
   godir(pn + act);
   intr = 0; con_x = 0; scr(1); if (!keep) reload(); keep = 0; all_();
 }
@@ -389,7 +388,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   if (!tty(1) || !tty(0)) { errs("mc", 0, "needs the screen"); return 1; }
   if (ret_st && n == 1) return 0;       /* bash.rc after a return: the old mc comes later */
   if (mc_on) { errs("mc", 0, "already running"); return 1; }
-  pn = xm(2 * sizeof(Pane) + 48); memset(pn, 0, 2 * sizeof(Pane)); cl = xm(CLM + 2); cn = act = keep = 0; mc_on = 1;
+  pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); cl = xm(CLM + 2); cn = act = keep = 0; mc_on = 1;
   for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_get()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
   if (n == 9 && eq(v[1], "-R")) {
     for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }

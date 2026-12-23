@@ -1,4 +1,4 @@
-/* text services: escapes, printf, dates, the prompt */
+/* text services: escapes, printf, dates */
 #include "sh.h"
 /* ---- text services ------------------------------------------------ */
 u8 esc_stop;
@@ -133,38 +133,4 @@ void BANKED(date_text)(cc *f, Sb *b, u16 time, u16 date) {
     default: sb_c(b, '%'); sb_c(b, *f);
     }
   }
-}
-char *BANKED(prompt_text)(cc *ps) {
-  Sb b; char *e, *t; char c;
-  sb_init(&b); t = xm(80);
-  while ((c = *ps++) != 0) {
-    if (c != '\\' || !*ps) { sb_c(&b, c); continue; }
-    c = *ps++;
-    switch (c) {
-    case 'w': case 'W': {
-      u16 l; cc *h = vgets("HOME");
-      fs_getcwd(t); l = strlen(h);
-      if (c == 'W') sb_s(&b, eq(t, h) ? "~" : basen(t));
-      else if (l > 3 && !strncmp(t, h, l) && (!t[l] || t[l] == '/')) { sb_c(&b, '~'); sb_s(&b, t + l); }
-      else sb_s(&b, t);
-      break; }
-    case 'u': e = (char *)vgets("USER"); sb_s(&b, *e ? e : "ep"); break;
-    case 'h': case 'H': sb_s(&b, vgets("HOSTNAME")); break;
-    case 's': sb_s(&b, "bash"); break;
-    case 't': date_text("%T", &b, 0, 0xFFFF); break;
-    case 'A': date_text("%R", &b, 0, 0xFFFF); break;
-    case 'd': date_text("%a %b %d", &b, 0, 0xFFFF); break;
-    case 'v': sb_s(&b, "1.0"); break;
-    case '$': sb_c(&b, '$'); break;
-    case 'n': sb_c(&b, '\n'); break;
-    case 'e': sb_c(&b, 27); break;
-    case '[': case ']': break;
-    case '\\': sb_c(&b, '\\'); break;
-    default: sb_c(&b, '\\'); sb_c(&b, c);
-    }
-  }
-  xf(t);
-  t = sb_done(&b);
-  e = expand1(t, X_HERE); xf(t);
-  return e;
 }

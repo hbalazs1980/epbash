@@ -5,11 +5,11 @@ extern u8 ed_on;
 #define H 23
 #define LM 250
 static char **tx; static u16 nl_, cap, cy, tp, left; static u8 cx, ln, dirty, chg; static char *lb, *clip; static char ob[90]; static u8 on; static char *name_, *msg; static char pat[24];
-static void of(void) { if (on) con_write(ob, on); on = 0; con_brk(); }
+static void of(void) { if (on) scr_put(ob, on); on = 0; con_brk(); }
 static void oc(char c) { if (on >= 88) of(); ob[on++] = c; }
 static void os(cc *s) { while (*s) oc(*s++); }
-static void at(u8 y, u8 x) { oc(27); oc('='); oc(y + 33); oc(x + 33); }
-static void ik(u8 n) { oc(27); oc('I'); oc(n); }
+static void at(u8 y, u8 x) { if (on > 80) of(); oc(27); oc('='); oc(y + 33); oc(x + 33); }
+static void ik(u8 n) { if (on > 80) of(); oc(27); oc('I'); oc(n); }
 static i16 key(void) { i16 c; of(); ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 3; } return c; }
 static void row(u16 l) {                /* draws a line of the text */
   cc *s; u16 i, n;
