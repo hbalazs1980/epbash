@@ -112,6 +112,10 @@ u8 setp(cc *p, char *d) {               /* our path -> an EXDOS path in page 0 *
   return 0;
 }
 u8 er(u8 e) { if (e) fs_err = e; return e; }
+/* only the drive of the file in kf: with "all" a drive without a disk would stop the flush of the others */
+static u8 wdrv;                         /* a file was written on this drive since its last flush */
+static void fldrv(u8 d) { if (d == wdrv) wdrv = 0; fr.bc = (u16)d << 8; fish(14); }
+void flush(void) { fldrv(kf[7]); }
 /* parse the path in pb into kf (whole: everything is a directory path) */
 u8 pflags;
 u8 parse(u8 whole) {
@@ -121,6 +125,7 @@ u8 parse(u8 whole) {
   e = fish(1);
   pflags = fr.bc >> 8;
   if (!e && (u8)fr.bc) e = 0xA6;        /* something was left over */
+  if (wdrv && kf[7] != wdrv) fldrv(wdrv);  /* EXDOS throws the unwritten FAT away if there is no disk in the other drive */
   return er(e);
 }
 u8 find(void) { fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb; return er(fish(4)); }
@@ -141,7 +146,7 @@ static u8 lookup(void) {
   u8 e;
   if (parse(0)) return 1;
   if ((pflags & 0x18) && !(pflags & 0x40)) {
-    if (pflags & 0x20) { fs_err = 0xA6; return 1; }
+    if (pflags & 0x20) { fs_err = 0xCF; return 1; }
     return find() ? 1 : 0;
   }
   if (parse(1)) return 1;
@@ -193,7 +198,6 @@ u8 fs_readdir(Dir *d, Ent *e) {
 }
 typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
 static Fh *fh[12];
-void flush(void) { fr.bc = 0xFF00; fish(14); }
 i16 fs_open(cc *p, u8 mode) {
   u8 i, r, h; Fh *f;
   for (h = 0; h < 12; h++) if (!fh[h]) break;
@@ -208,7 +212,7 @@ i16 fs_open(cc *p, u8 mode) {
   if (mode == 2 && !r && mf[0x13] & A_RO) { fs_err = 0xA7; return -1; }
   if (r) {                              /* create */
     if (parse(0)) return -1;
-    if (!(pflags & 0x18)) { fs_err = 0xA6; return -1; }
+    if (!(pflags & 0x18)) { if (parse(1) || (all(), !find()) || fs_err == 0xCF) fs_err = 0xA6; return -1; }
     fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb;
     if (er(fish(6))) return -1;
   }
@@ -229,6 +233,7 @@ static i16 rw(u8 h, const void *b, u16 n, u8 fn) {
   fseg = fs_seg ? fs_seg : dseg;
   e = fish(fn); fseg = 0;
   memcpy(f->m, mf, 48);
+  if (fn == 16) wdrv = f->k[7];
   if (e && fn == 16) { fs_err = e; return -1; }
   if (e && !fr.bc && (e == 0xA4 || (e > 0xB0 && e < 0xC0))) { fs_err = e; return -1; }  /* (not the end of file) */
   return fr.bc;

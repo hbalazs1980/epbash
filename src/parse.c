@@ -51,10 +51,16 @@ static i16 gc(void) {
 }
 static void ug(i16 c) { if (c >= 0) src->un = c; }
 
+extern u8 ron; extern Src *rsrc;
 void BANKED(synerr)(cc *t) {
   char *b = xm(12); u16 st = 2;
   if (interactive || !src) errs("syntax error near", 0, t);
   else { strcpy(b, "line "); ltoa10(src->line, b + 5); errs(pos.name, b, "syntax error near"); errs("  ", 0, t); }
+  if (ron) {                            /* in eval or in a sourced file: only this line ends */
+    Src *s = src;
+    while (s && s->kind == SRC_ALIAS) s = s->up;
+    if (s != rsrc) sh_abort(st);
+  }
   sh_die(st);
 }
 Word *BANKED(mkword)(cc *s) { Word *w = xm(sizeof(Word) + strlen(s) + 1); w->next = 0; strcpy(w->s, s); return w; }

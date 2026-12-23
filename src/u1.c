@@ -219,7 +219,7 @@ B(c_sort) {
     str_close(s);
   }
   ssort(&x);
-  if (of) { o = str_open(of, 1); if (!o) { errfs("sort", of); return 2; } } else o = fd[1];
+  if (of) { o = str_open(of, 1); if (!o) { errfs("sort", of); vec_free(&x); while (nr) str_close(run[--nr]); return 2; } } else o = fd[1];
   if (!nr) wrrun(&x, o);
   else {
     run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
@@ -284,10 +284,15 @@ B(c_cut) {
   return fst;
 }
 B(c_tee) {
-  i16 i = 1, c; u8 ap = 1, k = 0, j; Str *s[6];
+  i16 i = 1; u8 ap = 1, k = 0, j; Str *s[6]; u16 m;
   if (i < n && eq(v[i], "-a")) { ap = 2; i++; }
   for (; i < n && k < 6; i++) { s[k] = str_open(v[i], ap); if (s[k]) k++; else errfs("tee", v[i]); }
-  while (fd[0] && (c = sgetc(fd[0])) >= 0) { outc((char)c); for (j = 0; j < k; j++) sputc(s[j], (char)c); }
+  while (fd[0] && (m = sfill(fd[0])) != 0) {
+    char *p = fd[0]->buf + fd[0]->pos;
+    if (fd[1]) sputn(fd[1], p, m);
+    for (j = 0; j < k; j++) sputn(s[j], p, m);
+    fd[0]->pos += m;
+  }
   while (k) str_close(s[--k]);
   return 0;
 }

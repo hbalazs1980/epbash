@@ -12,7 +12,7 @@ static u8 *hpg; static u8 *pg(u8 k) { return hpg + (k - 5) * 256; }
 static u8 zws, ztp; static u32 zcrc;    /* the window (a RAM segment: two halves of 8 KB, the new part of the file and the one before it) */
 #include "crc.h"
 #define HB 1024                         /* places of the table of the last positions */
-#define OB 3000
+#define OB 1200
 static u16 zp, ze, zlim, zdist;         /* the position, the end of the new part, the end of this piece (4000h-8000h); the distance of the match */
 static u8 zhis, zmax, zbuf;             /* the high byte of the oldest position; the bits that wait for a full byte (a 1 follows them) */
 static u16 *zhash; static u8 *zo, *obuf; static u8 opn;
@@ -269,12 +269,17 @@ zpc:	push	hl
 	ret
   __endasm;
 }
+static u8 ztb, zts;
+static u8 b1_now(void) __naked { __asm__("in a, (0xB1)\n\tret"); }
 static void mout(u8 l) __naked {
   (void)l;
   __asm
 	ld	l, a
-	ld	a, (_ztp)
-	add	a, #9
+	in	a, (0xB1)
+	push	af
+	ld	a, (_zts)		; the tables are in the segment of the output
+	out	(0xB1), a
+	ld	a, (_ztb)
 	ld	h, a
 	ld	e, (hl)
 	inc	h
@@ -289,15 +294,15 @@ static void mout(u8 l) __naked {
 	dec	de
 	ld	a, d
 	or	a
-	ld	a, (_ztp)
+	ld	a, (_ztb)
 	jr	nz, 1$
-	add	a, #12
+	add	a, #3
 	ld	h, a
 	ld	l, e
 	ld	l, (hl)
 	xor	a
 	jr	2$
-1$:	add	a, #13
+1$:	add	a, #4
 	ld	h, a
 	ld	a, e
 	rlca				; the carry = bit 7
@@ -324,6 +329,8 @@ static void mout(u8 l) __naked {
 	call	nz, zpb
 	ld	a, c
 	ld	(_zbuf), a
+	pop	af
+	out	(0xB1), a
 	ret
   __endasm;
 }
@@ -335,6 +342,11 @@ static u8 dcode(u16 x, u8 e0) {         /* the code of a distance - 1 */
   while (x >> e > 3) e++;
   return rev(2 * e + 2 + ((u8)(x >> e) & 1), 5) | (e - e0) << 5;
 }
+#ifdef HOST
+#define tp(k) pg(9 + k)
+#else
+#define tp(k) ((u8 *)((u16)(u8)(ztb + (k)) << 8))
+#endif
 static void tables(void) {
   u16 i, x; u8 l, e, c, n;
   for (i = 3; i < 256; i++) {
@@ -342,23 +354,23 @@ static void tables(void) {
     if (l < 8) c = l + 1; else { while (l >> e > 7) e++; c = 5 + 4 * e + ((l >> e) & 3); }
     if (c < 24) n = 7; else { n = 8; c += 0xC0 - 24; }
     x = rev(c, n) | (u16)(l & ((1 << e) - 1)) << n;
-    pg(9)[i] = (u8)x; pg(10)[i] = x >> 8; pg(11)[i] = n + e;
+    tp(0)[i] = (u8)x; tp(1)[i] = x >> 8; tp(2)[i] = n + e;
   }
-  for (i = 0; i < 256; i++) pg(12)[i] = dcode(i, 0);
-  for (i = 2; i < 128; i++) pg(13)[i] = dcode(i << 7, 7);
+  for (i = 0; i < 256; i++) tp(3)[i] = dcode(i, 0);
+  for (i = 2; i < 128; i++) tp(4)[i] = dcode(i << 7, 7);
 }
 static void w2(u16 v) { *zo++ = (u8)v; *zo++ = v >> 8; }
 static void w4(u32 v) { w2((u16)v); w2((u16)(v >> 16)); }
-static u8 werr;
+static u8 zwerr;
 static u8 zos; static u16 zon;          /* a RAM segment for the output (0 = none), the bytes in it: few big writes are much faster than many small ones */
 static void zflush(u8 all_) {            /* the segment into the file: whole sectors, or everything */
   u16 n = zon, r = 0;
   if (!all_) { r = (u16)zpos & 511; if (r > n) r = n; n -= r; }
   if (!n) return;
 #ifdef HOST
-  if (fs_write((u8)zh, host_seg(zos), n) != n) werr = 1;
+  if (fs_write((u8)zh, host_seg(zos), n) != n) zwerr = 1;
 #else
-  fs_seg = zos; if ((u16)fs_write((u8)zh, (void *)0x4000, n) != n) werr = 1; fs_seg = 0;
+  fs_seg = zos; if ((u16)fs_write((u8)zh, (void *)0x4000, n) != n) zwerr = 1; fs_seg = 0;
 #endif
   if (r) { far_rd(zos, n, obuf, r); far_wr(zos, 0, obuf, r); }
   zon = r;
@@ -368,7 +380,7 @@ static void drain(u8 all_) {            /* the output buffer into the segment, o
   if (zos) { if (n) far_wr(zos, zon, obuf, n); zon += n; zpos += n; zo = obuf; if (zon > 12288) zflush(0); return; }
   if (!all_) { u32 e = (zpos + n) & ~511ul; n = e > zpos ? (u16)(e - zpos) : 0; }
   if (!n) return;
-  if ((u16)fs_write((u8)zh, obuf, n) != n) werr = 1;
+  if ((u16)fs_write((u8)zh, obuf, n) != n) zwerr = 1;
   zpos += n; memmove(obuf, obuf + n, zo - obuf - n); zo -= n;
 }
 static void pack(void) {                /* the new part zp ... ze */
@@ -423,7 +435,7 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
     zcs = half; crc_(k); done += k;
     if (m) { zp = (u16)half << 8; ze = zp + k; pack(); } else { far_rd(zws, (half - 0x40) << 8, zo, k); zo += k; }
     zhis = half; half ^= 0x20;
-    con_brk(); if (intr || werr) break;
+    con_brk(); if (intr || zwerr) break;
   }
   if (!(e->attr & A_DIR)) fs_close((u8)h);
   if (m) { if (opn) bits(0, 7); bits(3, 10); while (zbuf != 0x80) bits(0, 1); }       /* (an empty last block) */
@@ -434,12 +446,12 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
   if (zos && off >= zpos - zon) far_wr(zos, (u16)(off - (zpos - zon)), obuf, 12);
   else {
     zo = obuf + 12; p = xm(12); memcpy(p, obuf, 12); zflush(1);
-    fs_seek((u8)zh, off); if (fs_write((u8)zh, p, 12) != 12) werr = 1; xf(p); fs_seek((u8)zh, zpos);
+    fs_seek((u8)zh, off); if (fs_write((u8)zh, p, 12) != 12) zwerr = 1; xf(p); fs_seek((u8)zh, zpos);
   }
   zo = obuf; off -= 14;
   head(nm, e, 0, m, cs, off); z->cnt++;
   if (!z->q) { if (m) { outs(" (deflated "); outn(done > cs ? (i32)((done - cs) * 100 / done) : 0); outln("%)"); } else outln(" (stored 0%)"); }
-  if (intr || werr) return 1;
+  if (intr || zwerr) return 1;
   return k < 0;
 }
 static i16 zadd(char *path, u8 deep) {
@@ -455,7 +467,7 @@ static i16 zadd(char *path, u8 deep) {
       d = xm(sizeof(Dir)); vec_init(&l);
       if (!fs_opendir(d, path)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
       xf(d);
-      for (i = 0; i < l.n && !intr && !werr; i++) { t = eq(path, dot) ? sdup(l.v[i]) : joinpath(path, l.v[i]); st |= zadd(t, deep + 1); xf(t); }
+      for (i = 0; i < l.n && !intr && !zwerr; i++) { t = eq(path, dot) ? sdup(l.v[i]) : joinpath(path, l.v[i]); st |= zadd(t, deep + 1); xf(t); }
       vec_free(&l);
     }
   } else st = zfile(path, nm, e);
@@ -467,40 +479,50 @@ B(c_zip) {
   z = xm(sizeof(Out)); memset(z, 0, sizeof(Out));
   for (i = 1; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     if (*p == 'q') z->q = 1; else if (*p == 'j') z->j = 1; else if (*p == 'f') fo = 1;
-    else if (*p != 'r' && !isdg(*p)) { errs(v[0], v[i], "invalid option"); return 2; }
+    else if (*p != 'r' && !isdg(*p)) { errs(v[0], v[i], "invalid option"); xf(z); return 2; }
   }
-  if (n - i < 2) { outln("usage: zip [-f overwrite] [-j no directories] [-q quiet] file.zip file|directory ..."); return 2; }
+  if (n - i < 2) { xf(z); outln("usage: zip [-f overwrite] [-j no directories] [-q quiet] file.zip file|directory ..."); return 2; }
   f = xm(strlen(v[i]) + 5); strcpy(f, v[i++]); if (!strchr(basen(f), '.')) strcat(f, ".zip");
   e = xm(sizeof(Ent));
   if (!fs_stat(f, e) && !fo) {
     if (tty(0)) { outs("replace "); outs(f); outs("? [y]es, [n]o: "); con_flush(); c = con_key(); intr = 0; outc(c == 'y' ? 'y' : 'n'); nl(); } else c = 'n';
-    if (c != 'y') { errs(v[0], f, "the file exists"); return 1; }
+    if (c != 'y') { errs(v[0], f, "the file exists"); xf(e); xf(f); xf(z); return 1; }
   }
   xf(e);
-  z->self = fs_abs(f); werr = 0; zpos = 0;
+  z->self = fs_abs(f); zwerr = 0; zpos = 0;
   zhash = xm(HB * 2); obuf = xm(OB); zo = obuf;
 #ifdef HOST
   hpg = xm(9 * 256); p = 0; zws = (u8)seg_get();
 #else
-  p = xm(9 * 256 + 255); ztp = (u8)(((u16)p + 255) >> 8) - 5;
+  zos = (u8)seg_get();
+  p = xm((zos ? 4 : 9) * 256 + 255); ztp = (u8)(((u16)p + 255) >> 8) - 5;
   if (!zws) { g = seg_get(); zws = g ? (u8)g : seg_force(); }
-  if (!zws) { errs(v[0], 0, "out of memory"); return 1; }
+  if (!zws) { if (zos) seg_put(zos); zos = 0; errs(v[0], 0, "out of memory"); return 1; }
 #endif
-  zon = 0; zos = (u8)seg_get(); crctab(); tables();
+  zon = 0; crctab();
+#ifdef HOST
+  zos = (u8)seg_get(); tables();
+#else
+  if (zos) {                            /* the tables live behind the output in its segment */
+    char *w = (char *)zhash;            /* (made in the hash table, which is still free) */
+    ztb = (u8)(((u16)w + 255) >> 8);
+    tables(); far_wr(zos, 0x3B00, (char *)((u16)ztb << 8), 5 * 256); ztb = 0x7B; zts = zos;
+  } else { ztb = ztp + 9; zts = b1_now(); tables(); }
+#endif
   zh = fs_open(f, 1);
   if (zh < 0) { errfs(v[0], f); st = 1; goto out; }
   z->cd = str_mem();
-  for (; i < n && !intr && !werr; i++) st |= zadd(v[i], 0);
-  if (!intr && !werr) {
+  for (; i < n && !intr && !zwerr; i++) st |= zadd(v[i], 0);
+  if (!intr && !zwerr) {
     drain(1); a = zpos; str_rewind(z->cd);
     while ((g = sfill(z->cd)) != 0) { if (g > 512) g = 512; memcpy(zo, z->cd->buf + z->cd->pos, g); zo += g; z->cd->pos += g; drain(0); }
     b = zpos + (zo - obuf) - a;
     w4(0x06054B50ul); w4(0); w2(z->cnt); w2(z->cnt); w4(b); w4(a); w2(0); drain(1); zflush(1);
   }
   str_close(z->cd);
-  if (fs_close((u8)zh)) werr = 1;
-  if (werr) errs(v[0], f, "write error (is the disk full?)");
-  if (intr || werr) { fs_unlink(f); st = 1; }
+  if (fs_close((u8)zh)) zwerr = 1;
+  if (zwerr) errs(v[0], f, "write error (is the disk full?)");
+  if (intr || zwerr) { fs_unlink(f); st = 1; }
   else if (!z->cnt) { fs_unlink(f); errs(v[0], 0, "nothing to do"); st = 12; }
 out:
   seg_put(zws); zws = 0; if (zos) seg_put(zos); zos = 0; xf(zhash); xf(obuf); xf(p); xf(z->self); xf(z); xf(f);

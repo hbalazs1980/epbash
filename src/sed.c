@@ -157,7 +157,7 @@ static Sc *sparse(u8 in) {
   }
 }
 static void sfree(Sc *c) { Sc *k; for (; c; c = k) { k = c->next; if (c->sub) sfree(c->sub); if (c->w) str_close(c->w); xf(c->a1); xf(c->a2); xf(c->x); xf(c->y); xf(c); } }
-static char *slast;                     /* // = the last expression again */
+static char *slast, *stmp;                     /* // = the last expression again */
 static u8 sre(char *a, u16 f, u8 fl) { if (*a) slast = a; else if (slast) a = slast; else serr("no previous regular expression"); return re_search(a, spat, f, fl); }
 static u8 sone(char *a, u16 k, u16 st) { return st ? sln >= k && !((sln - k) % st) : a ? sre(a, 0, sere) : k == 0xFFFF ? snext == 0 : k == sln; }
 static void slist(cc *p) {               /* l: every character visible, lines of 69 */
@@ -286,11 +286,11 @@ B(c_sed) {
     else return usage(v, "[-nEi] [-e] script [file ...]");
   }
   if (!scr) { if (i >= n) return usage(v, "[-nEi] [-e] script [file ...]"); scr = sdup(v[i++]); }
-  last = n;
+  last = n; stmp = 0;
   for (;;) {
     sp = scr; prog = sparse(0);
     slast = 0; shold = sdup(""); sin_ = 0; sln = 0; squit = 0; sonce = 0; sapnd = 0;
-    if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; fd[1] = str_open(sedtmp, 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }
+    if (inpl) { if (i >= n) { sfree(prog); xf(shold); break; } last = i + 1; xf(stmp); stmp = xm(strlen(v[i]) + 9); strcpy(stmp, v[i]); strcpy((char *)basen(stmp), sedtmp); fd[1] = str_open(stmp, 1); if (!fd[1]) { fd[1] = o; errfs("sed", 0); return 1; } }     /* in the same directory */
     sargc = last; sargi = i; sargv = v;
     snext = sread();
     srest = 0; sjmp = 0;
@@ -306,11 +306,11 @@ B(c_sed) {
     xf(shold); sfree(prog);
     if (!inpl) break;
     fs_err = 0; str_close(fd[1]); fd[1] = o;
-    if (fs_err) { fs_unlink(sedtmp); return 4; }  /* the disk is full: the old file stays */
-    if (sln) { fs_unlink(v[i]); if (fs_rename(sedtmp, basen(v[i]))) errfs("sed", v[i]); else if (basen(v[i]) != v[i]) { char *d = sdup(v[i]); d[basen(v[i]) - v[i]] = 0; fs_move(basen(v[i]), d); xf(d); } }
-    else fs_unlink(sedtmp);
+    if (fs_err) { fs_unlink(stmp); return 4; }  /* the disk is full: the old file stays */
+    if (sln) { if (fs_unlink(v[i]) || fs_rename(stmp, basen(v[i]))) { errfs("sed", v[i]); fs_unlink(stmp); fst = 4; } }
+    else fs_unlink(stmp);
     i++;
   }
-  xf(scr);
+  xf(scr); xf(stmp);
   return fst;
 }

@@ -13,7 +13,7 @@ def run(c, **k):
 def newer(o, *d): return os.path.exists(o) and all(os.path.getmtime(o) > os.path.getmtime(x) for x in d)
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
-    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/crc.h', 'src/awk.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
+    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/crc.h', 'src/heap.h', 'src/awk.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
     o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
     if o_.strip(): print(o_)
@@ -85,5 +85,5 @@ ret = bytes([0, 7]) + RET.to_bytes(2, 'little') + bytes(12) + bytes(int(bits[k:k
 open('build/ret.ext', 'wb').write(ret)
 open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
 print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8 + len(ret)))
-if sym['_heap_beg'] > 0xC580: print('DATA TOO BIG')
-if sym['_heap_beg'] > 0xC580 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)
+if sym['_heap_beg'] > 0xC5C0: print('DATA TOO BIG')
+if sym['_heap_beg'] > 0xC5C0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)

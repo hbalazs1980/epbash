@@ -24,7 +24,32 @@ u8 BANKED(fs_rename)(cc *from, cc *name) {
   if (er(fish(9))) return 1;
   flush(); return 0;
 }
+/* a directory into the root: EXDOS writes nonsense into its ".." entry, so a new one is made there and the contents are moved */
+static u8 toroot(cc *from, cc *dir) {
+  char *t = xm(strlen(dir) + 14), *p = 0; u8 r = 1; Dir *d;
+  strcpy(t, dir); strcat(t, basen(from));
+  d = xm(sizeof(Dir));
+  if (!fs_mkdir(t)) {
+    Ent e;
+    for (;;) {
+      if (fs_opendir(d, from)) goto out;
+      if (!fs_readdir(d, &e)) break;
+      p = xm(strlen(from) + 15); strcpy(p, from); strcat(p, "/"); strcat(p, e.name);
+      if (fs_move(p, t)) goto out;
+      xf(p); p = 0;
+    }
+    r = fs_unlink(from);
+  }
+out:
+  xf(p); xf(d); xf(t);
+  return r;
+}
 u8 BANKED(fs_move)(cc *from, cc *dir) {
+  if (look1(from)) return 1;
+  if (mf[0x13] & A_DIR) {
+    char *t = fs_abs(*dir ? dir : "."); u8 r = strlen(t) == 3 ? toroot(from, t) : 2;
+    xf(t); if (r < 2) return r;
+  }
   if (look1(from) || setp(*dir ? dir : ".", pc)) return 1;
   fr.bc = (u16)pc; fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(10))) return 1;

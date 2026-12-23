@@ -1,7 +1,8 @@
 /* buffered streams: console, files, memory (pipes), null */
 #include "sh.h"
-Str *fd[10]; Str *con; static Str *all;
-u8 con_x, lastnl; extern u8 csi;
+Str *fd[10]; Str *con, *strs;
+u8 con_x, lastnl, werr;                 /* werr: a file could not be written: the status of the command becomes 1 */
+ extern u8 csi;
 static char cb[84]; static u8 cbn;      /* console output buffer */
 #ifdef HOST
 #define scr_out(p, n) con_write(p, n)
@@ -24,11 +25,11 @@ static Str *mk(u8 type) {
   Str *s = xm(sizeof(Str));
   memset(s, 0, sizeof(Str));
   s->type = type; s->refs = 1; s->spill = -1;
-  s->next = all; all = s;
+  s->next = strs; strs = s;
   return s;
 }
 void str_init(void) {
-  all = 0;
+  strs = 0;
   con = mk(S_CON); xkeep(con); con->wr = 1;
   fd[0] = fd[1] = fd[2] = con; con->refs = 200;
 }
@@ -78,7 +79,7 @@ void str_flush(Str *s) {
   if (s->type == S_CON) { con_flush(); return; }
   if (!s->wr || !s->pos) return;
   if (s->type == S_FILE) {
-    if (fs_write(s->h, s->buf, s->pos) != (i16)s->pos) { s->pos = 0; s->wr = 0; errfs("write error", 0); sh_abort(1); }
+    if (s->eof || fs_write(s->h, s->buf, s->pos) != (i16)s->pos) { if (!s->eof) errfs("write error", 0); s->eof = 1; werr = 1; }     /* (once; the rest is thrown away) */
     s->pos = 0;
   }
 }
@@ -90,7 +91,7 @@ void str_rewind(Str *s) {
 }
 static void sfree(Str *s) {
   Str **q;
-  for (q = &all; *q; q = &(*q)->next) if (*q == s) { *q = s->next; break; }
+  for (q = &strs; *q; q = &(*q)->next) if (*q == s) { *q = s->next; break; }
   while (s->nseg) seg_put(s->segs[--s->nseg]);
   if (s->spill >= 0) fs_close((u8)s->spill);
   xf(s->segs); xf(s->buf); xf(s);
@@ -104,16 +105,16 @@ void str_close(Str *s) {
     e = fs_close(s->h);
   }
   sfree(s);
-  if (e) { fs_err = e; errfs("write error", 0); }
+  if (e) { werr = 1; fs_err = e; errfs("write error", 0); }
 }
-Str *str_mark(void) { return all; }
+Str *str_mark(void) { return strs; }
 void str_drop(Str *m) {                 /* closes what was opened since the mark */
   Str *s, *n;
-  for (s = all; s && s != m; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
+  for (s = strs; s && s != m; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
 }
 void str_abort(void) {
   Str *s, *n; u8 i;
-  for (s = all; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
+  for (s = strs; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
   for (i = 0; i < 10; i++) fd[i] = i < 3 ? con : 0;
 #ifndef HOST
   csi = 0;

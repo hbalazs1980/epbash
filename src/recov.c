@@ -1,5 +1,6 @@
 /* what happens after an error: the outermost script goes on with its next line; sed and grep end only themselves */
 #include "sh.h"
+#include "heap.h"
 #ifdef HOST
 #define bank_now() 0
 static u16 bsp;
@@ -10,20 +11,39 @@ extern u8 bc_bank; extern Bfn bc_fn;
 i16 bcall_(i16 argc, char **argv);
 #endif
 extern u8 depth, cond, ron, lon, rbk, rin; extern jmp_buf rj, lj; extern Sub *subs, *rsub, rsb;
+extern Str *strs;
+/* what an error leaves on the heap: everything temporary which was not there when the script began and is no part of an open stream */
+static char **snap(void) {
+  char *p; hs s; u16 n = 0; char **t = xkeep(xm((heap_temps() + 2) * sizeof(char *)));
+  for (p = hbeg; p < hend; p += SZ(s)) { s = H(p); if ((s & 1) && !(s & PERM)) t[n++] = p + HM; }
+  t[n] = 0;
+  return t;
+}
+static void sweep(char **t) {
+  char *p, *q; hs s; char **k; Str *z; u8 keep;
+  for (p = hbeg; p < hend; p += SZ(s)) {
+    s = H(p); if (!(s & 1) || s & PERM) continue;
+    q = p + HM; keep = q == (char *)pos.v;
+    for (k = t; *k && !keep; k++) if (*k == q) keep = 1;
+    for (z = strs; z && !keep; z = z->next) if (q == (char *)z || q == z->buf || q == (char *)z->segs) keep = 1;
+    if (!keep) xf(q);
+  }
+}
+Src *rsrc;                              /* the text of the outermost script */
 void BANKED(run_top)(void) {
-  static u8 eof, dp, sl, in, bk; static Str *f[10], *m; static Args p; static Src *sc; static u16 bs; static Node *n;
+  static u8 eof, dp, sl, in, bk; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn;
   if (ron) { run_src(); return; }
-  rsub = subs; dp = depth; sl = scope_lvl; in = interactive; sc = src; bs = bsp; bk = rbk = bank_now();
+  sn = snap();
+  rsub = subs; dp = depth; sl = scope_lvl; in = interactive; rsrc = src; bs = bsp; bk = rbk = bank_now();
   ron = 1; n = 0; eof = 0;
   if (setjmp(rj)) {                     /* what the line has left behind */
     Str *t; u8 i;
     bsp = bs; rbk = bk; lon = 0;
     if (rin) { fs_chdir(rsb.cwd); opt_e = rsb.e; opt_x = rsb.x; opt_u = rsb.u; opt_f = rsb.f; opt_p = rsb.p_; }
-    subs = rsub; depth = dp; cond = 0; nocase = 0; interactive = in; src = sc; pos = p;
+    subs = rsub; depth = dp; cond = 0; nocase = 0; interactive = in; src = rsrc; pos = p;
     while (scope_lvl > sl) scope_pop();
     for (i = 0; i < 10; i++) { t = f[i]; fd[i] = t; }
-    str_drop(m); node_free(n); arith_reset();       /* (what else the line had on the heap is swept when the script ends) */
-    re_done(1); awk_on = 0;
+    str_drop(m); sweep(sn); arith_reset(); re_done(1); awk_on = 0;
     if (flow != FL_EXIT) flow = opt_e ? FL_EXIT : 0;
   }
   while (!eof && !flow) {
@@ -32,19 +52,19 @@ void BANKED(run_top)(void) {
     n = parse_cmd(&eof);
     if (n) { exec(n); node_free(n); }
   }
-  ron = 0;
+  ron = 0; xf(sn);
 }
 /* a command whose errors must not end more than itself (LEAF in table.h) */
 i16 BANKED(leaf)(const Bi *b, i16 n, char **v) {
-  static u16 bs; static u8 obk; static Str *m, *i, *o; i16 r;
-  bs = bsp; obk = rbk; rbk = bank_now(); m = str_mark(); i = fd[0]; o = fd[1];
-  if (setjmp(lj)) { lon = 0; bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); re_done(1); return status; }
+  static u16 bs; static u8 obk; static Str *m, *i, *o; static char **sn; i16 r;
+  sn = snap(); bs = bsp; obk = rbk; rbk = bank_now(); m = str_mark(); i = fd[0]; o = fd[1];
+  if (setjmp(lj)) { lon = 0; bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); sweep(sn); xf(sn); re_done(1); return status; }
   lon = 1;
 #ifdef HOST
   r = b->fn(n, v);
 #else
   bc_bank = b->bank & 127; bc_fn = b->fn; r = bcall_(n, v);
 #endif
-  lon = 0; rbk = obk;
+  lon = 0; rbk = obk; xf(sn);
   return r;
 }

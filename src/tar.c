@@ -79,11 +79,11 @@ B(c_tar) {
     }
   }
   if (!op || !f) { outln("usage: tar tf|xf|cf file.tar [-v] [-C directory] [name ...]     (.tgz too, not for c)"); return 2; }
-  b = xm(514); b[0] = 0;
   if (op == 'c') {
     if (i >= n) { errs(v[0], 0, "no files"); return 2; }
     o = eq(f, "-") ? fd[1] : str_open(f, 1); if (!o) { errfs(v[0], f); return 2; }
-    if (dir) { nm = xm(80); fs_getcwd(nm); if (fs_chdir(dir)) { errfs(v[0], dir); return 2; } } else nm = 0;
+    if (dir) { nm = xm(80); fs_getcwd(nm); if (fs_chdir(dir)) { errfs(v[0], dir); xf(nm); if (o != fd[1]) str_close(o); return 2; } } else nm = 0;
+    b = xm(514); b[0] = 0;
     for (; i < n; i++) { p = v[i]; k = strlen(p); if (k > 1 && p[k - 1] == '/') p[k - 1] = 0; st |= tadd(o, p, b, vb, 0); }
     memset(b, 0, 512); sputn(o, b, 512); sputn(o, b, 512);
     if (nm) fs_chdir(nm);
@@ -92,6 +92,7 @@ B(c_tar) {
     return st ? 2 : 0;
   }
   s = eq(f, "-") ? fd[0] : str_open(f, 0); if (!s) { errfs(v[0], f); return 2; }
+  b = xm(514); b[0] = 0;
   if (isgz(s)) {
     o = str_mem(); m = gerr(gz(s, o, -1));
     if (s != fd[0]) str_close(s);

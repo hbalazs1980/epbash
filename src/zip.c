@@ -603,7 +603,7 @@ u8 BANKED(want)(char **v, i16 i, i16 n, cc *s, cc *l) {
   return 0;
 }
 B(c_unzip) {
-  char *f = 0, *dir = 0, *p, *t; i16 i, st = 0, r; u8 o = 0, q = 0; Zip *z; u32 tot = 0; u16 cnt = 0; char b[12]; Ent *e; cc *m;
+  char *f = 0, *dir = 0, *p, *t, *tz = 0; i16 i, st = 0, r; u8 o = 0, q = 0; Zip *z; u32 tot = 0; u16 cnt = 0; char b[12]; Ent *e; cc *m;
   for (i = 1; i < n; i++) {
     if (v[i][0] == '-' && v[i][1] && !f) {
       for (p = v[i] + 1; *p; p++) {
@@ -621,8 +621,8 @@ B(c_unzip) {
   if (!f) { outln("usage: unzip [-l list] [-t test] [-p to stdout] [-o overwrite] [-n never overwrite] [-j no directories] [-q quiet] file.zip [name ...] [-d directory]"); return 2; }
   for (r = i; r < n; r++) if (eq(v[r], "-d")) { if (r + 1 < n) dir = v[r + 1]; n = r; break; }
   z = zopen(f);
-  if (!z && fs_err && !extis(f, ".zip")) { t = xm(strlen(f) + 5); strcpy(t, f); strcat(t, ".zip"); f = t; z = zopen(f); }
-  if (!z) { if (fs_err) errfs(v[0], f); else errs(v[0], f, "not a ZIP file"); return 9; }
+  if (!z && fs_err && !extis(f, ".zip")) { tz = xm(strlen(f) + 5); strcpy(tz, f); strcat(tz, ".zip"); f = tz; z = zopen(f); }
+  if (!z) { if (fs_err) errfs(v[0], f); else errs(v[0], f, "not a ZIP file"); xf(tz); return 9; }
   if (!q && !(o & 4)) { outs("Archive:  "); outln(f); }
   if (o & 1) { outln("  Length      Date    Time    Name"); outln("---------  ---------- -----   ----"); }
   else zinit();
@@ -661,7 +661,7 @@ B(c_unzip) {
   }
   if (o & 1) { outln("---------                     -------"); ltoa10(tot, b); outpad(b, -9); outs("                     "); outn(cnt); outln(cnt == 1 ? " file" : " files"); }
   else { zdone(); if (!cnt && i < n) { errs(v[0], v[i], "no such file in the ZIP"); st = 11; } }
-  zclose(z); xf(e);
+  zclose(z); xf(e); xf(tz);
   return st;
 }
 

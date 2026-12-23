@@ -80,7 +80,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC580u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC5C0u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -132,6 +132,7 @@ typedef struct Str { struct Str *next; u8 type, refs, wr, eof; u8 h; char *buf; 
   u32 rp, wp; u8 *segs; u8 nseg; i16 spill; } Str;
 extern Str *fd[10];
 extern Str *con;
+extern u8 werr;
 void str_init(void);
 Str *str_open(cc *path, u8 mode);       /* 0 = error (fs_err) */
 Str *str_mem(void);

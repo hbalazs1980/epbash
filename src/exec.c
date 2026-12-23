@@ -352,6 +352,7 @@ static void simple(Node *n) {
   }
 out:
   if (sv) unredirect(sv);
+  if (werr) { werr = 0; status = 1; }
   vec_free(&v); vec_free(&late);
 }
 u8 loopend(void) {

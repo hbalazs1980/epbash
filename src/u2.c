@@ -111,6 +111,7 @@ static void prog(u32 d, u32 s, u8 *o) {
   if (mc_on) scr_put(b, k); else { outs(b); if (p == 100) outs("\r\033[K"); con_flush(); }
 }
 #endif
+static u8 mving; static cc *cpn(void) { return mving ? "mv" : "cp"; }
 i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
   i16 h, g, k; char *t; Ent *e = xm(sizeof(Ent)); u8 r = 1;
 #ifndef HOST
@@ -118,9 +119,9 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
 #endif
   t = xm(CBUF);                         /* (first: when there is no memory, nothing is touched) */
   h = fs_open(a, 0);
-  if (h < 0) { errfs("cp", a); xf(t); xf(e); return 1; }
+  if (h < 0) { errfs(cpn(), a); xf(t); xf(e); return 1; }
   g = fs_open(b, 1);
-  if (g < 0) { errfs("cp", b); fs_close((u8)h); xf(t); xf(e); return 1; }
+  if (g < 0) { errfs(cpn(), b); fs_close((u8)h); xf(t); xf(e); return 1; }
 #ifndef HOST
   sg = 0;
   if (fs_stat(a, e)) e->size = 0;
@@ -129,7 +130,7 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
     fs_seg = (u8)sg; k = fs_read((u8)h, (void *)0x4000, 8192); fs_seg = 0;
     if (k <= 0) { r = k < 0; break; }
     fs_seg = (u8)sg; r = fs_write((u8)g, (void *)0x4000, k) != k; fs_seg = 0;
-    if (r) { errfs("cp", b); break; }
+    if (r) { errfs(cpn(), b); break; }
     r = 1; dn += k; con_brk(); if (intr) break;
   }
   if (sg) seg_put((u8)sg);
@@ -138,7 +139,7 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
   for (;;) {
     k = fs_read((u8)h, t, CBUF);
     if (k <= 0) { r = k < 0; break; }
-    if (fs_write((u8)g, t, k) != k) { errfs("cp", b); break; }
+    if (fs_write((u8)g, t, k) != k) { errfs(cpn(), b); break; }
 #ifndef HOST
     con_brk();
     if (e->size > 20000) { dn += k; prog(dn, e->size, &o); }
@@ -163,7 +164,7 @@ u8 BANKED(clash)(cc *a, cc *b) {
 static i16 ctree(cc *a, cc *b) {        /* a file or a whole directory */
   Dir *d; Ent *e; Vec l; u16 i; char *x, *y; i16 st = 0;
   if (!isdir(a)) { if (vb) { outs(a); outs(" -> "); outln(b); } return copy_file(a, b); }
-  if (!isdir(b) && fs_mkdir(b)) { errfs("cp", b); return 1; }
+  if (!isdir(b) && fs_mkdir(b)) { errfs(cpn(), b); return 1; }
   d = xm(sizeof(Dir)); e = xm(sizeof(Ent)); vec_init(&l);
   if (!fs_opendir(d, a)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
   xf(d); xf(e);
@@ -183,7 +184,7 @@ B(c_cp) {
   if (n - i > 2 && !isdir(v[n - 1])) { errs("cp", v[n - 1], "not a directory"); return 1; }
   e = xm(sizeof(Ent));
   for (; i < n - 1; i++) {
-    if (fs_stat(v[i], e)) { errfs("cp", v[i]); st = 1; continue; }
+    if (fs_stat(v[i], e)) { errfs(cpn(), v[i]); st = 1; continue; }
     if ((e->attr & A_DIR) && !rec) { errs("cp", v[i], "is a directory (use -r)"); st = 1; continue; }
     t = target(v[i], v[n - 1]);
     if (ask && !fs_stat(t, e) && !yes("cp: overwrite", t)) ;
@@ -218,8 +219,10 @@ i16 BANKED(move_file)(cc *a, cc *b) {
   else {
     u16 l = strlen(db); if (l > 1 && db[l - 1] == '/' && db[l - 2] != ':') db[l - 1] = 0;
     if (same(basen(a), nm) && !fs_move(a, *db ? db : dot)) ;
-    else if (copy_tree(a, b)) st = 1;
-    else if (!intr) st = rm_tree(a);
+    else {
+      mving = 1; st = copy_tree(a, b); mving = 0;
+      if (!st && !intr) st = rm_tree(a);
+    }
   }
   xf(db); xf(da);
   return st;

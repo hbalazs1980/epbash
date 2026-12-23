@@ -1,24 +1,12 @@
 /* heap, strings, vectors */
 #include "sh.h"
 cc dot[] = ".", sedtmp[] = "sed.tmp";
-/* block: u16 size (with header, even); bit 0 = used, bit 15 = permanent */
+#include "heap.h"
 #ifdef HOST
-typedef uint64_t hd; typedef uint32_t hs;
-#define HM 16
-#define PERM 0x40000000u
-static union { char b[HEAPSZ]; uint64_t a; } hp_; static char *hbeg, *hend; static char *rov;
-#define H(p) (*(hs *)(p))
+static union { char b[HEAPSZ]; uint64_t a; } hp_; char *hbeg, *hend; static char *rov;
 #else
-typedef u16 hs;
-#define HM 2
-#define PERM 0x8000u
-
-#define hbeg ((char *)HEAP0)
-#define hend ((char *)HEAP1)
 char *rov;
-#define H(p) (*(hs *)(p))
 #endif
-#define SZ(h) ((h) & ~(PERM | 1u))
 
 void heap_init(void) {
 #ifdef HOST
@@ -27,7 +15,7 @@ void heap_init(void) {
   H(hbeg) = (hs)(hend - hbeg);
   rov = hbeg;
 }
-void xm_fail(void) { fd[2] = con; errs("out of memory", 0, 0); sh_die(12); }
+void xm_fail(void) { fd[2] = con; errs("out of memory", 0, 0); sh_abort(12); }
 #ifdef HOST                             /* (crt.s has these in assembly: they are half of the work of a loop) */
 void *xm(u16 n) {
   char *p, *q; hs s, need; u8 pass;

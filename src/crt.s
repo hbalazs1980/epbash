@@ -165,7 +165,7 @@ erh:	ld	a, b
 	ret
 erc:	.db	0
 
-HEAP0	.equ	0xC580			; (sh.h)
+HEAP0	.equ	0xC5C0			; (sh.h)
 HEAP1H	.equ	0xF0
 ; ---- code banks -------------------------------------------------------
 ; a thunk is: call bsw / .db bank / .dw function
