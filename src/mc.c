@@ -120,7 +120,7 @@ static void reload(void) {              /* both, the active one last: its direct
 }
 
 /* ---- the picture -------------------------------------------------- */
-static u8 isx(cc *n) { n = ext(n); return eq(n, ".com") || eq(n, ".sh"); }
+static u8 isx(cc *n) { n = ext(n); return eq(n, ".com") || eq(n, ".sh") || eq(n, ".bas"); }
 static void n2(u8 v) { char t = '0'; while (v > 9) { v -= 10; t++; } oc(t); oc('0' + v); }
 static void sizes(u32 v, char *t) { if (v > 9999999) { ltoa10(v >> 10, t); strcat(t, "K"); } else ltoa10(v, t); }
 static void info(Fe *e) {               /* " size  date time": 9 + 1 + 14 */
@@ -312,12 +312,11 @@ static void enter(void) {               /* ENTER on a file or a directory */
     return;
   }
   k = kind(nm);
-  if (k == 1) {                         /* a program: it takes the place of the shell */
+  if (k == 1 || k == 3 || eq(ext(nm), ".bas")) {      /* a program: it takes the place of the shell */
     leave(); hist_save(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); back(1);
   } else if (eq(ext(nm), ".sh")) {
     leave(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); if (flow) flow = 0; back(1);
-  } else if (k == 3) say(nm, "A BASIC program: type `basic', then LOAD it there");
-  else view(nm);
+  } else view(nm);
 }
 static void tagit(u16 i, u8 t) {        /* 0 off, 1 on, 2 toggle */
   Pane *p = pn + act;

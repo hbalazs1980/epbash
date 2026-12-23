@@ -1,5 +1,8 @@
 /* small tools */
 #include "sh.h"
+#ifndef HOST
+#include "hal.h"
+#endif
 #define B(x) i16 BANKED(x)(i16 n, char **v)
 static i16 usage(char **v, cc *u) { errs("usage", v[0], u); return 2; }
 B(c_basename) {
@@ -155,7 +158,14 @@ B(c_more) {
   } while (++i < n && !q);
   return 0;
 }
-B(c_basic) { char *s; (void)n; (void)v; hist_save(); con_flush(); s = sdup("BASIC"); hal_ext(s); xf(s); return 1; }
+B(c_basic) {                            /* basic [file] */
+  Ent *e; u8 r;
+  if (n > 1) { e = xm(sizeof(Ent)); r = fs_stat(v[1], e); xf(e); if (r) { errfs(v[1], 0); return 1; } }
+#ifndef HOST
+  run_prog(n > 1 ? v[1] : 0, 0, 0, 1);
+#endif
+  return 1;
+}
 B(c_exos) {                             /* exos N [value]: EXOS variables */
   if (n < 2) return usage(v, "number [value]");
   if (n > 2) hal_exosvar(1, (u8)atol_(v[1]), (u8)atol_(v[2]));

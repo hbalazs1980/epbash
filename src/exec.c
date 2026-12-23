@@ -4,7 +4,7 @@ i16 status; u8 flow; i16 flown; u8 tr_set, tr_pend;
 u8 opt_e, opt_x, opt_u, opt_f, interactive, noerr;
 jmp_buf top;
 #ifndef HOST
-u8 ret_arm(void);
+#include "hal.h"
 #endif
 Func *funcs, *aliases;
 static u8 depth, cond;                  /* cond: set -e is off */
@@ -183,25 +183,24 @@ char *cmdsub(cc *text) {
   r = sb_done(&b);
   return r;
 }
+u8 extis(cc *p, cc *e) {                /* does p end with e (small letters)? */
+  u8 n = strlen(p), k = strlen(e);
+  if (n < k) return 0;
+  for (p += n - k; *p; p++, e++) if (lo((u8)*p) != (u8)*e) return 0;
+  return 1;
+}
 /* a script or a program from the disk */
 i16 run_file(cc *path, char **v, u16 n, u8 child) {
   Str *s; Sub sb; Src sr; Args old; i16 c; u16 i; char **nv; u8 inter = interactive;
   s = str_open(path, 0);
   if (!s) { errfs(path, 0); return status = 127; }
   c = sgetc(s);
-  if (c == 0) {                         /* an Enterprise program */
-    Sb b;
-    str_close(s);
+  if (c == 0 || extis(path, ".bas")) {      /* an Enterprise program */
 #ifndef HOST
-    if (ret_arm()) return 0;
+    u8 bas = c || sgetc(s) == 4;
+    str_close(s);
+    return run_prog(path, v, n, bas);
 #endif
-    hist_save(); con_flush();
-    sb_init(&b); sb_s(&b, "LOAD ");
-    for (; *path; path++) sb_c(&b, *path == '/' ? '\\' : *path);
-    path = sb_done(&b);
-    con_write("\x1a", 1);
-    if (hal_ext(path)) { errs(path + 5, 0, "cannot load"); }
-    return status = 126;
   }
   if (c >= 0) s->pos--;
   if (++depth > 12) { errs(path, 0, "too deep"); sh_abort(1); }

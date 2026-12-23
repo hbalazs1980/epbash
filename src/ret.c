@@ -5,6 +5,8 @@
 #include "hal.h"      /* this is in bank 8 (see install) */
 #ifndef HOST
 #define STORE 6144u                     /* also in tools/link.py */
+#define FEED 100                        /* also in ret.s; the head of the store: armed, back, inb, fch, feed */
+#define HEAD (4 + FEED)
 #define CR 43
 extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 bankseg[NBK];
 static char *sdir;                      /* where the shell was started */
@@ -45,32 +47,58 @@ static void lstr(Sb *b, cc *a, cc *s, u16 n) {
   sb_c(b, (char)(strlen(a) + n)); sb_s(b, a);
   for (; n; n--, s++) sb_c(b, *s == '/' ? BS : *s);
 }
-/* before a program starts; 1 = it must not start (bash.rc after a return) */
-u8 BANKED(ret_arm)(void) {
+/* before a program starts: bas = the BASIC (back with :bash), keys = what it gets as typed.
+   1 = it must not start (bash.rc after a return), 2 = the keys can't be given */
+static u8 ret_arm(u8 bas, cc *keys) {
   u16 a, n; u8 seg; char *p, *t, *q; Sb b; cc *v;
   if (ret_st) return 1;
   t = sdup("BASHRET"); v = var_get(t); xf(t);
   seg = query(&a);
-  if (seg) { pc[0] = pc[1] = 0; far_wr(seg, a, pc, 2); }
-  if (noret || (v && *v == '0')) return 0;
+  if (seg) { memset(pc, 0, 5); far_wr(seg, a, pc, 5); }
+  if (!keys && (noret || (v && *v == '0'))) return 0;
   fr.de = (u16)pb; exos(20);
-  if (!seg && !(v && *v == '1') && (u8)pb[5] < 12) return 0;   /* 128 KB: the program may need all of it */
-  if (!(p = home())) return 0;
+  if (!seg && !keys && !(v && *v == '1') && (u8)pb[5] < 12) return 0;    /* 128 KB: the program may need all of it */
+  if (!(p = home())) return 2;
   if (!seg) seg = install(p, &a);
-  if (!seg) { xf(p); return 0; }
+  if (!seg) { xf(p); return 2; }
   sb_init(&b); n = strlen(p) - 9;
   lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, "LOAD ", p + n + 1, 8); sb_c(&b, 0);
   t = sdup("declare -p; alias"); q = cmdsub(t); xf(t);
-  if (b.n + strlen(q) < STORE - 500) { sb_s(&b, q); sb_c(&b, '\n'); }
+  if (b.n + strlen(q) < STORE - HEAD - 500) { sb_s(&b, q); sb_c(&b, '\n'); }
   xf(q);
   q = xm(80); fs_getcwd(q); sb_s(&b, "cd '"); sb_s(&b, q); sb_s(&b, "'\n"); xf(q);
   sb_c(&b, 0);                          /* (apart: the big text is freed before mc starts) */
   if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
   sb_c(&b, 0);
-  far_wr(seg, a + 2, b.p, b.n);
-  pc[0] = 1; far_wr(seg, a, pc, 1);
+  far_wr(seg, a + HEAD, b.p, b.n);
+  pc[0] = !bas && !noret && !(v && *v == '0'); pc[1] = 0; pc[2] = bas; pc[3] = bas ? 0 : 2;   /* (EPVI has the keyboard on channel 2) */
+  strcpy(pc + 4, keys ? keys : ""); far_wr(seg, a, pc, HEAD);
   xf(sb_done(&b)); xf(p);
   return 0;
+}
+/* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
+i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
+  Sb k, l; char *t; cc *p; u8 r, vi = 0;
+  sb_init(&k);
+  if (bas) {
+    sb_s(&k, "PRINT \":bash = back to the shell\"\r");
+    if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
+  } else {
+    vi = n && extis(path, "epvi.com");  /* the only one that can take a name */
+    if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); }
+  }
+  t = sb_done(&k);
+  if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
+  r = ret_arm(bas, *t ? t : 0); xf(t);
+  if (r == 1) return 0;
+  if (r == 2 && (path && (bas || vi))) { errs("bash", 0, "not enough memory, or no BASH.COM on the disk"); return status = 126; }
+  hist_save(); con_flush();
+  sb_init(&l); if (bas) sb_s(&l, "BASIC"); else { sb_s(&l, "LOAD "); for (p = path; *p; p++) sb_c(&l, *p == '/' ? BS : *p); }
+  t = sb_done(&l);
+  if (!bas) con_write("\x1a", 1);
+  if (hal_ext(t)) errs(bas ? "basic" : t + 5, 0, "cannot load");
+  xf(t);
+  return status = 126;
 }
 /* at the start: 1 = a program has just ended */
 u8 ret_init(cc *cwd) {
@@ -78,7 +106,7 @@ u8 ret_init(cc *cwd) {
   sdir = kdup(cwd);
   if (!seg) return 0;
   far_rd(seg, a, pc, 2); ret_st = pc[1];
-  pc[0] = pc[1] = 0; far_wr(seg, a, pc, 2);
+  memset(pc, 0, 5); far_wr(seg, a, pc, 5);
   if (ret_st == 1) outln("bash: the program could not be loaded (too big?)");
   return ret_st;
 }
@@ -86,12 +114,12 @@ void BANKED(ret_back)(void) {           /* after bash.rc: everything as it was *
   u16 a; u8 seg, i, c; char *t;
   if (!ret_st) return;
   ret_st = 0;
-  seg = query(&a); a += 2;
+  seg = query(&a); a += HEAD;
   for (i = 0; i < 3; i++) { far_rd(seg, a, &c, 1); a += c + 1; }
   a++;
-  t = xm(STORE); far_rd(seg, a, t, STORE - 200); t[STORE - 200] = 0;
+  t = xm(STORE); far_rd(seg, a, t, STORE - HEAD - 200); t[STORE - HEAD - 200] = 0;
   { char *m = t + strlen(t) + 1;
-    m = m < t + STORE - 200 ? sdup(m) : 0;
+    m = m < t + STORE - HEAD - 200 ? sdup(m) : 0;
     run_string(t); xf(t);
     if (m) { run_string(m); xf(m); } }
 }

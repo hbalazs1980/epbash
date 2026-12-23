@@ -72,7 +72,7 @@ def asm(base):
             for i, x in enumerate(bytes.fromhex(l[9:9 + 2 * n])): m[a + i - base - 0x4000] = x
     return m
 r0, r1 = asm(0), asm(0x1111)
-rn = max(r0) + 1; RET = rn + 6142               # the code and the empty store
+rn = max(r0) + 1; RET = rn + 6139               # the code and the empty store
 bits = ''; i = 0
 while i < rn:                                   # 0 byte; 100 word (+ its address)
     w = r0[i] | r0.get(i + 1, 0) << 8

@@ -8,16 +8,19 @@
 	.area	_CODE
 entry:	ld	a, c
 	cp	#2			; a command string
-	jr	z, cmd
+	jp	z, cmd
 	cp	#8			; the program is loaded and starts now
 	jr	z, init
 	dec	a			; the start of a program failed: everybody is asked
 	ret	nz
 	ld	a, (armed)
 	or	a
-	jr	nz, fire
+	jp	nz, fire
 	ret
-init:	ld	a, (armed)
+init:	ld	a, (feed)
+	or	a
+	call	nz, hookin		; there is something to type for the program
+	ld	a, (armed)
 	or	a
 	ret	z
 	ld	a, #2
@@ -44,7 +47,131 @@ warm:	ld	sp, #0x100
 basicw:	.db	5
 	.ascii	"BASIC"
 warme:
+; ---- the first keys for the BASIC or for EPVI. The EXOS entry in page 0 is redirected: while there are characters
+; in feed, "read a character" (5) and "is there a character" (9) see them on the channel fch (0 = the editor of
+; the BASIC, 2 = the keyboard of EPVI). Then the entry is put back.
+hookin:	push	bc
+	push	de
+	push	hl
+	ld	hl, #0x30
+	ld	de, #orig
+	ld	b, #8
+1$:	ld	a, (de)			; only the known entry code (the same from EXOS 2.0 to 2.4)
+	cp	(hl)
+	jr	nz, 2$
+	inc	hl
+	inc	de
+	djnz	1$
+	ld	hl, #tramp
+	ld	de, #0x28
+	ld	bc, #16
+	ldir
+	ld	de, #0
+	ld	c, #8
+	ldir
+	in	a, (0xB3)
+	ld	(0x2D), a
+	jr	3$
+2$:	xor	a
+	ld	(feed), a
+3$:	pop	hl
+	pop	de
+	pop	bc
+	ret
+tramp:	push	af			; 28
+	in	a, (0xB3)
+	push	af
+	ld	a, #0			; the segment
+	.db	0x18, 0x02		; jr 32
+	.db	0x18, 0xF6		; 30: jr 28
+	out	(0xB3), a
+	jp	hook
+	nop
+	out	(0xB3), a		; 0: on to the EXOS
+	.db	0x18, 0x3B		; jr 3F
+	out	(0xB3), a		; 4: back to the BASIC
+	xor	a
+	ret
+orig:	.db	0xF3, 0x32, 0x5A, 0x00, 0xB7, 0xE3, 0x18, 0x07
+hook:	push	hl
+	push	de
+	ld	hl, #5
+	add	hl, sp
+	ld	d, (hl)			; the caller's page 3
+	inc	hl
+	inc	hl
+	ld	e, (hl)			; its A: the channel
+	inc	hl
+	ld	a, (hl)
+	inc	hl
+	ld	h, (hl)
+	ld	l, a			; its return address: the function number is there
+	ld	a, (fch)
+	cp	e
+	jr	nz, pass
+	ld	a, h
+	cp	#0xC0
+	ld	a, (hl)
+	jr	c, 1$
+	res	7, h			; this code hides it: through page 1
+	in	a, (0xB1)
+	ld	e, a
+	ld	a, d
+	out	(0xB1), a
+	ld	d, (hl)
+	ld	a, e
+	out	(0xB1), a
+	ld	a, d
+1$:	cp	#5
+	jr	z, give
+	cp	#9
+	jr	nz, pass
+	ld	c, #0
+	jr	done
+pass:	pop	de
+	pop	hl
+	pop	af
+	ld	(tmp), a
+	pop	af
+	di
+	ld	(0x5A), a
+	ex	(sp), hl
+	ld	a, (tmp)
+	or	a
+	jp	0x0000
+give:	ld	hl, #feed
+	ld	b, (hl)
+	push	bc			; the text moves down
+	ld	d, h
+	ld	e, l
+	inc	hl
+	ld	bc, #FEED - 1
+	ldir
+	pop	bc
+	ld	a, (feed)
+	or	a
+	jr	nz, done
+	push	bc
+	ld	hl, #orig		; that was the last one
+	ld	de, #0x30
+	ld	bc, #8
+	ldir
+	pop	bc
+done:	pop	de
+	pop	hl
+	pop	af
+	ld	(tmp), a
+	pop	af
+	ex	(sp), hl
+	inc	hl
+	ex	(sp), hl
+	ld	a, (tmp)
+	jp	0x0004
+tmp:	.db	0
+FEED	= 100
 cmd:	ld	a, b
+	cp	#4
+	jr	z, bash
 	cp	#5
 	ret	nz
 	push	bc
@@ -81,6 +208,24 @@ cmd:	ld	a, b
 	jr	nz, fire
 4$:	pop	de
 	pop	bc
+	ret
+bash:	ld	a, (inb)		; "BASH" typed in the BASIC
+	or	a
+	ret	z
+	push	de
+	push	bc
+	ld	hl, #mine
+	inc	de
+1$:	ld	a, (de)
+	cp	(hl)
+	jr	nz, 4$
+	inc	de
+	inc	hl
+	djnz	1$
+	ld	a, #2
+	jr	fire
+4$:	pop	bc
+	pop	de
 	ret
 ; a new application starts here: the commands in the store, then the BASIC if nothing came of them
 fire:	ld	(back), a
@@ -126,4 +271,8 @@ basic:	.ascii	"BASIC"
 store:
 armed:	.db	0			; not 0: "BASIC" is for us (1: a program is being loaded, 2: it was started)
 back:	.db	0			; this start is a return: the old value of armed
-cmds:	.ds	6144 - 2		; strings (length, characters), 0; the state as shell commands
+inb:	.db	0			; "BASH" brings the shell back
+fch:	.db	0
+feed:	.db	0			; what the program gets as typed, 0 (the .ds is not cleared when this is loaded)
+	.ds	FEED - 1
+cmds:	.ds	6144 - 4 - FEED		; strings (length, characters), 0; the state as shell commands

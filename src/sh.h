@@ -140,6 +140,7 @@ extern u8 lastnl;                       /* the last line ended in LF */
 void outc(char c); void outs(cc *s); void outn(i32 v); void outln(cc *s); void nl(void);
 void outpad(cc *s, i16 w);              /* w<0: right aligned */
 void con_flush(void);
+u8 extis(cc *p, cc *e);
 void errs(cc *a, cc *b, cc *c);         /* bash: a: b: c */
 void errfs(cc *a, cc *b);               /* ... with the text of fs_err */
 extern u8 con_x;
