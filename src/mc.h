@@ -1,0 +1,26 @@
+/* shared by mc.c and mc2.c */
+#define ROWS 17
+#define ESZ sizeof(Fe)
+typedef struct { Ent e; u8 tag; } Fe;
+typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; } Pane;   /* at: the file under the cursor when mc was left */
+extern Pane *pn; extern u8 act;         /* the two panels, the active one */
+extern u8 ed_on; extern char *sdir;
+/* the frame borrows these characters (restored at the end) */
+#define B_V '|'
+#define B_H 127
+#define B_TL '{'
+#define B_TR '}'
+#define B_BL '`'
+#define B_BR '\\'
+#define B_L '['
+#define B_R ']'
+#define K_FIND 6                        /* the keys of the new functions: Ctrl-F, D, L, S */
+#define K_CMP 4
+#define K_DRV 12
+#define K_QS 19
+#define K_RUN 1                         /* mc_menu: run mcmd */
+extern char mc_ob[120];                /* a piece of output */
+void mc_help(void);
+u8 mc_menu(void); extern char *mcmd;
+char *mc_find(char *pat, char *txt);
+u16 mc_cmp(u8 full);

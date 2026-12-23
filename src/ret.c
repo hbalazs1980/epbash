@@ -9,7 +9,7 @@
 #define HEAD (4 + FEED)
 #define CR 43
 extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 bankseg[NBK];
-static char *sdir;                      /* where the shell was started */
+char *sdir;                      /* where the shell was started */
 u8 ret_st;                              /* not 0: a return, bash.rc is running */
 u8 noret;                               /* exec: don't come back */
 static u8 query(u16 *a) {               /* the segment and the address of the store, 0 = not loaded */

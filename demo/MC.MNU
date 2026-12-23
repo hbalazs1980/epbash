@@ -1,0 +1,20 @@
+# the menu of mc (F2), the same format as on Linux:
+# a line with a letter and a title, then the commands, indented
+# %f the current file   %s the selected files (or the current one)   %d this directory
+# %F and %D the same in the other panel   %t only the selected files   %% a % sign
+v  Open with EPVI
+	epvi %f
+b  Run in the BASIC
+	basic %f
+h  Look at the bytes (hex)
+	xxd %f | more
+w  Count lines, words, characters
+	wc %s
+g  Search for a text in the files
+	read -r -p "Text: " t
+	grep -n -i -- "$t" %s
+c  Make a copy of the file with .bak
+	f=%f
+	cp -v "$f" "${f%%.*}.bak"
+s  How big are the files in this directory?
+	ls -l | awk '$2 ~ /^[0-9]+$/ {n++; s += $2} END {printf "%%d files, %%.1f KB\n", n, s/1024}'

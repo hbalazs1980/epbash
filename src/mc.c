@@ -6,26 +6,14 @@
 extern u8 ret_st;
 #endif
 #ifndef HOST
-extern u8 ed_on;
-#define ROWS 17
-#define ESZ sizeof(Fe)
-typedef struct { Ent e; u8 tag; } Fe;
-typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; } Pane;   /* at: the file under the cursor when mc was left */
-static Pane *pn; static u8 act;         /* the two panels, the active one */
-static char ob[120]; static u8 on;      /* a piece of output */
+#include "mc.h"
+Pane *pn; u8 act;
+#define ob mc_ob
+char mc_ob[120]; static u8 on;      /* a piece of output */
 static char *cl; static u8 cn;          /* the command line */
 static u8 sg[2];                        /* the RAM segments of the lists (big machines) */
 #define CLM 120
 /* inks: 1 white on blue, 3 yellow on blue, 5 black on cyan, 7 green on blue */
-/* the frame borrows these characters (restored at the end) */
-#define B_V '|'
-#define B_H 127
-#define B_TL '{'
-#define B_TR '}'
-#define B_BL '`'
-#define B_BR '\\'
-#define B_L '['
-#define B_R ']'
 extern char glyphs[8][9];
 static const char gc[] = "|\177{}`\\[]";
 static const char glyph[8][9] = {
@@ -178,7 +166,7 @@ static void cmdline(void) {
   s = cn > w ? cn - w : 0; cl[cn] = 0; os(cl + s); ik(5); oc(' '); ik(1); oc(25); of();
 }
 static void keys(void) {
-  static cc *const k[] = { "Help", "Drive", "View", "Edit", "Copy", "RenMov", "Mkdir", "Delete", "Sort", "Quit" }; u8 i; char t[4];
+  static cc *const k[] = { "Help", "Menu", "View", "Edit", "Copy", "RenMov", "Mkdir", "Delete", "Sort", "Quit" }; u8 i; char t[4];
   at(23, 0);
   for (i = 0; i < 10; i++) { ltoa10(i + 1, t); ik(1); os(t); ik(5); op(k[i], i == 9 ? 5 : 6); ik(1); if (i < 9) oc(' '); }
   of();
@@ -348,21 +336,71 @@ static void move(i16 d) {
   list(act);
 }
 static void other(void) { act ^= 1; godir(pn + act); title(0); title(1); row(0, pn[0].cur - pn[0].top); row(1, pn[1].cur - pn[1].top); cmdline(); }
-static void help(void) {
-  keep = 1; leave();
-  outs("\033[36mMidnight Commander for the Enterprise 128\033[0m\n\n"
-    " UP DOWN       move            LEFT RIGHT    page up / down\n"
-    " Ctrl-UP/DOWN  first / last    TAB           the other panel\n"
-    " ENTER         open a directory, start a program (.com),\n"
-    "               run a script (.sh), show any other file\n"
-    " INS, Ctrl-T   select a file   + - *         select / unselect / invert\n\n"
-    " F1 help       F2 drive        F3 view       F4 edit\n"
-    " F5 copy       F6 rename/move  F7 mkdir      F8 delete\n"
-    " SHIFT-F1 (F9) sort order      SHIFT-F2 (F10) quit\n"
-    " ESC and a digit works as a function key (ESC 0 = F10), ESC ESC clears.\n\n"
-    " Ctrl-R read again   Ctrl-U swap the panels   Ctrl-E same directory in both\n\n"
-    " Type a command and press ENTER to run it. Ctrl-P puts the file name there.\n");
-  back(1);
+static void help(void) { keep = 1; leave(); mc_help(); back(1); }
+/* the cursor goes to the next name that begins with b */
+static u8 seek(cc *b, u16 from) {
+  Pane *p = pn + act; u16 i, k = from; u8 n = strlen(b);
+  for (i = 0; i < p->n; i++, k++) {
+    if (k >= p->n) k = 0;
+    get(p, k, &f1);
+    if (!memcmp(f1.e.name, b, n)) { move((i16)(k - p->cur)); return 1; }
+  }
+  return 0;
+}
+static i16 quick(void) {                /* Ctrl-S: type the beginning of the name; the key that ends it */
+  char b[13]; u8 n = 0; i16 c;
+  for (;;) {
+    b[n] = 0;
+    con_brk(); if (!keysw) { at(22, 0); ik(3); os("Quick search: "); os(b); ik(5); oc(' '); ik(1); oc(25); of(); }
+    c = lo((u8)key());
+    if ((c == 0xA4 || c == 8) && n) n--;
+    else if (c == K_QS) seek(b, pn[act].cur + 1);
+    else if (c > 32 && c < 127) { if (n < 12) { b[n] = (char)c; b[n + 1] = 0; if (seek(b, pn[act].cur)) n++; } }
+    else break;
+  }
+  cmdline();
+  return c == 27 ? 0 : c;
+}
+static void drive(void) {
+  Pane *p = pn + act; char *b = xm(8); b[0] = 0;
+  if (input("Drive", "The letter of the drive (a, b, c...)", b, 1) && isal((u8)*b)) {
+    strcpy(b + 1, ":");
+    if (fs_chdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Drive", m); xf(m); all_(); }
+    else { fs_getcwd(p->path); p->cur = p->top = 0; load(p, 0); frame(act); list(act); cmdline(); }
+  }
+  xf(b);
+}
+static void wait_(cc *s) { at(22, 0); ik(3); op(s, 78); oc(25); of(); }
+static void find_(void) {
+  Pane *p = pn + act; char *b = xm(40), *t = xm(40), *r, *q; Ent *e;
+  strcpy(b, "*"); t[0] = 0;
+  if (input("Find a file (from this directory down)", "Name or pattern, e.g. *.txt", b, 30) && input("Find a file", "Text in the file (empty: any file)", t, 30)) {
+    wait_("Searching... (STOP ends it)");
+    r = mc_find(b, t); li = 0; xf(b); xf(t);
+    if (r) {                            /* the full name of the chosen file */
+      q = (char *)basen(r); b = sdup(q);
+      if (q - r > 3) q[-1] = 0; else *q = 0;
+      strcpy(p->path, r); godir(p); p->cur = p->top = 0; load(p, b); xf(b); xf(r);
+    }
+    godir(p); all_();
+  } else { xf(b); xf(t); }
+}
+static void comp(void) {
+  u8 i, full; u16 n; char *t;
+  if (eq(pn[0].path, pn[1].path)) { say("Compare", "Both panels show the same directory"); return; }
+  full = ask("Compare the directories", "Read the contents of the files too? (slow)");
+  for (i = 0; i < 2; i++) if (pn[i].sort) { pn[i].sort = 0; godir(pn + i); load(pn + i, 0); }
+  godir(pn + act);
+  wait_("Comparing... (STOP ends it)");
+  n = mc_cmp(full); li = 0; all_();
+  t = xm(60);
+  if (n) { ltoa10(n, t); strcat(t, " different files are selected"); } else strcpy(t, "The files are the same");
+  say("Compare", t); xf(t);
+}
+static void edit_(cc *nm) {             /* the built-in editor or $EDITOR */
+  Sb b; char *q, *t = sdup("EDITOR"); cc *v = var_get(t);
+  sb_init(&b); sb_s(&b, v && *v ? v : "edit"); sb_c(&b, ' '); q = quote(nm); sb_s(&b, q); xf(q); xf(t);
+  t = sb_done(&b); leave(); run_string(t); xf(t); back(status > 1);
 }
 static void run_line(void) {
   char *t; cl[cn] = 0; t = sdup(cl); cn = 0; leave();
@@ -396,12 +434,19 @@ i16 BANKED(c_mc)(i16 n, char **v) {
     for (i = 0; i < 2; i++) { godir(pn + i); load(pn + i, v[5 + i]); }
     godir(pn + act); all_(); goto on;
   }
-  if (n > 1 && !fs_chdir(v[1])) { fs_getcwd(pn[0].path); if (n > 2 && !fs_chdir(v[2])) fs_getcwd(pn[1].path); }
+  if (n > 1) {
+    t = n > 2 ? fs_abs(v[2]) : 0;       /* (before the directory changes) */
+    if (!fs_chdir(v[1])) fs_getcwd(pn[0].path);
+    if (t && !fs_chdir(t)) fs_getcwd(pn[1].path);
+    if (t) xf(t);
+  }
   scr(1); reload(); all_();
 on:
   for (;;) {
     p = pn + act;
     c = key();
+  again:
+    p = pn + act;
     if (esc) {
       esc = 0;
       if (c >= '1' && c <= '9') c = 0xF0 + c - '0'; else if (c == '0') c = 0xFA; else { if (c == 27) { cn = 0; cmdline(); } continue; }
@@ -427,9 +472,15 @@ on:
     case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; act ^= 1; reload(); all_(); } break;
     case 5: strcpy(pn[act ^ 1].path, p->path); reload(); all_(); break;
     case 0xF1: help(); break;
-    case 0xF2: { char *b = xm(8); b[0] = 0; if (input("Drive", "The letter of the drive (a, b, c...)", b, 1) && isal((u8)*b)) { strcpy(b + 1, ":"); if (fs_chdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Drive", m); xf(m); all_(); } else { fs_getcwd(p->path); p->cur = p->top = 0; load(p, 0); frame(act); list(act); cmdline(); } } xf(b); } break;
+    case 0xF2: c = mc_menu(); li = 0;
+        if (c == K_RUN) { leave(); run_string(mcmd); xf(mcmd); if (flow) flow = 0; fs_getcwd(pn[act].path); back(1); }
+        else if (c) { all_(); goto again; } else all_(); break;
+    case K_FIND: find_(); break;
+    case K_CMP: comp(); break;
+    case K_DRV: drive(); break;
+    case K_QS: if (p->n && (c = quick()) != 0) goto again; break;
     case 0xF3: case 0xF4: if (p->n) { char nm[13]; get(p, p->cur, &f1); if (f1.e.attr & A_DIR) { enter(); break; } strcpy(nm, f1.e.name);
-        if (c == 0xF3) view(nm); else { char *a[2]; leave(); a[0] = sdup("edit"); a[1] = sdup(nm); run_argv(a, 2); xf(a[0]); xf(a[1]); back(0); } } break;
+        if (c == 0xF3) view(nm); else edit_(nm); } break;
     case 0xF5: if (p->n) each(0); break;
     case 0xF6: if (p->n) each(1); break;
     case 0xF7: { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); load(p, b); all_(); } } xf(b); } break;
