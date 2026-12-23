@@ -65,7 +65,7 @@ void heap_sweep(void) {
 u16 heap_free(void) {
   char *p = hbeg; hs s, t = 0;
   while (p < hend) { s = H(p); if (!(s & 1)) t += s; p += SZ(s); }
-  return t;
+  return t > 60000 ? 60000 : (u16)t;
 }
 u16 heap_temps(void) {
   char *p = hbeg; hs s; u16 t = 0;

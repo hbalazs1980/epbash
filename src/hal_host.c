@@ -22,6 +22,7 @@ i16 fs_read(u8 h, void *b, u16 n) { int r = read(fds[h] - 1, b, n); if (r < 0) f
 i16 fs_write(u8 h, const void *b, u16 n) { int r = write(fds[h] - 1, b, n); if (r < 0) fs_err = errno; return r; }
 void fs_seek(u8 h, u32 p) { lseek(fds[h] - 1, p, SEEK_SET); }
 u8 fs_close(u8 h) { close(fds[h] - 1); fds[h] = 0; if (names[h]) { unlink(names[h]); free(names[h]); names[h] = 0; } return 0; }
+void fs_keep(u8 h) { free(names[h]); names[h] = 0; }
 u8 fs_opendir(Dir *d, cc *p) { d->d = opendir(*p ? p : "."); strcpy(d->path, *p ? p : "."); if (!d->d) { fs_err = errno; return 1; } return 0; }
 static void ent(struct stat *s, Ent *e) {
   struct tm *t = localtime(&s->st_mtime);
@@ -52,6 +53,7 @@ u8 fs_df(u8 d, u32 *t, u32 *f) { *t = 737280; *f = 100000; return 0; }
 void fs_errstr(u8 c, char *b) { strncpy(b, strerror(c), 64); }
 static char seg[200][16384]; static u8 su[200]; int maxseg = 100;
 u16 seg_get(void) { int i; for (i = 1; i < maxseg; i++) if (!su[i]) { su[i] = 1; return i; } return 0; }
+u8 *host_seg(u8 s) { return (u8 *)seg[s]; }
 void seg_put(u8 s) { su[s] = 0; }
 void far_rd(u8 s, u16 o, void *b, u16 n) { memcpy(b, seg[s] + o, n); }
 void far_wr(u8 s, u16 o, const void *b, u16 n) { memcpy(seg[s] + o, b, n); }

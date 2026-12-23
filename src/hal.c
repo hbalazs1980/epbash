@@ -68,6 +68,11 @@ u16 seg_get(void) {                     /* some room is left for the code banks 
   if ((u8)pb[1] <= k) return 0;
   return segnew();
 }
+u8 seg_force(void) {                    /* for the window of unzip: the segment of another code bank */
+  u8 k, s;
+  for (k = 1; k < NBK; k++) if ((s = bankseg[k]) != 0 && k != 10 && k != curbank) { bankseg[k] = 0; return s; }
+  return 0;
+}
 static void fatal(cc *s) {
   con_write(s, strlen(s));
   con_write("\r\n(key)", 7); kread(); conclose(); hal_exit2();
@@ -215,11 +220,13 @@ i16 fs_open(cc *p, u8 mode) {
   fh[h] = f; (void)i;
   return h;
 }
+u8 fs_seg;                              /* the data are in this segment, not in ours */
+void fs_keep(u8 h) { fh[h]->mode = 1; }  /* a scratch file (3) stays after all */
 static i16 rw(u8 h, const void *b, u16 n, u8 fn) {
   u8 e; Fh *f = fh[h];
   memcpy(mf, f->m, 48);
   fr.bc = n; fr.de = (u16)mf; fr.ix = ((u16)b & 0x3FFF) | 0x4000;  /* the buffer is seen through page 1 */
-  fseg = dseg;
+  fseg = fs_seg ? fs_seg : dseg;
   e = fish(fn); fseg = 0;
   memcpy(f->m, mf, 48);
   if (e && fn == 16) { fs_err = e; return -1; }

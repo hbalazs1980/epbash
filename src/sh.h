@@ -40,6 +40,7 @@ i16 fs_read(u8 h, void *buf, u16 n);
 i16 fs_write(u8 h, const void *buf, u16 n);
 void fs_seek(u8 h, u32 pos);
 u8 fs_close(u8 h);
+void fs_keep(u8 h);                     /* a file of the mode 3 is not deleted at the end */
 u8 fs_opendir(Dir *d, cc *path);        /* path may end in a pattern-less dir; 0 = ok */
 u8 fs_readdir(Dir *d, Ent *e);          /* 1 = got one */
 u8 fs_stat(cc *path, Ent *e);           /* 0 = ok; the root is a directory too */
@@ -257,6 +258,7 @@ void mc_end(void);
 #define B13 13
 #define B14 14
 #define B15 15
+#define B16 16
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -272,6 +274,7 @@ i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
 u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex);      /* (view.c) */
+u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
 /* ---- banked services ---------------------------------------------- */
 i32 arith(cc *s);                       /* s in the heap; aborts on errors */
 i16 dbracket(Word *w);

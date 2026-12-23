@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main', 'table']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand'], 3: ['b1', 'awkp'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed', 'edit'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2'], 14: ['view'], 15: ['zip']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand'], 3: ['b1', 'awkp'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed', 'edit'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2'], 14: ['view'], 15: ['zip'], 16: ['tar']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
@@ -13,7 +13,7 @@ def run(c, **k):
 def newer(o, *d): return os.path.exists(o) and all(os.path.getmtime(o) > os.path.getmtime(x) for x in d)
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
-    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/awk.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
+    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/awk.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
     o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
     if o_.strip(): print(o_)

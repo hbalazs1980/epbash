@@ -1,10 +1,11 @@
 /* shared by hal.c and hal2.c */
 #ifndef HOST
-#define NBK 16                          /* code banks + 1 (crt.s: _banktab ...) */
+#define NBK 17                          /* code banks + 1 (crt.s: _banktab ...) */
 extern struct { u16 a, bc, de, hl, ix; } fr;
 extern char pb[130], pc[130]; extern u8 kf[48], mf[48], mg[48];
 extern u8 *fiy;
 u8 exos(u8 fn); u8 fish(u8 fn);
+u8 seg_force(void);
 #define FV(n) hal_exosvar(0, n, 0)      /* an EXDOS variable */
 #define BS '\\'
 extern u8 pflags; extern u32 t0;
