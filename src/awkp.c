@@ -27,7 +27,10 @@ static void *am(u16 n) {                /* memory of the tree */
   memset(r, 0, n);
   return r;
 }
-void BANKED(ak_free)(void) { struct Chunk *c; while ((c = chunks) != 0) { chunks = c->next; xf(c); } left = 0; ak_rules = 0; ak_syms = 0; funs = 0; }
+void BANKED(ak_free)(u8 lost) {              /* lost: after an error the heap was swept already */
+  struct Chunk *c;
+  if (lost) chunks = 0;
+  while ((c = chunks) != 0) { chunks = c->next; xf(c); } left = 0; ak_rules = 0; ak_syms = 0; funs = 0; }
 static char *as(cc *s) { return strcpy(am(strlen(s) + 1), s); }
 static N *nd(u8 op, u8 x, N *a, N *b) { N *n = am(sizeof(N)); n->op = op; n->x = x; n->a = a; n->b = b; return n; }
 static void err(void) {

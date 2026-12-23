@@ -355,3 +355,13 @@ B(c_xargs) {
   return st;
 }
 
+/* ---- aliases (here only for the room) ----------------------------- */
+void BANKED(alias_del)(cc *name) {
+  Func **q, *f;
+  for (q = &aliases; (f = *q) != 0; q = &f->next) if (eq(f->name, name)) { *q = f->next; xf(f->name); xf(f->body); xf(f); return; }
+}
+void BANKED(alias_set)(cc *name, cc *text) {
+  Func *f;
+  BANKED(alias_del)(name);
+  f = xkeep(xm(sizeof(Func))); f->name = kdup(name); f->body = (Node *)kdup(text); f->next = aliases; aliases = f;
+}

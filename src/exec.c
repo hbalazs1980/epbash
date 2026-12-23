@@ -32,15 +32,6 @@ void chkint(void) {
 #ifdef HOST                             /* (crt.s) */
 Func *func_find(Func *l, cc *name) { for (; l; l = l->next) if (eq(l->name, name)) return l; return 0; }
 #endif
-void alias_del(cc *name) {
-  Func **q, *f;
-  for (q = &aliases; (f = *q) != 0; q = &f->next) if (eq(f->name, name)) { *q = f->next; xf(f->name); xf(f->body); xf(f); return; }
-}
-void alias_set(cc *name, cc *text) {
-  Func *f;
-  alias_del(name);
-  f = xkeep(xm(sizeof(Func))); f->name = kdup(name); f->body = (Node *)kdup(text); f->next = aliases; aliases = f;
-}
 void drop_func(Func *f) {               /* takes it off the list; freed when idle */
   Func **q;
   for (q = &funcs; *q; q = &(*q)->next) if (*q == f) { *q = f->next; break; }
@@ -240,7 +231,7 @@ i16 run_file(cc *path, char **v, u16 n, u8 child) {
     xf(pos.name); interactive = inter;
     sub_out(&sb);
   } else {
-    if (n) { if (pos.own) pos_free(); else xf(pos.v); pos = old; }
+    if (n) { if (pos.own) pos_free(); else xf(pos.v); pos = old; pos_top(); }
     if (flow == FL_RET) flow = 0;
   }
   depth--;

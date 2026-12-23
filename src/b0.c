@@ -41,7 +41,7 @@ B(c_shift) {
   if (k > pos.n) return 1;
   for (i = 0; i < k; i++) if (pos.own) xf(pos.v[i]);
   for (i = k; i <= pos.n; i++) pos.v[i - k] = pos.v[i];
-  pos.n -= k;
+  pos.n -= k; pos_top();
   return 0;
 }
 B(c_read) {

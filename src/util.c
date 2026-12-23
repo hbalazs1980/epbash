@@ -3,7 +3,7 @@
 cc dot[] = ".", sedtmp[] = "sed.tmp";
 #include "heap.h"
 #ifdef HOST
-static union { char b[HEAPSZ]; uint64_t a; } hp_; char *hbeg, *hend; static char *rov;
+static union { char b[HEAPSZ]; uint64_t a; } hp_; char *hbeg, *hend, *rov;
 #else
 char *rov;
 #endif
@@ -44,63 +44,51 @@ void xf(void *p) {
 }
 #endif
 void *xkeep(void *p) { H((char *)p - HM) |= PERM; return p; }
-void heap_sweep(void) {
-  char *p = hbeg; hs s;
-  while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) H(p) = SZ(s); p += SZ(s); }
-  rov = hbeg;
-}
-u16 heap_free(void) {
-  char *p = hbeg; hs s, t = 0;
-  while (p < hend) { s = H(p); if (!(s & 1)) t += s; p += SZ(s); }
-  return t > 60000 ? 60000 : (u16)t;
-}
-u16 heap_temps(void) {
-  char *p = hbeg; hs s; u16 t = 0;
-  while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) t++; p += SZ(s); }
-  return t;
-}
 char *sdup(cc *s) { u16 n = strlen(s) + 1; char *p = xm(n); memcpy(p, s, n); return p; }
 char *kdup(cc *s) { return xkeep(sdup(s)); }
 
 void sb_init(Sb *b) { b->p = 0; b->n = b->cap = 0; }
-void sb_grow(Sb *b) {
-  char *q;
-  b->cap += (b->cap >> 1) + 16;
-  q = xm(b->cap);
-  if (b->p) { memcpy(q, b->p, b->n); xf(b->p); }
-  b->p = q;
+/* p (with n used bytes) gets the size m: in its place if possible (a long line would not fit twice), else elsewhere */
+static char *resize(char *p, u16 n, u16 m) {
+  char *h, *q; hs s, t, need;
+  if (p) {
+    h = p - HM; s = SZ(H(h)); q = h + s; t = s;
+    need = (m + HM + HM - 1) & ~(hs)(HM - 1);
+    while (q < hend && !(H(q) & 1)) { t += H(q); q = h + t; }
+    if (t >= need) {
+      H(h) += need - s; h += need; t -= need;
+      if (!t) h = hbeg; else H(h) = t;
+      rov = h;
+      return p;
+    }
+    if (t > s) { H(h + s) = t - s; rov = h + s; }
+  }
+  q = xm(m);
+  if (p) { memcpy(q, p, n); xf(p); }
+  return q;
 }
+void sb_grow(Sb *b) { b->cap += (b->cap >> 1) + 16; b->p = resize(b->p, b->n, b->cap); }
 #ifdef HOST
 void sb_c(Sb *b, char c) { if (b->n + 1 >= b->cap) sb_grow(b); b->p[b->n++] = c; }
 #endif
 void sb_sn(Sb *b, cc *s, u16 n) {
-  char *q;
-  if (b->n + n + 1 >= b->cap) {
-    b->cap = b->n + n + 16 + (b->n >> 1);
-    q = xm(b->cap);
-    if (b->p) { memcpy(q, b->p, b->n); xf(b->p); }
-    b->p = q;
-  }
+  if (b->n + n + 1 >= b->cap) { b->cap = b->n + n + 16 + (b->n >> 1); b->p = resize(b->p, b->n, b->cap); }
   memcpy(b->p + b->n, s, n); b->n += n;
 }
 void sb_s(Sb *b, cc *s) { sb_sn(b, s, strlen(s)); }
 void sb_n(Sb *b, i32 v) { char t[12]; ltoa10(v, t); sb_s(b, t); }
 char *sb_done(Sb *b) {
-  char *r;
-  if (!b->p) return sdup("");
-  b->p[b->n] = 0;
-  r = b->p;
-  if (b->cap - b->n > 24) { r = sdup(b->p); xf(b->p); }
+  char *r = b->p;
+  if (!r) return sdup("");
+  r[b->n] = 0;
+  if (b->cap - b->n > 24) resize(r, 0, b->n + 1);
   sb_init(b);
   return r;
 }
 void vec_init(Vec *v) { v->v = 0; v->n = v->cap = 0; }
 void vec_grow(Vec *v) {
-  char **q;
   v->cap += (v->cap >> 1) + 6;
-  q = xm(v->cap * sizeof(char *));
-  if (v->v) { memcpy(q, v->v, v->n * sizeof(char *)); xf(v->v); }
-  v->v = q;
+  v->v = (char **)resize((char *)v->v, v->n * sizeof(char *), v->cap * sizeof(char *));
 }
 #ifdef HOST
 void vec_add(Vec *v, char *s) { if (v->n + 1 >= v->cap) vec_grow(v); v->v[v->n++] = s; v->v[v->n] = 0; }

@@ -29,6 +29,9 @@ static void showall(u8 mask, u8 d) {
   for (i = 0; i < l.n; i++) showvar(var_find(l.v[i]), d);
   xf(l.v);
 }
+/* set and shift outside of the functions: what an error brings back is the new list, the old one is freed */
+Args *ptop; u8 ptl;
+void BANKED(pos_top)(void) { if (ptop && scope_lvl == ptl) *ptop = pos; }
 B(c_set) {
   i16 i = 1, k; char *p; u8 on;
   if (n == 1) { showall(0, 0); return 0; }
@@ -49,7 +52,7 @@ args:
     for (k = i; k < n; k++) nv[k - i] = kdup(v[k]);
     nv[n - i] = 0;
     if (pos.own) pos_free(); else xf(pos.v);
-    pos.v = nv; pos.n = n - i; pos.own = 1; }
+    pos.v = nv; pos.n = n - i; pos.own = 1; pos_top(); }
   return 0;
 }
 B(c_declare) {                          /* declare typeset local export readonly */

@@ -414,12 +414,12 @@ static void finish(void) {
   if (in) str_close(in); in = 0;
   for (s = ak_syms; s; s = s->next) vfree(&s->v);
   clrf(); xf(fld); xf(rec); fld = 0; rec = 0; fcap = 0;
-  ak_free(); awk_on = 0;
+  ak_free(0); awk_on = 0;
 }
 i16 BANKED(c_awk)(i16 n, char **v) {
   i16 i, r; char *fs = 0, *prog = 0; u8 any = 0, w = 0; N *q; static Str *so, *si;   /* (static: setjmp) */
   if (awk_on) { errs("awk", "cannot run inside awk", 0); return 2; }
-  awk_on = 1; ak_free(); outs_ = 0; in = 0; rec = 0; fld = 0; nf = fcap = 0; split_ = dirty = 0; frame = 0; rv.t = T_UN;
+  awk_on = 1; ak_free(1); outs_ = 0; in = 0; rec = 0; fld = 0; nf = fcap = 0; split_ = dirty = 0; frame = 0; rv.t = T_UN;
   nr = fnr = 0; seed = oseed = 0; xst = 0; used = nostd = 0;
   bsp0 = bsp; so = fd[1]; si = fd[0];
   if (setjmp(jb)) { bsp = bsp0; fd[1] = so; fd[0] = si; { Out *o; for (o = outs_; o; o = o->next) if (o->k == 3) o->k = 4; } finish(); return 2; }

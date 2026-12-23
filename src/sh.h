@@ -214,6 +214,7 @@ void src_pop(void);
 char *lex_word1(void);                  /* a raw word of the current source, 0 = end */
 void synerr(cc *tok);
 u8 skip_line(void);
+extern Args *ptop; extern u8 ptl; void pos_top(void);
 #ifdef HOST
 #define fs_sweep()
 #else

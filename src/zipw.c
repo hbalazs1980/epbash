@@ -452,7 +452,7 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
   }
   zo = obuf; off -= 14;
   head(nm, e, 0, m, cs, off); z->cnt++;
-  if (!z->q) { if (m) { outs(" (deflated "); outn(done > cs ? (i32)((done - cs) * 100 / done) : 0); outln("%)"); } else outln(" (stored 0%)"); }
+  if (!z->q) { if (m) { outs(" (deflated "); cb = 0; if (done > cs) { cb = done - cs; cb = cb * 100 / done; } outn((i32)cb); outln("%)"); } else outln(" (stored 0%)"); }
   if (intr || zwerr) return 1;
   return k < 0;
 }

@@ -30,9 +30,9 @@ static Src tt; static u8 started;
 void main(void) {
   u8 eof; Node *n; i16 st; Ent *e;
   heap_init(); str_init();
-  pos.name = kdup("bash"); pos0 = pos;
+  pos.name = kdup("bash"); pos0 = pos; ptop = &pos0;
   if (setjmp(top)) {                    /* an error or Ctrl-C */
-    bank_reset();
+    bank_reset(); ptop = &pos0; ptl = 0;
     st = status; exec_reset(); status = st;
     str_abort(); fs_sweep(); pos = pos0; heap_sweep(); src = 0; arith_reset(); re_done(1); awk_on = 0;
   }

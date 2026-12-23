@@ -11,7 +11,22 @@ extern u8 bc_bank; extern Bfn bc_fn;
 i16 bcall_(i16 argc, char **argv);
 #endif
 extern u8 depth, cond, ron, lon, rbk, rin; extern jmp_buf rj, lj; extern Sub *subs, *rsub, rsb;
-extern Str *strs;
+extern Str *strs; extern char *rov;
+void BANKED(heap_sweep)(void) {
+  char *p = hbeg; hs s;
+  while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) H(p) = SZ(s); p += SZ(s); }
+  rov = hbeg;
+}
+u16 BANKED(heap_free)(void) {
+  char *p = hbeg; hs s, t = 0;
+  while (p < hend) { s = H(p); if (!(s & 1)) t += s; p += SZ(s); }
+  return t > 60000 ? 60000 : (u16)t;
+}
+u16 BANKED(heap_temps)(void) {
+  char *p = hbeg; hs s; u16 t = 0;
+  while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) t++; p += SZ(s); }
+  return t;
+}
 /* what an error leaves on the heap: everything temporary which was not there when the script began and is no part of an open stream */
 static char **snap(void) {
   char *p; hs s; u16 n = 0; char **t = xkeep(xm((heap_temps() + 2) * sizeof(char *)));
@@ -31,10 +46,11 @@ static void sweep(char **t) {
 }
 Src *rsrc;                              /* the text of the outermost script */
 void BANKED(run_top)(void) {
-  static u8 eof, dp, sl, in, bk, par; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn;
+  static u8 eof, dp, sl, in, bk, par; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn; static Args *op; static u8 ol;
   if (ron) { run_src(); return; }
   sn = snap();
   rsub = subs; dp = depth; sl = scope_lvl; in = interactive; rsrc = src; bs = bsp; bk = rbk = bank_now();
+  op = ptop; ol = ptl; ptop = &p; ptl = sl; p = pos;
   ron = 1; n = 0; eof = par = 0;
   if (setjmp(rj)) {                     /* what the line has left behind */
     Str *t; u8 i;
@@ -53,7 +69,7 @@ void BANKED(run_top)(void) {
     par = 1; n = parse_cmd(&eof); par = 0;
     if (n) { exec(n); node_free(n); }
   }
-  ron = 0; xf(sn);
+  ron = 0; ptop = op; ptl = ol; xf(sn);
 }
 /* a command whose errors must not end more than itself (LEAF in table.h) */
 i16 BANKED(leaf)(const Bi *b, i16 n, char **v) {

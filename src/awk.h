@@ -20,7 +20,7 @@ enum { F_LENGTH, F_SUBSTR, F_INDEX, F_SPLIT, F_SUB, F_GSUB, F_MATCH, F_SPRINTF, 
   F_SYSTEM, F_CLOSE, F_FFLUSH, F_EXP, F_LOG, F_SIN, F_COS, F_ATAN2 };
 extern N *ak_rules; extern Sym *ak_syms, *ak_nf;
 u8 ak_parse(cc *text);                  /* 0 = ok */
-void ak_free(void);                     /* the tree */
+void ak_free(u8 lost);                     /* the tree */
 void ak_num(cc **s, Num *r);            /* the number at *s */
 Sym *ak_sym(cc *name);                  /* find or create */
 /* what the two halves of the interpreter (awk.c, awkn.c: a bank each) use of each other */
