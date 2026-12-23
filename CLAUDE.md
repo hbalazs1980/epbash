@@ -39,7 +39,7 @@
 - man.c (16): BASH.MAN = index (names|offset|length|title), empty line, pages; made by tools/mkman.py from man/*.txt (`@ names`, first line = title, `#` heading, `  $ ` example). Every built-in needs a page.
 - TAB: tab.c (13) collects the names (`kind()` = what a command takes), ed.c inserts, lists and runs the arrow menu.
 - Accents: scrn.c puts 18 letters over characters 0-17 of its own copy of the font; scr_out decodes UTF-8 (C3, C5), scr_put takes them as 80h-91h.
-- Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; paths are for /root/w/vid).
+- Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; demo17.txt = 1.7 from an SD card, needs ephvs = ephv.patch + -DENABLE_SDEXT; EXDOS sees partitions up to 31.7 MB only; paths are for /root/w/vid).
 - 1.7: drv.c (17) = drives, df, games, accents; zipw.c (18) = zip (deflate, fixed codes; the output buffer and the code tables are in RAM segment `zos`); trash.c (18); recov.c (14); expr.c (4); u4.c (6).
 - xm: blocks of 256 bytes and more are searched from HEAP0 and `rov` goes back there after them, so nothing small lands behind them and they can grow.
 - HEAP0 (C5C0h) is in sh.h, crt.s and tools/link.py: raise all three when link.py says DATA TOO BIG. heap.h = block macros. Strings grow in place (`resize` in util.c). `xm` must set `rov` when it starts again at HEAP0.

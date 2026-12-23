@@ -54,7 +54,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
-Az 1.7 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md).
+Az 1.7 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó: `epbash_1.7_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
