@@ -80,7 +80,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC540u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC580u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -172,6 +172,7 @@ cc *var_get(cc *name);                  /* 0 = unset */
 cc *vgets(cc *name);                    /* "" if unset */
 void var_set(cc *name, cc *val);
 void var_seti(cc *name, i16 idx, cc *val);
+extern u8 pst[], npst;                   /* PIPESTATUS (exec.c) */
 cc *arr_get(Var *v, i16 idx);
 i16 arr_ix(Var *v, char *t);            /* the index: the text t of the subscript is expanded */
 extern char *arr_key;
@@ -204,6 +205,7 @@ extern u8 ps2;
 Node *parse_cmd(u8 *eof);               /* one complete command line */
 void node_free(Node *n);
 void node_keep(Node *n);
+Node *node_copy(Node *n);
 Word *mkword(cc *s);
 void words_free(Word *w);
 void src_push(Src *s, u8 kind, cc *p, Str *st);
@@ -217,6 +219,7 @@ void synerr(cc *tok);
 #define X_PAT 4                         /* keep the \ escapes (a pattern) */
 #define X_HERE 8                        /* quotes are ordinary characters */
 #define X_BRACE 16
+#define X_RE 32                         /* the escapes of a regular expression (with X_PAT) */
 #define X_FULL (X_SPLIT|X_GLOB|X_BRACE)
 void expand(cc *raw, u8 fl, Vec *out);
 char *expand1(cc *raw, u8 fl);          /* one string */
@@ -233,7 +236,15 @@ extern u8 flow; extern i16 flown;
 enum { FL_BRK = 1, FL_CONT, FL_RET, FL_EXIT };
 extern u8 opt_e, opt_x, opt_u, opt_f, interactive, noerr;
 extern jmp_buf top;
-void sh_abort(i16 st);
+void sh_abort(i16 st);                  /* ends the line of a script, or what was typed */
+void sh_die(i16 st);                    /* ends everything */
+Str *str_mark(void); void str_drop(Str *m);
+void run_top(void);
+#ifdef HOST
+#define bank_set(b)
+#else
+void bank_set(u8 b);
+#endif
 void chkint(void);
 i16 exec(Node *n);
 i16 run_src(void);                      /* runs the current source to its end */
@@ -242,13 +253,15 @@ i16 run_string(cc *s);
 i16 run_argv(char **v, u16 n);
 i16 run_file(cc *path, char **v, u16 n, u8 child);
 char *find_cmd(cc *name);
+typedef struct Sub { struct Sub *up; void *tr; Args p; char *cwd; u8 e, x, u, f; } Sub;
 typedef struct Func { struct Func *next; char *name; Node *body; u8 refs, dead; } Func;
 extern Func *funcs, *aliases;           /* alias: body = (Node*)text */
 Func *func_find(Func *l, cc *name);
 void alias_set(cc *name, cc *text);
 void alias_del(cc *name);
 typedef i16 (*Bfn)(i16 argc, char **argv);
-typedef struct { cc *name; Bfn fn; u8 bank; } Bi;
+typedef struct { cc *name; Bfn fn; u8 bank; } Bi;     /* bank + 128: errors in it end only this command */
+i16 leaf(const Bi *b, i16 n, char **v);
 extern const Bi bis[]; extern const u8 nbis;
 const Bi *bi_find(cc *name);
 void drop_func(Func *f);

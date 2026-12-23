@@ -37,7 +37,7 @@ static void numfmt(Sb *b, u32 u, u8 base, u8 upc) {
   while (i) sb_c(b, t[--i]);
 }
 char *BANKED(fmt_printf)(cc *f, char **av, i16 n) {
-  Sb b, x; cc *p; i16 used, w, pr, l; u8 left, zero, plus, alt, spc; char *t, *a; char c; i32 val; cc *q;
+  Sb b, x; cc *p; i16 used, w, pr, l; u8 left, zero, plus, alt, spc; char *t, *a; char c; u32 val; cc *q;
   sb_init(&b); status = 0; esc_stop = 0;
   t = xm(strlen(f) + 1); strcpy(t, f);
   do {
@@ -74,18 +74,25 @@ char *BANKED(fmt_printf)(cc *f, char **av, i16 n) {
         if (a && (*a == '\'' || *a == '"')) val = (u8)a[1];
         else if (!a || !*a) val = 0;
         else {
-          q = a; if (*q == '-' || *q == '+') q++;
-          if (*q == '0' && q[1]) { char *g = sdup(a); val = 0; for (l = 0; q[l]; l++) if (!isdg((u8)q[l]) && !isal((u8)q[l])) break; if (!q[l]) val = arith(g); xf(g); }
-          else { val = atol_(a); while (isdg((u8)*q)) q++; if (*q) { errs("printf", a, "invalid number"); status = 2; } }
+          u8 bs = 10, d;
+          q = a; while (isws((u8)*q)) q++; if (*q == '-' || *q == '+') q++;
+          val = 0;
+          if (*q == '0') { bs = 8; if ((q[1] | 32) == 'x') { bs = 16; q += 2; } }
+          for (; ; q++) {
+            d = isdg((u8)*q) ? *q - '0' : isal((u8)*q) ? (*q | 32) - 'a' + 10 : 99; if (d >= bs) break;
+            val = bs == 10 ? (val << 3) + (val << 1) + d : (val << (bs == 8 ? 3 : 4)) + d;
+          }
+          if (strchr(a, '-') && strchr(a, '-') < q) val = -val;
+          if (*q) { errs("printf", a, "invalid number"); status = 1; }
         }
-        if ((c == 'd' || c == 'i')) { if (val < 0) { sb_c(&x, '-'); val = -val; } else if (plus) sb_c(&x, '+'); else if (spc) sb_c(&x, ' '); }
+        if ((c == 'd' || c == 'i')) { if ((i32)val < 0) { sb_c(&x, '-'); val = -val; } else if (plus) sb_c(&x, '+'); else if (spc) sb_c(&x, ' '); }
         else if (alt && val && c != 'u') { sb_c(&x, '0'); if (c != 'o') sb_c(&x, c); }
         { Sb d; u16 s0 = x.n; sb_init(&d);
           numfmt(&d, (u32)val, c == 'o' ? 8 : (c | 32) == 'x' ? 16 : 10, c == 'X');
           for (l = d.n; l < pr; l++) sb_c(&x, '0');
           if (zero && !left && pr < 0) for (l = d.n + s0; l < w; l++) sb_c(&x, '0');
           a = sb_done(&d); sb_s(&x, a); xf(a); }
-      } else { errs("printf", 0, "invalid format character"); status = 2; if (!c) p--; }
+      } else { errs("printf", 0, "invalid format character"); status = 1; if (!c) p--; }
       l = x.n; a = sb_done(&x);
       if (!left) for (; l < w; l++) sb_c(&b, ' ');
       sb_s(&b, a); xf(a);

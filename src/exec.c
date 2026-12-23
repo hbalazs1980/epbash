@@ -7,16 +7,27 @@ jmp_buf top;
 #include "hal.h"
 #endif
 Func *funcs, *aliases;
-static u8 depth, cond;                  /* cond: set -e is off */
+u8 depth, cond;                  /* cond: set -e is off */
 static cc *const decl[] = { "local", "export", "declare", "typeset", "readonly", 0 };
 
-void sh_abort(i16 st) { status = st; longjmp(top, 1); }
+/* An error ends the line (or the command), not the whole script: in the outermost script the next line goes on. */
+jmp_buf rj, lj; u8 ron, lon, rbk;      /* ron: rj is valid (a script runs); lon: lj is valid (sed, grep) */
+Sub *subs, *rsub, rsb; u8 rin;     /* the open subshells; the outermost one which the error leaves */
+void sh_die(i16 st) { status = st; ron = lon = 0; longjmp(top, 1); }
+void sh_abort(i16 st) {
+  Sub *q;
+  if (lon) { status = st; bank_set(rbk); longjmp(lj, 1); }
+  if (!ron || tr_set) sh_die(st);
+  status = st; rin = 0;
+  for (q = subs; q && q != rsub; q = q->up) { memcpy(&rsb, q, sizeof(Sub)); rin = 1; }
+  bank_set(rbk); longjmp(rj, 1);
+}
 void chkint(void) {
 #ifndef HOST
   con_brk();                            /* looks at the keyboard */
 #endif
   if (intr && tr_set & 2) { intr = 0; tr_pend = 1; return; }
-  if (intr) { intr = 0; fd[1] = fd[2] = con; outs("^C\n"); sh_abort(130); }
+  if (intr) { intr = 0; fd[1] = fd[2] = con; outs("^C\n"); sh_die(130); }
 }
 #ifdef HOST                             /* (crt.s) */
 Func *func_find(Func *l, cc *name) { for (; l; l = l->next) if (eq(l->name, name)) return l; return 0; }
@@ -122,8 +133,8 @@ char *find_cmd(cc *name) {
   }
   return 0;
 }
-typedef struct { void *tr; Args p; char *cwd; u8 e, x, u, f; } Sub;
 static void sub_in(Sub *s) {
+  s->up = subs; subs = s;
   s->tr = tr_set ? trap_in() : 0;
   scope_push(1);
   s->p = pos; pos.own = 0; if (pos.v) { /* a private vector of the same strings */
@@ -133,6 +144,7 @@ static void sub_in(Sub *s) {
 }
 static void sub_out(Sub *s) {
   char *t;
+  subs = s->up;
   if (tr_set & 1) trap_run(0);
   t = xm(80);
   if (pos.own) pos_free(); else xf(pos.v);
@@ -164,7 +176,7 @@ i16 run_string(cc *s) {
 char *cmdsub(cc *text) {
   Str *o = fd[1], *m; Sub sb; Sb b; i16 c; char *r;
   con_flush();
-  if (++depth > 20) { errs("$(", 0, "too deep"); sh_abort(1); }
+  if (++depth > 20) { errs("$(", 0, "too deep"); sh_die(1); }
   m = str_mem(); fd[1] = m;
   sub_in(&sb);
   if (*text == '<' && text[1] != '<') { /* $(<file) */
@@ -209,7 +221,7 @@ i16 run_file(cc *path, char **v, u16 n, u8 child) {
 #endif
   }
   if (c >= 0) s->pos--;
-  if (++depth > 12) { errs(path, 0, "too deep"); sh_abort(1); }
+  if (++depth > 12) { errs(path, 0, "too deep"); sh_die(1); }
   if (child) {
     sub_in(&sb); xf(pos.v);
     nv = xm((n + 1) * sizeof(char *)); for (i = 0; i < n; i++) nv[i] = v[i]; nv[n] = 0;
@@ -220,7 +232,7 @@ i16 run_file(cc *path, char **v, u16 n, u8 child) {
   }
   src_push(&sr, SRC_STREAM, 0, s);
   status = 0;
-  run_src();
+  run_top();
   src_pop();
   str_close(s);
   if (child) {
@@ -238,13 +250,12 @@ static i16 run_func(Func *f, char **v, u16 n) {
   Args old; u16 i; u8 e = tr_set & 4;    /* the ERR trap is not for the inside */
   tr_set ^= e;
   old = pos;
-  if (++depth > 20) { errs(f->name, 0, "too deep"); sh_abort(1); }
+  if (++depth > 20) { errs(f->name, 0, "too deep"); sh_die(1); }
   pos.n = n - 1; pos.own = 0; pos.name = old.name;
   pos.v = xm((n + 1) * sizeof(char *));
   for (i = 1; i <= n; i++) pos.v[i - 1] = i < n ? v[i] : 0;
   scope_push(0);
   f->refs++;
-  status = 0;
   exec(f->body);
   f->refs--;
   if (f->dead && !f->refs) { node_free(f->body); xf(f->name); xf(f); }
@@ -265,9 +276,9 @@ i16 run_argv(char **v, u16 n) {
   if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
   if ((b = bi_find(v[0])) != 0) {
 #ifdef HOST
-    status = b->fn(n, v);
+    status = b->bank & 128 ? leaf(b, n, v) : b->fn(n, v);
 #else
-    bc_bank = b->bank; bc_fn = b->fn; status = bcall_(n, v);
+    if (b->bank & 128) status = leaf(b, n, v); else { bc_bank = b->bank; bc_fn = b->fn; status = bcall_(n, v); }
 #endif
     if (tty(1)) con_flush();
     return status;
@@ -301,7 +312,9 @@ static void simple(Node *n) {
   for (; w; w = w->next) {
     if (dc && w != w0 && (a = is_assign(w->s)) != 0) {
       t = w->s + a; if (*t == '+') t++;
-      if (*t == '=' && t[1] == '(') {   /* local a=( ... ): the name now, the list later */
+      u = strchr(t, '{');
+      if (u && t[1] != '(' && u[-1] != '$') expand(w->s, X_BRACE, &v);  /* local a={1,2} */
+      else if (*t == '=' && t[1] == '(') {   /* local a=( ... ): the name now, the list later */
         t = sdup(w->s); t[a] = 0; vec_add(&v, t); vec_add(&late, sdup(w->s));
       } else {
         Sb b; char c;
@@ -351,8 +364,9 @@ u8 loopend(void) {
 static u8 test(Node *n) { u8 r; cond++; r = exec(n) == 0; cond--; return r; }
 static i32 ari(cc *w) { char *t = expand1(w, X_HERE); i32 v; v = arith(t); xf(t); return v; }
 
+u8 pst[8], npst;                        /* PIPESTATUS (npst = 0: a simple command, only $?) */
 static void pipe_(Node *n) {
-  Str *in = fd[0], *o = fd[1], *m; Sub sb; u8 first = 1, wrap, e = tr_set & 4;
+  u8 k = 0; Str *in = fd[0], *o = fd[1], *m; Sub sb; u8 first = 1, wrap, e = tr_set & 4;
   tr_set ^= e;
   for (; n; n = n->b) {
     m = 0;
@@ -361,23 +375,24 @@ static void pipe_(Node *n) {
     if (wrap) sub_in(&sb);
     exec(n->a);
     if (wrap) sub_out(&sb);
+    if (k < sizeof(pst)) pst[k++] = (u8)status;
     if (flow == FL_EXIT && n->b) flow = 0;
     if (!first) str_close(fd[0]);
     first = 0;
     if (m) { str_rewind(m); fd[0] = m; } else fd[0] = in;
   }
-  fd[1] = o; tr_set |= e;
+  fd[1] = o; tr_set |= e; npst = k;
 }
 i16 exec(Node *n) {
-  Sv *sv = 0; Word *w; Node *i; char *t, *u; u16 k;
+  Sv *sv = 0; Word *w; Node *i; char *t, *u; u16 k; u8 any;
   while (n) {
     if (tr_pend) { tr_pend = 0; trap_run(1); }
     if (flow) return status;
 #ifndef HOST
-    { u8 here; if ((u16)&here < 0xF200u) { errs("stack overflow", 0, 0); sh_abort(1); } }
+    { u8 here; if ((u16)&here < 0xF200u) { errs("stack overflow", 0, 0); sh_die(1); } }
 #endif
     if (n->t == N_SEQ) { exec(n->a); n = n->b; continue; }
-    if (n->t == N_CMD) { simple(n); goto chk; }
+    if (n->t == N_CMD) { simple(n); npst = 0; goto chk; }
     if (n->r && redirect(n->r, &sv)) { unredirect(sv); return status = 1; }
     switch (n->t) {
     case N_PIPE: pipe_(n); break;
@@ -399,7 +414,7 @@ i16 exec(Node *n) {
       vec_init(&v);
       if (n->fl) for (w = n->w->next; w; w = w->next) expand(w->s, X_FULL, &v);
       else for (j = 0; j < pos.n; j++) vec_add(&v, sdup(pos.v[j]));
-      status = 0;
+      if (!v.n) status = 0;
       for (j = 0; j < v.n; j++) { var_set(nm, v.v[j]); exec(n->a); if (loopend()) break; }
       vec_free(&v);
       break; }
@@ -411,20 +426,23 @@ i16 exec(Node *n) {
         if (*w->next->next->s) ari(w->next->next->s);
       }
       break;
-    case N_CASE:
-      t = expand1(n->w->s, 0); status = 0;
+    case N_CASE: {
+      t = expand1(n->w->s, 0); any = 0;
       for (i = n->a; i; i = i->b) {
         for (w = i->w; w; w = w->next) { u = expand1(w->s, X_PAT); k = match(u, t); xf(u); if (k) break; }
-        if (w) { exec(i->a); break; }
+        if (!w) continue;
+        for (any = 1; ; i = i->b) { if (i->a) exec(i->a); else status = 0; if (flow || i->fl != 1 || !i->b) break; }   /* ;& = on into the next one */
+        if (flow || i->fl != 2) break;  /* ;;& = look for more matches */
       }
+      if (!any) status = 0;
       xf(t);
-      break;
+      break; }
     case N_FUNC: {
       Func *f = func_find(funcs, n->w->s);
       if (f) drop_func(f);
       f = xkeep(xm(sizeof(Func)));
-      f->name = kdup(n->w->s); f->body = n->a; f->refs = f->dead = 0;
-      node_keep(n->a); n->a = 0;
+      f->name = kdup(n->w->s); f->refs = f->dead = 0;
+      if (n->fl) f->body = node_copy(n->a); else { node_keep(f->body = n->a); n->a = 0; }
       f->next = funcs; funcs = f;
       status = 0;
       break; }
@@ -450,7 +468,7 @@ void exec_reset(void) {                 /* after an abort */
 #ifndef HOST
   if (mc_on) { mc_on = 0; mc_end(); }
 #endif
-  depth = cond = 0; flow = 0; nocase = 0;
+  depth = cond = 0; flow = 0; nocase = 0; subs = 0;
   trap_abort();
   for (f = funcs; f; f = f->next) f->refs = 0;
   while (scope_lvl) scope_pop();

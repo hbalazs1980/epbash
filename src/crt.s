@@ -151,6 +151,7 @@ _fish::
 	ld	a, (_fr)
 	pop	iy
 	pop	ix
+	ei				; EXDOS comes back with DI: the clock and the STOP key would stand still until the next EXOS call
 	ret
 
 ; EXDOS asks here what to do with a disk error (B): 1 = give up; only "insert disk for drive x" (B1h) is left to it
@@ -164,7 +165,7 @@ erh:	ld	a, b
 	ret
 erc:	.db	0
 
-HEAP0	.equ	0xC540			; (sh.h)
+HEAP0	.equ	0xC580			; (sh.h)
 HEAP1H	.equ	0xF0
 ; ---- code banks -------------------------------------------------------
 ; a thunk is: call bsw / .db bank / .dw function
@@ -218,6 +219,7 @@ _bcall_::
 	jr	bgo
 _bc_bank:: .db	0
 _bc_fn:: .dw	0
+_bank_set::
 ; map the bank A (kept: BC, DE)
 setbank:
 	ld	hl, #_curbank

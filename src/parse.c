@@ -2,6 +2,7 @@
 #include "sh.h"
 Src *src;
 u8 ps2;                                 /* the next tty line is a continuation */
+static u8 dfl;                          /* the last T_DSEMI: 0 = ;;  1 = ;&  2 = ;;& */
 enum { T_EOF = 1, T_NL, T_WORD, T_SEMI, T_DSEMI, T_AMP, T_AND, T_OR, T_PIPE, T_LP, T_RP, T_REDIR };
 static u8 tok;                          /* 0 = nothing read ahead */
 static char *tokw;                      /* T_WORD: the raw text */
@@ -54,7 +55,7 @@ void BANKED(synerr)(cc *t) {
   char *b = xm(12); u16 st = 2;
   if (interactive || !src) errs("syntax error near", 0, t);
   else { strcpy(b, "line "); ltoa10(src->line, b + 5); errs(pos.name, b, "syntax error near"); errs("  ", 0, t); }
-  sh_abort(st);
+  sh_die(st);
 }
 Word *BANKED(mkword)(cc *s) { Word *w = xm(sizeof(Word) + strlen(s) + 1); w->next = 0; strcpy(w->s, s); return w; }
 void BANKED(words_free)(Word *w) { Word *n; for (; w; w = n) { n = w->next; xf(w); } }
@@ -210,7 +211,11 @@ again:
   rfd = 255;
   switch (c) {
   case '\n': if (nhd) read_hdocs(); return tok = T_NL;
-  case ';': c = gc(); if (c == ';') return tok = T_DSEMI; ug(c); return tok = T_SEMI;
+  case ';':
+    c = gc(); dfl = 0;
+    if (c == ';') { c = gc(); if (c == '&') dfl = 2; else ug(c); return tok = T_DSEMI; }
+    if (c == '&') { dfl = 1; return tok = T_DSEMI; }
+    ug(c); return tok = T_SEMI;
   case '&':
     c = gc();
     if (c == '&') return tok = T_AND;
@@ -309,7 +314,8 @@ static char *dparen(void) {
   if (gc() != ')') synerr("((");
   return s;
 }
-static Node *do_group(void) { Node *b; need("do"); b = block(); need("done"); return b; }
+static u8 nest;                         /* in a loop or a function: a function here may be defined more than once */
+static Node *do_group(void) { Node *b; need("do"); nest++; b = block(); nest--; need("done"); return b; }
 static Node *p_for(u8 sel) {
   Node *n; Word **q; i16 c; char *s, *p, *e;
   if (!sel && peek() == T_LP) {
@@ -363,7 +369,7 @@ static Node *p_case(void) {
       eat(); break;
     }
     it->a = list();
-    if (peek() == T_DSEMI) { eat(); continue; }
+    if (peek() == T_DSEMI) { it->fl = dfl; eat(); continue; }
     if (!isw("esac")) unexpected();
   }
   return n;
@@ -406,7 +412,7 @@ static Node *command(void) {
       eat(); if (peek() != T_WORD) unexpected();
       n = mknode(N_FUNC, 0, 0); n->w = mkword(tokw); eat();
       if (peek() == T_LP) { eat(); if (peek() != T_RP) unexpected(); eat(); }
-      nls(); n->a = command();
+      nls(); n->fl = nest; nest++; n->a = command(); nest--;
       return n;
     }
   }
@@ -423,7 +429,7 @@ static Node *command(void) {
     } else if (t == T_REDIR) redirs(n);
     else if (t == T_LP && n->w && !n->w->next && !n->r) {         /* f() */
       eat(); if (peek() != T_RP) unexpected(); eat();
-      n->t = N_FUNC; cmdpos = 1; nls(); n->a = command();
+      n->t = N_FUNC; cmdpos = 1; nls(); n->fl = nest; nest++; n->a = command(); nest--;
       return n;
     } else break;
   }
@@ -469,7 +475,7 @@ static Node *list(void) {
 }
 Node *BANKED(parse_cmd)(u8 *eof) {
   Node *n = 0, *m, *k = 0; u8 t;
-  *eof = 0; tok = 0; nhd = 0; ps2 = 0;
+  *eof = 0; tok = 0; nhd = 0; ps2 = 0; nest = 0;
   for (;;) {
     cmdpos = 1;
     t = peek();
@@ -496,6 +502,21 @@ void BANKED(node_free)(Node *n) {
     for (r = n->r; r; r = q) { q = r->next; xf(r->w); xf(r); }
     b = n->b; xf(n); n = b;
   }
+}
+static Word *wcopy(Word *w) {
+  Word *r = 0, **q = &r;
+  for (; w; w = w->next) { *q = xkeep(mkword(w->s)); q = &(*q)->next; }
+  return r;
+}
+Node *BANKED(node_copy)(Node *n) {      /* for a function which is defined again and again; kept memory */
+  Node *f = 0, **q = &f, *c; Redir *r, **p;
+  for (; n; n = n->b) {
+    c = xkeep(xm(sizeof(Node))); memcpy(c, n, sizeof(Node)); *q = c; q = &c->b; c->b = 0;
+    c->a = node_copy(n->a); c->c = node_copy(n->c); c->w = wcopy(n->w);
+    c->r = 0; p = &c->r;
+    for (r = n->r; r; r = r->next) { *p = xkeep(xm(sizeof(Redir))); memcpy(*p, r, sizeof(Redir)); (*p)->w = wcopy(r->w); p = &(*p)->next; *p = 0; }
+  }
+  return f;
 }
 void BANKED(node_keep)(Node *n) {
   Redir *r; Word *w;

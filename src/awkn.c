@@ -317,25 +317,24 @@ static char *pattern(N *n) {            /* the text of a regular expression (hea
   evs(n, &v); return v.s;
 }
 static void subst(N *l, u8 all, Val *r) {
-  char *pat = pattern(l), *s, *q; Val with, tx; Sb b; u16 at = 0, a, e; i16 c = 0; N *t = l->d->d; static N zero, f0;
+  char *pat = pattern(l), *s, *q; Val with, tx; Sb b; u16 at = 0, a, e, last = 0xFFFF; i16 c = 0; N *t = l->d->d; static N zero, f0;
   evs(l->d, &with);
   if (!t) { zero.op = O_NUM; f0.op = O_FLD; { static Num z0; zero.a = (N *)&z0; } f0.a = &zero; t = &f0; }
   evs(t, &tx); s = tx.s;
   sb_init(&b);
   while (find(pat, s, at)) {
-    a = re_so[0]; e = re_eo[0]; c++;
-    sb_sn(&b, s + at, a - at);
-    for (q = with.s; *q; q++) {
-      if (*q == '\\' && (q[1] == '&' || q[1] == '\\')) sb_c(&b, *++q);
-      else if (*q == '&') sb_sn(&b, s + a, e - a);
-      else sb_c(&b, *q);
+    a = re_so[0]; e = re_eo[0];
+    sb_sn(&b, s + at, a - at); at = e;
+    if (a != e || a != last) {          /* (no empty match right after a match) */
+      c++;
+      for (q = with.s; *q; q++) {
+        if (*q == '\\' && (q[1] == '&' || q[1] == '\\')) sb_c(&b, *++q);
+        else if (*q == '&') sb_sn(&b, s + a, e - a);
+        else sb_c(&b, *q);
+      }
+      if (!all) break;
     }
-    at = e;
-    if (a == e) { if (!s[at]) break; sb_c(&b, s[at++]); }
-    else if (all && s[at]) {            /* no empty match right after a match */
-      if (find(pat, s, at) && re_so[0] == at && re_eo[0] == at) { sb_c(&b, s[at++]); }
-    } else if (all) break;
-    if (!all || !s[at]) { if (all && a == e && !s[at]) continue; break; }
+    if (a == e) { if (!s[at]) break; sb_c(&b, s[at++]); } else last = e;
   }
   if (c) { sb_s(&b, s + at); { Val nv; sets(&nv, sb_done(&b)); if (t->op == O_FLD || t->op == O_IDX || t->op == O_VAR || t->op == O_LOC) store(t, &nv); xf(nv.s); } }
   else xf(sb_done(&b));

@@ -16,17 +16,17 @@ static void endfield(void) {
   have = wild = 0;
 }
 static void lit(char c) {               /* a quoted character */
-  if (c == '\\' || c == '*' || c == '?' || c == '[' || c == ']') sb_c(&cur, '\\');
+  if (c == '\\' || c == '*' || c == '?' || c == '[' || c == ']' || (xfl & X_RE && strchr(".^$+(){}|", c))) sb_c(&cur, '\\');
   sb_c(&cur, c); have = 1;
 }
 static void act(char c) {               /* an unquoted one */
-  if (c == '\\') { lit(c); return; }
+  if (c == '\\' && !(xfl & X_RE)) { lit(c); return; }
   if (c == '*' || c == '?' || (c == ']' && wild)) wild |= 1; else if (c == '[') wild |= 2;
   sb_c(&cur, c); have = 1;
 }
 static void value(cc *s, u8 q) {        /* the value of an expansion */
   char c; u16 n; u8 m = q ? C_VAL : !(xfl & X_SPLIT) ? C_SP | C_RB : C_SP | C_RB | C_WS;
-  if (q || !(xfl & X_SPLIT) || !strcmp(ifs, " \t\n")) {       /* (the usual case in pieces) */
+  if (!(xfl & X_RE) && (q || !(xfl & X_SPLIT) || !strcmp(ifs, " \t\n"))) {       /* (the usual case in pieces) */
     if (*s && !s[n = span(s, m)]) { sb_sn(&cur, s, n); have = 1; return; }
   }
   while ((c = *s++) != 0) {
@@ -109,7 +109,7 @@ static cc *skipbal(cc *p, char op, char cl) {
     else if (*p == 'c' && cl == ')' && (p == b || !isid((u8)p[-1])) && !isid((u8)p[4]) && !strncmp(p, "case", 4)) cs++;
     else if (*p == 'e' && cl == ')' && cs && (p == b || !isid((u8)p[-1])) && !isid((u8)p[4]) && !strncmp(p, "esac", 4)) cs--;
     else if (*p == cl) { if (cs && d == 1) continue; if (!--d) return p + 1; }
-    else if (*p == op) d++;
+    else if (*p == op || (op == 1 && *p == '{' && p > b && p[-1] == '$')) d++;
     if (!*p) break;
   }
   return p;
@@ -135,7 +135,7 @@ static void list(char **v, u16 n, char kind, u8 q) {
 /* the elements of an array (or the positional ones) as a vector of borrowed strings */
 static char **elems(cc *name, u16 *n, u8 keys) {
   Var *v; Elem *e; char **r; u16 i = 0; char t[8];
-  if (!*name) { *n = pos.n; r = xm((pos.n + 1) * sizeof(char *)); memcpy(r, pos.v, pos.n * sizeof(char *)); return r; }
+  if (!*name) { *n = pos.n; r = xm((pos.n + 1) * sizeof(char *)); if (pos.n) memcpy(r, pos.v, pos.n * sizeof(char *)); return r; }
   v = var_find(name);
   if (!v) { *n = 0; return xm(2); }
   if (!(v->fl & VF_ARR)) { *n = v->val ? 1 : 0; r = xm(sizeof(char *)); r[0] = keys ? "0" : v->val; return r; }
@@ -180,7 +180,7 @@ static char *subst(cc *v, char *pat, cc *rep, u8 mode) { /* 0 first, 1 all, 2 at
     if (i < n) sb_c(&b, v[i]);
     i++;
   }
-  if (!*pat) sb_s(&b, v);
+  if (!*pat) { if (mode == 2) sb_s(&b, rep); sb_s(&b, v); if (mode == 3) sb_s(&b, rep); }
   xf(t);
   return sb_done(&b);
 }
@@ -190,6 +190,11 @@ static char *caseconv(cc *v, u8 m) {    /* 1 ^  2 ^^  3 ,  4 ,, */
   return t;
 }
 
+static void pst_make(void) {            /* PIPESTATUS exists only when somebody asks for it */
+  u8 i = 0, n = npst; char b[8];
+  var_unset("PIPESTATUS");
+  do { ltoa10(n ? pst[i] : status, b); var_seti("PIPESTATUS", i, b); } while (++i < n);
+}
 /* the part behind ${ up to the } ; text = without the braces */
 static void param(char *t, u8 q) {
   char *p = t, *name, *arg = 0, *a2, *res = 0, *sub = 0, *idx; char kind = 0; u8 len = 0, ind = 0, op = 0, col = 0, set, dbl = 0;
@@ -201,6 +206,7 @@ static void param(char *t, u8 q) {
   else if (isid((u8)*p)) while (isid((u8)*p)) p++;
   else if (*p) p++;
   if (p == name) { errs("${", t, "bad substitution"); sh_abort(1); }
+  if (p - name == 10 && !strncmp(name, "PIPESTATUS", 10)) pst_make();
   if (*p == '[') {
     char *e = (char *)skipbal(p + 1, '[', ']');
     c = *e; *e = 0; idx = sdup(p + 1); idx[strlen(idx) - 1] = 0; *e = c; *p = 0; p = e;
@@ -267,7 +273,7 @@ static void param(char *t, u8 q) {
     if (kind) for (ix = 0; ix < (i16)n; ix++) el[ix] = caseconv(el[ix], (u8)i);
     else if (val) res = caseconv(val, (u8)i);
   } else if (op == ':') {               /* ${v:off:len} */
-    char *e; u8 d = 0;
+    char *e; u8 d = 0, far_;
     for (e = p; *e && (*e != ':' || d); e++) { if (*e == '(') d++; else if (*e == ')') d--; else if (*e == '?') d++; else if (*e == ':') d--; }
     c = *e; *e = 0;
     a2 = expand1(p, 0); off = arith(a2); xf(a2);
@@ -282,11 +288,11 @@ static void param(char *t, u8 q) {
       Elem *z; i16 q0 = (i16)off; off = 0; v = var_find(name);
       for (z = v ? v->el : 0; z && z->i < q0; z = z->next) off++;
     }
-    if (off > cnt) off = cnt;
+    far_ = off > cnt; if (far_) off = cnt;
     cnt -= off;
     if (c) {
       i32 l; a2 = expand1(e + 1, 0); l = arith(a2); xf(a2);
-      if (l < 0) l += cnt;
+      if (l < 0) { l += cnt; if (far_) l = 0; }
       if (l < 0) { errs(e + 1, 0, "substring expression < 0"); sh_abort(1); }
       if (l < cnt) cnt = l;
     }
@@ -336,7 +342,7 @@ static cc *dollar(cc *p, u8 q) {
   if (isdg((u8)*e)) e++;
   else if (isid((u8)*e)) while (isid((u8)*e)) e++;
   else if (*e && strchr("@*#?$!-", *e)) e++;
-  else { lit('$'); return p; }
+  else { if (xfl & X_RE && !q) act('$'); else lit('$'); return p; }
   t = xm(e - p + 12); memcpy(t, p, e - p); t[e - p] = 0;
   if (*p != '@' && *p != '*' && (r = (char *)var_get(t)) != 0) value(r, q);
   else param(t, q);
@@ -355,9 +361,9 @@ static cc *btick(cc *p, u8 q) {
 }
 /* mode: 0 a whole word, 1 inside "..." or a here-document, 2 the word of ${v:-word} */
 static cc *scan(cc *p, u8 q) {
-  char c; char *t, *r; cc *e; u16 n; u8 m = q == 1 ? C_SP | C_VAL : C_SP | C_RB | C_WS;
+  char c; char *t, *r; cc *e; u16 n; u8 m = q == 1 ? (xfl & X_RE ? 0 : C_SP | C_VAL) : C_SP | C_RB | C_WS;
   while ((c = *p) != 0) {
-    if ((n = span(p, m)) != 0) { sb_sn(&cur, p, n); have = 1; p += n; continue; }
+    if (m && (n = span(p, m)) != 0) { sb_sn(&cur, p, n); have = 1; p += n; continue; }
     p++;
     if (c == '$' && *p == '\'' && q != 1) {
       for (e = ++p; *e && *e != '\''; e++) if (*e == '\\' && e[1]) e++;
@@ -381,7 +387,7 @@ static cc *scan(cc *p, u8 q) {
     }
     else if (c == '\'') { have = 1; while (*p && *p != '\'') lit(*p++); if (*p) p++; }
     else if (c == '"') {
-      if (p[n = span(p, C_SP | C_VAL)] == '"') { sb_sn(&cur, p, n); have = 1; p += n + 1; continue; }
+      if (!(xfl & X_RE) && p[n = span(p, C_SP | C_VAL)] == '"') { sb_sn(&cur, p, n); have = 1; p += n + 1; continue; }
       e = p;
       for (; *e && *e != '"'; e++) {
         if (*e == '\\' && e[1]) e++;

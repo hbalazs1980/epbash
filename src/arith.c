@@ -124,8 +124,8 @@ static i32 bin(u8 lvl) {
     case '^': a ^= b; break;
     case '=': a = a == b; break;
     case '!': a = a != b; break;
-    case '<': a = l == 11 ? a << (u8)b : e ? a <= b : a < b; break;
-    case '>': a = l == 11 ? a >> (u8)b : e ? a >= b : a > b; break;
+    case '<': a = l == 11 ? ((u8)b & 63) > 31 ? 0 : (i32)((u32)a << ((u8)b & 63)) : e ? a <= b : a < b; break;
+    case '>': a = l == 11 ? ((u8)b & 63) > 31 ? -(a < 0) : a >> ((u8)b & 63) : e ? a >= b : a > b; break;
     case '+': a += b; break;
     case '-': a -= b; break;
     case '*': a = l == 14 ? apow(a, b) : a * b; break;

@@ -27,7 +27,7 @@ void heap_init(void) {
   H(hbeg) = (hs)(hend - hbeg);
   rov = hbeg;
 }
-void xm_fail(void) { fd[2] = con; errs("out of memory", 0, 0); sh_abort(12); }
+void xm_fail(void) { fd[2] = con; errs("out of memory", 0, 0); sh_die(12); }
 #ifdef HOST                             /* (crt.s has these in assembly: they are half of the work of a loop) */
 void *xm(u16 n) {
   char *p, *q; hs s, need; u8 pass;

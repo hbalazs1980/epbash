@@ -244,7 +244,7 @@ static u8 tprim(void) {
   k = bop(ti + 1);
   if (is("(") && !(k && left == 3) && left > 1) { ti++; r = tor(); if (!is(")")) { errs("test", 0, "`)' expected"); status = 2; if (dbl) sh_abort(2); } ti++; return r; }
   if (k && left >= 3) {
-    a = opnd(0); ti++; b = opnd(k <= 3 && dbl ? X_PAT : k == 4 ? X_PAT : 0);
+    a = opnd(0); ti++; b = opnd(k <= 3 && dbl ? X_PAT : k == 4 ? X_PAT | X_RE : 0);
     r = binary(k, a, b); xf(a); xf(b);
     return r;
   }

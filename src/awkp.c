@@ -201,7 +201,7 @@ static N *bin(u8 l) {
       if (t != K_REL || (nogt && tv == C_GT)) return n;
       t = tv; lex(); n = nd(O_REL, t, n, bin(6)); break;
     case 6:
-      if (t != K_NUM && t != K_STR && t != K_NAME && t != K_FN && t != K_BI && t != '$' && t != '(' && t != '-' && t != '+' && t != K_INC && t != K_DEC) return n;
+      if (t != K_NUM && t != K_STR && t != K_NAME && t != K_FN && t != K_BI && t != '$' && t != '(' && t != '-' && t != '+' && t != K_INC && t != K_DEC && t != '!') return n;
       if (t == '-' || t == '+') return n;
       n = nd(O_CAT, 0, n, bin(7)); break;
     case 7: if (t != '+' && t != '-') return n; lex(); n = nd(O_BIN, t, n, bin(8)); break;

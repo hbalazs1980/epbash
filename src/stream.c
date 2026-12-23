@@ -106,6 +106,11 @@ void str_close(Str *s) {
   sfree(s);
   if (e) { fs_err = e; errfs("write error", 0); }
 }
+Str *str_mark(void) { return all; }
+void str_drop(Str *m) {                 /* closes what was opened since the mark */
+  Str *s, *n;
+  for (s = all; s && s != m; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
+}
 void str_abort(void) {
   Str *s, *n; u8 i;
   for (s = all; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
