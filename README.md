@@ -49,7 +49,7 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 - **Rögtön az `mc` induljon:** tegyél a gyökérbe egy `BASH.RC` nevű fájlt, benne egy `mc` sorral: `echo mc >> /bash.rc`.
 - **Kikapcsolás:** töröld az `EXDOS.INI`-ből a `LOAD BASH.COM` sort. Egyszeri kilépés a BASIC-be: `exit`.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
-- Emulátorban, lemezről kipróbálva. SD-kártyáról még nem: ha ott nem indul el, az `EXDOS.INI`-t valószínűleg más meghajtón keresi a gép.
+- A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban, lemezről próbáltam: ha a kártyáról nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi a gép.
 
 A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is.
 
