@@ -7,7 +7,7 @@ hasonlítva teszteltem.
 ## Mit tud? (1.6)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
-- **95 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs`.
+- **Több mint 90 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs`.
 - **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP könyvtárként nyílik meg**.
 - **Kitömörítés:** `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
