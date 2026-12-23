@@ -28,52 +28,52 @@ felteteles feltetel if case test [ [[|4162|651|felteteles - if, case, test
 file|17182|130|file - milyen fájl ez?
 find|17312|457|find - fájlok keresése könyvtárakban
 fuggveny function return local|4813|339|fuggveny - saját függvények
-games jatekok|17769|544|games - játékindító
-getopts|18313|222|getopts - kapcsolók feldolgozása parancsfájlban
-grep egrep|18535|687|grep - sorok keresése szövegben
-gunzip zcat gzip gz|19222|205|gunzip, zcat - .gz fájl kibontása
-head tail|19427|297|head, tail - az első vagy az utolsó sorok
-history|19724|211|history - a korábbi parancsok
+games jatekok|17769|752|games - játékindító
+getopts|18521|222|getopts - kapcsolók feldolgozása parancsfájlban
+grep egrep|18743|687|grep - sorok keresése szövegben
+gunzip zcat gzip gz|19430|205|gunzip, zcat - .gz fájl kibontása
+head tail|19635|297|head, tail - az első vagy az utolsó sorok
+history|19932|211|history - a korábbi parancsok
 idezojel idezes quoting|2661|405|idezojel - idézőjelek és különleges jelek
 lemez meghajto exdos|9057|482|lemez - meghajtók és könyvtárak
-less more|19935|513|less, more - szöveg lapozása
-ls dir|20448|366|ls - a könyvtár tartalma
+less more|20143|513|less, more - szöveg lapozása
+ls dir|20656|366|ls - a könyvtár tartalma
 man help kezikonyv sugo|0|771|man - a beépített kézikönyv
-mapfile readarray|20814|170|mapfile - sorok beolvasása tömbbe
+mapfile readarray|21022|170|mapfile - sorok beolvasása tömbbe
 mc commander|10810|876|mc - Midnight Commander, kétpaneles fájlkezelő
 memoria memory ram free|9539|367|memoria - a memória használata
 mintak glob wildcard|6111|298|mintak - fájlnévminták
-mkdir rmdir|20984|277|mkdir, rmdir - könyvtár létrehozása és törlése
-mv|21261|167|mv - átnevezés és áthelyezés
-nl rev tac paste|21428|378|nl, rev, tac, paste - sorok átalakítása
+mkdir rmdir|21192|277|mkdir, rmdir - könyvtár létrehozása és törlése
+mv|21469|167|mv - átnevezés és áthelyezés
+nl rev tac paste|21636|378|nl, rev, tac, paste - sorok átalakítása
 programok program com bas|8351|706|programok - programok és BASIC indítása
-read|21806|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
+read|22014|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
 regkif regex regexp|6409|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
-rm|22134|269|rm - törlés
-sed|22403|477|sed - szöveg átírása soronként
-select|22880|229|select - egyszerű menü
-seq|23109|168|seq - számsor
-shift|23277|147|shift - a paraméterek léptetése
-sleep|23424|72|sleep - várakozás
+rm|22342|269|rm - törlés
+sed|22611|477|sed - szöveg átírása soronként
+select|23088|229|select - egyszerű menü
+seq|23317|168|seq - számsor
+shift|23485|147|shift - a paraméterek léptetése
+sleep|23632|72|sleep - várakozás
 sorszerkeszto billentyuk keys|7021|852|sorszerkeszto - billentyűk a parancssorban
-sort|23496|458|sort - sorok rendezése
+sort|23704|458|sort - sorok rendezése
 szamolas let arithmetic|5700|411|szamolas - számolás egész számokkal
-tar tgz|23954|520|tar - több fájl egy archívumban
-tee|24474|142|tee - a kimenet fájlba is és tovább is
-time|24616|81|time - mennyi ideig fut egy parancs
+tar tgz|24162|520|tar - több fájl egy archívumban
+tee|24682|142|tee - a kimenet fájlba is és tovább is
+time|24824|81|time - mennyi ideig fut egy parancs
 tomb array declare typeset readonly|5152|548|tomb - tömbök és a declare
-touch|24697|105|touch - új, üres fájl, vagy a mostani idő beállítása
-tr|24802|239|tr - betűk cseréje és törlése
-trap|25471|216|trap - teendő kilépéskor, STOP-ra vagy hibára
-trash kuka|25041|430|trash - törlés a kukába, ahonnan visszahozható
-uname|25687|60|uname - a rendszer neve és a shell változata
-uniq|25747|209|uniq - egymás utáni egyforma sorokból egy
-unzip|25956|575|unzip - ZIP kibontása
+touch|24905|105|touch - új, üres fájl, vagy a mostani idő beállítása
+tr|25010|239|tr - betűk cseréje és törlése
+trap|25679|216|trap - teendő kilépéskor, STOP-ra vagy hibára
+trash kuka|25249|430|trash - törlés a kukába, ahonnan visszahozható
+uname|25895|60|uname - a rendszer neve és a shell változata
+uniq|25955|209|uniq - egymás utáni egyforma sorokból egy
+unzip|26164|575|unzip - ZIP kibontása
 valtozok valtozo variables|1730|931|valtozok - a shell változói
-wc|26531|100|wc - sorok, szavak, bájtok száma
-xargs|26631|247|xargs - a bemenet szavaiból paraméterek
-xxd hexa|26878|121|xxd - bájtok hexában
-zip|26999|353|zip - ZIP készítése
+wc|26739|100|wc - sorok, szavak, bájtok száma
+xargs|26839|247|xargs - a bemenet szavaiból paraméterek
+xxd hexa|27086|121|xxd - bájtok hexában
+zip|27207|353|zip - ZIP készítése
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -499,6 +499,9 @@ games - játékindító
 Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, az egész kártyát.
   betűk       keresés a név elejére     ENTER   indítás, utána ide jön vissza
   F2          indítás visszatérés nélkül       ESC     kilépés
+A játékok kezdőbetű szerint csoportokban vannak (a legelső a számoké):
+  ENTER       a csoport kinyitása, becsukása   F3      mindet
+  balra       becsukás                         jobbra  kinyitás
 A lista a games.lst fájlban van.
 #Példák
   $ games
