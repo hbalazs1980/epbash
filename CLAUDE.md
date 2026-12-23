@@ -1,9 +1,9 @@
 # EPBASH developer notes
 - C (SDCC 4.2, sdcccall 1) + `src/crt.s`. `tools/link.py` compiles, makes the bank thunks, writes the bank table and appends the banks to BASH.COM.
-- Memory: page 0-1 core (0x100-0x7FFF, about 1.7 KB left; new code goes to a bank), page 2 = code bank (0x8000), page 3 = data, heap HEAP0..HEAP1, stack.
+- Memory: page 0-1 core (0x100-0x7FFF, 80 bytes left with SDCC 4.2, 2 KB with 4.6; new code goes to a bank), page 2 = code bank (0x8000), page 3 = data, heap HEAP0..HEAP1, stack.
   Fixed buffers for EXDOS (FCBs, paths) must be in page 0 (`crt.s`).
 - `BANKED(x)` defines a function which others call through a thunk. A string literal of a bank must NOT be passed to a function of another bank
-  (use the heap or a core literal like `dot`, `sedtmp`). Core functions are fine.
+  (use the heap or a core literal like `dot`, `sedtmp`). Core functions are fine. `python3 test/bankstr.py` finds such calls: run it after moving a function.
 - Banks are loaded on demand from BASH.COM and dropped when memory is full (128 KB: 3 slots, bank 10 = screen, line editor and everyday built-ins is never dropped;
   so a prompt + echo needs only 1, 2, 10 and no disk). A new bank: BANK in link.py, NBK in hal.h, `_banktab/_bankseg/_bankuse` in crt.s, Bn in sh.h.
 - longjmp inside a bank must restore `bsp` too (awk.c), and what is used after setjmp must be static.
@@ -40,4 +40,14 @@
 - TAB: tab.c (13) collects the names (`kind()` = what a command takes), ed.c inserts, lists and runs the arrow menu.
 - Accents: scrn.c puts 18 letters over characters 0-17 of its own copy of the font; scr_out decodes UTF-8 (C3, C5), scr_put takes them as 80h-91h.
 - Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; paths are for /root/w/vid).
+- 1.7: drv.c (17) = drives, df, games, accents; zipw.c (18) = zip (deflate, fixed codes; the output buffer and the code tables are in RAM segment `zos`); trash.c (18); recov.c (14); expr.c (4); u4.c (6).
+- HEAP0 (C5C0h) is in sh.h, crt.s and tools/link.py: raise all three when link.py says DATA TOO BIG. heap.h = block macros. Strings grow in place (`resize` in util.c). `xm` must set `rov` when it starts again at HEAP0.
+- Errors: `sh_abort` in a script ends only the line (`run_top`, recov.c: restores the state, closes files, `sweep` frees what the line left), in commands flagged `| 128` in table.h only the command (`leaf`).
+  `sh_die` = everything (Ctrl-C, syntax error). After an error static heap pointers are stale: never free them at the next start (ak_free(1), re_done(1)). `pos_top` after every change of $1 ... outside of functions.
+- EXDOS: FISH calls return with DI (crt.s does `ei`, so an asm function must not let SP rise above its arguments). Disk errors come through the hook at IY-3Ah (`erh`). A failed create on an empty drive throws away the
+  unwritten FAT of the other drives: `parse` flushes `wdrv` first. FLUSH with B=FFh stops at the first bad drive. Moving a directory to the root writes nonsense into its `..` entry (`toroot` in hal2.c).
+- SD card in the emulator: test/mksd.py makes an image with partitions (`mksd.py out.img UTIL:32:dir GAMES-1:32:dir`), EP_SD = image, runner with the SDEXT patch (test/ephx.cpp). A-D floppies, E RAM disk, F: the first partition.
+  test/sdrun.py runs a script there and prints its output.
+- More tests: fuzz.py (random programs against bash; fuzzmin.py shortens one), leak.py and oom.py with oom_cmds.txt (every command, memory runs out at the n-th allocation, build with oom_build.sh). Their paths are for /tmp/lk and /tmp/fz.
+- SDCC 4.6.0 dies in gen.c:1278 on some functions with many live 16/32-bit values: make one static or cut the function (chunk, sizes in zipw.c). Always build a release with 4.6.0 too.
 - README.md must keep a short feature list at the top (Balázs: always, current for every release), and the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.
