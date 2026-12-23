@@ -53,7 +53,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
 - Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
   A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezkép 720 KB-os.
-- Második lemez a B: meghajtóba: `EP_B=masik.img bash epbash.sh`. A shellben `b:` vált át rá, az `mc`-ben az F2.
+- Második lemez a B: meghajtóba: `EP_B=masik.img bash epbash.sh`. A shellben `b:` vált át rá, az `mc`-ben a CTRL+L.
 - Új, üres lemezkép (1,44 MB): `dd if=/dev/zero of=masik.img bs=1024 count=1440 && mformat -i masik.img -f 1440 -c 4 ::`
 - A neveket 8+3 karakteresre válaszd, a hosszabbakat az EXDOS lerövidítve mutatja.
 - A lemezre írt fájlok megmaradnak az `epbash.img`-ben. Új verzió letöltése előtt mentsd el a régi képet, ha kell belőle valami.
@@ -64,6 +64,8 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
   (alapérték: `.;/bin`). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
+- **BASIC-program:** `jatek.bas` vagy `basic jatek.bas` betölti és elindítja az IS-BASIC-ben. A BASIC-ből a **`:bash`** hoz vissza (lásd lejjebb).
+- **Szerkesztés EPVI-vel:** `epvi level.txt` rögtön a fájllal indul.
 - **Parancsfájl:** `./hello.sh`, `hello`, `sh hello.sh a b`, vagy `. hello.sh` (az aktuális környezetben).
 - **EXOS- és EXDOS-parancsok** kettősponttal: `:dir`, `:format b:`, `:help`.
 - **Útvonalak:** `/` és `\` is jó a könyvtárak közé, meghajtó: `b:/dir/fajl.txt`. A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
@@ -84,9 +86,15 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 - **192 KB-nál kisebb gépen** (pl. 128 KB) a visszatérés alapból ki van kapcsolva, mert a 16 KB hiányozhat a programnak (a THE DEEP például nem indul el így).
   Bekapcsolás: `BASHRET=1`. Az EPVI így 128 KB-on is működik, de a visszatérés hajlékonylemezről kb. fél percig tart (bővített memóriával kb. 6 másodperc).
 - **Kipróbálva** (emulátorban, 1,6 MB-tal): EPVI, THE DEEP, HAMI. Mások játékaival és valódi gépen még nem.
-- Az EPVI-t a shellből `epvi` vagy `vi` indítja, az `mc`-ből az `EPVI.COM`-on az ENTER. Üresen indul, a fájlt benne nyisd meg: `:e fajl.txt`.
+- **EPVI fájllal:** `epvi fajl.txt` (vagy `vi fajl.txt`) megnyitja a fájlt, `:q` után a shellben vagy az `mc`-ben vagy. Az EPVI-hez nem kellett
+  hozzányúlni: a shell begépeli neki az `:e fajl.txt` parancsot. Egy fájlt lehet megadni. Más programnak nem tud paramétert átadni.
+  128 KB-os gépen ilyenkor a visszatérés is bekapcsol (kivéve `BASHRET=0` esetén).
 - Ami elvész: a futó parancsfájl hátralévő része, a kézzel megadott függvények és a `set` beállításai. A `bash.rc` visszatéréskor is lefut, ezért
   a függvényeket oda érdemes tenni. A benne lévő `mc` és programindítás ilyenkor kimarad.
+- **BASIC-programok:** a `.bas` fájl (tömör vagy szöveges) az IS-BASIC-ben indul el, az `mc`-ből ENTER-rel is. A program végén a BASIC-ben maradsz, hogy lásd
+  az eredményt; a **`:bash`** parancs hoz vissza a shellbe vagy az `mc`-be, ugyanoda, ahonnan indítottad. A `basic` fájlnév nélkül csak a BASIC-et
+  nyitja meg, onnan is `:bash` a visszaút. A `:bash` csak akkor működik, ha a BASIC-et a shellből indítottad. Itt a RESET a BASIC-et indítja újra (a BASIC-program megmarad), utána is jó a `:bash`.
+  Kipróbálva IS-BASIC 2.0 és 2.1, EXOS 2.0, 2.1 és 2.4 alatt, 128 KB-tal is.
 - A `BASH.COM` maradjon a lemezen ott, ahonnan indítottad, vagy legyen a gyökérben vagy a `/bin` könyvtárban.
 
 ## 3. Sorszerkesztő
@@ -178,6 +186,7 @@ exit logout false true getopts help history let mapfile readarray printf read re
 - Műveletek: `+ - * / % ^ ++ -- += -= *= /= %= ^= ?: in`, szövegek egymás mellé írva összefűződnek.
 - A számok tízes alapúak, 9-10 értékes jeggyel (a 0.1+0.2 pontosan 0.3); az egészek 2147483647-ig pontosak. 0-val osztani hiba.
 - Ami nincs: `gensub`, `strftime`, `RS` reguláris kifejezésként, `awk` futtatása az `awk`-on belül. A saját függvények kb. 30 szint mélyen hívhatják egymást.
+- Példák: `demo/awk.sh` és `demo/chart.awk`.
 - Számoló ciklusban kb. kilencszer gyorsabb, mint a shell saját ciklusa.
 
 **Gép:** `date` (kiírás formátummal, `date -s` beállítás), `sleep`, `clear`, `uname`, `exos szám [érték]` (EXOS-változó olvasása, írása), `edit`, `mc`.
@@ -190,14 +199,18 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 
 | Billentyű | Hatás |
 |---|---|
-| **ENTER** | **programot (.COM) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba belép, más fájlt megmutat |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba belép, más fájlt megmutat |
 | fel, le; balra, jobbra | mozgás; lapozás |
 | CTRL + fel, le | első, utolsó fájl |
 | TAB | váltás a két panel között |
 | INS, CTRL+T, szóköz | kijelölés; `+` és `-` mintával jelöl és szüntet meg, `*` megfordít |
 | F1 | súgó |
-| F2 | meghajtóváltás |
+| **F2** | **menü**: a saját parancsaid és az új funkciók (lásd lejjebb) |
 | F3, F4 | megnézés (bináris fájlt hexában), szerkesztés |
+| CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
+| CTRL+F | fájlkeresés név és tartalom szerint |
+| CTRL+D | a két könyvtár összehasonlítása |
+| CTRL+L | meghajtóváltás |
 | F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is) |
 | F7, F8 | új könyvtár, törlés |
 | SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
@@ -206,7 +219,35 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 | betűk, ENTER | parancssor: a beírt parancs lefut; CTRL+P beírja az aktuális fájl nevét |
 | CTRL+R, CTRL+U, CTRL+E | újraolvasás, panelcsere, ugyanaz a könyvtár mindkét oldalon |
 
-A programot a saját könyvtárából indítja, így megtalálja az adatfájljait. BASIC-programot nem tud indítani, erre figyelmeztet.
+A programot a saját könyvtárából indítja, így megtalálja az adatfájljait.
+
+![A menü](kepek/mc_menu.png)
+
+**Fájlkeresés (CTRL+F).** Az aktuális könyvtártól lefelé keres. Az első kérdés a név vagy minta (`*.txt`; a `level` ugyanaz, mint a `*level*`), a második egy szöveg,
+amelynek benne kell lennie (üresen hagyva bármi jó; a kis- és nagybetű mindegy, a `.com` programokban nem keres). A találati listában az ENTER a fájlra ugrik. A STOP megállítja, és az addigi
+találatokat mutatja. Legfeljebb 200 találat és 8 szint mély könyvtár.
+
+**Összehasonlítás (CTRL+D).** Kijelöli mindkét panelen azokat a fájlokat, amelyek a másikon hiányoznak vagy eltérnek. Kérésre a tartalmukat is összeveti, különben csak a méretet nézi.
+Utána az F5 átmásolja a kijelölteket. A könyvtárakat nem nézi.
+
+**Saját menü (F2).** A menü az `mc.mnu` fájl: először az aktuális könyvtárban keresi, aztán ott, ahonnan a shellt indítottad. A formátum a linuxos `mc`-é: a sor elején egy betű és a cím, alatta behúzva a parancsok.
+
+    w  Sorok, szavak szama
+    	wc %s
+    b  Biztonsagi masolat a masik panelre
+    	cp -v %s %D
+
+| Jel | Jelentés |
+|---|---|
+| `%f`, `%F` | az aktuális fájl itt, illetve a másik panelen |
+| `%d`, `%D` | ez a könyvtár, illetve a másik panelé |
+| `%s` | a kijelölt fájlok, vagy ha nincs ilyen, az aktuális |
+| `%t` | csak a kijelölt fájlok |
+| `%%` | egy `%` jel |
+
+A nevek idézőjelben kerülnek a parancsba. A lemezképen van egy minta (`/mc.mnu`): EPVI, BASIC, hexa nézet, szövegkeresés, `.bak` másolat és méretösszeg.
+
+**Szerkesztő (F4).** Alapból a beépített szerkesztő nyílik meg. Ha a `bash.rc`-be beírod, hogy `EDITOR=epvi`, az F4 az EPVI-ben nyitja meg a fájlt.
 
 ## 7. Szövegszerkesztő (`edit fájl`)
 
@@ -267,6 +308,13 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.5** (2026-12-23)
+- BASIC-programok indítása: `prog.bas`, `basic prog.bas`, vagy az `mc`-ben ENTER. Vissza a `:bash` paranccsal.
+- `epvi fajl.txt`: az EPVI rögtön a fájllal indul. `EDITOR=epvi` beállítással az `mc` F4 is ezt használja.
+- `mc`: fájlkeresés (CTRL+F), gyorsugrás (CTRL+S), két könyvtár összehasonlítása (CTRL+D), saját menü (F2, `mc.mnu`). A meghajtóváltás az F2-ről a CTRL+L-re került, és a menüben is benne van.
+- Új minták: `demo/awk.sh` (öt lépésben mutatja be az `awk`-ot) és `demo/chart.awk` (oszlopdiagram, `awk -f` használattal).
+- Hibajavítás: az `mc a b` a második könyvtárat az elsőhöz képest kereste.
 
 **1.4** (2026-12-23)
 - Minden kiírás közvetlenül a képernyő-memóriába rajzol: a prompt, a `cat`, a `more`, a `help` és a szerkesztő is. Mért idők (emulátor):
