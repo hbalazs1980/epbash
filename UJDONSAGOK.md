@@ -3,6 +3,7 @@
 ## Új funkciók
 
 - **Játékindító (`games`).** Végignézi a kártya `GAME` kezdetű partícióit (vagy a megadott könyvtárakat), és egy listába gyűjti a programokat (első alkalommal ez eltart egy ideig).
+  A játékok kezdőbetű szerinti csoportokban vannak, ezek lecsukhatók és kinyithatók, így sok száz játék is áttekinthető.
   A név elejét begépelve odaugrik, ENTER indítja, kilépés után a lista jön vissza. F5: új keresés.
 - **Partíciók egy helyen.** A `df` kiírja mindegyik partíció nevét, méretét és szabad helyét. Az `mc`-ben a CTRL+L ugyanebből a listából választ.
 - **ZIP készítése.** `zip mentes.zip konyvtar`, vagy az `mc`-ben F2, majd `5`. PC-n is kibontható.

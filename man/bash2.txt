@@ -216,6 +216,9 @@ games - játékindító
 Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, az egész kártyát.
   betűk       keresés a név elejére     ENTER   indítás, utána ide jön vissza
   F2          indítás visszatérés nélkül       ESC     kilépés
+A játékok kezdőbetű szerint csoportokban vannak (a legelső a számoké):
+  ENTER       a csoport kinyitása, becsukása   F3      mindet
+  balra       becsukás                         jobbra  kinyitás
 A lista a games.lst fájlban van.
 #Példák
   $ games

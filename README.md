@@ -9,7 +9,7 @@ hasonlítva teszteltem.
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Közel 100 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs expr`.
 - **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP könyvtárként nyílik meg**.
-- **Játékindító (`games`):** összegyűjti a kártya játékait egy listába, a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
+- **Játékindító (`games`):** összegyűjti a kártya játékait, kezdőbetű szerint lecsukható csoportokba; a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
@@ -237,13 +237,18 @@ Az `ls` színei a képernyőn: könyvtár kék, program zöld, tömörített fá
 Az első indításkor végignézi azokat a partíciókat, amelyeknek a neve `GAME`-mel kezdődik (ha nincs ilyen, az egész kártyát, SD-kártya nélkül az aktuális meghajtót), és összegyűjti a `.com` és `.bas` programokat.
 A lista a `games.lst` fájlban marad, legközelebb azonnal megjelenik.
 
+A játékok **kezdőbetű szerinti csoportokban** vannak. Hosszú listánál a csoportok csukva indulnak, és mindegyik mutatja, hány játék van benne, melyiktől melyikig; a számmal kezdődők a `0-9` csoportba kerülnek.
+Kilépve egy játékból annak a csoportja nyitva marad. Ha minden játék elfér egy képernyőn, minden csoport nyitva van.
+
 ![Játékindító](kepek/games.png)
 
 | Billentyű | Hatás |
 |---|---|
-| betűk | keresés a név elejére; ESC törli |
-| fel, le; balra, jobbra | mozgás; lapozás |
-| ENTER | indítás; kilépés után ugyanide jössz vissza (128 KB-os gépen a BASIC-be) |
+| betűk | keresés a név elejére, a csoportot is kinyitja; ESC törli |
+| fel, le; SHIFT + fel, le | mozgás; lapozás |
+| jobbra, balra | a csoport kinyitása, becsukása |
+| F3 | minden csoport kinyitása, becsukása |
+| ENTER | csoporton: nyitás, zárás; játékon: indítás; kilépés után ugyanide jössz vissza (128 KB-os gépen a BASIC-be) |
 | F2 | indítás a shell visszatérése nélkül, olyan játékhoz, amelyik különben nem indul el |
 | F5 | új lista, ha játékokat másoltál a kártyára (ugyanez: `games -r`) |
 | ESC | kilépés |
@@ -475,7 +480,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 ## 10. Változások
 
 **1.7** (2026-12-23)
-- Új: `games` játékindító, `trash` kuka, `zip`, `expr`.
+- Új: `games` játékindító, kezdőbetű szerint lecsukható listával, `trash` kuka, `zip`, `expr`.
 - `df` az összes partíciót kiírja névvel és szabad hellyel; az `mc` CTRL+L ugyanebből a listából választ.
 - Ékezetes betűk írása ALT + magánhangzóval a parancssorban, az `mc`-ben és az `edit`-ben.
 - Az `mc` és a `cp -v` másolás közben mutatja, hol tart. Az `mc` F8 a kukát is felajánlja, F2 és `5` ZIP-et készít.
