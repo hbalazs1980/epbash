@@ -79,7 +79,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC460u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC500u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -254,6 +254,9 @@ void mc_end(void);
 #define B9 9
 #define B10 10
 #define B11 11
+#define B13 13
+#define B14 14
+#define B15 15
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -268,6 +271,7 @@ u8 loopend(void);
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
+u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex);      /* (view.c) */
 /* ---- banked services ---------------------------------------------- */
 i32 arith(cc *s);                       /* s in the heap; aborts on errors */
 i16 dbracket(Word *w);

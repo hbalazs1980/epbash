@@ -21,6 +21,8 @@ extern u8 ed_on; extern char *sdir;
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
+extern Fe f1, f2;
+void mc_put(Pane *p, u16 k, Fe *e); void mc_drop(Pane *p); void mc_load(Pane *p, cc *at_);
 void mc_help(void);
 u8 mc_menu(void); extern char *mcmd;
 char *mc_find(char *pat, char *txt);

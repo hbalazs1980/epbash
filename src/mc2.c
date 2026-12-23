@@ -15,6 +15,48 @@ static void rep(char c, u8 n) { while (n--) oc(c); }
 static i16 key(void) { i16 c; of(); ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
 
+/* ---- the lists ---------------------------------------------------- */
+void BANKED(mc_put)(Pane *p, u16 k, Fe *e) { if (p->seg) far_wr(p->seg, k, e, ESZ); else memcpy(p->mem + k, e, ESZ); }
+static cc *ext(cc *s) { s = strchr(s, '.'); return s ? s : ""; }
+static i16 cmpe(Fe *a, Fe *b, u8 s) {
+  i16 r = 0;
+  if (a->e.name[0] == '.') return -1;
+  if (b->e.name[0] == '.') return 1;
+  if ((a->e.attr ^ b->e.attr) & A_DIR) return a->e.attr & A_DIR ? -1 : 1;
+  if (s == 1) r = strcmp(ext(a->e.name), ext(b->e.name));
+  else if (s == 2) r = a->e.size < b->e.size ? 1 : a->e.size > b->e.size ? -1 : 0;
+  else if (s == 3) r = a->e.date != b->e.date ? (a->e.date < b->e.date ? 1 : -1) : a->e.time < b->e.time ? 1 : a->e.time > b->e.time ? -1 : 0;
+  return r ? r : strcmp(a->e.name, b->e.name);
+}
+void BANKED(mc_drop)(Pane *p) { xf(p->ix); xf(p->mem); p->ix = 0; p->mem = 0; p->n = 0; }
+void BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
+  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = p->path[3] != 0;
+  b_mc_drop(p); p->tags = 0; p->tagsz = 0; p->more = 0;
+  if (p->seg) max = 16384 / ESZ;
+  else {
+    if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) n++;
+    n += dd; max = (heap_free() - 3000) / (ESZ + 2); if (max > 32000) max = 0; if (p == pn) max >>= 1;
+    if (n < max) max = n;
+    p->mem = xm(max * ESZ + 1); n = 0;
+  }
+  if (dd && max) { memset(&f1, 0, ESZ); strcpy(f1.e.name, ".."); f1.e.attr = A_DIR; b_mc_put(p, n++, &f1); o = ESZ; }
+  f1.tag = 0;
+  if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) { if (n >= max) { p->more = 1; break; } b_mc_put(p, o, &f1); n++; o += ESZ; }
+  xf(d);
+  p->n = n; p->ix = xm(n * 2 + 2);
+  for (i = t = 0; i < n; i++, t += ESZ) p->ix[i] = t;
+  for (g = 1; g < n / 3; g = g * 3 + 1) ;
+  for (; g; g /= 3) for (i = g; i < n; i++) {
+    t = p->ix[i]; get(p, i, &f1);
+    q = p->ix + i;
+    for (j = i; j >= g; j -= g) { get(p, j - g, &f2); if (cmpe(&f2, &f1, p->sort) <= 0) break; *q = q[-(i16)g]; q -= g; }
+    *q = t;
+  }
+  if (p->cur >= n) p->cur = n ? n - 1 : 0;
+  if (at_) for (i = 0; i < n; i++) { get(p, i, &f1); if (eq(f1.e.name, at_)) { p->cur = i; break; } }
+  if (p->cur < p->top || p->cur >= p->top + ROWS) p->top = p->cur > ROWS / 2 ? p->cur - ROWS / 2 : 0;
+}
+
 void BANKED(mc_help)(void) {
   outs("\033[36mMidnight Commander for the Enterprise 128\033[0m\n\n"
     " UP DOWN       move            LEFT RIGHT    page up / down\n"

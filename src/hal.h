@@ -1,6 +1,6 @@
 /* shared by hal.c and hal2.c */
 #ifndef HOST
-#define NBK 14                          /* code banks + 1 (crt.s: _banktab ...) */
+#define NBK 16                          /* code banks + 1 (crt.s: _banktab ...) */
 extern struct { u16 a, bc, de, hl, ix; } fr;
 extern char pb[130], pc[130]; extern u8 kf[48], mf[48], mg[48];
 extern u8 *fiy;

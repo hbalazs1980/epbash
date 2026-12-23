@@ -7,7 +7,7 @@ extern u8 ret_st;
 #endif
 #ifndef HOST
 #include "mc.h"
-Pane *pn; u8 act;
+Pane *pn; u8 act; Fe f1, f2;
 #define ob mc_ob
 char mc_ob[120]; static u8 on;      /* a piece of output */
 static char *cl; static u8 cn;          /* the command line */
@@ -56,55 +56,14 @@ void BANKED(mc_end)(void) { on = 0; scr(0); }   /* after an abort */
 
 /* ---- the lists ---------------------------------------------------- */
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
-static void put(Pane *p, u16 k, Fe *e) { if (p->seg) far_wr(p->seg, k, e, ESZ); else memcpy(p->mem + k, e, ESZ); }
 static cc *ext(cc *s) { s = strchr(s, '.'); return s ? s : ""; }
-static i16 cmpe(Fe *a, Fe *b, u8 s) {
-  i16 r = 0;
-  if (a->e.name[0] == '.') return -1;
-  if (b->e.name[0] == '.') return 1;
-  if ((a->e.attr ^ b->e.attr) & A_DIR) return a->e.attr & A_DIR ? -1 : 1;
-  if (s == 1) r = strcmp(ext(a->e.name), ext(b->e.name));
-  else if (s == 2) r = a->e.size < b->e.size ? 1 : a->e.size > b->e.size ? -1 : 0;
-  else if (s == 3) r = a->e.date != b->e.date ? (a->e.date < b->e.date ? 1 : -1) : a->e.time < b->e.time ? 1 : a->e.time > b->e.time ? -1 : 0;
-  return r ? r : strcmp(a->e.name, b->e.name);
-}
-static void drop(Pane *p) { xf(p->ix); xf(p->mem); p->ix = 0; p->mem = 0; p->n = 0; }
-static u8 isroot(Pane *p) { return !p->path[3]; }
-static Fe f1, f2;
-static void load(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
-  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = !isroot(p);
-  drop(p); p->tags = 0; p->tagsz = 0; p->more = 0;
-  if (p->seg) max = 16384 / ESZ;
-  else {
-    if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) n++;
-    n += dd; max = (heap_free() - 3000) / (ESZ + 2); if (max > 32000) max = 0; if (p == pn) max >>= 1;
-    if (n < max) max = n;
-    p->mem = xm(max * ESZ + 1); n = 0;
-  }
-  if (dd && max) { memset(&f1, 0, ESZ); strcpy(f1.e.name, ".."); f1.e.attr = A_DIR; put(p, n++, &f1); o = ESZ; }
-  f1.tag = 0;
-  if (!fs_opendir(d, dot)) while (fs_readdir(d, &f1.e)) { if (n >= max) { p->more = 1; break; } put(p, o, &f1); n++; o += ESZ; }
-  xf(d);
-  p->n = n; p->ix = xm(n * 2 + 2);
-  for (i = t = 0; i < n; i++, t += ESZ) p->ix[i] = t;
-  for (g = 1; g < n / 3; g = g * 3 + 1) ;
-  for (; g; g /= 3) for (i = g; i < n; i++) {
-    t = p->ix[i]; get(p, i, &f1);
-    q = p->ix + i;
-    for (j = i; j >= g; j -= g) { get(p, j - g, &f2); if (cmpe(&f2, &f1, p->sort) <= 0) break; *q = q[-(i16)g]; q -= g; }
-    *q = t;
-  }
-  if (p->cur >= n) p->cur = n ? n - 1 : 0;
-  if (at_) for (i = 0; i < n; i++) { get(p, i, &f1); if (eq(f1.e.name, at_)) { p->cur = i; break; } }
-  if (p->cur < p->top || p->cur >= p->top + ROWS) p->top = p->cur > ROWS / 2 ? p->cur - ROWS / 2 : 0;
-}
 static u8 godir(Pane *p) { if (fs_chdir(p->path)) { fs_chdir(dot); fs_getcwd(p->path); return 1; } fs_getcwd(p->path); return 0; }
 static void reload(void) {              /* both, the active one last: its directory stays the current one */
   Pane *q = pn + (act ^ 1), *p = pn + act; char t1[13], t2[13];
   strcpy(t1, p->at); strcpy(t2, q->at); p->at[0] = q->at[0] = 0;
   if (q->n) { get(q, q->cur, &f1); strcpy(t2, f1.e.name); }
   if (p->n) { get(p, p->cur, &f1); strcpy(t1, f1.e.name); }
-  godir(q); load(q, *t2 ? t2 : 0); godir(p); load(p, *t1 ? t1 : 0);
+  godir(q); mc_load(q, *t2 ? t2 : 0); godir(p); mc_load(p, *t1 ? t1 : 0);
 }
 
 /* ---- the picture -------------------------------------------------- */
@@ -264,7 +223,7 @@ static void leave(void) {
   u8 i;
   if (keep) { scr(0); return; }
   for (i = 0; i < 2; i++) if (pn[i].n) { get(pn + i, pn[i].cur, &f1); strcpy(pn[i].at, f1.e.name); }
-  drop(pn); drop(pn + 1); scr(0); }
+  mc_drop(pn); mc_drop(pn + 1); scr(0); }
 static void back(u8 wait) {             /* after a command: the panels again */
   if (wait) { con_flush(); if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); }
   godir(pn + act);
@@ -280,11 +239,11 @@ static u8 kind(cc *nm) {                /* the first bytes: 0 text, 1 a loadable
   str_close(s);
   return r;
 }
-static void view(cc *nm) {
-  char *q = quote(nm), *l; Sb b; u8 k;
-  k = kind(nm);
-  sb_init(&b); if (k) { sb_s(&b, "xxd "); sb_s(&b, q); sb_s(&b, " | more"); } else { sb_s(&b, "more "); sb_s(&b, q); }
-  l = sb_done(&b); xf(q); keep = pn->seg && pn[1].seg; leave(); run_string(l); xf(l); back(1);
+static void view(cc *nm_) {
+  char *nm = sdup(nm_); u8 r = kind(nm) != 0;
+  keep = pn->seg && pn[1].seg; leave();
+  r = viewf(nm, r); if (r) errfs("mc", nm);
+  xf(nm); back(r);
 }
 static void enter(void) {               /* ENTER on a file or a directory */
   Pane *p = pn + act; char nm[13], old[13]; u8 k; char *t; u16 i;
@@ -295,7 +254,7 @@ static void enter(void) {               /* ENTER on a file or a directory */
     if (nm[0] == '.') { t = p->path + strlen(p->path); while (t > p->path && t[-1] != '/') t--; strcpy(old, t); }
     t = sdup(nm); i = fs_chdir(t); xf(t);
     if (i) { t = xm(66); fs_errstr(fs_err, t); say("Error", t); xf(t); return; }
-    fs_getcwd(p->path); p->cur = p->top = 0; load(p, old);
+    fs_getcwd(p->path); p->cur = p->top = 0; mc_load(p, old);
     frame(act); list(act); cmdline();
     return;
   }
@@ -312,7 +271,7 @@ static void tagit(u16 i, u8 t) {        /* 0 off, 1 on, 2 toggle */
   if (f1.e.name[0] == '.') return;
   if (t == 2) t = !f1.tag;
   if (t == f1.tag) return;
-  f1.tag = t; put(p, p->ix[i], &f1);
+  f1.tag = t; mc_put(p, p->ix[i], &f1);
   if (t) { p->tags++; p->tagsz += f1.e.size; } else { p->tags--; p->tagsz -= f1.e.size; }
 }
 static void group(u8 t) {
@@ -366,7 +325,7 @@ static void drive(void) {
   if (input("Drive", "The letter of the drive (a, b, c...)", b, 1) && isal((u8)*b)) {
     strcpy(b + 1, ":");
     if (fs_chdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Drive", m); xf(m); all_(); }
-    else { fs_getcwd(p->path); p->cur = p->top = 0; load(p, 0); frame(act); list(act); cmdline(); }
+    else { fs_getcwd(p->path); p->cur = p->top = 0; mc_load(p, 0); frame(act); list(act); cmdline(); }
   }
   xf(b);
 }
@@ -380,7 +339,7 @@ static void find_(void) {
     if (r) {                            /* the full name of the chosen file */
       q = (char *)basen(r); b = sdup(q);
       if (q - r > 3) q[-1] = 0; else *q = 0;
-      strcpy(p->path, r); godir(p); p->cur = p->top = 0; load(p, b); xf(b); xf(r);
+      strcpy(p->path, r); godir(p); p->cur = p->top = 0; mc_load(p, b); xf(b); xf(r);
     }
     godir(p); all_();
   } else { xf(b); xf(t); }
@@ -389,7 +348,7 @@ static void comp(void) {
   u8 i, full; u16 n; char *t;
   if (eq(pn[0].path, pn[1].path)) { say("Compare", "Both panels show the same directory"); return; }
   full = ask("Compare the directories", "Read the contents of the files too? (slow)");
-  for (i = 0; i < 2; i++) if (pn[i].sort) { pn[i].sort = 0; godir(pn + i); load(pn + i, 0); }
+  for (i = 0; i < 2; i++) if (pn[i].sort) { pn[i].sort = 0; godir(pn + i); mc_load(pn + i, 0); }
   godir(pn + act);
   wait_("Comparing... (STOP ends it)");
   n = mc_cmp(full); li = 0; all_();
@@ -438,7 +397,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
     for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
     act = v[2][0] - '0';
     scr(1);
-    for (i = 0; i < 2; i++) { godir(pn + i); load(pn + i, v[5 + i]); }
+    for (i = 0; i < 2; i++) { godir(pn + i); mc_load(pn + i, v[5 + i]); }
     godir(pn + act); all_(); goto on;
   }
   if (n > 1) {
@@ -490,9 +449,9 @@ on:
         if (c == 0xF3) view(nm); else edit_(nm); } break;
     case 0xF5: if (p->n) each(0); break;
     case 0xF6: if (p->n) each(1); break;
-    case 0xF7: { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); load(p, b); all_(); } } xf(b); } break;
+    case 0xF7: { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); mc_load(p, b); all_(); } } xf(b); } break;
     case 0xF8: case 0xA0: if (p->n) each(2); break;
-    case 0xF9: p->sort = (p->sort + 1) & 3; load(p, 0); frame(act); list(act); break;
+    case 0xF9: p->sort = (p->sort + 1) & 3; mc_load(p, 0); frame(act); list(act); break;
     case 0xFA: goto out;
     }
   }

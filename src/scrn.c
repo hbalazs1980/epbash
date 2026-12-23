@@ -206,9 +206,15 @@ static void down(void) {
   if (noscr) return;
   turn(); line(); fill(la, 720);
 }
+static const char ab[] = "aeiooouuuAEIOOOUUU";
 static void getfont(void) {
   char b[128]; u8 i;
   for (i = 0; i < 9; i++) { u8 *q = FNT + i * 128, k; far_rd(0xFF, 0x3480 + i * 128, b, 128); for (k = 0; k < 128; k++) *q++ = b[k] & 0x7E; }   /* (bits 0 and 7 are the colour) */
+  for (i = 0; i < 18; i++) {            /* the accented letters of Hungarian take the place of the characters 0-17 (only in FNT) */
+    static const u8 mark[9] = { 0, 0, 0, 0, 2, 4, 0, 2, 4 }, top[6] = { 0x0C, 0x18, 0x66, 0, 0x36, 0x6C }, cut[9] = { 0, 0, 0, 2, 3, 4, 6, 7, 7 };
+    u8 *q = FNT + i, *f = FNT + (u8)ab[i], r, k = i > 8 ? 1 : 0;        /* (a capital loses two of its rows) */
+    for (r = 0; r < 9; r++, q += 128) *q = r < 2 ? top[mark[i - (k ? 9 : 0)] + r] : f[(u16)(k ? cut[r] : r) << 7];
+  }
   fok = 1;
 }
 static void run(cc *s, u8 n) {          /* printable characters */
@@ -224,6 +230,7 @@ static void run(cc *s, u8 n) {          /* printable characters */
     if (cx == 80) { cx = 0; wrapped = 1; down(); }
   }
 }
+static void acc(u8 g) { char c = fast ? g : ab[g]; run(&c, 1); }        /* an accented letter */
 static void eol(void) { u8 i; u16 a = la + cx; if (!fast) { c1(25); return; } for (i = 0; i < 9; i++, a += 80) fill(a, 80 - cx); }
 static void cls(void) {
   u16 a, m = 0xFFFF; u8 i;
@@ -250,7 +257,7 @@ void BANKED(scr_put)(char *p, u8 n) {
     }
     else if (*p == 25) { eol(); p++; }
     else if (*p == 26) { cls(); p++; }
-    else { k = plain(p, e - p); if (!k) { *p = '?'; k = 1; } run(p, k); p += k; }
+    else { k = plain(p, e - p); if (!k) { if ((u8)*p >= 128 && (u8)*p < 146) { acc(*p++ & 31); continue; } *p = '?'; k = 1; } run(p, k); p += k; }
   }
 }
 static void csi_(char c) {              /* a part of the ANSI escape sequences */
@@ -287,10 +294,20 @@ static void csi_(char c) {              /* a part of the ANSI escape sequences *
   }
 }
 void BANKED(scr_out)(char *p, u8 n) {   /* the text of the commands */
-  char *e = p + n; char c; u8 k;
+  static u8 ul; static const u8 ac[] = { 0xA1, 0xA9, 0xAD, 0xB3, 0xB6, 0x91, 0xBA, 0xBC, 0xB1 };
+  char *e = p + n; char c; u8 k, i;
   while (p < e) {
-    if (!csi && (k = plain(p, e - p)) != 0) { run(p, k); p += k; continue; }
+    if (!csi && !ul && (k = plain(p, e - p)) != 0) { run(p, k); p += k; continue; }
     c = *p++;
+    if (ul) {                           /* UTF-8: the second byte */
+      k = c; i = ul; ul = 0;
+      if (i == 0xE2) { ul = 1; continue; }
+      if (i == 1) { c = k > 0x97 && k < 0xA0 ? '"' : '-'; run(&c, 1); continue; }
+      if (i == 0xC3) { if (!(k & 32)) { k |= 32; i = 9; } else i = 0; } else if (!(k & 1)) { k++; i = 9; } else i = 0;
+      { u8 j; for (j = 0; j < 9; j++) if (ac[j] == k) break; if (j < 9) { acc(i + j); continue; } }
+      c = '?'; run(&c, 1); continue;
+    }
+    if ((u8)c == 0xC3 || (u8)c == 0xC5 || (u8)c == 0xE2) { ul = c; continue; }
     if (csi) { csi_(c); continue; }
     switch (c) {
     case 27: csi = 1; continue;
