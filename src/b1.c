@@ -5,17 +5,18 @@ static i16 usage(char **v, cc *u) { errs("usage", v[0], u); return 2; }
 static void quoted(cc *s) { outc('\''); for (; *s; s++) if (*s == '\'') outs("'\\''"); else outc(*s); outc('\''); }
 static void dquoted(cc *s) { outc('"'); for (; *s; s++) { if (strchr("\"$`\\", *s)) outc('\\'); outc(*s); } outc('"'); }
 static void showvar(Var *x, u8 d) {
-  Elem *e; u8 f = 1;
+  Elem *e; u8 f = 1; cc *k;
   if (d) {
     outs("declare -");
-    if (x->fl & VF_ARR) outc('a'); if (x->fl & VF_INT) outc('i'); if (x->fl & VF_RO) outc('r'); if (x->fl & VF_X) outc('x');
+    if (x->fl & VF_ARR) outc(x->fl & VF_ASSOC ? 'A' : 'a'); if (x->fl & VF_INT) outc('i'); if (x->fl & VF_RO) outc('r'); if (x->fl & VF_X) outc('x');
     if (!(x->fl & 15)) outc('-');
     outc(' ');
   }
   outs(x->name);
   if (x->fl & VF_ARR) {
     outs("=(");
-    for (e = x->el; e; e = e->next) { if (!f) outc(' '); f = 0; outc('['); outn(e->i); outs("]="); dquoted(e->v); }
+    for (e = x->el; e; e = e->next) { if (!f) outc(' '); f = 0; outc('['); if (e->k) { for (k = e->k; isid((u8)*k); k++) ; if (*k || k == e->k) dquoted(e->k); else outs(e->k); } else outn(e->i); outs("]="); dquoted(e->v); }
+    if (x->fl & VF_ASSOC && x->el) outc(' ');
     outc(')');
   } else if (x->val) { outc('='); if (d) dquoted(x->val); else quoted(x->val); }
   nl();
@@ -60,13 +61,13 @@ B(c_declare) {                          /* declare typeset local export readonly
     if (eq(v[i], "--")) { i++; break; }
     for (p = v[i] + 1; *p; p++) switch (*p) {
       case 'x': *m |= VF_X; break; case 'r': *m |= VF_RO; break; case 'i': *m |= VF_INT; break;
-      case 'a': *m |= VF_ARR; break; case 'g': g = 1; break; case 'p': prt = 1; break;
+      case 'a': *m |= VF_ARR; break; case 'A': *m |= VF_ARR | VF_ASSOC; break; case 'g': g = 1; break; case 'p': prt = 1; break;
       case 'n': if (c == 'e') { off = VF_X; on = 0; } break;
       case 'F': case 'f': for (f = funcs; f; f = f->next) { outs("declare -f "); outln(f->name); } return 0;
       default: errs(v[0], v[i], "invalid option"); return 2;
     }
   }
-  if (i >= n) { showall(on, 1); return 0; }
+  if (i >= n) { showall(on & VF_ASSOC ? VF_ASSOC : on, 1); return 0; }
   for (; i < n; i++) {
     a = is_assign(v[i]);
     t = sdup(v[i]); if (a) t[a] = 0;
@@ -75,6 +76,7 @@ B(c_declare) {                          /* declare typeset local export readonly
     if (!g && scope_lvl) var_local(t);
     x = var_make(t);
     if (on & VF_ARR && !(x->fl & VF_ARR)) { if (x->val) var_seti(t, 0, x->val); else x->fl |= VF_ARR; }
+    if (on & VF_ASSOC && !x->el) x->fl |= VF_ASSOC;
     x->fl |= on & (VF_X | VF_INT);
     x->fl &= ~off;
     if (a) assign_text(v[i]);
@@ -89,8 +91,8 @@ B(c_unset) {
   for (; i < n; i++) {
     b = strchr(v[i], '[');
     if (b) {
-      i16 ix; char *t = sdup(b + 1); *b = 0; t[strlen(t) - 1] = 0; ix = (i16)arith(t); xf(t);
-      if (var_find(v[i])) { x = var_make(v[i]); for (q = &x->el; (e = *q) != 0; q = &e->next) if (e->i == ix) { *q = e->next; xf(e->v); xf(e); break; } }
+      i16 ix; char *t = sdup(b + 1); *b = 0; t[strlen(t) - 1] = 0; ix = arr_ix(var_find(v[i]), t); xf(t);
+      if (var_find(v[i])) { x = var_make(v[i]); for (q = &x->el; (e = *q) != 0; q = &e->next) if (e->i == ix) { *q = e->next; xf(e->k); xf(e->v); xf(e); break; } }
       continue;
     }
     x = var_find(v[i]);

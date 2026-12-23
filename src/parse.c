@@ -310,9 +310,9 @@ static char *dparen(void) {
   return s;
 }
 static Node *do_group(void) { Node *b; need("do"); b = block(); need("done"); return b; }
-static Node *p_for(void) {
+static Node *p_for(u8 sel) {
   Node *n; Word **q; i16 c; char *s, *p, *e;
-  if (peek() == T_LP) {
+  if (!sel && peek() == T_LP) {
     tok = 0; if (gc() != '(') synerr("(");
     n = mknode(N_CFOR, 0, 0); q = &n->w;
     s = dparen();
@@ -330,11 +330,11 @@ static Node *p_for(void) {
     return n;
   }
   if (peek() != T_WORD) unexpected();
-  n = mknode(N_FOR, 0, 0); n->w = mkword(tokw); eat();
+  n = mknode(N_FOR, 0, 0); n->fl = sel; n->w = mkword(tokw); eat();
   q = &n->w->next; cmdpos = 0;
   nls();
   if (isw("in")) {
-    eat(); n->fl = 1;
+    eat(); n->fl |= 1;
     while (peek() == T_WORD) { *q = mkword(tokw); q = &(*q)->next; eat(); }
   }
   cmdpos = 1;
@@ -398,7 +398,8 @@ static Node *command(void) {
     else if (c == 'i' && isw("if")) { eat(); n = p_if(); }
     else if (c == 'w' && isw("while")) { eat(); f = block(); n = mknode(N_WHILE, f, 0); n->b = do_group(); }
     else if (c == 'u' && isw("until")) { eat(); f = block(); n = mknode(N_UNTIL, f, 0); n->b = do_group(); }
-    else if (c == 'f' && isw("for")) { eat(); n = p_for(); }
+    else if (c == 'f' && isw("for")) { eat(); n = p_for(0); }
+    else if (c == 's' && isw("select")) { eat(); n = p_for(2); }
     else if (c == 'c' && isw("case")) { eat(); n = p_case(); }
     else if (c == '[' && isw("[[")) { eat(); n = p_dbr(); }
     else if (c == 'f' && isw("function")) {

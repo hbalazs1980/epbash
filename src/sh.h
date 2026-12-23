@@ -151,7 +151,8 @@ u8 tty(u8 f);
 #define VF_INT 4
 #define VF_ARR 8
 #define VF_SET 16
-typedef struct Elem { struct Elem *next; i16 i; char *v; } Elem;
+#define VF_ASSOC 32
+typedef struct Elem { struct Elem *next; i16 i; char *v, *k; } Elem;      /* k: the key (associative), i: then only the order */
 typedef struct Var { struct Var *next; char *name; char *val; Elem *el; u8 fl; } Var;
 extern Var *vars;
 Var *var_find(cc *name);
@@ -161,6 +162,9 @@ cc *vgets(cc *name);                    /* "" if unset */
 void var_set(cc *name, cc *val);
 void var_seti(cc *name, i16 idx, cc *val);
 cc *arr_get(Var *v, i16 idx);
+i16 arr_ix(Var *v, char *t);            /* the index: the text t of the subscript is expanded */
+extern char *arr_key;
+u8 var_ro(Var *v);
 void var_unset(cc *name);
 void var_clear(Var *v);
 void var_local(cc *name);
@@ -252,6 +256,14 @@ void mc_end(void);
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
+/* trap: bit 0 EXIT, 1 INT, 2 ERR; tr_pend: Ctrl-C waits for its command */
+extern u8 tr_set, tr_pend;
+void trap_run(u8 k);
+void *trap_in(void);                    /* a subshell begins */
+void trap_out(void *s);
+void trap_abort(void);
+void select_(Node *n);
+u8 loopend(void);
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);

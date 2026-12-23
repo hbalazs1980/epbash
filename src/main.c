@@ -9,7 +9,7 @@ int main(int argc, char **argv) {
   int i = 1; static char *z[64]; char cwd[80]; u8 leak = 0;
   heap_init(); str_init();
   pos.name = kdup("bash");
-  if (setjmp(top)) { con_flush(); return status; }
+  if (setjmp(top)) { int st = status; trap_abort(); con_flush(); return st; }
   fs_getcwd(cwd);
   dflt("HOME", cwd, 1); dflt("PWD", cwd, 1); dflt("PATH", ".", 1);
   dflt("PS1", "$ ", 0); dflt("PS2", "> ", 0); dflt("PS4", "+ ", 0); dflt("IFS", " \t\n", 0); dflt("HOSTTYPE", "z80", 0);
@@ -17,6 +17,8 @@ int main(int argc, char **argv) {
   for (int k = 0; i + k < argc && k < 63; k++) z[k] = argv[i + k];
   if (z[0] && eq(z[0], "-c")) { pos.v = z + 2; for (pos.n = 0; z[1] && z[pos.n + 2]; pos.n++) ; run_string(z[1]); }
   else if (z[0]) { int n = 0; while (z[n + 1]) n++; run_file(z[0], z + 1, n, 0); }
+  if (tr_set & 1) { flow = 0; trap_run(0); }
+  trap_out(0);
   re_done(0);
   if (leak && heap_temps()) { fd[1] = con; outs("LEAK "); outn(heap_temps()); nl(); }
   con_flush();
@@ -47,7 +49,7 @@ void main(void) {
     con_flush(); if (con_x) nl();
     n = parse_cmd(&eof);
     if (n) { exec(n); node_free(n); }
-    if (flow == FL_EXIT || (eof && !tt.p)) { hist_save(); con_flush(); hal_exit(); }
+    if (flow == FL_EXIT || (eof && !tt.p)) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); hal_exit(); }
     flow = 0; pos0 = pos;
     if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */
     xf(tt.own); tt.own = 0; tt.p = ""; tt.un = -1;

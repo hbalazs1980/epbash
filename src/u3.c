@@ -133,7 +133,7 @@ B(c_free) {
 }
 B(c_which) { i16 i, st = 0; char *p; for (i = 1; i < n; i++) { if (bi_find(v[i])) { outs(v[i]); outln(": shell built-in"); } else if ((p = find_cmd(v[i])) != 0) { outln(p); xf(p); } else st = 1; } return st; }
 B(c_clear) { (void)n; (void)v; outs("\033[2J"); return 0; }
-B(c_sleep) { u16 k = n > 1 ? (u16)atol_(v[1]) : 0; con_flush(); while (k--) { hal_sleep(50); chkint(); } return 0; }
+B(c_sleep) { u16 k = n > 1 ? (u16)atol_(v[1]) : 0; con_flush(); while (k--) { hal_sleep(50); chkint(); if (tr_pend) return 130; } return 0; }
 B(c_uname) { (void)v; if (n > 1) { outs("EXOS "); outs(vgets("HOSTNAME")); outs(" "); outs(version); outln(" z80 Enterprise-128"); } else outln("EXOS"); return 0; }
 B(c_more) {
   i16 i = 1, c; Str *s; u8 row = 0, x = 0, q = 0;

@@ -185,7 +185,14 @@ static u8 unary(char op, char *s) {
   Ent *e; u8 r; Var *v;
   if (op == 'z') return !*s;
   if (op == 'n') return *s != 0;
-  if (op == 'v') { v = var_find(s); return v && (v->val || v->el); }
+  if (op == 'v') {
+    char *b = strchr(s, '['), *t; i16 ix;
+    if (!b) { v = var_find(s); return v && (v->val || (v->el && (v->fl & VF_ASSOC ? var_get(s) != 0 : arr_get(v, 0) != 0))); }
+    *b = 0; v = var_find(s); *b++ = '['; t = sdup(b); if (*t) t[strlen(t) - 1] = 0;
+    if (!v) { xf(t); return 0; }
+    if (eq(t, "@") || eq(t, "*")) r = v->el != 0; else { ix = arr_ix(v, t); r = arr_get(v, ix) != 0; }
+    xf(t); return r;
+  }
   if (op == 't') return tty((u8)atol_(s));
   if (op == 'o') return 0;
   e = xm(sizeof(Ent));

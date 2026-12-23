@@ -9,7 +9,7 @@ static u16 bsp;
 extern u16 bsp;                         /* the stack of the banks (crt.s) */
 #endif
 static u16 bsp0;
-static Val *frame, rv; static N *rng; static i16 xst; static u8 stage;  /* the locals, the value of return; the exit status */
+static Val *frame, rv; static N *rng; static i16 xst;  /* the locals, the value of return; the exit status */
 char *rec; static char **fld; static u16 nf, fcap; static u8 split_, dirty;     /* $0 and the fields */
 static Str *in; static char **args; static i16 nargs, argi; static u8 used, nostd;
 i32 nr, seed, oseed; static i32 fnr;
@@ -384,7 +384,7 @@ static i16 run(N *n) {
     case S_CONT: return E_CONT;
     case S_DEL: { Arr *a = arr(n->a); if (n->b) { char *k = key(n->b); adel(a, k); xf(k); } else aclear(a); break; }
     }
-    if (stage == 9) return E_EXIT;
+    if (tr_pend) return E_EXIT;
     if (r) return r;
   }
   return E_OK;
@@ -420,9 +420,9 @@ i16 BANKED(c_awk)(i16 n, char **v) {
   i16 i, r; char *fs = 0, *prog = 0; u8 any = 0, w = 0; N *q; static Str *so, *si;   /* (static: setjmp) */
   if (awk_on) { errs("awk", "cannot run inside awk", 0); return 2; }
   awk_on = 1; ak_free(); outs_ = 0; in = 0; rec = 0; fld = 0; nf = fcap = 0; split_ = dirty = 0; frame = 0; rv.t = T_UN;
-  nr = fnr = 0; seed = oseed = 0; xst = 0; stage = 0; used = nostd = 0;
+  nr = fnr = 0; seed = oseed = 0; xst = 0; used = nostd = 0;
   bsp0 = bsp; so = fd[1]; si = fd[0];
-  if (setjmp(jb)) { bsp = bsp0; fd[1] = so; fd[0] = si; stage = 0; { Out *o; for (o = outs_; o; o = o->next) if (o->k == 3) o->k = 4; } finish(); return 2; }
+  if (setjmp(jb)) { bsp = bsp0; fd[1] = so; fd[0] = si; { Out *o; for (o = outs_; o; o = o->next) if (o->k == 3) o->k = 4; } finish(); return 2; }
   rec = sdup("");
   s_fs = spec("FS", " "); s_rs = spec("RS", "\n"); s_ofs = spec("OFS", " "); s_ors = spec("ORS", "\n"); s_sub = spec("SUBSEP", "\034");
   s_ofmt = spec("OFMT", "%.6g"); s_cfmt = spec("CONVFMT", "%.6g"); s_nr = spec("NR", 0); s_fnr = spec("FNR", 0); ak_nf = spec("NF", 0);

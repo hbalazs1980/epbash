@@ -193,6 +193,7 @@ char *BANKED(readline_)(cc *prompt, u8 fl) {
     ed_on = 0;
     if (c == 3 || intr) {
       intr = 0; cu = ln; putat(ln); outs("^C\n"); fd[1] = o1; xf(lb); lb = 0; xf(save);
+      if (tr_set & 2 && !(fl & 1)) { tr_pend = 1; return 0; }
       sh_abort(130);
     }
     if (c == 13) break;

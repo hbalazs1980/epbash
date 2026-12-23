@@ -49,7 +49,7 @@ static i32 value(cc *s) {               /* the value of a variable is an express
   return v;
 }
 static i32 prim(void) {
-  char c; i32 v, o; cc *b; char *n; u8 pre = 0, arr = 0; i16 ix = 0; u16 l; Var *vr; char op; cc *s; char *t;
+  char c; i32 v, o; cc *b; char *n, *key; u8 pre = 0, arr = 0; i16 ix = 0; u16 l; Var *vr; char op; cc *s; char *t;
   sp(); c = *ap;
   if (c == '(') { ap++; v = expr(1); sp(); if (*ap != ')') aerr("missing `)'"); ap++; return v; }
   if (c == '!' ) { ap++; return !prim(); }
@@ -61,8 +61,18 @@ static i32 prim(void) {
   if (!isid((u8)c)) aerr(c ? "syntax error: operand expected" : "operand expected");
   for (b = ap; isid((u8)*ap); ap++) ;
   l = ap - b; n = xm(l + 1); memcpy(n, b, l); n[l] = 0;
-  if (*ap == '[') { ap++; ix = (i16)expr(1); sp(); if (*ap != ']') aerr("bad array subscript"); ap++; arr = 1; }
-  vr = arr ? var_find(n) : 0;
+  vr = 0; t = 0;
+  if (*ap == '[') {
+    ap++; arr = 1; vr = var_find(n);
+    if (vr && vr->fl & VF_ASSOC) {      /* the text is the key */
+      for (b = ap; *ap && *ap != ']'; ap++) ;
+      if ((*b == '"' || *b == '\'') && ap > b + 1 && ap[-1] == *b) b++;
+      l = ap - b; if (l && (b[-1] == '"' || b[-1] == '\'')) l--;
+      t = xm(l + 1); memcpy(t, b, l); t[l] = 0; ix = arr_ix(vr, t);
+    } else { ix = (i16)expr(1); sp(); }
+    if (*ap != ']') aerr("bad array subscript"); ap++;
+  }
+  key = t;
   s = arr ? (vr ? arr_get(vr, ix) : 0) : var_get(n);
   sp(); op = 0;
   if (*ap == '=' && ap[1] != '=') { ap++; op = '='; v = 0; }
@@ -85,9 +95,9 @@ static i32 prim(void) {
       }
       v = o;
     }
-    if (!noev) { t = xm(12); ltoa10(o, t); if (arr) var_seti(n, ix, t); else var_set(n, t); xf(t); }
+    if (!noev) { t = xm(12); ltoa10(o, t); if (arr) { if (key) ix = arr_ix(vr, key); var_seti(n, ix, t); } else var_set(n, t); xf(t); }
   }
-  xf(n);
+  xf(n); xf(key);
   return v;
 }
 static i32 bin(u8 lvl) {

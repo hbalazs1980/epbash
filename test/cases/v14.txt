@@ -1,0 +1,45 @@
+declare -A a; a[x]=1; a[yy]=2; a["k z"]=3; echo ${a[x]} ${a[yy]} "${a[k z]}" ${#a[@]}; echo "[${a[no]}]" "${a[no]:-dflt}"; k=yy; echo ${a[$k]}; a[$k]+=9; echo ${a[yy]}; for k in "${!a[@]}"; do echo "$k=${a[$k]}"; done | sort
+###
+declare -A m=([one]=1 [two]="2 b" ["three x"]=3); echo "${m[one]}|${m[two]}|${m[three x]}|${#m[@]}"; m+=([four]=4); echo ${#m[@]} ${m[four]}; unset 'm[one]'; echo ${#m[@]} "[${m[one]}]"; unset m; echo "[${m[two]}]"
+###
+declare -A c; for w in a b a c b a; do ((c[$w]++)); done; echo ${c[a]} ${c[b]} ${c[c]}; ((c[a]+=10)); echo $((c[a]*2)) $((c[zz]+1)); c[n]=$((${c[a]}+1)); echo ${c[n]}
+###
+declare -A a=([k]="v 1"); declare -p a; b=(x y); declare -p b; declare -A e; echo ${#e[@]}; [[ -v a[k] ]] && echo yes; [[ -v a[q] ]] || echo no; [[ ${a[k]} == "v 1" ]] && echo eq; [[ -v b[1] ]] && echo b1; [[ -v b[7] ]] || echo nob7
+###
+f() { local -A l; l[p]=5; l[q]=6; echo ${l[p]} ${#l[@]}; g; }; g() { echo "in g ${l[q]}"; }; f; echo "out [${l[p]}]"; declare -A s; s[a]=1; (s[a]=2; s[b]=3; echo ${s[a]} ${#s[@]}); echo ${s[a]} ${#s[@]}
+###
+declare -A a; a[x]=1; a[y]=2; a=([z]=9); echo ${#a[@]} ${a[z]}; echo "${a[@]}"; x="${a[*]}"; echo "$x"; a[z]=; echo "[${a[z]}]" ${#a[@]} ${a[z]-unset} ${a[z]:-empty}; echo ${a[w]:=new} ${a[w]}; v=${a[w]}; echo ${#v} ${#a[w]}
+###
+declare -A sz; while read n v; do sz[$n]=$v; done <<< $'apple 3\npear 5\nfig 7'; t=0; for k in "${!sz[@]}"; do ((t+=sz[$k])); done; echo $t; printf '%s\n' "${!sz[@]}" | sort | tr '\n' ' '; echo
+###
+a=(1 2 3); a[5]=6; echo ${#a[@]} ${!a[@]} ${a[-1]}; a+=(7); echo ${a[@]}; a=([3]=x [1]=y z); echo ${!a[@]} "${a[@]}"; unset 'a[2]'; echo ${!a[@]}; i=3; echo ${a[i]} ${a[i-2]}
+###
+trap 'echo bye' EXIT; echo hi; trap; trap -p EXIT
+###
+trap 'echo bye $?' EXIT; echo hi; exit 3
+###
+trap 'echo out' EXIT; (trap 'echo sub' EXIT; echo in); echo mid; (echo in2); x=$(trap 'echo c' EXIT; echo d); echo "$x"
+###
+trap 'echo err $?' ERR; false; true; ls /nonexist 2>/dev/null; false || echo or; if false; then :; fi; ! true; (exit 4); echo end; trap - ERR; false; echo done
+###
+trap 'echo E' ERR; f() { false; echo in f; }; f; g() { return 2; }; g; false | true; { false; }; [[ a == b ]]; ((0)); echo x
+###
+set -e; trap 'echo cleanup' EXIT; echo a; false; echo never
+###
+trap 'echo one' EXIT; trap 'echo two' EXIT; trap - EXIT; trap 'echo three' 0; trap -- 'echo i' INT; trap '' INT; trap -p; trap INT; trap -p INT; trap 'x' BADSIG 2>/dev/null; echo $?; trap 'echo t' TERM HUP; echo $?
+###
+cat > c.sh <<'X'
+trap 'echo child exit' EXIT
+echo child
+X
+trap 'echo parent exit' EXIT; bash c.sh; echo back; trap 'exit 7' EXIT
+###
+trap 'rm -f tmpf; echo removed; ls tmpf 2>/dev/null' EXIT; echo x > tmpf; ls tmpf
+###
+select x in aa bb cc; do echo "got $x $REPLY"; [ "$x" = cc ] && break; done 2>/dev/null <<< $'1\n9\nfoo\n\n3\n2'; echo "after $x $?"
+###
+PS3='> '; select f in *.txt; do echo "$f"; done 2>/dev/null <<< 1; echo; select y in; do echo no; done; echo "rc $?"; set -- p q; select z; do echo "$z"; break; done 2>/dev/null <<< 2
+###
+f() { select o in "first one" quit; do case $o in "first one") echo 1;; quit) return 5;; *) echo bad $REPLY;; esac; done; } 2>/dev/null; f <<< $'1\n7\n2'; echo $?
+###
+tail -c 5 a.txt; echo; tail -c +4 a.txt | head -2; printf abc | tail -c 10; echo; printf abcdef | tail -c3 | head -c 2; echo; tail -n 2 a.txt; tail -1 a.txt; tail -n +3 a.txt | head -1

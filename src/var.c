@@ -6,6 +6,7 @@ u8 scope_lvl;
 static u8 sub_lvl;                      /* > 0: changes above this level are saved */
 typedef struct Save { struct Save *next; u8 lvl; u8 mark, osub; char *name; Var *old; } Save;
 static Save *saves;
+char *arr_key;                          /* the key of the element which is made next */
 static char sbuf[12];
 
 Var *var_find(cc *name) {
@@ -13,7 +14,7 @@ Var *var_find(cc *name) {
   for (v = vars; v; v = v->next) if (*v->name == c && eq(v->name, name)) return v;
   return 0;
 }
-static void el_free(Elem *e) { Elem *n; for (; e; e = n) { n = e->next; xf(e->v); xf(e); } }
+static void el_free(Elem *e) { Elem *n; for (; e; e = n) { n = e->next; xf(e->k); xf(e->v); xf(e); } }
 void var_clear(Var *v) { xf(v->val); v->val = 0; el_free(v->el); v->el = 0; }
 static void vfree(Var *v) { var_clear(v); xf(v->name); xf(v); }
 static Var *vnew(cc *name) {
@@ -32,7 +33,7 @@ static Var *vcopy(Var *o) {
   v->fl = o->fl;
   if (o->val) v->val = kdup(o->val);
   for (e = o->el; e; e = e->next) {
-    n = xkeep(xm(sizeof(Elem))); n->next = 0; n->i = e->i; n->v = kdup(e->v); *q = n; q = &n->next;
+    n = xkeep(xm(sizeof(Elem))); n->next = 0; n->i = e->i; n->k = e->k ? kdup(e->k) : 0; n->v = kdup(e->v); *q = n; q = &n->next;
   }
   return v;
 }
@@ -129,10 +130,10 @@ cc *var_get(cc *name) {
     return n <= pos.n ? pos.v[n - 1] : 0;
   }
   v = var_find(name);
-  return v ? arr_get(v, 0) : 0;
+  return v ? arr_get(v, v->fl & VF_ASSOC ? arr_ix(v, "0") : 0) : 0;
 }
 cc *vgets(cc *name) { cc *s = var_get(name); return s ? s : ""; }
-static u8 ro(Var *v) {
+u8 var_ro(Var *v) {
   if (v->fl & VF_RO) { errs(v->name, 0, "readonly variable"); status = 1; if (interactive) sh_abort(1); flow = FL_EXIT; return 1; }
   return 0;
 }
@@ -144,24 +145,24 @@ static char *vint(Var *v, cc *val) {
 }
 void var_set(cc *name, cc *val) {
   Var *v = var_make(name); char *n;
-  if (ro(v)) return;
-  if (v->fl & VF_ARR) { var_seti(name, 0, val); return; }
+  if (var_ro(v)) return;
+  if (v->fl & VF_ARR) { var_seti(name, v->fl & VF_ASSOC ? arr_ix(v, "0") : 0, val); return; }
   n = vint(v, val);
   xf(v->val); v->val = n;
 }
 void var_seti(cc *name, i16 idx, cc *val) {
   Var *v = var_make(name); Elem **q, *e; char *n;
-  if (ro(v)) return;
+  if (var_ro(v)) return;
   if (!(v->fl & VF_ARR)) {
     v->fl |= VF_ARR;
-    if (v->val) { e = xkeep(xm(sizeof(Elem))); e->next = 0; e->i = 0; e->v = v->val; v->val = 0; v->el = e; }
+    if (v->val) { e = xkeep(xm(sizeof(Elem))); e->next = 0; e->k = 0; e->i = 0; e->v = v->val; v->val = 0; v->el = e; }
   }
   if (idx < 0) { for (e = v->el; e; e = e->next) if (!e->next) { idx += e->i + 1; break; } }
   if (idx < 0) { errs(name, 0, "bad array subscript"); status = 1; return; }
   n = vint(v, val);
   for (q = &v->el; (e = *q) != 0 && e->i < idx; q = &e->next) ;
   if (e && e->i == idx) { xf(e->v); e->v = n; return; }
-  e = xkeep(xm(sizeof(Elem))); e->i = idx; e->v = n; e->next = *q; *q = e;
+  e = xkeep(xm(sizeof(Elem))); e->k = 0; if (v->fl & VF_ASSOC) { e->k = arr_key; arr_key = 0; } e->i = idx; e->v = n; e->next = *q; *q = e;
 }
 i16 is_assign(cc *w) {
   cc *p = w; u16 d = 0;
@@ -175,78 +176,6 @@ i16 is_assign(cc *w) {
   }
   if (*p == '=' || (*p == '+' && p[1] == '=')) return p - w;
   return 0;
-}
-/* the list of a=( ... ) */
-static void arr_list(cc *name, cc *list, u8 app) {
-  Src s; char *w, *t, *u; i16 idx = 0; Vec v; u16 i; Var *x; Elem *e; cc *p;
-  x = var_make(name);
-  if (ro(x)) return;
-  /* expand first: the old values may be used */
-  vec_init(&v);
-  src_push(&s, SRC_STR, list, 0);
-  while ((w = lex_word1()) != 0) {
-    if (*w == '[' && (t = strchr(w, ']')) != 0 && t[1] == '=') {
-      char *q; Sb b;
-      *t = 0; q = expand1(w + 1, 0); u = expand1(t + 2, 0);
-      sb_init(&b); sb_c(&b, 1); sb_n(&b, arith(q)); sb_c(&b, '='); sb_s(&b, u); xf(q); xf(u);
-      vec_add(&v, sb_done(&b));
-    } else expand(w, X_FULL, &v);
-    xf(w);
-  }
-  src_pop();
-  x = var_make(name);
-  if (!app) var_clear(x);
-  x->fl |= VF_ARR;
-  if (x->val) { t = sdup(x->val); xf(x->val); x->val = 0; x->fl &= ~VF_ARR; x->val = kdup(t); xf(t); var_seti(name, 0, x->val); }
-  for (e = x->el; e; e = e->next) idx = e->i + 1;
-  for (i = 0; i < v.n; i++) {
-    p = v.v[i];
-    if (*p == 1) { idx = (i16)atol_(p + 1); p = strchr(p, '=') + 1; }
-    var_seti(name, idx++, p);
-  }
-  vec_free(&v);
-}
-static void assign(cc *name, u8 app, cc *val) {
-  char *br, *n = sdup(name), *k; cc *old; Sb b; Var *v; i16 idx = 0; char *t = 0; u8 arr = 0;
-  br = strchr(n, '[');
-  if (br) {
-    *br++ = 0; br[strlen(br) - 1] = 0; arr = 1;
-    k = expand1(br, 0); idx = (i16)arith(k); xf(k);
-  }
-  v = var_find(n);
-  if (app) {
-    old = v ? arr_get(v, idx) : 0;
-    if (!old) old = "";
-    if (v && (v->fl & VF_INT)) { sb_init(&b); sb_n(&b, atol_(old) + arith((char *)val)); }
-    else { sb_init(&b); sb_s(&b, old); sb_s(&b, val); }
-    val = t = sb_done(&b);
-  }
-  if (arr) var_seti(n, idx, val); else var_set(n, val);
-  xf(t); xf(n);
-}
-/* a raw word (quotes and $ inside) */
-void do_assign(cc *raw) {
-  i16 n = is_assign(raw); char *name, *val; cc *p; u8 app = 0; u16 l;
-  l = n; while (raw[l] != '=') l++;
-  p = raw + l + 1;
-  if (raw[l - 1] == '+') { app = 1; l--; }
-  name = xm(l + 1); memcpy(name, raw, l); name[l] = 0;
-  if (*p == '(' && p[l = strlen(p) - 1] == ')') {
-    val = sdup(p + 1); val[l - 1] = 0;
-    arr_list(name, val, app);
-  } else {
-    val = expand1(p, 0);
-    assign(name, app, val);
-  }
-  xf(val); xf(name);
-}
-/* name=value, the value is ready */
-void assign_text(cc *w) {
-  char *t = sdup(w), *p = strchr(t, '='); u8 app = 0;
-  *p = 0;
-  if (p[-1] == '+') { p[-1] = 0; app = 1; }
-  assign(t, app, p + 1);
-  xf(t);
 }
 void pos_free(void) {
   u16 i;

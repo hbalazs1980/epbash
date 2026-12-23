@@ -135,6 +135,7 @@ u16 sfill(Str *s) {
     return s->len;
   }
   chkint();
+  if (tr_pend && !(src && src->st == s)) return 0;      /* Ctrl-C with a trap: the command ends */
   if (s->type == S_FILE) {
     n = fs_read(s->h, s->buf, BUFSZ);
     if (n <= 0) { s->eof = 1; s->pos = s->len = 0; return 0; }

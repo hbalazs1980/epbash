@@ -138,7 +138,7 @@ static char **elems(cc *name, u16 *n, u8 keys) {
   if (!(v->fl & VF_ARR)) { *n = v->val ? 1 : 0; r = xm(sizeof(char *)); r[0] = keys ? "0" : v->val; return r; }
   for (e = v->el; e; e = e->next) i++;
   r = xm((i + 1) * sizeof(char *)); *n = i; i = 0;
-  for (e = v->el; e; e = e->next) { if (keys) { ltoa10(e->i, t); r[i++] = sdup(t); } else r[i++] = e->v; }
+  for (e = v->el; e; e = e->next) { if (keys) { ltoa10(e->i, t); r[i++] = sdup(e->k ? e->k : t); } else r[i++] = e->v; }
   return r;
 }
 
@@ -203,7 +203,7 @@ static void param(char *t, u8 q) {
     c = *e; *e = 0; idx = sdup(p + 1); idx[strlen(idx) - 1] = 0; *e = c; *p = 0; p = e;
     sub = idx;
     if ((*sub == '@' || *sub == '*') && !sub[1]) kind = *sub;
-    else { a2 = expand1(sub, 0); ix = (i16)arith(a2); xf(a2); }
+    else { a2 = expand1(sub, 0); ix = arr_ix(var_find(name), a2); xf(a2); }
     c = *p;
   } else { c = *p; if ((*name == '@' || *name == '*') && p == name + 1) kind = *name; }
   name = cut(name, p - name);           /* (a [ was cut off with a 0) */
