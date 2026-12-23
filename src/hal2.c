@@ -2,6 +2,15 @@
 #include "sh.h"
 #include "hal.h"
 #ifndef HOST
+extern Str *strs; extern void *fh[12];
+/* after an error: closes the files which belong to no stream (a copy, zip ...) */
+void BANKED(fs_sweep)(void) {
+  u8 h; Str *s;
+  for (h = 0; h < 12; h++) if (fh[h]) {
+    for (s = strs; s; s = s->next) if ((s->type == S_FILE && s->h == h) || s->spill == h) break;
+    if (!s) fs_close(h);
+  }
+}
 void BANKED(hal_meminfo)(u8 *b) { fr.de = (u16)pb; exos(20); memcpy(b, pb, 8); }
 
 u8 BANKED(fs_mkdir)(cc *p) {

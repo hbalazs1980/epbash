@@ -197,7 +197,7 @@ u8 fs_readdir(Dir *d, Ent *e) {
   }
 }
 typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
-static Fh *fh[12];
+Fh *fh[12];
 i16 fs_open(cc *p, u8 mode) {
   u8 i, r, h; Fh *f;
   for (h = 0; h < 12; h++) if (!fh[h]) break;
@@ -219,7 +219,7 @@ i16 fs_open(cc *p, u8 mode) {
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(12))) return -1;
   if (mode == 2) memcpy(mf + 0x28, mf + 0x17, 4);
-  f = xm(sizeof(Fh));
+  f = xkeep(xm(sizeof(Fh)));            /* (permanent: fs_sweep closes it, not the sweep of the heap) */
   memcpy(f->k, kf, 48); memcpy(f->m, mf, 48); f->mode = mode;
   fh[h] = f; (void)i;
   return h;

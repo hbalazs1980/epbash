@@ -485,6 +485,14 @@ static Node *list(void) {
     return n;
   }
 }
+/* an error while a line was read: the rest of it goes; 1 = the end of the command cannot be found */
+u8 BANKED(skip_line)(void) {
+  i16 c;
+  if (src->un == '\n' || tok == T_NL) return 0;
+  if (src->line != src->l0) return 1;
+  while ((c = gc()) >= 0 && c != '\n') ;
+  return 0;
+}
 Node *BANKED(parse_cmd)(u8 *eof) {
   Node *n = 0, *m, *k = 0; u8 t;
   if (src) src->l0 = src->line;

@@ -213,6 +213,12 @@ void src_push(Src *s, u8 kind, cc *p, Str *st);
 void src_pop(void);
 char *lex_word1(void);                  /* a raw word of the current source, 0 = end */
 void synerr(cc *tok);
+u8 skip_line(void);
+#ifdef HOST
+#define fs_sweep()
+#else
+void fs_sweep(void);
+#endif
 
 /* ---- expansion ---------------------------------------------------- */
 #define X_SPLIT 1

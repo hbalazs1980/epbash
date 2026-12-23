@@ -134,13 +134,13 @@ char *find_cmd(cc *name) {
   return 0;
 }
 static void sub_in(Sub *s) {
+  s->cwd = xm(80); fs_getcwd(s->cwd);  /* first of all: an error goes back to these */
+  s->e = opt_e; s->x = opt_x; s->u = opt_u; s->f = opt_f; s->p_ = opt_p;
   s->up = subs; subs = s;
   s->tr = tr_set ? trap_in() : 0;
   scope_push(1);
   s->p = pos; pos.own = 0; if (pos.v) { /* a private vector of the same strings */
     char **v = xm((pos.n + 1) * sizeof(char *)); memcpy(v, pos.v, (pos.n + 1) * sizeof(char *)); pos.v = v; }
-  s->cwd = xm(80); fs_getcwd(s->cwd);
-  s->e = opt_e; s->x = opt_x; s->u = opt_u; s->f = opt_f; s->p_ = opt_p;
 }
 static void sub_out(Sub *s) {
   char *t;

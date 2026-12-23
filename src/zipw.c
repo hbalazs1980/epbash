@@ -417,6 +417,7 @@ static void head(cc *nm, Ent *e, u8 local, u16 m, u32 cs, u32 off) {   /* a loca
   for (; *nm; nm++) *zo++ = *nm;
   if (!local) { sputn(z->cd, (char *)p, zo - p); zo = p; }
 }
+static u32 cb;
 static i16 zfile(cc *path, cc *nm, Ent *e) {
   i16 h = 0, k; u32 off, cs, done = 0; u16 m; char *f; u8 *p; u8 half = 0x40;
   if (e->attr & A_DIR) e->size = 0;
@@ -443,7 +444,8 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
   cs = zpos + (zo - obuf) - cs;
   drain(1);                             /* the sizes into the local header: it may be still in the segment */
   w4(zcrc); w4(cs); w4(done); off += 14;
-  if (zos && off >= zpos - zon) far_wr(zos, (u16)(off - (zpos - zon)), obuf, 12);
+  cb = zpos - zon;                      /* (a variable: SDCC 4.6.0 cannot compile this in one) */
+  if (zos && off >= cb) { cb = off - cb; far_wr(zos, (u16)cb, obuf, 12); }
   else {
     zo = obuf + 12; p = xm(12); memcpy(p, obuf, 12); zflush(1);
     fs_seek((u8)zh, off); if (fs_write((u8)zh, p, 12) != 12) zwerr = 1; xf(p); fs_seek((u8)zh, zpos);

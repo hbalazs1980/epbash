@@ -485,6 +485,7 @@ _xm::
 	ld	a, (hl)
 	inc	(hl)
 	ld	hl, #HEAP0
+	ld	(_rov), hl		; (it may get inside a joined block)
 	or	a
 	jr	z, 1$
 	jp	_xm_fail

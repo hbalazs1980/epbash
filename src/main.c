@@ -34,7 +34,7 @@ void main(void) {
   if (setjmp(top)) {                    /* an error or Ctrl-C */
     bank_reset();
     st = status; exec_reset(); status = st;
-    str_abort(); pos = pos0; heap_sweep(); src = 0; arith_reset(); re_done(1); awk_on = 0;
+    str_abort(); fs_sweep(); pos = pos0; heap_sweep(); src = 0; arith_reset(); re_done(1); awk_on = 0;
   }
   if (!started) {
     started = 1;

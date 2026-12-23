@@ -31,11 +31,11 @@ static void sweep(char **t) {
 }
 Src *rsrc;                              /* the text of the outermost script */
 void BANKED(run_top)(void) {
-  static u8 eof, dp, sl, in, bk; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn;
+  static u8 eof, dp, sl, in, bk, par; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn;
   if (ron) { run_src(); return; }
   sn = snap();
   rsub = subs; dp = depth; sl = scope_lvl; in = interactive; rsrc = src; bs = bsp; bk = rbk = bank_now();
-  ron = 1; n = 0; eof = 0;
+  ron = 1; n = 0; eof = par = 0;
   if (setjmp(rj)) {                     /* what the line has left behind */
     Str *t; u8 i;
     bsp = bs; rbk = bk; lon = 0;
@@ -43,13 +43,14 @@ void BANKED(run_top)(void) {
     subs = rsub; depth = dp; cond = 0; nocase = 0; interactive = in; src = rsrc; pos = p;
     while (scope_lvl > sl) scope_pop();
     for (i = 0; i < 10; i++) { t = f[i]; fd[i] = t; }
-    str_drop(m); sweep(sn); arith_reset(); re_done(1); awk_on = 0;
+    str_drop(m); fs_sweep(); sweep(sn); arith_reset(); re_done(1); awk_on = 0;
     if (flow != FL_EXIT) flow = opt_e ? FL_EXIT : 0;
+    if (par) { par = 0; if (skip_line()) sh_die(status); }
   }
   while (!eof && !flow) {
     if (tr_pend) { tr_pend = 0; trap_run(1); if (flow) break; }
     memcpy(f, fd, sizeof(f)); m = str_mark(); p = pos; n = 0;
-    n = parse_cmd(&eof);
+    par = 1; n = parse_cmd(&eof); par = 0;
     if (n) { exec(n); node_free(n); }
   }
   ron = 0; xf(sn);
@@ -58,7 +59,7 @@ void BANKED(run_top)(void) {
 i16 BANKED(leaf)(const Bi *b, i16 n, char **v) {
   static u16 bs; static u8 obk; static Str *m, *i, *o; static char **sn; i16 r;
   sn = snap(); bs = bsp; obk = rbk; rbk = bank_now(); m = str_mark(); i = fd[0]; o = fd[1];
-  if (setjmp(lj)) { lon = 0; bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); sweep(sn); xf(sn); re_done(1); return status; }
+  if (setjmp(lj)) { lon = 0; bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); fs_sweep(); sweep(sn); xf(sn); re_done(1); return status; }
   lon = 1;
 #ifdef HOST
   r = b->fn(n, v);
