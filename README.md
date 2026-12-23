@@ -42,11 +42,21 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 
    Ezt a shellből is megteheted: `echo "LOAD BASH.COM" > /exdos.ini`. **Ez felülírja a meglévő fájlt.**
    Ha már van `EXDOS.INI`-d, a végére írd a sort: `echo "LOAD BASH.COM" >> /exdos.ini`.
-   PC-n is elkészítheted, a Linuxos és a Windowsos sorvége is jó.
+   PC-n is elkészítheted, egyetlen sornál a Linuxos és a Windowsos sorvége is jó.
 3. Kapcsold ki, majd be a gépet. A bejelentkező képernyőn nyomj meg egy billentyűt, és a shell indul.
 
 - Ha a `BASH.COM` a `BIN` könyvtárban van, a sor ez legyen: `LOAD \BIN\BASH.COM`.
 - **Rögtön az `mc` induljon:** tegyél a gyökérbe egy `BASH.RC` nevű fájlt, benne egy `mc` sorral: `echo mc >> /bash.rc`.
+- **Ha a shell nem az induló meghajtón van** (például több partíciós SD-kártyán az `F:`-en), az `EXDOS.INI` az induló meghajtóra kerüljön, két sorral. Az induló meghajtó az, amelyiket bekapcsolás után a BASIC-ben a `:dir` kilistázza.
+
+  ```
+  F:
+  LOAD BASH.COM
+  ```
+
+  Kétsoros fájlnál **Windowsos sorvég (CR LF) kell**, különben a gép a BASIC-ben marad. Linuxon: `printf 'F:\r\nLOAD BASH.COM\r\n' > EXDOS.INI`. A shellből, ha az induló meghajtó az `E:`: `printf "F:\r\nLOAD BASH.COM\r\n" > e:/exdos.ini`.
+
+  A `LOAD F:BASH.COM` egy sorban nem elég: a shell elindul, de a `BASH.RC`-t és az EPVI-t nem találja meg.
 - **Kikapcsolás:** töröld az `EXDOS.INI`-ből a `LOAD BASH.COM` sort. Egyszeri kilépés a BASIC-be: `exit`.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
 - A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban, lemezről próbáltam: ha a kártyáról nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi a gép.
