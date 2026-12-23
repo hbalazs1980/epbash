@@ -72,15 +72,15 @@ void BANKED(run_top)(void) {
   ron = 0; ptop = op; ptl = ol; xf(sn);
 }
 /* a command whose errors must not end more than itself (LEAF in table.h) */
-i16 BANKED(leaf)(const Bi *b, i16 n, char **v) {
+i16 BANKED(leaf)(u8 b, i16 n, char **v) {
   static u16 bs; static u8 obk; static Str *m, *i, *o; static char **sn; i16 r;
   sn = snap(); bs = bsp; obk = rbk; rbk = bank_now(); m = str_mark(); i = fd[0]; o = fd[1];
   if (setjmp(lj)) { lon = 0; bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); fs_sweep(); sweep(sn); xf(sn); re_done(1); return status; }
   lon = 1;
 #ifdef HOST
-  r = b->fn(n, v);
+  r = bc_fn(n, v);
 #else
-  bc_bank = b->bank & 127; bc_fn = b->fn; r = bcall_(n, v);
+  bc_bank = b & 127; r = bcall_(n, v);
 #endif
   lon = 0; rbk = obk; xf(sn);
   return r;

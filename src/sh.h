@@ -268,10 +268,10 @@ Func *func_find(Func *l, cc *name);
 void alias_set(cc *name, cc *text);
 void alias_del(cc *name);
 typedef i16 (*Bfn)(i16 argc, char **argv);
-typedef struct { cc *name; Bfn fn; u8 bank; } Bi;     /* bank + 128: errors in it end only this command */
-i16 leaf(const Bi *b, i16 n, char **v);
-extern const Bi bis[]; extern const u8 nbis;
-const Bi *bi_find(cc *name);
+u8 bi_find(cc *name);                   /* (table.c) */
+extern Bfn bc_fn;
+u8 bi_name(u8 i, char *t);
+i16 leaf(u8 b, i16 n, char **v);
 void drop_func(Func *f);
 
 void mc_end(void);
@@ -291,6 +291,7 @@ void mc_end(void);
 #define B16 16
 #define B17 17
 #define B18 18
+#define B19 19
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;

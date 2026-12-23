@@ -134,7 +134,7 @@ extern u8 noret;
 #endif
 B(c_exec) { if (n > 1) { NR(1) run_argv(v + 1, n - 1); NR(0) flow = FL_EXIT; } return n > 1 ? status : 0; }
 B(c_command) {                          /* command [-v] name ...   builtin name ... */
-  i16 i = 1; const Bi *b; char *p;
+  char *p;
   if (n > 1 && v[1][0] == '-' && (v[1][1] | 32) == 'v') {
     if (n < 3) return 1;
     if (func_find(funcs, v[2]) || bi_find(v[2])) { outln(v[2]); return 0; }
@@ -142,7 +142,7 @@ B(c_command) {                          /* command [-v] name ...   builtin name 
     outln(p); xf(p); return 0;
   }
   if (n < 2) return 0;
-  (void)i; (void)b;
+
   { Func *f = funcs; i16 r; funcs = 0; r = run_argv(v + 1, n - 1); if (!funcs) funcs = f; return r; }
 }
 B(c_type) {

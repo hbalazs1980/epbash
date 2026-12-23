@@ -87,15 +87,6 @@ static void unredirect(Sv *v) {
 }
 
 /* ---- commands ----------------------------------------------------- */
-const Bi *bi_find(cc *name) {
-  u8 a = 0, z = nbis, m; i16 r;         /* the table is sorted (build_host.sh checks it) */
-  while (a < z) {
-    m = (u8)(a + z) >> 1; r = strcmp(bis[m].name, name);
-    if (!r) return &bis[m];
-    if (r < 0) a = m + 1; else z = m;
-  }
-  return 0;
-}
 /* a file to run: name, name.sh, name.com in the directories of PATH */
 static char *try3(cc *base) {
   static cc *const ext[] = { "", ".sh", ".com", 0 };
@@ -258,18 +249,18 @@ static i16 run_func(Func *f, char **v, u16 n) {
   return status;
 }
 #ifndef HOST
-extern u8 bc_bank; extern Bfn bc_fn;
+extern u8 bc_bank;
 i16 bcall_(i16 argc, char **argv);
 #endif
 i16 run_argv(char **v, u16 n) {
-  Func *f; const Bi *b; char *p;
+  Func *f; u8 b; char *p;
   chkint();
   if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
   if ((b = bi_find(v[0])) != 0) {
 #ifdef HOST
-    status = b->bank & 128 ? leaf(b, n, v) : b->fn(n, v);
+    status = b & 128 ? leaf(b, n, v) : bc_fn(n, v);
 #else
-    if (b->bank & 128) status = leaf(b, n, v); else { bc_bank = b->bank; bc_fn = b->fn; status = bcall_(n, v); }
+    if (b & 128) status = leaf(b, n, v); else { bc_bank = b; status = bcall_(n, v); }
 #endif
     if (tty(1)) con_flush();
     return status;

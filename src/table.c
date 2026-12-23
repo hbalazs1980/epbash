@@ -1,4 +1,4 @@
-/* the table of the built-in commands */
+/* the table of the built-in commands (in the bank of expand.c, which is always in the memory) */
 #include "sh.h"
 #ifdef HOST
 #define X(n, f, b) { n, f, b },
@@ -11,7 +11,24 @@
 #define P(f)
 #undef TBL
 #define TBL
-const Bi bis[] = {
+typedef struct { cc *name; Bfn fn; u8 bank; } Bi;     /* bank + 128: errors in it end only this command */
+static const Bi bis[] = {
 #include "table.h"
   { 0, 0, 0 } };
-const u8 nbis = sizeof(bis) / sizeof(bis[0]) - 1;
+#ifdef HOST
+Bfn bc_fn;                              /* (crt.s) */
+#endif
+/* the bank of a command, 0 = there is no such command; its function in bc_fn */
+u8 BANKED(bi_find)(cc *name) {
+  u8 a = 0, z = sizeof(bis) / sizeof(bis[0]) - 1, m; i16 r;     /* the table is sorted (build_host.sh checks it) */
+  while (a < z) {
+    m = (u8)(a + z) >> 1; r = strcmp(bis[m].name, name);
+    if (!r) { bc_fn = bis[m].fn; return bis[m].bank; }
+    if (r < 0) a = m + 1; else z = m;
+  }
+  return 0;
+}
+u8 BANKED(bi_name)(u8 i, char *t) {     /* the name of the i-th command (t: 12 bytes), 0: no more */
+  if (!bis[i].name) return 0;
+  strcpy(t, bis[i].name); return 1;
+}

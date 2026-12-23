@@ -22,7 +22,7 @@ static cc *kind(cc *c) {
 }
 /* v: the names; the result: how many letters of them are typed already */
 u8 BANKED(tabs)(char *w, char *cw, u8 cmd, Vec *v) {
-  char *nm = w, *dir, *t; Dir *d; Ent *e; Var *x; Func *f; const Bi *b; cc *k = 0, *p; u8 n, all = 0, ok; u16 i;
+  char *nm = w, *dir, *t; Dir *d; Ent *e; Var *x; Func *f; char b[12]; cc *k = 0, *p; u8 n, all = 0, ok; u16 i;
   if (*w == '$') {
     nm = w + (w[1] == '{' ? 2 : 1);
     for (x = vars; x; x = x->next) if (pre(x->name, nm)) add(v, x->name, 0);
@@ -34,7 +34,7 @@ u8 BANKED(tabs)(char *w, char *cw, u8 cmd, Vec *v) {
   }
   for (t = w; *t; t++) if (*t == '/' || *t == '\\') nm = t + 1;          /* (basen("dir/") is not "") */
   if ((cmd || (k && *k == '3')) && nm == w && (*w || !cmd)) {
-    for (b = bis; b->name; b++) if (pre(b->name, w) && isal((u8)b->name[0])) add(v, b->name, 0);
+    for (n = 0; bi_name(n, b); n++) if (pre(b, w) && isal((u8)b[0])) add(v, b, 0);
     if (cmd || cw[0] != 'm') {
       for (f = funcs; f; f = f->next) if (pre(f->name, w)) add(v, f->name, 0);
       for (f = aliases; f; f = f->next) if (pre(f->name, w)) add(v, f->name, 0);
