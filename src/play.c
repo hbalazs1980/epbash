@@ -4,7 +4,7 @@
 #include "hal.h"
 extern u8 fs_seg;
 #endif
-static const u16 nt[4][96] = {      /* the periods of the notes: 0 ProTracker, 1 Sound Tracker, 2 ASM, 3 ASM of 3.4 */
+const u16 nt[4][96] = {      /* the periods of the notes: 0 ProTracker, 1 Sound Tracker, 2 ASM, 3 ASM of 3.4 */
   {3106, 2931, 2767, 2611, 2465, 2327, 2196, 2073, 1956, 1847, 1743, 1645, 1553, 1466, 1383, 1306, 1232, 1163, 1098, 1036, 978, 923, 871, 823,
    776, 733, 692, 653, 616, 582, 549, 518, 489, 462, 436, 411, 388, 366, 346, 326, 308, 291, 274, 259, 245, 231, 218, 206,
    194, 183, 173, 163, 154, 145, 137, 130, 122, 115, 109, 103, 97, 92, 86, 82, 77, 73, 69, 65, 61, 58, 54, 51,
@@ -45,7 +45,7 @@ void far_rd(u8 seg, u16 off, void *buf, u16 n);
 #elif defined(HOST)
 static Mus mu; static u8 cb[40];
 #else
-static __at (0xBE00) Mus mu;            /* behind the code of the bank (link.py knows it): fast to reach. The bank must not be loaded again while it plays */
+static __at (0xBC00) Mus mu;            /* behind the code of the bank (link.py knows it): fast to reach. The bank must not be loaded again while it plays */
 static u8 *cb;                          /* the last 32 bytes that were read (heap: far_rd needs page 2) */
 #endif
 #define M (&mu)
@@ -254,7 +254,8 @@ static void ports(u8 *d) __naked {      /* A0h-AFh, but not A7h: the interrupts 
 	ret
   __endasm;
 }
-void hal_wait(void); u8 slow(u8 s);
+void hal_wait(void); u8 seg_slow(u8 s);
+void viz_init(void); u8 viz_next(cc *t, cc *a, u16 sec); void viz_off(void); void viz_head(cc *t, cc *a); void viz_time(u16 sec); void viz(u8 *dv, u8 *lev);   /* viz.c */
 /* The video interrupt comes 50 times in a second, and the one of the clock once. When a frame took too long, the next ones follow at once:
    the music keeps its time */
 extern volatile u8 icnt; void isr(void);
@@ -270,38 +271,48 @@ static void frame(void) {
   done++;
 }
 static void bar(u8 v) { u8 i; for (i = 0; i < 12; i++) outc(v > i * 5 ? '=' : ' '); }
+static void head(cc *f) { outs(M->title[0] ? M->title : f); if (M->author[0]) { outs(" - "); outs(M->author); } nl(); }
 static u8 load(cc *f, u32 size) {
   i16 h = fs_open(f, 0); u8 s, i; i16 k;
   if (h < 0) return 1;
-  M->size = size; M->nseg = 0;
+  M->size = size;
   for (i = 0; (u32)i << 14 < size; i++) {
-    s = (u8)seg_get(); if (!s) s = seg_force();
-    if (!s) { fs_close((u8)h); return 2; }
-    if (!i) s = slow(s);
-    M->seg[M->nseg++] = s; fs_seg = s; k = fs_read((u8)h, (void *)0x4000, 16384); fs_seg = 0;
+    if (i < M->nseg) s = M->seg[i];     /* from the tune before: at 128 KB there is no other */
+    else {
+      s = (u8)seg_get(); if (!s) s = seg_force();
+      if (!s) { fs_close((u8)h); return 2; }
+      if (!i) s = seg_slow(s);
+      M->seg[M->nseg++] = s;
+    }
+    fs_seg = s; k = fs_read((u8)h, (void *)0x4000, 16384); fs_seg = 0;
     if (k < 0) { fs_close((u8)h); return 1; }
   }
   fs_close((u8)h); return 0;
 }
-i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-z] file ... */
-  i16 i = 1, st = 0, c; Vec l; u8 loop = 0, mix = 0, r, f, what; u16 sec; Ent *e;
-  for (; i < n && v[i][0] == '-'; i++) if (eq(v[i], "-l")) loop = 1; else if (eq(v[i], "-z")) mix = 1; else i = n;
-  if (i >= n) { errs("usage", v[0], "[-l] [-z] music ...   (.pt3, .psg, a list: .m3u)"); return 2; }
+i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
+  i16 i = 1, st = 0, c; Vec l; u8 loop = 0, mix = 0, r, f, what, vw = 0, want = 0, brk = 0; u16 sec; Ent *e;
+  for (; i < n && v[i][0] == '-'; i++) if (eq(v[i], "-l")) loop = 1; else if (eq(v[i], "-z")) mix = 1; else if (eq(v[i], "-v")) want = 1; else i = n;
+  if (i >= n) { errs("usage", v[0], "[-l] [-v] [-z] music ...   (.pt3, .psg, a list: .m3u)"); return 2; }
   st = m3u(v + i, n - i, &l, mix); i = 0; n = l.n;
   if (n == 1 && loop) loop = 2;         /* one tune again and again, or the whole list */
-  cb = xm(40); e = xm(sizeof(Ent)); con_flush(); scr_cur(0);        /* (its bank must be here before the music starts) */
-  while (i < n && !intr) {
+  viz_init(); cb = xm(40); e = xm(sizeof(Ent)); con_flush(); scr_cur(0);        /* (its bank must be here before the music starts) */
+  M->nseg = 0;
+  while (i < n && !brk) {              /* (no text may be written while a picture is shown: at 128 KB the bank of the screen gave its memory for it) */
     char *f_ = l.v[i];
-    c = 0; M->nseg = 0;
-    if (fs_stat(f_, e) || e->attr & A_DIR) { errfs(v[0], f_); st = 1; i++; continue; }
+    c = 0;
+    if (fs_stat(f_, e) || e->attr & A_DIR) { viz_off(); vw = 0; errfs(v[0], f_); st = 1; i++; continue; }
     r = e->size > 65536 ? 3 : e->size < 16 ? 4 : load(f_, e->size);
     if (!r && start()) r = 4;
     if (r) {
+      viz_off(); vw = 0;
       if (r == 1) errfs(v[0], f_); else errs(v[0], f_, r == 2 ? "not enough memory" : r == 3 ? "too big" : "not a music I know (.pt3, .psg)");
       st = 1; c = 0;
     } else {
-      outs(M->title[0] ? M->title : f_); if (M->author[0]) { outs(" - "); outs(M->author); } nl();
-      sec = 0; f = 0; what = 0; c = -1; usr((u16)isr);
+      if (!vw) head(f_);
+      sec = 0; f = 0; what = 0; c = -1;
+      if (want) { want = 0; con_flush(); vw = viz_next(M->title[0] ? M->title : f_, M->author, 0); }
+      else { viz_head(M->title[0] ? M->title : f_, M->author); viz_time(0); }
+      usr((u16)isr);
       for (;;) {
         frame(); ports(M->dv);
         if (M->type) tickp(); else tick3();
@@ -309,7 +320,10 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-z] file ... */
         if (M->loops && loop < 2) break;
         if (++f == 50) { f = 0; sec++; }
         /* one small thing at a time, and not in the frame of a new line: all must be ready before the next interrupt */
-        if (M->type || M->cnt != M->delay) switch (what++) {
+        if (vw) {
+          if (f < 5) viz_time(sec); else if (f & 7) { if (M->type || M->cnt != M->delay) viz(M->dv, M->lev); } else c = con_poll();
+        }
+        else if (M->type || M->cnt != M->delay) switch (what++) {
           case 0: if (!tty(1)) { what = 7; c = con_poll(); break; } outc('\r'); if (sec < 600) outc(' '); outn(sec / 60); outc(':'); outc('0' + sec % 60 / 10); outc('0' + sec % 10); con_flush(); break;
           case 2: outs("  A "); bar(M->lev[0]); con_flush(); break;
           case 4: outs("  B "); bar(M->lev[1]); con_flush(); break;
@@ -317,18 +331,24 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-z] file ... */
           case 7: what = 0; break;
           case 5: case 1:
           c = con_poll();
+        }
+        if (c >= 0) {
           if (c == ' ') { memset(M->dv + 8, 0, 8); ports(M->dv); do c = con_poll(); while (c < 0 && !intr); done = icnt; if (c == ' ') c = -1; }
+          if (c == 'v' || c == 'V' || c == 9) {
+            memset(M->dv + 8, 0, 8); ports(M->dv); vw = viz_next(M->title[0] ? M->title : f_, M->author, sec); if (!vw) head(f_); done = icnt; c = -1; what = 0;
           }
+        }
         if (c >= 0 || intr) break;
       }
-      usr(0); memset(M->dv, 0, 16); ports(M->dv); if (tty(1)) nl();
+      usr(0); memset(M->dv, 0, 16); ports(M->dv);
+      brk = intr; intr = 0;             /* (else the first output would leave the function) */
+      if (!vw && tty(1)) nl();
     }
-    while (M->nseg) seg_put(M->seg[--M->nseg]);
     if (c == 27 || c == 'q') break;
     if ((c == 0xB8 || c == 0xB0) && i) i--; else i++;
     if (i == n && loop && !st) i = 0;
   }
-  intr = 0;
+  viz_off(); while (M->nseg) seg_put(M->seg[--M->nseg]);
   xf(cb); xf(e); vec_free(&l);
   return st;
 }

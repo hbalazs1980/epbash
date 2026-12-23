@@ -3,9 +3,10 @@
 
   tools/kep.py photo.jpg                  photo.pic: 16 colours of 256 in every line, 160 x 240
   tools/kep.py -m 4 drawing.png           4 colours of 256 in every line, 320 x 240: for drawings and texts
+  tools/kep.py -m 8 -s 320x200 shot.png   8 colours of 256 in every line, 2 of them in 8 pixels, 320 wide: for the screens of games
   tools/kep.py -o /run/media/me/MEDIA/KEPEK *.jpg
 
-  -m 4|16     the number of the colours in a line (16)
+  -m 4|8|16   the number of the colours in a line (16)
   -s WxH      the size: W 8..368, H 8..288 (320x240)
   -f          fill the whole size, the edges of the picture may be cut off
   -n          no dithering
@@ -75,9 +76,22 @@ def convert(im, colours, cw, h, dither):
     shown = RGB[allp[np.arange(h)[:, None], idx]].round().astype(np.uint8)
     return out, Image.fromarray(shown).resize((cw * 8 * 2, h * 2), Image.NEAREST)
 
+def cells(im, cw, h):                                # the attribute mode: exact if the picture was made for it
+    a = np.asarray(im.resize((cw * 8, h), Image.LANCZOS) if im.size != (cw * 8, h) else im, np.float32)
+    pairs = [(i, j) for i in range(8) for j in range(i, 8)]; out = [bytearray(), bytearray(), bytearray()]; view = np.zeros((h, cw * 8, 3), np.uint8)
+    for y in range(h):
+        d = dist(a[y]); pal = choose(d, 8); e = d[pal].reshape(8, cw, 8); out[0] += bytes(pal)
+        best = np.stack([np.minimum(e[i], e[j]).sum(1) for i, j in pairs]).argmin(0)
+        for x in range(cw):
+            i, j = pairs[best[x]]; on = e[i, x] < e[j, x]
+            out[1].append(j << 4 | i); out[2].append(int(np.packbits(on)[0]))
+            view[y, x * 8:x * 8 + 8] = RGB[np.where(on, pal[i], pal[j])].round()
+    head = bytes([0, 0x49, 0, 0, 1, 0, h & 255, h >> 8, cw, 0, 0, 1, 0, 0, 0, 0, 0x14, 0])
+    return head + bytes(out[0] + out[1] + out[2]), Image.fromarray(view).resize((cw * 16, h * 2), Image.NEAREST)
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('-m', type=int, choices=(4, 16), default=16); ap.add_argument('-s', default='320x240')
+    ap.add_argument('-m', type=int, choices=(4, 8, 16), default=16); ap.add_argument('-s', default='320x240')
     ap.add_argument('-f', action='store_true'); ap.add_argument('-n', action='store_true')
     ap.add_argument('-o'); ap.add_argument('-p', action='store_true'); ap.add_argument('files', nargs='+')
     o = ap.parse_args(); m = re.fullmatch(r'(\d+)x(\d+)', o.s)
@@ -96,7 +110,7 @@ def main():
         if o.f: im = ImageOps.fit(im, (cw * 8, h), Image.LANCZOS)
         else:
             k = min(cw * 8 / im.width, h / im.height); cw = max(1, min(cw, round(im.width * k / 8))); h = max(1, min(h, round(im.height * k)))
-        data, view = convert(im, o.m, cw, h, not o.n)
+        data, view = cells(im, cw, h) if o.m == 8 else convert(im, o.m, cw, h, not o.n)
         if o.o and not todir: name = o.o
         else:                                       # names of 8 letters
             s = re.sub(r'[^A-Z0-9_-]', '', os.path.splitext(os.path.basename(f))[0].upper())[:8] or 'KEP'; t, i = s, 1
