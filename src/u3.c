@@ -179,7 +179,7 @@ B(c_file) {
 }
 B(c_help) {
   const Bi *b; u8 x = 0; (void)n; (void)v;
-  outln("Shell: if for while until case [[ (( function { ( | && || ! < > >> << <<< 2> &>");
+  outln("Shell: if for while until case select [[ (( function { ( | && || ! < > >> << <<< 2> &>");
   outln("       $v ${v:-w} ${v#p} ${v/a/b} ${v:o:l} ${#v} $(cmd) $((expr)) * ? [a-z] {a,b} {1..9}");
   outln("Built-in commands:");
   for (b = bis; b->name; b++) { if (b->name[0] == '.' || b->name[0] == ':' || b->name[0] == '[') continue; outpad(b->name, 10); if (++x == 8) { x = 0; nl(); } }

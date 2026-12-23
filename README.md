@@ -1,8 +1,8 @@
 # EPBASH: bash-szerű parancsértelmező Enterprise 128-ra
 
 Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint a Linuxon megszokott bash: változók, csövek,
-átirányítás, ciklusok, függvények, tömbök, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
-hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szövegszerkesztő (`edit`) és 80 beépített parancs.
+átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
+hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szövegszerkesztő (`edit`), `sed`, `grep`, `awk` és összesen több mint 80 beépített parancs.
 
 ![Shell](kepek/shell.png)
 ![Midnight Commander](kepek/mc.png)
@@ -110,7 +110,7 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
 ## 4. A nyelv
 
 - **Vezérlés:** `if elif else fi`, `for x in ...`, `for ((i=0;i<9;i++))`, `while`, `until`, `case ... esac`,
-  `{ ...; }`, `( ... )` alshell, `break n`, `continue n`, `&&`, `||`, `!`, `;`, `time`.
+  `select x in ...` (menü), `{ ...; }`, `( ... )` alshell, `break n`, `continue n`, `&&`, `||`, `!`, `;`, `time`.
 - **Függvények:** `f() { ...; }`, `function f { ...; }`, `local`, `return`, `$1..$9`, `${10}`, `$#`, `$@`, `$*`, `shift`.
 - **Átirányítás:** `<`, `>`, `>>`, `2>`, `2>&1`, `&>`, `&>>`, `<<VEGE`, `<<-`, `<<<szöveg`, `n>fájl`, `/dev/null`, `/dev/tty`.
 - **Csövek:** `a | b | c`, `|&`.
@@ -119,16 +119,23 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
   `~`, `{a,b}`, `{1..10}`, `{1..9..2}`, `{a..e}`, `'...'`, `"..."`, `$'...\n'`.
 - **Fájlnévminták:** `*`, `?`, `[a-z]`, `[!x]`.
 - **Tömbök:** `a=(1 2 3)`, `a[5]=x`, `a+=(4)`, `${a[@]}`, `${#a[@]}`, `${!a[@]}`, `${a[@]:1:2}`.
+- **Asszociatív tömbök** (szöveges index): `declare -A a`, `a[alma]=1`, `a=([alma]=1 ["két szó"]=2)`, `a+=([x]=3)`, `${a[alma]}`, `${a[$k]}`,
+  `${!a[@]}` (a kulcsok), `${#a[@]}`, `unset 'a[alma]'`, `((a[$k]++))`, `[[ -v a[k] ]]`, `local -A`, `declare -p a`. A kulcsok a felvétel sorrendjében jönnek.
+- **`select`:** `select x in egy kettő; do ...; done` számozott menüt ír ki, a választ a `REPLY`, a kiválasztott szót az `x` kapja. A kérdés szövege a
+  `PS3`. Üres ENTER újra kiírja a menüt, `break` lép ki.
+- **`trap`:** `trap 'parancs' EXIT` a parancsfájl, alshell vagy a shell végén fut le (STOP után is), `trap 'parancs' INT` a STOP (CTRL+C) megnyomásakor
+  (utána a parancsfájl folytatódik; ha ki kell lépni, legyen benne `exit`), `trap 'parancs' ERR` minden sikertelen parancs után. `trap '' INT` letiltja a STOP-ot,
+  `trap - INT` visszaállítja, `trap` vagy `trap -p` kiírja. Számmal is megy (0, 2). Más jelzések nevét elfogadja, de azok itt sosem érkeznek.
 - **Számolás:** 32 bites egészek; `+ - * / % ** << >> & | ^ ~ ! && || ?: , = += ++ --`, összehasonlítások, `0x1F`, `017`, `2#101`; `((...))`, `let`.
 - **Feltételek:** `[ ... ]`, `test`, `[[ ... ]]` mintával (`==`) és reguláris kifejezéssel (`=~`, `BASH_REMATCH`).
-- **Különleges változók:** `$?`, `$$`, `$0`, `RANDOM`, `SECONDS`, `LINENO`, `PWD`, `OLDPWD`, `HOME`, `PATH`, `IFS`, `PS1`, `PS2`, `PS4`.
+- **Különleges változók:** `$?`, `$$`, `$0`, `RANDOM`, `SECONDS`, `LINENO`, `PWD`, `OLDPWD`, `HOME`, `PATH`, `IFS`, `REPLY`, `PS1`, `PS2`, `PS3`, `PS4`.
 - **Prompt (`PS1`):** `\w \W \u \h \s \t \A \d \v \n \$ \e \[ \]`. Színek: az ANSI-kódok közül 31 sárga, 32 zöld, 36 kék, 0 fehér.
 - **`set`:** `-e -u -x -f` (vagy `-o errexit` stb.; a `pipefail` szót elfogadja, de nincs hatása).
 
 ## 5. Beépített parancsok
 
-**Shell:** `. source : alias unalias basic bash sh break continue builtin command cd pwd declare typeset local export readonly echo env eval exec
-exit logout false true getopts help history let mapfile readarray printf read return set shift test [ type unset`
+**Shell:** `. source : alias unalias awk basic bash sh break continue builtin command cd pwd declare typeset local export readonly echo env eval exec
+exit logout false true getopts help history let mapfile readarray printf read return set shift test [ trap type unset`
 
 **Fájlok**
 
@@ -149,9 +156,27 @@ exit logout false true getopts help history let mapfile readarray printf read re
 | `cat -n`, `more` (`less`), `head`, `tail` | `-n szám`, `-c szám` |
 | `grep`, `egrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x -e` |
 | `sed` | `-n -E -i -e -f`; `s y p d D a i c q n N g G h H x r w = b t { }`, címek számmal, `$`-ral, mintával |
+| `awk` | `-F elválasztó -v név=érték -f program`, részletesen lejjebb |
 | `sort` | `-r -n -f -u -k 2,3n -t: -o fájl` |
 | `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
 | `cmp`, `diff`, `xxd` | |
+
+**Az `awk`**
+
+    awk '{print $1, $3}' fajl.txt                          az 1. és a 3. oszlop
+    awk -F: '$2 > 10 {n++} END {print n}' fajl.txt         hány sorban nagyobb a 2. mező 10-nél
+    awk '{s[$1] += $2} END {for (k in s) print k, s[k]}'   összeg csoportonként
+    ls -l | awk '{o += $2} END {printf "%.1f KB\n", o/1024}'
+
+- Minták: `BEGIN`, `END`, feltétel, `/regkif/`, tartomány (`NR==2,NR==5`), `~`, `!~`, `&&`, `||`, `!`.
+- Utasítások: `if else while do for`, `for (k in tömb)`, `break continue next exit return delete`, `print`, `printf`, saját függvények (`function f(a, b) {...}`).
+- Változók: `$0 $1 ... NF NR FNR FS OFS RS ORS FILENAME SUBSEP RSTART RLENGTH CONVFMT OFMT ENVIRON ARGC ARGV`; `RS=""` bekezdésenként olvas.
+- Függvények: `length substr index split sub gsub match sprintf tolower toupper int sqrt exp log sin cos atan2 rand srand system close fflush`.
+- Ki- és bemenet: `print > "fájl"`, `>>`, `print | "parancs"`, `getline`, `getline x < "fájl"`, `"parancs" | getline x`.
+- Műveletek: `+ - * / % ^ ++ -- += -= *= /= %= ^= ?: in`, szövegek egymás mellé írva összefűződnek.
+- A számok tízes alapúak, 9-10 értékes jeggyel (a 0.1+0.2 pontosan 0.3); az egészek 2147483647-ig pontosak. 0-val osztani hiba.
+- Ami nincs: `gensub`, `strftime`, `RS` reguláris kifejezésként, `awk` futtatása az `awk`-on belül. A saját függvények kb. 30 szint mélyen hívhatják egymást.
+- Számoló ciklusban kb. kilencszer gyorsabb, mint a shell saját ciklusa.
 
 **Gép:** `date` (kiírás formátummal, `date -s` beállítás), `sleep`, `clear`, `uname`, `exos szám [érték]` (EXOS-változó olvasása, írása), `edit`, `mc`.
 
@@ -195,7 +220,9 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
   (mint `shopt -s lastpipe` esetén).
 - A shell változói és függvényei kb. 10 KB-ban férnek el, ezért nagy fájlt ne tölts változóba (`x=$(cat nagy.txt)`), csővel viszont bármekkora mehet.
 - A függvények legfeljebb 20 szint mélyen hívhatják egymást.
-- Nincs asszociatív tömb, `trap`, `select`, folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
+- Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
+- `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.
+- Programból visszatérve a `trap` beállításai elvesznek, a változók és tömbök megmaradnak.
 - 4 MHz-en egy ciklus egy köre kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
 
 ## 9. Fordítás és teszt
@@ -236,6 +263,20 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.4** (2026-12-23)
+- Minden kiírás közvetlenül a képernyő-memóriába rajzol: a prompt, a `cat`, a `more`, a `help` és a szerkesztő is. Mért idők (emulátor):
+
+  | | 128 KB: eddig | 128 KB: most | 512 KB: eddig | 512 KB: most |
+  |---|---|---|---|---|
+  | 60 soros fájl `cat`-tal | 12,8 s | 3,1 s | 10,6 s | 1,7 s |
+  | `help` | 5,7 s | 1,7 s | 3,9 s | 0,6 s |
+  | `ls -l` | 3,9 s | 1,7 s | 1,1 s | 0,3 s |
+  | `edit` megnyitása | 5,9 s | 2,7 s | 4,7 s | 2,4 s |
+  | `echo a` után az új prompt | 2,1 s | azonnal | azonnal | azonnal |
+
+- Új: `awk` (5. fejezet), asszociatív tömbök, `select`, `trap` (4. fejezet). Példa mindegyikre: `demo/menu.sh`.
+- Hibajavítás: a `tail -c` eddig sorokat számolt bájtok helyett.
 
 **1.3.1** (2026-12-22)
 - Hibajavítás: az `mc`-ben beírt `exit` mindig a shellbe lép vissza. Eddig a BASIC-be vitt, ha az `mc`-t a promptból indítottad.
