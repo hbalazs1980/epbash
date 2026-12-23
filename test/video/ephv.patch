@@ -1,0 +1,30 @@
+--- test/ephx.cpp	2026-12-22 21:30:58.073405481 +0000
++++ ephv.cpp	2026-12-23 11:27:09.004402440 +0000
+@@ -15,6 +15,7 @@
+ #include <sstream>
+ #include <map>
+ 
++static std::FILE *rec = 0; static long recn = 0;
+ struct Disp : public Ep128Emu::VideoDisplay {
+   DisplayParameters dp;
+   std::vector<uint8_t> frame, last;
+@@ -42,7 +43,7 @@
+     line++;
+   }
+   void vsyncStateChange(bool s, unsigned int) override {
+-    if (s && !invs) { if (line > 100) { last = frame; frames++; } line = 0; }
++    if (s && !invs) { if (line > 100) { if (rec) { recn++; if (frame != last || recn == 1) { uint32_t k = (uint32_t)(recn - 1); std::fwrite(&k,4,1,rec); std::fwrite(frame.data(),1,frame.size(),rec); } } last = frame; frames++; } line = 0; }
+     invs = s;
+   }
+ };
+@@ -116,6 +117,10 @@
+     else if (cmd == "pages") { std::printf("pages %02X %02X %02X %02X\n", vm.getMemoryPage(0),vm.getMemoryPage(1),vm.getMemoryPage(2),vm.getMemoryPage(3)); }
+     else if (cmd == "regs") { std::string b; vm.listCPURegisters(b); std::printf("%s\n", b.c_str()); }
+     else if (cmd == "peek") { int a,n; is >> std::hex >> a >> n; for (int i=0;i<n;i++) std::printf("%02X ", vm.readMemory(a+i,true)); std::printf("\n"); }
++    else if (cmd == "rec") { std::string fn; is >> fn; rec = std::fopen(fn.c_str(),"wb"); recn = 0; audio.data.clear(); }
++    else if (cmd == "recend") { std::fclose(rec); rec = 0; }
++    else if (cmd == "pos") std::printf("%ld %ld\n", recn, (long)(audio.data.size()/2));
++    else if (cmd == "pal") { for (int i=0;i<256;i++) { float r,g,b; Ep128::Nick::convertPixelToRGB(i,r,g,b); std::printf("%d %d %d ",int(r*255+.5f),int(g*255+.5f),int(b*255+.5f)); } std::printf("\n"); }
+     else if (cmd == "wav") { std::string fn; is >> fn; std::FILE *f = std::fopen(fn.c_str(),"wb");
+       uint32_t ds = audio.data.size()*2, sr=44100, br=sr*4; uint32_t v;
+       std::fwrite("RIFF",1,4,f); v=36+ds; std::fwrite(&v,4,1,f); std::fwrite("WAVEfmt ",1,8,f); v=16; std::fwrite(&v,4,1,f);

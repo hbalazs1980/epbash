@@ -106,7 +106,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
   128 KB-os gépen ilyenkor a visszatérés is bekapcsol (kivéve `BASHRET=0` esetén).
 - Ami elvész: a futó parancsfájl hátralévő része, a kézzel megadott függvények és a `set` beállításai. A `bash.rc` visszatéréskor is lefut, ezért
   a függvényeket oda érdemes tenni. A benne lévő `mc` és programindítás ilyenkor kimarad.
-- **BASIC-programok:** a `.bas` fájl (tömör vagy szöveges) az IS-BASIC-ben indul el, az `mc`-ből ENTER-rel is. A program végén a BASIC-ben maradsz, hogy lásd
+- **BASIC-programok:** a `.bas` fájl (tömör vagy szöveges; a szöveges soroknak CR LF a vége, a shellben: `printf '10 PRINT "HELLO"\r\n' > h.bas`) az IS-BASIC-ben indul el, az `mc`-ből ENTER-rel is. A program végén a BASIC-ben maradsz, hogy lásd
   az eredményt; a **`:bash`** parancs hoz vissza a shellbe vagy az `mc`-be, ugyanoda, ahonnan indítottad. A `basic` fájlnév nélkül csak a BASIC-et
   nyitja meg, onnan is `:bash` a visszaút. A `:bash` csak akkor működik, ha a BASIC-et a shellből indítottad. Itt a RESET a BASIC-et indítja újra (a BASIC-program megmarad), utána is jó a `:bash`.
   Kipróbálva IS-BASIC 2.0 és 2.1, EXOS 2.0, 2.1 és 2.4 alatt, 128 KB-tal is.

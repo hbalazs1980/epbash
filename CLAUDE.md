@@ -39,4 +39,5 @@
 - man.c (16): BASH.MAN = index (names|offset|length|title), empty line, pages; made by tools/mkman.py from man/*.txt (`@ names`, first line = title, `#` heading, `  $ ` example). Every built-in needs a page.
 - TAB: tab.c (13) collects the names (`kind()` = what a command takes), ed.c inserts, lists and runs the arrow menu.
 - Accents: scrn.c puts 18 letters over characters 0-17 of its own copy of the font; scr_out decodes UTF-8 (C3, C5), scr_put takes them as 80h-91h.
+- Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; paths are for /root/w/vid).
 - README.md must keep a short feature list at the top (Balázs: always, current for every release), and the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.
