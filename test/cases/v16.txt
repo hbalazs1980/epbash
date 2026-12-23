@@ -1,0 +1,19 @@
+unzip -q t.zip; cat far.txt dir/seq.txt dir/two/mc.c | wc -c; tail -n 3 far.txt; cat hello.txt
+###
+unzip -p t.zip far.txt | wc; unzip -p t.zip dir/seq.txt | tail -n 2; unzip -p t.zip far.txt | grep -c static
+###
+unzip -qj t.zip dir/two/mc.c; cat mc.c | wc; unzip -qo t.zip hello.txt -d new; cat new/hello.txt; unzip -qt t.zip >/dev/null; echo $?
+###
+unzip -q none.zip 2>/dev/null; echo $?; unzip -p t.zip dir/rnd.bin | cmp - dir/rnd.bin 2>/dev/null; unzip -q t.zip; unzip -p t.zip dir/rnd.bin > x; cmp x dir/rnd.bin; echo $?
+###
+tar tzf t.tgz | sort; tar xzf t.tgz; wc -c dir/seq.txt dir/two/mc.c; unzip -p t.zip dir/two/mc.c > m; cmp m dir/two/mc.c; echo $?
+###
+tar xzf t.tgz; tar cf n.tar dir hello.txt; tar tf n.tar | sort; mkdir o; tar xf n.tar -C o; cmp dir/seq.txt o/dir/seq.txt; cmp dir/rnd.bin o/dir/rnd.bin; echo $?
+###
+tar xzf t.tgz hello.txt; cat hello.txt; ls dir 2>/dev/null; tar xzOf t.tgz dir/seq.txt | head -n 3; tar xf a.txt 2>/dev/null; echo $?
+###
+zcat t.tgz | wc -c; cp t.tgz q.gz; gunzip q.gz; tar tf q | wc -l; ls q*; gunzip -c t.tgz | tar tf - | wc -l
+###
+less a.txt | head -n 3; cat a.txt | less | wc -l
+###
+unzip -n -q t.zip hello.txt; echo no > hello.txt; unzip -n -q t.zip hello.txt; cat hello.txt; unzip -o -q t.zip hello.txt; cat hello.txt

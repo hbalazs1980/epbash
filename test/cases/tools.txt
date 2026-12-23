@@ -42,7 +42,7 @@ printf 'a\nb\nc\nd\n' > x; printf 'a\nx\nc\nd\ne\n' > y; diff x y; echo $?; prin
 ###
 basename /a/b/c.txt; basename /a/b/c.txt .txt; dirname /a/b/c; dirname foo; basename a/; dirname /a; xxd p.txt | head -2
 ###
-find . -name 'a*' -exec echo found {} \;; touch z1 z2; find . -name 'z*' -delete; ls; find . -type f -size +2k; rm -f nofile; echo $?; rm nofile 2>/dev/null; echo $?
+find . -name 'a*' -exec echo found {} \;; touch z1 z2; find . -name 'z*' -delete; ls; find . -type f -size +2k | sort; rm -f nofile; echo $?; rm nofile 2>/dev/null; echo $?
 ###
 date -d 2>/dev/null; date +%Y | grep -c '^20'; [ "$(date +%j)" -gt 0 ] && echo ok; [ $(date +%F) = $(date +%Y-%m-%d) ] && echo f; [ "$(date +%a)" = "$(printf '%(%a)T')" ] && echo day
 ###

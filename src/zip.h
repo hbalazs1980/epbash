@@ -5,7 +5,7 @@ u8 want(char **v, i16 i, i16 n, cc *s, cc *l);
 void stamp(u16 d, u16 t);
 cc *under(cc *s, cc *in);
 void uniq_(char *n);                    /* the same short name again: name~2 */
-void uniq0(void);
+void uniq0(void); void uniq1(void);        /* begins, ends */
 u8 gz(Str *s, Str *d, i16 h);
 i16 zcreate(char *t);
 #define SN 64

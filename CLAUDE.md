@@ -20,7 +20,7 @@
   (assign.c) turns a subscript into an index, a new key waits in `arr_key`.
 - The inline strchr of SDCC 4.2 is broken: sh.h maps it to `schr`.
 - Heap: next fit; blocks without `xkeep` are swept at every prompt and after an abort (`sh_abort` = longjmp to main).
-- Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (also tools, awk, v14; `awk` on the PC = mawk) (EPHX = runner built
+- Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (also tools, awk, v14, v16; `awk` on the PC = mawk) (EPHX = runner built
   from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow).
 - Coming back from programs: `src/ret.s` = relocatable EXOS system extension (module type 7) appended to BASH.COM by link.py (relocatable words
   are stored low byte first in the bit stream), `src/ret.c` (bank 8) installs, arms and fills it. The store holds: armed, back, EXDOS commands (CD, drive, LOAD),
@@ -28,5 +28,13 @@
 - Typing for a program: `run_prog` (ret.c) puts keys into `feed` of the resident part. At EXOS action code 8 `hookin` redirects the EXOS entry (rst 30h; 28h-37h and 0-7 of page 0), and `hook`
   answers functions 5 and 9 on channel `fch` until the keys are used up, then restores the entry. IS-BASIC reads channel 0 (`RUN "x"`), EPVI channel 2 (`:e x`). `:bash` in the BASIC = command string BASH.
   Memory reserved with .ds in ret.s is NOT zero after loading.
-- mc: `mc.h`, mc.c (bank 9, 200 bytes left), mc2.c (bank 13: help, F2 menu, find, compare; about 9 KB left). After a call into mc2 set `li = 0` (the ink is not known).
-- README.md must keep the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.
+- mc: `mc.h`, mc.c (bank 9, 120 bytes left), mc2.c (bank 13: lists, help, F2 menu, find, compare). After a call into mc2 set `li = 0` (the ink is not known).
+- view.c (bank 14): `viewer(stream, size, title, hex)`, `viewf(file, hex)`; reads 512-byte blocks of a file or of a S_MEM stream; `row()` = one screen line (word wrap, UTF-8, ANSI inks).
+- zip.c (15): inflate. The window is 1 or 2 RAM segments mapped into page 1 (`zcodes`, `crc_` in assembly, self-modifying), a full segment is written straight to the file (`fs_seg`).
+  With one segment (128 KB: `seg_force` takes it from a code bank) older parts are read back from the output file (`zcreate` = mode 3 + `fs_keep`) or from bash1.tmp. ZIP directory iterator `znext`
+  (short names: `short_`, `uniq_`), `zip_dir` / `zip_get` for mc. tar.c (16): tar, gunzip through `gz`. HOST has a C version of the inner loop.
+- mc and ZIP: `Pane.zl` = length of the ZIP's name in `path` (0 = real directory); the current directory is then the directory of the ZIP.
+- man.c (16): BASH.MAN = index (names|offset|length|title), empty line, pages; made by tools/mkman.py from man/*.txt (`@ names`, first line = title, `#` heading, `  $ ` example). Every built-in needs a page.
+- TAB: tab.c (13) collects the names (`kind()` = what a command takes), ed.c inserts, lists and runs the arrow menu.
+- Accents: scrn.c puts 18 letters over characters 0-17 of its own copy of the font; scr_out decodes UTF-8 (C3, C5), scr_put takes them as 80h-91h.
+- README.md must keep a short feature list at the top (Balázs: always, current for every release), and the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.

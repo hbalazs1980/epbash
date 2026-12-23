@@ -167,11 +167,14 @@ static u8 fold(i16 c) {                 /* small letters without accents */
   return lo((u8)c);
 }
 static u8 find(u32 o) {                 /* forward from o: mo, me */
-  i16 c; u8 k, n = strlen(w->pat), c1 = (u8)w->pat[0], c2 = up(c1); u32 s;
+  i16 c; u8 k, n = strlen(w->pat), c1 = (u8)w->pat[0], c2 = up(c1), a1 = hx ? c1 : 0xC3, a2 = hx ? c1 : 0xC5; u32 s;      /* (a1, a2: accented letters begin) */
   at(VH, 0); ik(7); os("Searching... (STOP ends it)"); oc(25); of();
   seekto(o);
   for (;;) {
-    do { if ((c = nx()) < 0) return 0; } while (c != c1 && c != c2 && c != 0xC3 && c != 0xC5 && !intr);
+    do {
+      if (bl) { u8 *q = bp, *e = bp + bl, x; while (q < e && (x = *q, x != c1 && x != c2 && x != a1 && x != a2)) q++; bl = e - q; bp = q; }
+      if ((c = nx()) < 0) return 0;
+    } while (c != c1 && c != c2 && c != a1 && c != a2 && !intr);
     if (intr) { intr = 0; return 0; }
     s = pos_() - 1;
     if (fold(c) != c1) continue;

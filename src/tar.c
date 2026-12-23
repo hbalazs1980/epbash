@@ -79,7 +79,7 @@ B(c_tar) {
     }
   }
   if (!op || !f) { outln("usage: tar tf|xf|cf file.tar [-v] [-C directory] [name ...]     (.tgz too, not for c)"); return 2; }
-  b = xm(514);
+  b = xm(514); b[0] = 0;
   if (op == 'c') {
     if (i >= n) { errs(v[0], 0, "no files"); return 2; }
     o = eq(f, "-") ? fd[1] : str_open(f, 1); if (!o) { errfs(v[0], f); return 2; }
@@ -133,6 +133,7 @@ B(c_tar) {
     xf(p);
   }
   if (s != fd[0]) str_close(s);
-  xf(b); xf(nm); xf(t); xf(e);
+  if (!any && !st && b[0]) { errs(v[0], f, "not a tar file"); st = 2; }
+  uniq1(); xf(b); xf(nm); xf(t); xf(e);
   return st;
 }

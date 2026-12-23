@@ -14,7 +14,7 @@ want = {}
 for i, c in cases:
     w = d + '/w%d' % i; os.mkdir(w)
     for f in files:
-        if os.path.basename(f) != 'big.txt' or 'big' in c: shutil.copy(f, w)
+        if os.path.basename(f) not in ('big.txt', 't.zip', 't.tgz') or os.path.basename(f)[:3 if 'big' in f else 9] in c: shutil.copy(f, w)
     sh('mcopy', '-s', '-i', img, w, '::'); t = d + '/T%d.SH' % i; open(t, 'w').write(c + '\n'); sh('mcopy', '-i', img, t, '::')
     try: p = subprocess.run(['bash', '-O', 'lastpipe', '../T%d.SH' % i], cwd=w, capture_output=True, timeout=20, env={'PATH': '/usr/bin:/bin', 'HOME': '/root', 'LC_ALL': 'C'}, stdin=subprocess.DEVNULL); want[i] = p.stdout + b'rc=%d\n' % p.returncode
     except subprocess.TimeoutExpired: want[i] = b'timeout'

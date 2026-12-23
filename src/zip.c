@@ -626,6 +626,7 @@ static u8 seen(cc *p) {                 /* is there such a name already? */
   return 0;
 }
 void BANKED(uniq0)(void) { hs = 0; hn = hc = 0; }
+void BANKED(uniq1)(void) { xf(hs); hs = 0; }
 void BANKED(uniq_)(char *n) {
   char *p, *q, x[5]; u8 i;
   if (!seen(n)) return;

@@ -2,18 +2,33 @@
 
 Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint a Linuxon megszokott bash: változók, csövek,
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
-hasonlítva teszteltem. Van benne beépített Midnight Commander (`mc`), szövegszerkesztő (`edit`), `sed`, `grep`, `awk` és összesen több mint 80 beépített parancs.
+hasonlítva teszteltem.
+
+## Mit tud? (1.6)
+
+- **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
+- **95 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs`.
+- **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP könyvtárként nyílik meg**.
+- **Kitömörítés:** `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
+- **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
+- **Magyar kézikönyv a gépen (`man`):** 71 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
+- **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
+- **Beépített szövegszerkesztő (`edit`)**.
+- **Gépigény:** Enterprise 128 EXDOS-szal; 128 KB is elég, a bővített memóriát (1,6 MB-tal kipróbálva) kihasználja.
 
 ![Shell](kepek/shell.png)
 ![Midnight Commander](kepek/mc.png)
 ![awk, select, trap](kepek/awk.png)
+![A kézikönyv](kepek/man.png)
+![ZIP az mc-ben](kepek/mc_zip.png)
 
 ## 1. Mi kell hozzá, hogyan indul
 
 - Enterprise 128 **EXDOS**-szal (lemezvezérlő vagy SD kártyás illesztő). EXDOS nélkül hibaüzenettel leáll.
 - 128 KB memória elég. Ami e fölött van, azt is használja: a program részei bent maradnak a memóriában, a csövek a szabad
   memóriát használják, az előzménylista és az `mc` fájllistája külön 16 KB-os szegmenst kap.
-- A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle.
+- A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle. A kézikönyvhöz (`man`) másold mellé a `BASH.MAN` fájlt is.
 
 Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`. IS-DOS-ból ne indítsd: a `BASH.COM` EXOS-program, nem IS-DOS-os.
 Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
@@ -105,6 +120,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | botkormány fel, le (CTRL+P, CTRL+N) | előzmények |
 | CTRL+R | keresés az előzményekben (még egy CTRL+R: a következő találat) |
 | TAB | kiegészítés: parancs, fájlnév, `$változó`; ha több lehetőség van, kilistázza (`epvi demo/` és TAB: a könyvtár fájljai) |
+| **TAB még egyszer** (vagy le) | **választás a listából:** nyilak vagy TAB lépnek, ENTER vagy szóköz beírja, ESC visszalép, más billentyűvel folytathatod a gépelést |
 | ERASE, DEL | törlés balra, jobbra |
 | CTRL+A, CTRL+E | a sor eleje, vége |
 | CTRL+U, CTRL+K, CTRL+W | törlés a sor elejéig, végéig, egy szó balra |
@@ -113,6 +129,12 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | CTRL+L | képernyőtörlés |
 | ESC | a sor törlése |
 | CTRL+D | üres sorban: kilépés |
+
+**A TAB figyeli a parancsot.** `cd`, `rmdir`, `mkdir` után csak könyvtárakat ajánl; `epvi`, `edit`, `cat`, `less`, `grep` és a többi szöveges parancs után
+kihagyja a programokat, képeket és tömörített fájlokat; `unzip` után a ZIP-eket, `tar` után a `.tar` és `.tgz`, `basic` után a `.bas` fájlokat, `man` után a parancsok nevét mutatja.
+Könyvtárat mindig felajánl. Ha semmi sem illik, minden fájlt felsorol. Aliasokkal is működik (`epvim`). Egyszerre legfeljebb 100 nevet mutat.
+
+![TAB](kepek/tab.png)
 
 Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HISTFILE=` a `bash.rc`-ben.
 
@@ -145,7 +167,7 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
 ## 5. Beépített parancsok
 
 **Shell:** `. source : alias unalias awk basic bash sh break continue builtin command cd pwd declare typeset local export readonly echo env eval exec
-exit logout false true getopts help history let mapfile readarray printf read return set shift test [ trap type unset`
+exit logout false true getopts help man history let mapfile readarray printf read return set shift test [ trap type unset`
 
 **Fájlok**
 
@@ -159,17 +181,56 @@ exit logout false true getopts help history let mapfile readarray printf read re
 | `find` | `-name -iname -type f/d -size +10k -maxdepth -print -delete -exec ... {} ;` |
 | `du`, `df`, `free`, `file`, `which`, `basename`, `dirname` | |
 
+**Tömörített fájlok**
+
+| Parancs | Kapcsolók |
+|---|---|
+| `unzip fájl.zip [név ...] [-d könyvtár]` | `-l` lista, `-t` ellenőrzés, `-o` kérdés nélkül felülír, `-n` ami megvan, azt kihagyja, `-j` könyvtárak nélkül, `-p` a kimenetre, `-q` csendben |
+| `tar tf`, `tar xf`, `tar cf` | `v` kiírja a neveket, `-C könyvtár`, `O` a kimenetre; a `.tgz`-t magától felismeri |
+| `gunzip`, `zcat` | `-c` a kimenetre, `-k` a `.gz` is megmarad |
+
+- A hosszú nevekből 8+3 karakteres lesz (`Olvass el.txt` helyett `olvassel.txt`). Ha kettő egyforma lenne, a másodikból `nev~2` lesz. Az `unzip -l` az eredeti nevet is kiírja.
+- Kibontáskor ellenőrzi az adatok épségét (CRC), és megtartja a dátumot.
+- Sebesség az emulátorban, 512 KB-tal: kb. 3 KB másodpercenként, lemezről olvasva.
+- Ami nincs: jelszavas ZIP, a nagyon régi ZIP-ek más eljárásai (shrink, implode), ZIP készítése, tömörített `tar` készítése.
+- 128 KB-on a nagyobb fájlokhoz átmeneti fájlt használ (`bash0.tmp`, `bash1.tmp`), ezért legyen hely a lemezen. Utána törli őket.
+- Minta: `demo/minta.zip`.
+
 **Szöveg**
 
 | Parancs | Kapcsolók |
 |---|---|
-| `cat -n`, `more` (`less`), `head`, `tail` | `-n szám`, `-c szám` |
+| `cat -n`, `head`, `tail` | `-n szám`, `-c szám` |
+| `less`, `more` | fájlnéző, részletesen lejjebb; a `more` csak előre lapoz |
 | `grep`, `egrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x -e` |
 | `sed` | `-n -E -i -e -f`; `s y p d D a i c q n N g G h H x r w = b t { }`, címek számmal, `$`-ral, mintával |
 | `awk` | `-F elválasztó -v név=érték -f program`, részletesen lejjebb |
 | `sort` | `-r -n -f -u -k 2,3n -t: -o fájl` |
 | `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
 | `cmp`, `diff`, `xxd` | |
+
+**A fájlnéző (`less fájl`, `parancs | less`, az `mc`-ben F3)**
+
+| Billentyű | Hatás |
+|---|---|
+| SPACE, `f`, jobbra; `b`, balra | lapozás előre, hátra |
+| fel, le (`k`, `j`, ENTER) | egy sor |
+| `g`, `G` (CTRL + fel, le) | az eleje, a vége |
+| `1` ... `9` | ugrás a 10, ... 90 százalékhoz |
+| `/` (F7), `n`, `N` | keresés, következő, előző találat; a kis- és nagybetű mindegy, és ékezet nélkül is megtalálja (`memoria` = `memória`) |
+| `h` (F4) | váltás szöveg és hexa nézet között |
+| `q`, ESC, F3 | kilépés |
+
+Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat szóhatáron töri. A bináris fájlt az `mc` rögtön hexában mutatja.
+
+**A kézikönyv (`man`)**
+
+`man grep` vagy `help grep` egy parancs leírása példákkal, `man` az összes téma, `man -k rendez` keresés. Általános témák is vannak: `man bash`, `valtozok`, `idezojel`,
+`atiranyitas`, `ciklus`, `felteteles`, `fuggveny`, `tomb`, `szamolas`, `mintak`, `regkif`, `sorszerkeszto`, `programok`, `lemez`, `memoria`, `mc`, `edit`, `epvi`.
+A szöveg a `BASH.MAN` fájlban van (28 KB). A forrása a `man/` mappa két szövegfájlja, a `build.sh` ebből készíti el.
+
+**Ékezetes betűk.** Az UTF-8 kódolású szövegekben (ilyet ment a Linux) a magyar ékezetes betűk ékezettel látszanak a `cat`, a `less`, a `man` és a többi parancs kiírásában.
+Az `edit`, az EPVI és a fájlnevek nem kezelik őket, és az EP billentyűzetéről nem írhatók be.
 
 **Az `awk`**
 
@@ -191,7 +252,7 @@ exit logout false true getopts help history let mapfile readarray printf read re
 
 **Gép:** `date` (kiírás formátummal, `date -s` beállítás), `sleep`, `clear`, `uname`, `exos szám [érték]` (EXOS-változó olvasása, írása), `edit`, `mc`.
 
-A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja.
+A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, a `man` a részletes leírást.
 
 ## 6. Midnight Commander (`mc`)
 
@@ -199,7 +260,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 
 | Billentyű | Hatás |
 |---|---|
-| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba belép, más fájlt megmutat |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba és **ZIP-be belép**, más fájlt megmutat (`.tar`, `.tgz`: a tartalomjegyzékét) |
 | fel, le; balra, jobbra | mozgás; lapozás |
 | CTRL + fel, le | első, utolsó fájl |
 | TAB | váltás a két panel között |
@@ -222,6 +283,11 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 A programot a saját könyvtárából indítja, így megtalálja az adatfájljait.
 
 ![A menü](kepek/mc_menu.png)
+
+**ZIP mint könyvtár.** Az ENTER belép a ZIP-be, a `..` kilép belőle. Az F3 vagy ENTER megmutatja a fájlt, az F5 kimásolja az aktuális vagy a kijelölt fájlokat és könyvtárakat
+a másik panelre. A ZIP-be írni, abból törölni vagy programot indítani nem lehet: előbb másold ki. A parancssor ilyenkor abban a könyvtárban dolgozik, ahol a ZIP van.
+
+![ZIP az mc-ben](kepek/mc_zip.png)
 
 **Fájlkeresés (CTRL+F).** Az aktuális könyvtártól lefelé keres. Az első kérdés a név vagy minta (`*.txt`; a `level` ugyanaz, mint a `*level*`), a második egy szöveg,
 amelynek benne kell lennie (üresen hagyva bármi jó; a kis- és nagybetű mindegy, a `.com` programokban nem keres). A találati listában az ENTER a fájlra ugrik. A STOP megállítja, és az addigi
@@ -266,7 +332,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
 - `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.
 - Programból visszatérve a `trap` beállításai elvesznek, a változók és tömbök megmaradnak.
-- **128 KB-os gépen** minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban.
+- **128 KB-os gépen** minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A `man` és az `unzip` is lassabban indul.
   Az elindított programból alapból nem tér vissza (2. fejezet, `BASHRET`), nagy fájlok rendezése (`sort`) pedig nem fér el.
 - 4 MHz-en egy ciklus egy köre kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
 
@@ -283,7 +349,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
        git clone epbash.bundle epbash
        cd epbash
-       ./build.sh                    # elkészül: build/BASH.COM
+       ./build.sh                    # elkészül: build/BASH.COM és build/BASH.MAN
        ./mkdisk.sh                   # elkészül: build/epbash.img
 
 3. Ha mást is szeretnél a lemezre, add meg a `mkdisk.sh` után, akármennyit. A fájlok a `/bin` könyvtárba kerülnek, egy **mappa**
@@ -298,8 +364,8 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 4. Futtatás emulátorban, ugyanebből a mappából: `./epbash.sh` (részletek az 1. fejezetben).
 
 - A `mkdisk.sh` minden alkalommal **új, üres lemezképet** készít, a régi `build/epbash.img` tartalma elvész.
-- A lemezre a `BASH.COM`, az automatikus indításhoz az `EXDOS.INI`, valamint a `demo/` mappából a `BASH.RC` és a minták kerülnek.
-- Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM ::`
+- A lemezre a `BASH.COM`, a `BASH.MAN`, az automatikus indításhoz az `EXDOS.INI`, valamint a `demo/` mappából a `BASH.RC` és a minták kerülnek.
+- Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN ::`
 - Ha már van meg klónod, a frissítés: `git pull /ut/az/uj/epbash.bundle main`
 
 ### Teszt
@@ -308,6 +374,14 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.6** (2026-12-23)
+- Új fájlnéző: a `less` és az `mc` F3 előre és hátra lapoz, keres, és hexában is mutat (5. fejezet).
+- `unzip`, `tar`, `gunzip`, `zcat`; az `mc`-ben a ZIP könyvtárként nyílik meg.
+- Magyar kézikönyv a gépen: `man parancs`, `man`, `man -k szó`. Új fájl a lemezen: `BASH.MAN`.
+- Magyar ékezetes betűk a képernyőn, UTF-8 szövegekből.
+- Okosabb TAB: a parancshoz illő neveket ajánl, a listából nyilakkal is lehet választani.
+- A README elején funkciólista. Új minta: `demo/minta.zip`.
 
 **1.5.1** (2026-12-23)
 - `mc`: az ALT+ENTER és a CTRL+ENTER is beírja az aktuális fájl nevét a parancssorba, mint az eredetiben (eddig csak a CTRL+P).

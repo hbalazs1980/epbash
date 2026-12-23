@@ -9,7 +9,8 @@ for fn in sys.argv[1:]:
         for sh in (['bash', '-O', 'lastpipe'], [H + '/hostbash', '--leak']):
             d = tempfile.mkdtemp(); open(d + '/T.sh', 'w').write(c + '\n')
             w = d + '/w'; os.mkdir(w)
-            for f in os.listdir(H + '/test/files'): shutil.copy(H + '/test/files/' + f, w)
+            for f in os.listdir(H + '/test/files'):
+                if f[:2] != 't.' or f in c: shutil.copy(H + '/test/files/' + f, w)
             try: p = subprocess.run(sh + ['../T.sh'], cwd=w, capture_output=True, timeout=20, env={'PATH': '/usr/bin:/bin', 'HOME': '/root', 'LC_ALL': 'C'}, stdin=subprocess.DEVNULL); r.append((p.stdout, p.returncode, p.stderr))
             except subprocess.TimeoutExpired: r.append((b'TIMEOUT', 99, b''))
             shutil.rmtree(d)
