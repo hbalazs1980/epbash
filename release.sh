@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# kiadas/: the ready-made files of a release, kept in git (needs what build.sh and mkdisk.sh need, and zip)
+#   BASH.COM BASH.MAN epbash.img epbash_sdkartya.zip   (EPVI.COM and OLVASS.TXT are its inputs)
+# Commit the sources first: the binary shows the git id of that commit. Then: ./release.sh && git add kiadas && git commit
+set -e
+cd "$(dirname "$0")"; K=kiadas
+command -v zip >/dev/null || { echo "zip kell hozza (Manjaro: sudo pacman -S zip)"; exit 1; }
+[ -z "$(git status --porcelain -- src tools man demo)" ] || { echo "Elobb commitold a forrast."; exit 1; }
+./build.sh; ./mkdisk.sh $K/EPVI.COM
+cp build/BASH.COM build/BASH.MAN build/epbash.img $K/
+T=$(mktemp -d); trap 'rm -r "$T"' EXIT
+mcopy -s -n -m -i build/epbash.img '::*' "$T"; cp $K/OLVASS.TXT "$T"
+rm -f $K/epbash_sdkartya.zip; Z="$PWD/$K/epbash_sdkartya.zip"; (cd "$T"; zip -qrX "$Z" .)
+unzip -l "$Z"; cat build/version.inc

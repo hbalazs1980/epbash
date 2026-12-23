@@ -1,0 +1,25 @@
+EPBASH 1.7: bash-szerű shell Enterprise 128-ra
+
+A csomag tartalma az SD-kártya első partíciójának
+gyökerébe való, úgy, ahogy van.
+
+BASH.COM    a shell
+BASH.MAN    a magyar kézikönyv (man parancs)
+BASH.RC     induláskor lefutó beállítások
+EXDOS.INI   automatikus indítás bekapcsoláskor
+MC.MNU      az mc saját menüje (F2)
+BIN         ide jöhetnek a programok; EPVI szerkesztő
+DEMO        minták
+
+Kézi indítás a BASIC-ből:  LOAD "BASH.COM"
+
+Az első parancsok:
+  help        a beépített parancsok
+  man ls      egy parancs leírása
+  mc          fájlkezelő, CTRL+L: partíciók
+  games       játékok listája, ENTER indít
+  df          partíciók és szabad hely
+  exit        vissza a BASIC-be
+
+Ha már van EXDOS.INI vagy BASH.RC fájlod a kártyán,
+előbb mentsd el, mert a csomag felülírja.

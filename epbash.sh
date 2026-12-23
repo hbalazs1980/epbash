@@ -8,7 +8,7 @@
 # Az epbash.img legyen e mellett a fájl mellett. Az emulátor helye: ~/ep128emu (más hely: EP128EMU=/hol/van).
 # RAM: EP_RAM=1600 ./epbash.sh (a bekapcsolási memóriateszt így kb. 75 másodperc)     amerikai billentyűzet: EP_KBD=US ./epbash.sh
 set -eu
-DIR="$(cd "$(dirname "$0")" && pwd)"; IMG="$DIR/epbash.img"; [ -f "$IMG" ] || IMG="$DIR/build/epbash.img"
+DIR="$(cd "$(dirname "$0")" && pwd)"; IMG="$DIR/epbash.img"; for d in build kiadas; do [ -f "$IMG" ] || IMG="$DIR/$d/epbash.img"; done
 BASE="${EP128EMU:-$HOME/ep128emu}"; C="$BASE/share/ep128emu/config"
 [ -f "$IMG" ] || { echo "Nincs meg az epbash.img. Tedd ide: $DIR"; exit 1; }
 [ -x "$BASE/bin/ep128emu" ] || { echo "Nincs meg az emulátor: $BASE/bin/ep128emu"; exit 1; }

@@ -29,6 +29,33 @@ hasonlítva teszteltem.
 ![Játékindító](kepek/games.png)
 ![Partíciók](kepek/drives.png)
 
+## Kész csomag, fordítás nélkül
+
+A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított fájlok:
+
+| Fájl | Mire való |
+|---|---|
+| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI egyben |
+| `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
+| `BASH.COM`, `BASH.MAN` | csak a shell és a kézikönyve, például frissítéshez |
+
+    git clone epbash.bundle epbash
+    cd epbash/kiadas
+
+**SD-kártyára (első telepítés):**
+
+1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
+2. Ha van rajta `EXDOS.INI`, `BASH.RC` vagy `MC.MNU`, mentsd el, mert a csomag ezeket felülírja.
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_sdkartya.zip -d /a/kartya/partíciója`
+4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
+5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
+
+**Frissítés:** elég a `BASH.COM`-ot és a `BASH.MAN`-t lecserélni, így a beállításaid megmaradnak. A kettő mindig ugyanabból a kiadásból legyen.
+
+**Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
+
+Az 1.7 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md).
+
 ## 1. Mi kell hozzá, hogyan indul
 
 - Enterprise 128 **EXDOS**-szal (lemezvezérlő vagy SD kártyás illesztő). EXDOS nélkül hibaüzenettel leáll.
@@ -79,7 +106,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 2. Indítás: `bash ~/ep128emu/games/epbash/epbash.sh`
 3. Várd meg a memóriatesztet (512 KB-nál kb. 25 másodperc), majd az ENTERPRISE feliratnál nyomj SPACE-t. A shell magától indul.
 
-- Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja.
+- Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja, ennek híján a `kiadas/epbash.img`-et.
 - 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
 - Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
   A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezkép 720 KB-os.
@@ -431,6 +458,14 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - A lemezre a `BASH.COM`, a `BASH.MAN`, az automatikus indításhoz az `EXDOS.INI`, valamint a `demo/` mappából a `BASH.RC` és a minták kerülnek.
 - Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN ::`
 - Ha már van meg klónod, a frissítés: `git pull /ut/az/uj/epbash.bundle main`
+
+### Új kiadás a `kiadas/` mappába
+
+    git commit ...                # előbb a forrás, mert a program ennek az azonosítóját írja ki
+    ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
+    git add kiadas && git commit -m "Kiadás"
+
+A csomagba a `kiadas/EPVI.COM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI frissítéséhez elég ezt a fájlt lecserélni.
 
 ### Teszt
 

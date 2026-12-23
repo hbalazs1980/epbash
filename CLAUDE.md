@@ -52,3 +52,4 @@
 - More tests: fuzz.py (random programs against bash; fuzzmin.py shortens one), leak.py and oom.py with oom_cmds.txt (every command, memory runs out at the n-th allocation, build with oom_build.sh). Their paths are for /tmp/lk and /tmp/fz.
 - SDCC 4.6.0 dies in gen.c:1278 on some functions with many live 16/32-bit values: make one static or cut the function (chunk, sizes in zipw.c). Always build a release with 4.6.0 too.
 - README.md must keep a short feature list at the top (Balázs: always, current for every release), and the full feature list; the start line shows build number + git id. Release: commit, build.sh, mkdisk.sh, tests, bundle.
+- kiadas/ = binaries kept in git (his wish): commit the sources, ./release.sh, commit kiadas. UJDONSAGOK.md = what is new in this version, rewrite it for every release.
