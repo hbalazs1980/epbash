@@ -69,7 +69,7 @@ raw:
 }
 static u8 get(Str *s, u8 *b, u16 n) { i16 c; while (n--) { c = sgetc(s); if (c < 0) return 1; *b++ = (u8)c; } return 0; }
 /* s stands at its beginning: is it a BASIC program? */
-u8 BANKED(isbas)(Str *s) { return s->type == S_FILE && !s->pos && sfill(s) > 15 && !s->buf[0] && (s->buf[1] == 4 || s->buf[1] == 3) && (s->buf[5] | s->buf[6] | s->buf[7]) == 0; }
+u8 BANKED(isbas)(Str *s) { return (s->type == S_FILE || s->type == S_MEM) && !s->pos && sfill(s) > 15 && !s->buf[0] && (s->buf[1] == 4 || s->buf[1] == 3) && (s->buf[5] | s->buf[6] | s->buf[7]) == 0; }
 /* the listing of s goes to d. 1: the file is damaged */
 u8 BANKED(bas_list)(Str *s, Str *d) {
   u8 *b = xm(260), n; char t[8]; u8 r = 0, many = 0; u16 left; char *q;

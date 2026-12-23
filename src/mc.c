@@ -264,7 +264,7 @@ static void unz(char *to) {
   outs("\033[36mUnpacking...\033[0m\n"); con_flush();
   if (!to) m = str_mem();
   st = zip_get(z, in, &v, to, m);
-  if (m) { str_rewind(m); if (!st) { u32 n = m->wp; viewer(m, n, v.v[0], kinds(m) != 0); } str_close(m); }
+  if (m) { str_rewind(m); if (!st) { u32 n; m = bas_str(m); n = m->wp; viewer(m, n, v.v[0], kinds(m) != 0); } str_close(m); }
   xf(z); xf(in); vec_free(&v);
   back(st != 0);
 }

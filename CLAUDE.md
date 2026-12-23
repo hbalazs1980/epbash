@@ -60,4 +60,12 @@
 - play.c: state at a fixed address (BE00h of bank 19, limit 3E00h in link.py), interrupt counter `_icnt` through USR_ISR keeps the tempo when a frame takes too long; at 128 KB `slow()` moves the bank out of the video memory.
   Checked with an own tune only (tools/mktune.py).
 - sync must never delete after a read error of the source (fs_readdir: d->first = 3).
-- Emulator test disks are 1440 KB. Video of 1.7 + 1.8: test/video/demo18.txt.
+- Emulator test disks are 1440 KB. Video of 1.7 + 1.8 + 1.9: test/video/demo19.txt.
+- 1.9: banks 21 dsk + bas + loc, 22 bc + cal, 23 bcn (the numbers of bc) + gpic. NBK is 24 (hal.h, the three tables in crt.s), HEAP0 is C6C0h (sh.h, crt.s, tools/link.py): change them together.
+- SDCC 4.2 makes wrong code for `pointer + a - b` as an argument with 16-bit a, b (it loses the high byte): compute the offset in a u16 first. The host build does not show it: run test/bcep.py output on the emulator after changes in bcn.c.
+- dsk.c reads FAT12/16 images (a boot sector at the beginning, see dk_open for what else) and gives entries to zip.c (flag dk), so mc and unzip work with both.
+- bas.c: the saved IS-BASIC format. Header 00 04 length (SAVE) or 00 03 + several (SAVE ALL); lines: length, number, indent, tokens, 0. 60h+n statement, 20h|n name, 40h|n string name, 80h n string, A2h line, C2h integer, C6h BCD number, 02h-1Bh operators.
+- locate.db is next to BASH.COM: "EPLOCAT1", then 01h + directory, names. drives() and every probing of a drive must flush `wdrv` first: an empty drive makes EXDOS forget unwritten directory entries.
+- bc runs straight from the text (bc_p); after an error bc_p points to a NUL. Compared with the GNU bc: test/bcfuzz.py (host), test/bcep.py (makes a script for the emulator). Difference on purpose: none known except 1&&0.00.
+- The clock may be 0 (month 0, day 0) before it is set: clamp what hal_time gives.
+- pics/ = pictures for games (F7), go into the SD card package. demo/SAIL.PT3 and HARBOUR.PT3: tools/mktune.py.

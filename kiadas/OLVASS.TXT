@@ -1,4 +1,4 @@
-EPBASH 1.8: bash-szerű shell Enterprise 128-ra
+EPBASH 1.9: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -11,6 +11,7 @@ EXDOS.INI   automatikus indítás bekapcsoláskor
 MC.MNU      az mc saját menüje (F2)
 BIN         ide jöhetnek a programok; EPVI szerkesztő
 DEMO        minták
+PICS        játékok képei a games-hez (F7)
 
 Kézi indítás a BASIC-ből:  LOAD "BASH.COM"
 
@@ -20,6 +21,8 @@ Az első parancsok:
   mc          fájlkezelő, CTRL+L: partíciók
   games       játékok listája, ENTER indít
   play demo/sail.pt3   zene
+  locate név  fájl keresése az egész kártyán
+  bc          számológép
   df          partíciók és szabad hely
   exit        vissza a BASIC-be
 

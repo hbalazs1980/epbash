@@ -24,7 +24,8 @@ static void week(u8 m, u16 y, u8 r, u8 sun) {          /* the line r of a month 
 }
 i16 BANKED(c_cal)(i16 n, char **v) {    /* cal [-s] [-3] [[month] year] */
   i16 i = 1; u8 sun = 0, k, r, m, c = 1, c0; u16 y; u8 t[6]; cc *p; cc *wd;
-  hal_time(t); td = t[3]; tm = m = t[4]; ty = y = 1980 + t[5];
+  hal_time(t); if (!t[3]) t[3] = 1; if (!t[4] || t[4] > 12) t[4] = 1;       /* (the clock was not set yet) */
+  td = t[3]; tm = m = t[4]; ty = y = 1980 + t[5];
   for (; i < n && v[i][0] == '-'; i++) for (p = v[i] + 1; *p; p++) if (*p == 's') sun = 1; else if (*p == 'm') sun = 0; else if (*p == '3') c = 3; else if (*p == 'y') c = 12; else goto use;
   for (r = 0; i + r < n; r++) if (!isnum(v[i + r])) goto use;
   if (r > 2) goto use;

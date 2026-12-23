@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Makes demo/SAIL.PT3, the own tune of EPBASH for the play command (a ProTracker 3 module, written by this program).
-  tools/mktune.py OUT.PT3"""
+  tools/mktune.py OUT.PT3          demo/SAIL.PT3
+  tools/mktune.py OUT.PT3 2        demo/HARBOUR.PT3"""
 import struct, sys
 
 NAMES = {n: i for i, n in enumerate(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'])}
@@ -40,7 +41,8 @@ E = lambda n, form: bytes([0xB1 + form]) + struct.pack('>H', max(1, round(PER(no
 PER = lambda i: 1773400 / 16 / (32.703 * 2 ** (i / 12))
 off = b'\xc0'
 
-chords = [('A', 2), ('F', 1), ('C', 1), ('G', 1), ('A', 2), ('F', 1), ('D', 2), ('E', 1)]
+TWO = len(sys.argv) > 2 and sys.argv[2] == '2'
+chords = [('D', 2), ('C', 1), ('A#', 1), ('A', 1), ('D', 2), ('C', 1), ('F', 1), ('A', 1)] if TWO else [('A', 2), ('F', 1), ('C', 1), ('G', 1), ('A', 2), ('F', 1), ('D', 2), ('E', 1)]
 def bass(buzz):
     ev = {}
     for i, (c, _) in enumerate(chords):
@@ -68,6 +70,9 @@ def lead(txt, first=b''):
     return ev
 A = 'E5:6 D5:2 A5:6 G5:2 F5:4 E5:4 G5:6 E5:2 D5:4 B4:4 C5:6 B4:2 D5:6 F5:2 E5:4 -:4'
 B = 'A5:6 B5:2 C6:4 A5:4 G5:6 E5:2 D5:8 A5:4 C6:4 ~A5:6 G5:2 F5:6 A5:2 G#5:4 ~B5:4'
+if TWO:
+    A = 'D5:4 F5:2 A5:2 G5:4 E5:4 F5:4 D5:2 F5:2 E5:6 C#5:2 F5:4 A5:4 G5:2 A5:2 G5:4 F5:4 C6:4 A5:6 -:2'
+    B = 'D6:4 A5:4 C6:4 G5:4 A#5:4 F5:4 ~A5:8 D6:2 C6:2 A5:4 G5:4 C6:4 A5:4 F5:4 E5:4 C#5:4'
 empty = {0: off}
 pats = [(arp(9), bass(0), empty), (arp(), bass(0), lead(A)), (arp(), bass(1), lead(B)), (arp(9), bass(1), empty)]
 order, loop = [0, 1, 1, 2, 1, 2, 3, 0], 1
@@ -83,7 +88,7 @@ def module():
     sp[0] = sp[1]
     for k, (l, r) in O.items(): op[k] = at; s = bytes([l, len(r)]) + bytes(r); body += s; at += len(s)
     op = [x or op[0] for x in op]; sp = [x or sp[1] for x in sp]
-    head = b'ProTracker 3.5 compilation of ' + b'Sailing Home'.ljust(32) + b' by ' + b'EPBASH'.ljust(32) + b' ' + bytes([0, 6, len(order), loop]) + struct.pack('<H', base)
+    head = b'ProTracker 3.5 compilation of ' + (b'Harbour Dance' if TWO else b'Sailing Home').ljust(32) + b' by ' + b'EPBASH'.ljust(32) + b' ' + bytes([0, 5 if TWO else 6, len(order), loop]) + struct.pack('<H', base)
     assert len(head) == 105, len(head)
     return head + struct.pack('<32H', *sp) + struct.pack('<16H', *op) + pos + table + body
 
