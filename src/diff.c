@@ -48,7 +48,7 @@ static void rdone(Fl *f) { xf(f->h); xf(f->g); xf(f->chm); str_close(f->s); f->s
 /* the middle of a shortest way from (x0, y0) to (x1, y1) */
 static u16 mx, my;
 static void middle(u16 x0, u16 x1, u16 y0, u16 y1) {
-  i16 *f, *b; i16 dmin = (i16)(x0 - y1), dmax = (i16)(x1 - y0), fm = (i16)(x0 - y0), bm = (i16)(x1 - y1), fmin = fm, fmax = fm, bmin = bm, bmax = bm, d, t, u; u8 odd = (u8)(fm - bm) & 1; u16 x, y;
+  i16 *f, *b; i16 dmin = (i16)(x0 - y1), dmax = (i16)(x1 - y0), fm = (i16)(x0 - y0), bm = (i16)(x1 - y1), fmin = fm, fmax = fm, bmin = bm, bmax = bm, d, t, u; u8 odd = (u8)(fm - bm) & 1; i16 x, y, a0 = x0, a1 = x1, b0 = y0, b1 = y1;       /* (signed: a diagonal can begin before the first line) */
   f = fd_ - (dmin - 1); b = bd_ - (dmin - 1);
   f[fm] = (i16)x0; b[bm] = (i16)x1;
   for (;;) {
@@ -57,17 +57,17 @@ static void middle(u16 x0, u16 x1, u16 y0, u16 y1) {
     if (fmax < dmax) f[++fmax + 1] = -1; else --fmax;
     for (d = fmax; d >= fmin; d -= 2) {
       t = f[d - 1]; u = f[d + 1]; x = t < u ? u : t + 1; y = x - d;
-      while (x < x1 && y < y1 && SAME(x, y)) x++, y++;
-      f[d] = (i16)x;
-      if (odd && bmin <= d && d <= bmax && b[d] <= (i16)x) { mx = x; my = y; return; }
+      while (x < a1 && y < b1 && SAME(x, y)) x++, y++;
+      f[d] = x;
+      if (odd && bmin <= d && d <= bmax && b[d] <= x) { mx = x; my = y; return; }
     }
     if (bmin > dmin) b[--bmin - 1] = 32767; else ++bmin;
     if (bmax < dmax) b[++bmax + 1] = 32767; else --bmax;
     for (d = bmax; d >= bmin; d -= 2) {
       t = b[d - 1]; u = b[d + 1]; x = t < u ? t : u - 1; y = x - d;
-      while (x0 < x && y0 < y && SAME(x - 1, y - 1)) x--, y--;
-      b[d] = (i16)x;
-      if (!odd && fmin <= d && d <= fmax && (i16)x <= f[d]) { mx = x; my = y; return; }
+      while (a0 < x && b0 < y && SAME(x - 1, y - 1)) x--, y--;
+      b[d] = x;
+      if (!odd && fmin <= d && d <= fmax && x <= f[d]) { mx = x; my = y; return; }
     }
   }
 }

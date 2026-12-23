@@ -63,7 +63,7 @@ static u8 segnew(void) {
 void seg_put(u8 s) { fr.bc = s; exos(25); }
 u16 seg_get(void) {                     /* some room is left for the code banks */
   u8 i, k = 1;
-  for (i = 1; i < NBK; i++) if (!bankseg[i]) k++;
+  for (i = 1; i < NBK && k < 7; i++) if (!bankseg[i]) k++;      /* (nobody needs all of them at once, and they can give way) */
   fr.de = (u16)pb; exos(20);
   if ((u8)pb[1] <= k) return 0;
   return segnew();
@@ -178,23 +178,26 @@ u8 fs_opendir(Dir *d, cc *p) {
   memcpy(d->kfcb, kf, 48);
   return 0;
 }
-u8 fs_readdir(Dir *d, Ent *e) {
+u8 fs_readdir(Dir *d, Ent *e) {         /* at the end d->first is 0, or 3 after an error of the disk */
+  u8 r;
   if (d->first == 1) {                  /* mf may be old: once more */
     strcpy(pb, d->path); memcpy(kf, d->kfcb, 48);
     if (parse(1)) return 0;
-    all(); if (find()) { d->first = 0; return 0; }
+    all(); if ((r = find()) != 0) goto end;
     d->first = 2;
   } else if (d->first == 2) {
     memcpy(kf, d->kfcb, 48); fr.bc = (u16)mf; fr.de = (u16)kf;
-    if (fish(5)) { d->first = 0; return 0; }
+    if ((r = fish(5)) != 0) goto end;
   } else return 0;
   memcpy(d->kfcb, kf, 48);
   for (;;) {
     if (mf[8] != '.' && !(mf[0x13] & A_VOL)) { ent(mf, e); return 1; }
     fr.bc = (u16)mf; fr.de = (u16)kf;
-    if (fish(5)) { d->first = 0; return 0; }
+    if ((r = fish(5)) != 0) goto end;
     memcpy(d->kfcb, kf, 48);
   }
+end:
+  d->first = r == 0xCF ? 0 : 3; return 0;
 }
 typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
 Fh *fh[12];

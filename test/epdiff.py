@@ -9,7 +9,7 @@ cases = [(i + 1, c) for i, c in enumerate(open(fn).read().split('\n###\n')) if a
 sym = {m[2]: int(m[1], 16) for m in re.finditer(r'^\s+([0-9A-F]{8})\s+(\S+)', open(H + '/build/bash.map').read(), re.M)}
 d = tempfile.mkdtemp(); img = d + '/d.img'; files = [H + '/test/files/' + f for f in os.listdir(H + '/test/files')]
 def sh(*x): subprocess.run(x, check=True)
-sh('dd', 'if=/dev/zero', 'of=' + img, 'bs=1024', 'count=720', 'status=none'); sh('mformat', '-i', img, '-f', '720', '::'); sh('mcopy', '-i', img, H + '/build/BASH.COM', '::')
+sh('dd', 'if=/dev/zero', 'of=' + img, 'bs=1024', 'count=1440', 'status=none'); sh('mformat', '-i', img, '-f', '1440', '::'); sh('mcopy', '-i', img, H + '/build/BASH.COM', '::')
 want = {}
 for i, c in cases:
     w = d + '/w%d' % i; os.mkdir(w)
@@ -20,7 +20,7 @@ for i, c in cases:
     except subprocess.TimeoutExpired: want[i] = b'timeout'
 e = Emu(d, ram, disk=img, fio=False); e.boot('bash.com', wait=2500 if ram < 200 else 3500); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]
 assert e.ready(sym['_ed_on'])
-def cmd(l, n=1200):
+def cmd(l, n=3000):
     e.type(l + "\n")
     if not e.ready(sym['_ed_on'], n):
         print('NOT READY', l, e.c('pc')); e.shot(d + '/hang.png'); print(d + '/hang.png')

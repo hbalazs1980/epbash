@@ -307,7 +307,7 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] file ... */
         if (++f == 50) { f = 0; sec++; }
         /* one small thing at a time, and not in the frame of a new line: all must be ready before the next interrupt */
         if (M->type || M->cnt != M->delay) switch (what++) {
-          case 0: outc('\r'); if (sec < 600) outc(' '); outn(sec / 60); outc(':'); outc('0' + sec % 60 / 10); outc('0' + sec % 10); con_flush(); break;
+          case 0: if (!tty(1)) { what = 7; c = con_poll(); break; } outc('\r'); if (sec < 600) outc(' '); outn(sec / 60); outc(':'); outc('0' + sec % 60 / 10); outc('0' + sec % 10); con_flush(); break;
           case 2: outs("  A "); bar(M->lev[0]); con_flush(); break;
           case 4: outs("  B "); bar(M->lev[1]); con_flush(); break;
           case 6: outs("  C "); bar(M->lev[2]); con_flush(); break;
@@ -318,7 +318,7 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] file ... */
           }
         if (c >= 0 || intr) break;
       }
-      usr(0); memset(M->dv, 0, 16); ports(M->dv); nl();
+      usr(0); memset(M->dv, 0, 16); ports(M->dv); if (tty(1)) nl();
     }
     while (M->nseg) seg_put(M->seg[--M->nseg]);
     if (c == 27 || c == 'q') break;

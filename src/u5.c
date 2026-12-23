@@ -58,6 +58,7 @@ B(c_comm) {
   t = inp(v, v[i + 1]); if (!t) { str_close(s); return 1; }
   a = sgets_(s); b = sgets_(t);
   while (a || b) {
+    chkint();
     r = !a ? 1 : !b ? -1 : strcmp(a, b);
     if (r < 0) { if (!(h & 1)) outln(a); }
     else if (r > 0) { if (!(h & 2)) { if (!(h & 1)) outc('\t'); outln(b); } }

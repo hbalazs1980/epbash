@@ -3,15 +3,20 @@
 static u8 sn, sd, sc, sq; static u16 nnew, nchg, ndel, nsame, nerr; static u32 bytes;
 static u8 stop(void) { con_brk(); if (!mc_on) chkint(); return intr || tr_pend || nerr > 20; }    /* (a full disk: every file would fail) */
 static u8 isroot(cc *p) { return p[1] == ':' && p[2] == '/' && !p[3]; }
-static void list(cc *p, Vec *f, Vec *d) {       /* the names of the files and of the directories, sorted */
-  Dir *x = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent));
+static u8 list(cc *p, Vec *f, Vec *d) { /* the names of the files and of the directories, sorted; 1: it could not be read to the end */
+  Dir *x = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent)); u8 r = 0;
   vec_init(f); vec_init(d);
-  if (fs_opendir(x, p)) { errfs("sync", p); nerr++; }
+  if (fs_opendir(x, p)) r = 1;
   else while (fs_readdir(x, e)) {
     if (e->attr & A_DIR) { if (!(isroot(p) && eq(e->name, "trash"))) vec_add(d, sdup(e->name)); }      /* (the trash stays where it is) */
     else vec_add(f, sdup(e->name));
   }
+#ifndef HOST
+  if (x->first == 3) r = 1;
+#endif
+  if (r) { errfs("sync", p); nerr++; }
   xf(x); xf(e); vec_sort(f, 0); vec_sort(d, 0);
+  return r;
 }
 static void say(cc *w, cc *p) { if (!sq) { outs(w); outln(p); } if (tty(1)) con_flush(); }
 static u8 differ(cc *a, cc *b) {        /* the contents (-c) */
@@ -29,8 +34,8 @@ static u8 differ(cc *a, cc *b) {        /* the contents (-c) */
 static u8 has(Vec *v, cc *s) { u16 i; for (i = 0; i < v->n; i++) if (eq(v->v[i], s)) return 1; return 0; }
 static void walk(cc *a, cc *b, u8 made) {       /* made: b is not there (only with -n) */
   Vec f, d, g, h; u16 i; Ent *e = xm(sizeof(Ent)), *x = xm(sizeof(Ent)); char *p, *q; u8 r, k;
-  list(a, &f, &d);
-  if (sd && !made) {                    /* first what is not needed: this makes room */
+  r = list(a, &f, &d);
+  if (sd && !r && !made) {              /* first what is not needed: this makes room. (Never after an error: everything would seem unneeded) */
     list(b, &g, &h);
     for (k = 0; k < 2; k++) {
       Vec *w = k ? &h : &g;
