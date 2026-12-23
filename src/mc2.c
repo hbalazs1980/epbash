@@ -83,6 +83,7 @@ void BANKED(mc_help)(void) {
     " Ctrl-F find a file  Ctrl-D compare the directories  Ctrl-L change drive\n"
     " Ctrl-R read again   Ctrl-U swap the panels   Ctrl-E same directory in both\n\n"
     " ENTER on a ZIP opens it like a directory: F5 copies files out, F3 shows them.\n"
+    " F2, 5 makes a ZIP. F8, T puts the files into the trash (trash -l, trash -r).\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */
@@ -126,12 +127,13 @@ static u8 head(cc *l) { return *l && !isws((u8)*l) && *l != '#' && *l != '+' && 
 static void qname(Sb *b, cc *s) { sb_c(b, '\''); sb_s(b, s); sb_c(b, '\''); }
 /* for a program that ends and comes back: mc -R active sort sort name name path path */
 char *BANKED(mc_state)(void) {
-  Sb b; u8 i, k; Pane *p;
-  if (!mc_on) return 0;
+  Sb b; u8 i, k, g; Pane *p; char t[20];
+  g = games_state(t);
+  if (!mc_on) return g ? sdup(t) : 0;
   for (i = 0, p = pn; i < 2; i++, p++)
     if (p->zl) { for (k = p->zl; p->path[k - 1] != '/'; k--) ; p->path[k > 3 ? k - 1 : k] = 0; p->zl = 0; }     /* (the directory of the ZIP) */
     else if (i == act) fs_getcwd(p->path);
-  sb_init(&b); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
+  sb_init(&b); if (g) sb_s(&b, t); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '0' + pn[i].sort); }
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].at); }
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].path); }
@@ -156,8 +158,25 @@ static void subst(Sb *b, cc *l) {       /* %f %F file (here, other panel), %d %D
   }
   sb_c(b, '\n');
 }
-static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare the directories    Ctrl-D", "3  Change the drive           Ctrl-L", "4  Go to a name               Ctrl-S" };
-static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS };
+char *BANKED(mc_zipnm)(void) {          /* a name for the ZIP: on the other panel, as the current file */
+  Pane *p = pn + act, *q = pn + (act ^ 1); char *b = xm(130), *t; Fe *e = xm(ESZ);
+  strcpy(b, q->zl ? "" : q->path); if (*b && b[strlen(b) - 1] != '/') strcat(b, "/");
+  get(p, p->cur, e); if (e->e.name[0] != '.') strcat(b, e->e.name); xf(e);
+  t = strrchr(b, '.'); if (t && !strchr(t, '/')) *t = 0; strcat(b, ".zip");
+  return b;
+}
+char *BANKED(mc_tar)(cc *nm) {          /* ENTER on a .tar, .tgz or .gz */
+  Sb b;
+  sb_init(&b); sb_s(&b, extis(nm, "gz") && !extis(nm, ".tgz") ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less");
+  return sb_done(&b);
+}
+void BANKED(mc_zipcmd)(char *nm) {      /* nm: the ZIP; the selected files or the current one */
+  Sb b; char *t = sdup("%s");
+  sb_init(&b); sb_s(&b, "zip -r "); qname(&b, nm); sb_c(&b, ' '); subst(&b, t); xf(t); mcmd = sb_done(&b);
+}
+static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare the directories    Ctrl-D", "3  Change the drive           Ctrl-L", "4  Go to a name               Ctrl-S",
+  "5  Pack into a ZIP file", "6  Games", "7  The trash" };
+static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP };
 u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
   Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
   vec_init(&v);
@@ -166,10 +185,13 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     str_close(s);
   }
   u = v.n;
-  for (i = 0; i < 4; i++) vec_add(&v, sdup(own[i]));
+  for (i = 0; i < 7; i++) vec_add(&v, sdup(own[i]));
   k = pick("Menu", &v, 1); vec_free(&v);
   if (k < 0) return 0;
-  if (k >= u) return okey[k - u];
+  k -= u;
+  if (k >= 5) { mcmd = sdup(k == 5 ? "games" : "trash -l"); return K_RUN; }
+  if (k >= 0) return okey[k];
+  k += u;
   if (!(s = mnu())) return 0;
   sb_init(&b); i = 0;
   while ((l = sgets_(s)) != 0) {
@@ -182,6 +204,12 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
   return K_RUN;
 }
 
+char *BANKED(mc_edit)(cc *nm) {         /* the command for F4: the built-in editor or $EDITOR; nm: heap or RAM */
+  Sb b; char *q, *t = sdup("EDITOR"); cc *v = var_get(t);
+  q = v && *v && !bi_find(v) && !strchr(v, ' ') ? find_cmd(v) : 0;
+  sb_init(&b); sb_s(&b, q || (v && strchr(v, ' ')) ? v : "edit"); xf(q); xf(t); sb_c(&b, ' '); qname(&b, nm);
+  return sb_done(&b);
+}
 /* ---- find a file -------------------------------------------------- */
 static Vec res; static char *pat, *txt;
 static u8 has(cc *path) {               /* is txt in the file? (small and capital letters are the same) */

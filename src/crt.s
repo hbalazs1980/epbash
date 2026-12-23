@@ -102,6 +102,11 @@ _fish::
 	ld	iy, (_fiy)
 	in	a, (0xB0)
 	ld	-0x5D (iy), a
+	ld	-0x3A (iy), a		; disk errors come to erh, not to the user
+	ld	-0x39 (iy), #<erh
+	ld	-0x38 (iy), #>erh
+	xor	a
+	ld	(erc), a
 	in	a, (0xB1)
 	ld	(fp1), a
 	ld	d, a
@@ -124,10 +129,18 @@ _fish::
 	call	0xC010
 	jr	nz, 1$
 	xor	a
-1$:	ld	(_fr), a
+1$:	cp	#0xA4			; "aborted": the real error is better
+	jr	nz, 4$
+	ld	a, (erc)
+	or	a
+	jr	nz, 4$
+	ld	a, #0xA4
+4$:	ld	(_fr), a
 	ld	(_fr+2), bc
 	ld	(_fr+4), de
 	ld	(_fr+6), hl
+	ld	iy, (_fiy)
+	ld	-0x3A (iy), #0
 	ld	a, (_dseg)
 	out	(B3), a
 	ld	a, (fp1)
@@ -140,7 +153,18 @@ _fish::
 	pop	ix
 	ret
 
-HEAP0	.equ	0xC500			; (sh.h)
+; EXDOS asks here what to do with a disk error (B): 1 = give up; only "insert disk for drive x" (B1h) is left to it
+erh:	ld	a, b
+	cp	#0xB1
+	jr	z, 1$
+	ld	(erc), a
+	ld	a, #1
+	ret
+1$:	xor	a
+	ret
+erc:	.db	0
+
+HEAP0	.equ	0xC540			; (sh.h)
 HEAP1H	.equ	0xF0
 ; ---- code banks -------------------------------------------------------
 ; a thunk is: call bsw / .db bank / .dw function
@@ -680,10 +704,10 @@ sa:	.db	0
 sptr:	.dw	0
 _curbank:: .db	0
 _bsp::	.dw	bstk
-_banktab:: .ds	102			; bank: offset (4), size (2); filled by the linker script
+_banktab:: .ds	114			; bank: offset (4), size (2); filled by the linker script
 _buildid:: .ds	8			; the same 8 bytes end the file
-_bankseg:: .ds	17
-_bankuse:: .ds	17
+_bankseg:: .ds	19
+_bankuse:: .ds	19
 _kf::	.ds	48
 _mf::	.ds	48
 _mg::	.ds	48

@@ -21,6 +21,7 @@ static void row(u16 l) {                /* draws a line of the text */
   if (i < n) { ik(7); oc('>'); ik(1); } else if (i - left < 80) oc(25);
   of();
 }
+static u8 raw, la;                       /* raw: the file is not text, its bytes are not changed; the last key was ALT and this vowel */
 static u8 hint;                         /* the right half of the status line is up to date */
 static void bar(void) {
   char t[12]; u8 n = strlen(name_);
@@ -70,7 +71,7 @@ static u8 save(void) {
   store();
   s = str_open(name_, 1);
   if (!s) { msg = "cannot write the file"; return 0; }
-  for (i = 0; i < nl_; i++) { sputn(s, tx[i], strlen(tx[i])); if (i + 1 < nl_ || *tx[i]) sputc(s, '\n'); }
+  for (i = 0; i < nl_; i++) { { char *t = raw ? tx[i] : utfout(tx[i]); sputn(s, t, strlen(t)); if (!raw) xf(t); } if (i + 1 < nl_ || *tx[i]) sputc(s, '\n'); }
   str_close(s); dirty = 0; msg = "saved";
   return 1;
 }
@@ -82,6 +83,8 @@ static void find(u8 again) {
       c = key();
       if (c == 13) break; if (c == 27 || c == 3) return;
       if (c == 0xA4 || c == 8) { if (n) n--; } else if (c >= 32 && c < 127 && n < 23) pat[n++] = (char)c;
+      else if (c > 0x80 && c < 0xA0) { u8 o = la == (u8)c && n, a = acckey((u8)c, o ? (u8)pat[n - 1] : 0); if (a && (o || n < 23)) { pat[n - o] = (char)a; if (!o) n++; } la = (u8)c; continue; }
+      la = 0;
     }
   }
   if (!n) return;
@@ -98,11 +101,12 @@ i16 BANKED(c_edit)(i16 n, char **v) {
   Str *s; char *l; i16 c; u8 i; u16 o;
   if (n < 2) { errs("usage", v[0], "file"); return 2; }
   if (!tty(0) || !tty(1)) return 1;
-  name_ = v[1]; cap = 64; tx = xm(cap * 2); nl_ = cy = tp = left = 0; cx = dirty = chg = 0; clip = 0; msg = 0;
+  raw = la = 0; name_ = v[1]; cap = 64; tx = xm(cap * 2); nl_ = cy = tp = left = 0; cx = dirty = chg = 0; clip = 0; msg = 0;
   s = str_open(name_, 0);
   if (!s && fs_err != 0xCF) { xf(tx); errfs("edit", name_); return 1; }
   if (s) {
     while ((l = sgets_(s)) != 0) {
+      if (!raw) { char *t = sdup(l); if (utfin(l)) { raw = 1; strcpy(l, t); for (o = 0; o < nl_; o++) { char *q = utfout(tx[o]); xf(tx[o]); tx[o] = q; } } xf(t); }
       if (strlen(l) >= LM || !insl(nl_, l)) {
         errs("edit", name_, strlen(l) >= LM ? "a line is too long" : "the file is too big, use epvi");
         str_close(s); xf(l); while (nl_) xf(tx[--nl_]); xf(tx); return 1;
@@ -117,6 +121,14 @@ i16 BANKED(c_edit)(i16 n, char **v) {
   for (;;) {
     sync(); bar(); at(cy - tp, cx - left);
     c = key(); o = cy;
+    if (c > 0x80 && c < 0xA0) {         /* ALT and a vowel; again: the next one of its letters */
+      u8 a;
+      if (raw) continue;
+      if (la == (u8)c && cx) { a = acckey(la, (u8)lb[cx - 1]); lb[cx - 1] = (char)a; chg = 1; row(cy); continue; }
+      a = acckey((u8)c, 0); if (!a) continue;
+      la = (u8)c; c = a; goto put;
+    }
+    la = 0;
     switch (c) {
     case 0xB0: if (cy) go(cy - 1); break;
     case 0xB4: if (cy + 1 < nl_) go(cy + 1); break;
@@ -171,7 +183,8 @@ i16 BANKED(c_edit)(i16 n, char **v) {
       goto out;
     default:
       if (c == 9) { c = 2 - (cx & 1); while (c-- && ln < LM - 1) { for (i = ln; i > cx; i--) lb[i] = lb[i - 1]; lb[cx++] = ' '; ln++; } chg = 1; row(cy); break; }
-      if (c < 32 || c > 255 || (c >= 0xA0 && c < 0xC0) || c >= 0xF0) break;
+      if (c < 32 || c > 126) break;
+    put:
       if (ln >= LM - 1) { msg = "the line is full"; break; }
       if (!chg && !room(LM)) break;
       for (i = ln; i > cx; i--) lb[i] = lb[i - 1];

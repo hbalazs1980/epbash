@@ -95,16 +95,6 @@ B(c_date) {
   s = sb_done(&b); outln(s); xf(s);
   return 0;
 }
-B(c_df) {
-  u32 t, f; char b[4], x[12]; char *cwd = xm(80); u8 d;
-  fs_getcwd(cwd); d = n > 1 ? up(v[1][0]) - '@' : cwd[1] == ':' ? up(cwd[0]) - '@' : 1; xf(cwd);
-  if (fs_df(d, &t, &f)) { errfs("df", 0); return 1; }
-  outln("Drive      Size K    Used K    Free K  Use%");
-  b[0] = 'a' + d - 1; b[1] = ':'; b[2] = 0; outpad(b, 7);
-  t >>= 10; f >>= 10;
-  ltoa10(t, x); outpad(x, -10); ltoa10(t - f, x); outpad(x, -10); ltoa10(f, x); outpad(x, -10); ltoa10(t ? (t - f) * 100 / t : 0, x); outpad(x, -5); outln("%");
-  return 0;
-}
 static u32 dsum(cc *p, u8 show) {
   Dir *d = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent)); u32 s = 0; Vec l; u16 i; char *q;
   vec_init(&l);

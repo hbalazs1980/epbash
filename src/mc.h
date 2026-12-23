@@ -18,12 +18,13 @@ extern u8 ed_on; extern char *sdir;
 #define K_CMP 4
 #define K_DRV 12
 #define K_QS 19
+#define K_ZIP 26
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
 extern Fe f1, f2;
 void mc_put(Pane *p, u16 k, Fe *e); void mc_drop(Pane *p); u8 mc_load(Pane *p, cc *at_);
-void mc_help(void);
+void mc_help(void); u8 mc_drv(void); char *mc_edit(cc *nm); void mc_zipcmd(char *nm); char *mc_zipnm(void); char *mc_tar(cc *nm);
 u8 mc_menu(void); extern char *mcmd;
 char *mc_find(char *pat, char *txt);
 u16 mc_cmp(u8 full);

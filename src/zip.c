@@ -53,118 +53,7 @@ static void zstart(void) { zfill(); zbits = zbyte(); zbits |= (u16)zbyte() << 8;
 static u8 bit(void) { u8 b = (u8)zbits & 1; zbits >>= 1; if (!--zcnt) { zbits |= (u16)zbyte() << 8; zcnt = 8; } return b; }
 static u16 bits(u8 n) { u16 v = 0, m = 1; for (; n; n--) { if (bit()) v |= m; m <<= 1; } return v; }
 
-#ifdef HOST
-static void crc_(u16 n) { u8 *p = host_seg(zws); u32 *t = (u32 *)pg(5); while (n--) zcrc = t[(u8)zcrc ^ *p++] ^ zcrc >> 8; }
-static void crctab(void) { u32 *t = (u32 *)pg(5), c; u16 i; u8 k; for (i = 0; i < 256; i++) { c = i; for (k = 0; k < 8; k++) c = c & 1 ? c >> 1 ^ 0xEDB88320ul : c >> 1; t[i] = c; } }
-#else
-/* zcrc over the first n bytes of the segment zws */
-static void crc_(u16 n) __naked {
-  (void)n;
-  __asm
-	push	ix
-	ex	de, hl			; DE = n
-	in	a, (0xB1)
-	push	af
-	ld	a, (_zws)
-	out	(0xB1), a
-	ld	a, (_ztp)
-	add	a, #5
-	ld	(1$+1), a
-	ld	hl, #0x4000
-	add	hl, de
-	ld	a, l
-	ld	(2$+1), a
-	ld	a, h
-	ld	(3$+1), a
-	ld	bc, (_zcrc)
-	ld	de, (_zcrc+2)
-	ld	ix, #0x4000
-	ld	a, l
-	or	a
-	jr	nz, 1$
-	ld	a, h
-	cp	#0x40
-	jr	z, 4$
-1$:	ld	h, #0
-	ld	a, (ix)
-	xor	c
-	ld	l, a
-	ld	a, (hl)
-	xor	b
-	ld	c, a
-	inc	h
-	ld	a, (hl)
-	xor	e
-	ld	b, a
-	inc	h
-	ld	a, (hl)
-	xor	d
-	ld	e, a
-	inc	h
-	ld	d, (hl)
-	inc	ix
-	.db	0xDD, 0x7D		; ld a, ixl
-2$:	cp	#0
-	jr	nz, 1$
-	.db	0xDD, 0x7C		; ld a, ixh
-3$:	cp	#0
-	jr	nz, 1$
-4$:	ld	(_zcrc), bc
-	ld	(_zcrc+2), de
-	pop	af
-	out	(0xB1), a
-	pop	ix
-	ret
-  __endasm;
-}
-static void crctab(void) __naked {
-  __asm
-	push	ix
-	ld	a, (_ztp)
-	add	a, #5
-	ld	h, a
-	ld	l, #0
-1$:	ld	c, l			; DEBC = the entry
-	ld	b, #0
-	ld	d, b
-	ld	e, b
-	.db	0xDD, 0x2E, 8		; ld ixl, 8
-2$:	srl	d
-	rr	e
-	rr	b
-	rr	c
-	jr	nc, 3$
-	ld	a, d
-	xor	#0xED
-	ld	d, a
-	ld	a, e
-	xor	#0xB8
-	ld	e, a
-	ld	a, b
-	xor	#0x83
-	ld	b, a
-	ld	a, c
-	xor	#0x20
-	ld	c, a
-3$:	.db	0xDD, 0x2D		; dec ixl
-	jr	nz, 2$
-	ld	(hl), c
-	inc	h
-	ld	(hl), b
-	inc	h
-	ld	(hl), e
-	inc	h
-	ld	(hl), d
-	dec	h
-	dec	h
-	dec	h
-	inc	l
-	jr	nz, 1$
-	pop	ix
-	ret
-  __endasm;
-}
-#endif
+#include "crc.h"
 static void zout(u16 n) {               /* the first n bytes of the segment go out */
   u16 k, o;
   if (!n) return;
@@ -539,7 +428,7 @@ static void zinit(void) {               /* the memory; the segments stay until z
 #endif
   zt = xm(2 * sizeof(Tree)); zl = xm(320 + 2 * (288 + 32) + 2); ztmp = xm(258);
   zt[0].sym = (u16 *)(zl + 320); zt[1].sym = zt[0].sym + 288;
-  crctab();
+  crctab(); zcs = 0x40;
   while (zn < 2 && (g = seg_get()) != 0) zw[zn++] = (u8)g;
 #ifndef HOST
   if (!zn) { zw[0] = seg_force(); zn = 1; if (!zw[0]) { zn = 0; errs("unzip", 0, "out of memory"); sh_abort(1); } }

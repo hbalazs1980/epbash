@@ -28,7 +28,7 @@ static void human(u32 s, char *t) {
 }
 static void lname(Le *x) {
   u8 d = x->e.attr & A_DIR, c = tty(1); cc *p = strrchr(x->nm, '.');
-  if (c) { if (d) outs("\033[36m"); else if (p && (eq(p, ".com") || eq(p, ".sh") || eq(p, ".bas"))) outs("\033[32m"); }
+  if (c) { if (d) outs("\033[36m"); else if (p && (eq(p, ".com") || eq(p, ".sh") || eq(p, ".bas"))) outs("\033[32m"); else if (p && (eq(p, ".zip") || eq(p, ".tar") || eq(p, ".tgz") || eq(p, ".gz"))) outs("\033[33m"); }
   outs(x->nm); if (d && lp) outc('/');
   if (c) outs("\033[0m");
 }
@@ -95,19 +95,53 @@ B(c_ls) {
 
 /* ---- cp mv rm ----------------------------------------------------- */
 #define CBUF 1024
+static u8 vb;
+#ifndef HOST
+extern u8 fs_seg;
+/* how much of a long file is copied: in the last line of mc, or with cp -v */
+static void prog(u32 d, u32 s, u8 *o) {
+  char b[40]; u8 p, i, k;
+  while (s > 0xFFFFul) { s >>= 1; d >>= 1; }
+  p = s ? (u8)(d * 100 / s) : 100; if (p == *o || (!mc_on && !(vb && tty(1)))) return;
+  *o = p; k = 0;
+  if (mc_on) { b[0] = 27; b[1] = '='; b[2] = 22 + 33; b[3] = 38 + 33; k = 4; } else b[k++] = '\r';
+  b[k++] = '[';
+  for (i = 0; i < 20; i++) b[k++] = i < p / 5 ? '#' : '.';
+  b[k++] = ']'; b[k++] = ' '; ltoa10(p, b + k); strcat(b, "%"); k = strlen(b);
+  if (mc_on) scr_put(b, k); else { outs(b); if (p == 100) outs("\r\033[K"); con_flush(); }
+}
+#endif
 i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
   i16 h, g, k; char *t; Ent *e = xm(sizeof(Ent)); u8 r = 1;
+#ifndef HOST
+  u8 o = 255; u16 sg; u32 dn = 0;
+#endif
   t = xm(CBUF);                         /* (first: when there is no memory, nothing is touched) */
   h = fs_open(a, 0);
   if (h < 0) { errfs("cp", a); xf(t); xf(e); return 1; }
   g = fs_open(b, 1);
   if (g < 0) { errfs("cp", b); fs_close((u8)h); xf(t); xf(e); return 1; }
+#ifndef HOST
+  sg = 0;
+  if (fs_stat(a, e)) e->size = 0;
+  if (e->size > 4096 && (sg = seg_get()) != 0) for (;;) {                /* 8 KB at once through a RAM segment */
+    if (e->size > 20000) prog(dn, e->size, &o);
+    fs_seg = (u8)sg; k = fs_read((u8)h, (void *)0x4000, 8192); fs_seg = 0;
+    if (k <= 0) { r = k < 0; break; }
+    fs_seg = (u8)sg; r = fs_write((u8)g, (void *)0x4000, k) != k; fs_seg = 0;
+    if (r) { errfs("cp", b); break; }
+    r = 1; dn += k; con_brk(); if (intr) break;
+  }
+  if (sg) seg_put((u8)sg);
+  else
+#endif
   for (;;) {
     k = fs_read((u8)h, t, CBUF);
     if (k <= 0) { r = k < 0; break; }
     if (fs_write((u8)g, t, k) != k) { errfs("cp", b); break; }
 #ifndef HOST
-    con_poll();
+    con_brk();
+    if (e->size > 20000) { dn += k; prog(dn, e->size, &o); }
 #endif
     if (intr) break;
   }
@@ -120,7 +154,6 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
 }
 static u8 same(cc *a, cc *b) { while (*a && lo(*a) == lo(*b)) a++, b++; return *a == *b; }
 static char *target(cc *src_, cc *dst) { char *t; if (!isdir(dst)) return sdup(dst); t = sdup(src_); { u16 l = strlen(t); if (l > 1 && t[l - 1] == '/') t[l - 1] = 0; } { char *r = joinpath(dst, basen(t)); xf(t); return r; } }
-static u8 vb;
 u8 BANKED(clash)(cc *a, cc *b) {
   char *x = fs_abs(a), *y = fs_abs(b); u16 l = strlen(x); u8 r = 0;
   if (eq(x, y)) r = 1; else if (!strncmp(x, y, l) && (y[l] == '/' || x[l - 1] == '/')) r = 2;

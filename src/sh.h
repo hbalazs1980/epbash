@@ -80,7 +80,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC500u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC540u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -268,6 +268,8 @@ void mc_end(void);
 #define B14 14
 #define B15 15
 #define B16 16
+#define B17 17
+#define B18 18
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -284,6 +286,8 @@ i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
 u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex);      /* (view.c) */
 u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
+u8 acckey(u8 c, u8 old); u8 utfin(char *s); char *utfout(cc *s);     /* (drv.c) */
+u8 games_state(char *t); u8 trash_put(cc *p);      /* (drv.c, trash.c) */
 i16 c_man(i16 n, char **v);
 u8 tabs(char *w, char *cw, u8 cmd, Vec *v);     /* (tab.c) */
 /* ---- banked services ---------------------------------------------- */

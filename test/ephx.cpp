@@ -92,6 +92,14 @@ int main(int argc, char **argv) {
     vm.setDiskImageFile(0, dk, -1, 2, -1);
     if (const char *db = std::getenv("EP_DISKB")) vm.setDiskImageFile(1, db, -1, 2, -1);
   }
+#ifdef ENABLE_SDEXT
+  if (const char *sd = std::getenv("EP_SD")) {     // an SD card adapter with this card image (a multiple of 128 MB)
+    std::string ex = romdir + "/exdos14isdos10uk.rom";
+    vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
+    vm.configureSDCard(true, romdir + "/sdext05.rom");
+    vm.setDiskImageFile(8, sd, -1, -1, -1);
+  }
+#endif
   vm.setEnableFileIO(true);
   vm.setWorkingDirectory(workdir);
   vm.setEnableDisplay(true);

@@ -65,6 +65,7 @@ static char *lb; static u16 ln, cu, base, shown; static char *kill; static u8 no
 /* screen: the text starts at the column base of a line; long lines wrap at 80 */
 static u16 at;                          /* where the cursor is (from the prompt's line start) */
 static void rawc(char c) { sputc(con, c); }
+/* accented letters: one byte in lb, UTF-8 outside (utfin, utfout in drv.c) */
 static void moveto(u16 p) {             /* p: a position in the line */
   p += base;
   while (at / 80 > p / 80) { rawc(27); rawc('['); rawc('A'); at -= 80; }
@@ -76,7 +77,11 @@ static void putat(u16 from) {           /* redraw from a position, the cursor go
   u16 i;
   if (noecho) return;
   moveto(from);
-  for (i = from; i < ln; i++) { rawc(lb[i]); at++; if (!(i & 7)) con_brk(); }
+  for (i = from; i < ln; i++) {
+    if ((u8)lb[i] >= 0x80) { char x[2], *u; x[0] = lb[i]; x[1] = 0; if ((u8)x[0] < 0x92) { u = utfout(x); rawc(u[0]); rawc(u[1]); xf(u); } else rawc('?'); }
+    else rawc(lb[i]);
+    at++; if (!(i & 7)) con_brk();
+  }
   for (; i < shown; i++) { rawc(' '); at++; }
   shown = ln;
   if (!(at % 80)) { rawc(' '); rawc(8); }       /* (the cursor waits behind column 80) */
@@ -97,7 +102,12 @@ static void del(u16 a, u16 b, u8 keep) {        /* removes [a, b) */
   ln -= b - a; cu = a;
   putat(a);
 }
-static void setl(cc *s) { u16 n = strlen(s); if (n > LMAX) n = LMAX; memcpy(lb, s, n); ln = cu = n; putat(0); }
+static u8 hi(cc *s) { for (; *s; s++) if ((u8)*s >= 0x80) return 1; return 0; }
+static void setl(cc *s) {               /* s: UTF-8 */
+  char *t = 0; u16 n;
+  if (hi(s)) { t = sdup(s); utfin(t); s = t; }
+  n = strlen(s); if (n > LMAX) n = LMAX; memcpy(lb, s, n); xf(t); ln = cu = n; putat(0);
+}
 static u8 wch(char c) { return isal((u8)c) || isdg((u8)c) || c == '_' || (u8)c > 127; }
 static u16 wleft(void) { u16 p = cu; while (p && !wch(lb[p - 1])) p--; while (p && wch(lb[p - 1])) p--; return p; }
 static u16 wright(void) { u16 p = cu; while (p < ln && !wch(lb[p])) p++; while (p < ln && wch(lb[p])) p++; return p; }
@@ -203,7 +213,7 @@ static void rsearch(cc *prompt) {
 }
 
 char *BANKED(readline_)(cc *prompt, u8 fl) {
-  i16 c; u16 h = hend, k = hcnt; char *save = 0, *t; Str *o1 = fd[1]; char ch; u8 tl = 0;
+  i16 c; u16 h = hend, k = hcnt; char *save = 0, *t; Str *o1 = fd[1]; char ch; u8 tl = 0, la = 0, a;
   fd[1] = con;
   lb = xm(LMAX + 2); ln = cu = shown = 0; noecho = fl & 2;
   if (prompt) outs(prompt);
@@ -223,6 +233,13 @@ char *BANKED(readline_)(cc *prompt, u8 fl) {
       sh_abort(130);
     }
     if (c == 13) break;
+    if (c > 0x80 && c < 0xA0) {         /* ALT and a vowel; again: the next one of its letters */
+      a = acckey((u8)c, la == (u8)c && cu ? (u8)lb[cu - 1] : 0);
+      if (!a) continue;
+      if (la == (u8)c && cu) { lb[cu - 1] = (char)a; putat(cu - 1); } else { ch = (char)a; ins(&ch, 1); }
+      la = (u8)c; continue;
+    }
+    la = 0;
     switch (c) {
     case 4: if (!ln) { xf(lb); lb = 0; xf(save); fd[1] = o1; rawc('\n'); return 0; } /* fall through */
     case 0xA0: if (cu < ln) del(cu, cu + 1, 0); break;
@@ -244,7 +261,7 @@ char *BANKED(readline_)(cc *prompt, u8 fl) {
     case 27: setl(""); break;
     case K_UP: case 16:
       if (!(fl & 1) || !k) break;
-      if (k == hcnt) { xf(save); lb[ln] = 0; save = sdup(lb); }
+      if (k == hcnt) { xf(save); lb[ln] = 0; save = utfout(lb); }
       h = hprev(h); k--; t = hstr(h); setl(t); xf(t); break;
     case K_DN: case 14:
       if (!(fl & 1) || k == hcnt) break;
@@ -252,14 +269,14 @@ char *BANKED(readline_)(cc *prompt, u8 fl) {
       if (k == hcnt) setl(save ? save : ""); else { t = hstr(h); setl(t); xf(t); }
       break;
     default:
-      if (c >= 32 && (c < 0xA0 || c > 0xF9) && c < 256) { ch = (char)c; ins(&ch, 1); }
+      if (c >= 32 && c < 127) { ch = (char)c; ins(&ch, 1); }
     }
   }
   ed_on = 0;
   cu = ln; if (!noecho) moveto(ln);
   rawc('\n'); con_flush();
   fd[1] = o1; xf(save);
-  lb[ln] = 0; t = sdup(lb); xf(lb); lb = 0;
+  lb[ln] = 0; t = hi(lb) ? utfout(lb) : sdup(lb); xf(lb); lb = 0;
   return t;
 }
 #endif
