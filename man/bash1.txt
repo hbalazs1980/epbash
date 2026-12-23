@@ -198,7 +198,17 @@ sorszerkeszto - billentyűk a parancssorban
   CTRL+L             képernyőtörlés
   ESC                a sor törlése
   CTRL+D             üres sorban kilépés
+  ALT + a e i o u    ékezetes betű: man ekezet
 A TAB figyeli a parancsot: a cd után csak könyvtárakat, az epvi, a cat és társaik után csak szöveges fájlokat, az unzip után csak ZIP-eket ajánl.
+
+@ ekezet ekezetek
+ekezet - ékezetes betűk írása
+Nyomd az ALT-ot és a magánhangzót. Ugyanazt többször nyomva a következő betű jön:
+  ALT+a  á      ALT+e  é      ALT+i  í
+  ALT+o  ó, ö, ő              ALT+u  ú, ü, ű
+SHIFT-tel nagybetű. Működik a parancssorban, az mc parancssorában és az edit-ben. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. A fájlnevekben és az EPVI-ben nincs ékezet.
+#Példák
+  $ echo "árvíztűrő tükörfúrógép" > proba.txt
 
 @ programok program com bas
 programok - programok és BASIC indítása
@@ -206,6 +216,7 @@ programok - programok és BASIC indítása
   név.bas                BASIC-program
   basic [fájl.bas]       az IS-BASIC
   exec név               indítás visszatérés nélkül
+  games                  játékindító: a kártya játékai egy listában
   :parancs               EXOS- vagy EXDOS-parancs, pl. :dir, :format b:
 Kilépés után a program visszajön a shellbe. BASIC-ből a :bash hoz vissza. Ha a programból nem lehet kilépni, egy RESET is jó.
 192 KB alatt a visszatérés ki van kapcsolva: BASHRET=1 bekapcsolja, BASHRET=0 mindenhol kikapcsolja.
@@ -219,9 +230,11 @@ lemez - meghajtók és könyvtárak
   b:               átvált a B: meghajtóra
   b:/dir/fajl.txt  teljes név; a / és a \ is jó
   .  ..  ~         ez, a fölötte lévő és a saját könyvtár
+  df               az összes meghajtó, az SD-kártya partíciói névvel
 A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
+Hibák: Disk full = tele van, Not ready = nincs lemez, Read only file = írásvédett (chmod +w).
 #Példák
-  $ df b:
+  $ df
   $ cp *.txt b:/mentes
   $ :format b:
 
@@ -266,12 +279,12 @@ mc - Midnight Commander, kétpaneles fájlkezelő
   TAB       a másik panel
   INS       kijelölés    + - *  kijelölés mintával
   F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
-  F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés
+  F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés vagy kuka
   F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
   CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
-  CTRL+D  összehasonlítás     CTRL+L  meghajtóváltás
+  CTRL+D  összehasonlítás     CTRL+L  meghajtók listája
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP: ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet.
+ZIP: ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet. ZIP készítése a kijelöltekből: F2, 5.
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
 #Példák
   $ mc a:/ b:/

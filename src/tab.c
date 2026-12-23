@@ -11,7 +11,7 @@ static u8 in(cc *l, cc *w) {            /* is w a word of the list l? */
 static void add(Vec *v, cc *s, u8 d) { char *t; if (v->n >= TMAX) return; t = xm(strlen(s) + 2); strcpy(t, s); if (d) strcat(t, "/"); vec_add(v, t); }
 /* what a command takes. 0 anything, 1 directories, 2 text, 3 names of commands, or a list of extensions */
 static cc *kind(cc *c) {
-  if (in("cd rmdir mkdir", c)) return "1";
+  if (in("cd rmdir mkdir games", c)) return "1";
   if (in("epvi epvi.com edit cat less more head tail grep egrep sed awk sort uniq wc cut paste nl rev tac diff source . sh bash", c)) return "2";
   if (in("man help type which", c)) return "3";
   if (eq(c, "unzip")) return "zip";

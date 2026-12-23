@@ -4,14 +4,18 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.6.1)
+## Mit tud? (1.7)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
-- **Több mint 90 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs`.
+- **Közel 100 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff xargs expr`.
 - **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP könyvtárként nyílik meg**.
-- **Kitömörítés:** `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
+- **Játékindító (`games`):** összegyűjti a kártya játékait egy listába, a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
+- **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
+- **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
+- **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
+- **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 71 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Magyar kézikönyv a gépen (`man`):** 76 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **Beépített szövegszerkesztő (`edit`)**.
@@ -22,6 +26,8 @@ hasonlítva teszteltem.
 ![awk, select, trap](kepek/awk.png)
 ![A kézikönyv](kepek/man.png)
 ![ZIP az mc-ben](kepek/mc_zip.png)
+![Játékindító](kepek/games.png)
+![Partíciók](kepek/drives.png)
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -47,19 +53,18 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 
 - Ha a `BASH.COM` a `BIN` könyvtárban van, a sor ez legyen: `LOAD \BIN\BASH.COM`.
 - **Rögtön az `mc` induljon:** tegyél a gyökérbe egy `BASH.RC` nevű fájlt, benne egy `mc` sorral: `echo mc >> /bash.rc`.
-- **Ha a shell nem az induló meghajtón van** (például több partíciós SD-kártyán az `F:`-en), az `EXDOS.INI` az induló meghajtóra kerüljön, két sorral. Az induló meghajtó az, amelyiket bekapcsolás után a BASIC-ben a `:dir` kilistázza.
+- **SD-kártyán** az első partíció gyökerébe kerüljön a `BASH.COM` és az egysoros `EXDOS.INI` is. A kártyakezelő (SDEXT) emulált gépén ez az `F:`, és ez az induló meghajtó; ott így magától indult.
+- **Ha a shell nem az induló meghajtón van**, az `EXDOS.INI` az induló meghajtóra kerüljön, két sorral. Az induló meghajtó az, amelyiket bekapcsolás után a BASIC-ben a `:dir` kilistázza.
 
   ```
-  F:
+  G:
   LOAD BASH.COM
   ```
 
-  Kétsoros fájlnál **Windowsos sorvég (CR LF) kell**, különben a gép a BASIC-ben marad. Linuxon: `printf 'F:\r\nLOAD BASH.COM\r\n' > EXDOS.INI`. A shellből, ha az induló meghajtó az `E:`: `printf "F:\r\nLOAD BASH.COM\r\n" > e:/exdos.ini`.
-
-  A `LOAD F:BASH.COM` egy sorban nem elég: a shell elindul, de a `BASH.RC`-t és az EPVI-t nem találja meg.
+  Kétsoros fájlnál **Windowsos sorvég (CR LF) kell**, különben a gép a BASIC-ben marad. Linuxon: `printf 'G:\r\nLOAD BASH.COM\r\n' > EXDOS.INI`.
 - **Kikapcsolás:** töröld az `EXDOS.INI`-ből a `LOAD BASH.COM` sort. Egyszeri kilépés a BASIC-be: `exit`.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
-- A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban, lemezről próbáltam: ha a kártyáról nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi a gép.
+- A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban próbáltam, lemezről és SD-kártyáról: ha a gépeden nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi.
 
 A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is.
 
@@ -87,7 +92,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 
 ## 2. A legfontosabb tudnivalók
 
-- **Meghajtóváltás:** `f:` vagy `cd f:/`. Több partíciós SD-kártyán minden partíció külön meghajtó.
+- **Meghajtóváltás:** `f:` vagy `cd f:/`. Több partíciós SD-kártyán minden partíció külön meghajtó; a `df` kiírja mindegyik nevét, méretét és szabad helyét (`df g:` csak egyet), az `mc`-ben a CTRL+L listából választ.
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
   (alapérték: `.;/bin`). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
 - **BASIC-program:** `jatek.bas` vagy `basic jatek.bas` betölti és elindítja az IS-BASIC-ben. A BASIC-ből a **`:bash`** hoz vissza (lásd lejjebb).
@@ -96,6 +101,8 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - **EXOS- és EXDOS-parancsok** kettősponttal: `:dir`, `:format b:`, `:help`.
 - **Útvonalak:** `/` és `\` is jó a könyvtárak közé, meghajtó: `b:/dir/fajl.txt`. A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
 - A STOP billentyű (vagy CTRL+C) megszakítja a futó parancsot.
+- **Lemezhibák:** ha megtelt a lemez, nincs lemez a meghajtóban vagy írásvédett a fájl, a parancs hibát ír ki (`Disk full`, `Not ready`, `Read only file`), és a `$?` értéke 1 lesz.
+- **Hiba a parancsfájlban** (például osztás nullával vagy elfogyott memória): csak az aktuális sor marad abba, a parancsfájl a következő sorral folytatódik. Szintaktikai hibánál és STOP-nál az egész leáll. Ha minden hibánál álljon meg: `set -e`.
 - Az első sor mutatja a build számát és a git azonosítót.
 
 ### Visszatérés a programokból (1.1-től)
@@ -140,6 +147,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | CTRL+L | képernyőtörlés |
 | ESC | a sor törlése |
 | CTRL+D | üres sorban: kilépés |
+| **ALT + magánhangzó** | **ékezetes betű**; ugyanazt többször nyomva a következő: `a` → á; `e` → é; `i` → í; `o` → ó, ö, ő; `u` → ú, ü, ű. SHIFT-tel nagybetű |
 
 **A TAB figyeli a parancsot.** `cd`, `rmdir`, `mkdir` után csak könyvtárakat ajánl; `epvi`, `edit`, `cat`, `less`, `grep` és a többi szöveges parancs után
 kihagyja a programokat, képeket és tömörített fájlokat; `unzip` után a ZIP-eket, `tar` után a `.tar` és `.tgz`, `basic` után a `.bas` fájlokat, `man` után a parancsok nevét mutatja.
@@ -155,9 +163,9 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
   `select x in ...` (menü), `{ ...; }`, `( ... )` alshell, `break n`, `continue n`, `&&`, `||`, `!`, `;`, `time`.
 - **Függvények:** `f() { ...; }`, `function f { ...; }`, `local`, `return`, `$1..$9`, `${10}`, `$#`, `$@`, `$*`, `shift`.
 - **Átirányítás:** `<`, `>`, `>>`, `2>`, `2>&1`, `&>`, `&>>`, `<<VEGE`, `<<-`, `<<<szöveg`, `n>fájl`, `/dev/null`, `/dev/tty`.
-- **Csövek:** `a | b | c`, `|&`.
+- **Csövek:** `a | b | c`, `|&`. A tagok eredménye a `PIPESTATUS` tömbben van.
 - **Kifejtés:** `$v`, `${v}`, `${v:-alap}`, `:=`, `:?`, `:+`, `${#v}`, `${v#minta}`, `##`, `%`, `%%`, `${v/mit/mire}`, `//`, `/#`, `/%`,
-  `${v:honnan:hossz}`, `${v^}`, `^^`, `,`, `,,`, `${!v}`, `${!kezdet*}`, `$(parancs)`, `` `parancs` ``, `$(<fájl)`, `$((számítás))`,
+  `${v:honnan:hossz}`, `${v^}`, `^^`, `,`, `,,`, `${v@U}`, `@u`, `@L`, `${!v}`, `${!kezdet*}`, `$(parancs)`, `` `parancs` ``, `$(<fájl)`, `$((számítás))`,
   `~`, `{a,b}`, `{1..10}`, `{1..9..2}`, `{a..e}`, `'...'`, `"..."`, `$'...\n'`.
 - **Fájlnévminták:** `*`, `?`, `[a-z]`, `[!x]`.
 - **Tömbök:** `a=(1 2 3)`, `a[5]=x`, `a+=(4)`, `${a[@]}`, `${#a[@]}`, `${!a[@]}`, `${a[@]:1:2}`.
@@ -173,37 +181,72 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
 - **Feltételek:** `[ ... ]`, `test`, `[[ ... ]]` mintával (`==`) és reguláris kifejezéssel (`=~`, `BASH_REMATCH`).
 - **Különleges változók:** `$?`, `$$`, `$0`, `RANDOM`, `SECONDS`, `LINENO`, `PWD`, `OLDPWD`, `HOME`, `PATH`, `IFS`, `REPLY`, `PS1`, `PS2`, `PS3`, `PS4`.
 - **Prompt (`PS1`):** `\w \W \u \h \s \t \A \d \v \n \$ \e \[ \]`. Színek: az ANSI-kódok közül 31 sárga, 32 zöld, 36 kék, 0 fehér.
-- **`set`:** `-e -u -x -f` (vagy `-o errexit` stb.; a `pipefail` szót elfogadja, de nincs hatása).
+- **`set`:** `-e -u -x -f` (vagy `-o errexit` stb.), `set -o pipefail` (a cső eredménye az utolsó hibás parancsé).
 
 ## 5. Beépített parancsok
 
 **Shell:** `. source : alias unalias awk basic bash sh break continue builtin command cd pwd declare typeset local export readonly echo env eval exec
-exit logout false true getopts help man history let mapfile readarray printf read return set shift test [ trap type unset`
+exit expr logout false true getopts help man history let mapfile readarray printf read return set shift test [ trap type unset`
 
 **Fájlok**
 
 | Parancs | Kapcsolók |
 |---|---|
 | `ls` | `-a -l -1 -r -t -S -h -d -p -R` |
-| `cp`, `mv` | `-r` (könyvtár is), `-i` kérdez, `-v` kiírja |
-| `rm` | `-r -f -i -v` |
+| `cp`, `mv` | `-r` (könyvtár is), `-i` kérdez, `-v` kiírja, és nagy fájlnál mutatja, hol tart |
+| `rm` | `-r -f -i -v`, végleges törlés |
+| `trash` | törlés a kukába, `-l` lista, `-r` vissza, `-e` ürítés; lásd lejjebb |
+| `games` | játékindító, lásd lejjebb |
 | `mkdir`, `rmdir`, `touch` | `mkdir -p` |
 | `chmod` | `+w -w` írható, `+h` rejtett, `+s` rendszer, `+a` archív |
 | `find` | `-name -iname -type f/d -size +10k -maxdepth -print -delete -exec ... {} ;` |
-| `du`, `df`, `free`, `file`, `which`, `basename`, `dirname` | |
+| `df` | az összes meghajtó, vagy csak a megadott (`df g:`) |
+| `du`, `free`, `file`, `which`, `basename`, `dirname` | |
+
+Az `ls` színei a képernyőn: könyvtár kék, program zöld, tömörített fájl sárga.
+
+**Játékindító (`games`)**
+
+Az első indításkor végignézi azokat a partíciókat, amelyeknek a neve `GAME`-mel kezdődik (ha nincs ilyen, az egész kártyát, SD-kártya nélkül az aktuális meghajtót), és összegyűjti a `.com` és `.bas` programokat.
+A lista a `games.lst` fájlban marad, legközelebb azonnal megjelenik.
+
+![Játékindító](kepek/games.png)
+
+| Billentyű | Hatás |
+|---|---|
+| betűk | keresés a név elejére; ESC törli |
+| fel, le; balra, jobbra | mozgás; lapozás |
+| ENTER | indítás; kilépés után ugyanide jössz vissza (128 KB-os gépen a BASIC-be) |
+| F2 | indítás a shell visszatérése nélkül, olyan játékhoz, amelyik különben nem indul el |
+| F5 | új lista, ha játékokat másoltál a kártyára (ugyanez: `games -r`) |
+| ESC | kilépés |
+
+Más helyről: `games g:/ h:/arcade`. A játékot a saját könyvtárából indítja, hogy megtalálja az adatfájljait.
+
+**Kuka (`trash`)**
+
+    trash regi.txt kepek     a kukába (a meghajtó /trash könyvtárába) teszi, könyvtárat is
+    trash -l                 mi van benne, sorszámmal
+    trash -r 2               a 2. visszakerül oda, ahonnan törölted (névvel is lehet)
+    trash -e                 végleg kiüríti (kérdez)
+
+Minden meghajtónak saját kukája van (`trash -l g:`). Az `rm` és az `mc` F8 „Delete” gombja végleg töröl. Ha mindig a kukát szeretnéd: `alias rm=trash` a `bash.rc`-be.
 
 **Tömörített fájlok**
 
 | Parancs | Kapcsolók |
 |---|---|
 | `unzip fájl.zip [név ...] [-d könyvtár]` | `-l` lista, `-t` ellenőrzés, `-o` kérdés nélkül felülír, `-n` ami megvan, azt kihagyja, `-j` könyvtárak nélkül, `-p` a kimenetre, `-q` csendben |
+| `zip fájl.zip név ...` | könyvtárakat is becsomagol; `-j` könyvtárnevek nélkül, `-f` meglévő ZIP-et kérdés nélkül lecserél, `-q` csendben |
 | `tar tf`, `tar xf`, `tar cf` | `v` kiírja a neveket, `-C könyvtár`, `O` a kimenetre; a `.tgz`-t magától felismeri |
 | `gunzip`, `zcat` | `-c` a kimenetre, `-k` a `.gz` is megmarad |
 
 - A hosszú nevekből 8+3 karakteres lesz (`Olvass el.txt` helyett `olvassel.txt`). Ha kettő egyforma lenne, a másodikból `nev~2` lesz. Az `unzip -l` az eredeti nevet is kiírja.
 - Kibontáskor ellenőrzi az adatok épségét (CRC), és megtartja a dátumot.
 - Sebesség az emulátorban, 512 KB-tal: kb. 3 KB másodpercenként, lemezről olvasva.
-- Ami nincs: jelszavas ZIP, a nagyon régi ZIP-ek más eljárásai (shrink, implode), ZIP készítése, tömörített `tar` készítése.
+- A `zip` kb. 2,5 KB-ot tömörít másodpercenként (egy 33 KB-os szöveg 13,5 másodperc), 8 KB-onként kiír egy pontot. A szövegek kb. harmadával lesznek kisebbek; a PC-s `zip` jobban tömörít, cserébe ez elfér a gépen.
+  Az eredményt PC-n is ki lehet bontani. Meglévő ZIP-hez nem tud hozzáadni, csak lecserélni.
+- Ami nincs: jelszavas ZIP, a nagyon régi ZIP-ek más eljárásai (shrink, implode), tömörített `tar` készítése.
 - 128 KB-on a nagyobb fájlokhoz átmeneti fájlt használ (`bash0.tmp`, `bash1.tmp`), ezért legyen hely a lemezen. Utána törli őket.
 - Minta: `demo/minta.zip`.
 
@@ -211,14 +254,15 @@ exit logout false true getopts help man history let mapfile readarray printf rea
 
 | Parancs | Kapcsolók |
 |---|---|
-| `cat -n`, `head`, `tail` | `-n szám`, `-c szám` |
+| `cat` | `-n` sorszám, `-b` csak a nem üres sorokhoz, `-s` az üres sorokból egy, `-E` `$` a sorok végén |
+| `head`, `tail` | `-n szám`, `-c szám` |
 | `less`, `more` | fájlnéző, részletesen lejjebb; a `more` csak előre lapoz |
-| `grep`, `egrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x -e` |
-| `sed` | `-n -E -i -e -f`; `s y p d D a i c q n N g G h H x r w = b t { }`, címek számmal, `$`-ral, mintával |
+| `grep`, `egrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x -e`, `-A n`, `-B n`, `-C n` (környező sorok), `-m n` (ennyi találatig) |
+| `sed` | `-n -E -i -e -f`; `s y p d D a i c q n N g G h H x r w l = b t { }`, címek számmal, `$`-ral, mintával, `2~3`, `/x/,+2` |
 | `awk` | `-F elválasztó -v név=érték -f program`, részletesen lejjebb |
-| `sort` | `-r -n -f -u -k 2,3n -t: -o fájl` |
+| `sort` | `-r -n -f -u -b -t: -o fájl`, `-k 2,2n -k 1,1r` (legfeljebb 4 kulcs) |
 | `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
-| `cmp`, `diff`, `xxd` | |
+| `cmp`, `diff`, `xxd`, `expr` | |
 
 **A fájlnéző (`less fájl`, `parancs | less`, az `mc`-ben F3)**
 
@@ -237,11 +281,12 @@ Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat sz�
 **A kézikönyv (`man`)**
 
 `man grep` vagy `help grep` egy parancs leírása példákkal, `man` az összes téma, `man -k rendez` keresés. Általános témák is vannak: `man bash`, `valtozok`, `idezojel`,
-`atiranyitas`, `ciklus`, `felteteles`, `fuggveny`, `tomb`, `szamolas`, `mintak`, `regkif`, `sorszerkeszto`, `programok`, `lemez`, `memoria`, `mc`, `edit`, `epvi`.
-A szöveg a `BASH.MAN` fájlban van (28 KB). A forrása a `man/` mappa két szövegfájlja, a `build.sh` ebből készíti el.
+`atiranyitas`, `ciklus`, `felteteles`, `fuggveny`, `tomb`, `szamolas`, `mintak`, `regkif`, `sorszerkeszto`, `programok`, `lemez`, `memoria`, `ekezet`, `mc`, `edit`, `epvi`.
+A szöveg a `BASH.MAN` fájlban van (32 KB). A forrása a `man/` mappa két szövegfájlja, a `build.sh` ebből készíti el.
 
 **Ékezetes betűk.** Az UTF-8 kódolású szövegekben (ilyet ment a Linux) a magyar ékezetes betűk ékezettel látszanak a `cat`, a `less`, a `man` és a többi parancs kiírásában.
-Az `edit`, az EPVI és a fájlnevek nem kezelik őket, és az EP billentyűzetéről nem írhatók be.
+Beírni az **ALT + magánhangzóval** lehet a parancssorban, az `mc` parancssorában és az `edit`-ben (3. fejezet); a fájlba UTF-8-ként kerülnek. Az emulátorban az ALT a jobb oldali Alt (AltGr).
+Az EPVI és a fájlnevek nem kezelik őket.
 
 **Az `awk`**
 
@@ -282,9 +327,10 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 | CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
 | CTRL+F | fájlkeresés név és tartalom szerint |
 | CTRL+D | a két könyvtár összehasonlítása |
-| CTRL+L | meghajtóváltás |
-| F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is) |
-| F7, F8 | új könyvtár, törlés |
+| CTRL+L | meghajtóváltás: lista a partíciók nevével és szabad helyével |
+| F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is); másolás közben csík mutatja, hol tart |
+| F7 | új könyvtár |
+| F8 | törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
 | SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
 | SHIFT+F2 (F10) | kilépés a shellbe (ugyanez az `exit` beírva) |
 | ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC 5 = F5, ESC 0 = F10) |
@@ -299,6 +345,11 @@ A programot a saját könyvtárából indítja, így megtalálja az adatfájljai
 a másik panelre. A ZIP-be írni, abból törölni vagy programot indítani nem lehet: előbb másold ki. A parancssor ilyenkor abban a könyvtárban dolgozik, ahol a ZIP van.
 
 ![ZIP az mc-ben](kepek/mc_zip.png)
+
+**ZIP készítése.** Jelöld ki a fájlokat vagy könyvtárakat, majd F2 és `5`. A ZIP a másik panel könyvtárába kerül, a nevét átírhatod.
+Ugyanebben a menüben van a játékindító (`6`) és a kuka tartalma (`7`).
+
+![Partíciók](kepek/drives.png)
 
 **Fájlkeresés (CTRL+F).** Az aktuális könyvtártól lefelé keres. Az első kérdés a név vagy minta (`*.txt`; a `level` ugyanaz, mint a `*level*`), a második egy szöveg,
 amelynek benne kell lennie (üresen hagyva bármi jó; a kis- és nagybetű mindegy, a `.com` programokban nem keres). A találati listában az ENTER a fájlra ugrik. A STOP megállítja, és az addigi
@@ -340,6 +391,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Nincs párhuzamos futás: a cső tagjai egymás után futnak, a `&` végén álló parancs előtérben fut. A cső utolsó tagja az aktuális shellben fut
   (mint `shopt -s lastpipe` esetén).
 - A shell változói és függvényei kb. 10 KB-ban férnek el, ezért nagy fájlt ne tölts változóba (`x=$(cat nagy.txt)`), csővel viszont bármekkora mehet.
+- Egy sor vagy változó legfeljebb kb. 3 KB lehet. Ha elfogy a memória, a parancs `out of memory` hibával leáll, a shell fut tovább.
 - A függvények legfeljebb 20 szint mélyen hívhatják egymást.
 - Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
 - `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.
@@ -383,9 +435,25 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 ### Teszt
 
 A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az igazi bash-sel hasonlítja össze; a `test/epdiff.py`
-ugyanezeket a teszteket az emulált Enterprise-on futtatja. A felépítést a `CLAUDE.md` írja le.
+ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.7** (2026-12-23)
+- Új: `games` játékindító, `trash` kuka, `zip`, `expr`.
+- `df` az összes partíciót kiírja névvel és szabad hellyel; az `mc` CTRL+L ugyanebből a listából választ.
+- Ékezetes betűk írása ALT + magánhangzóval a parancssorban, az `mc`-ben és az `edit`-ben.
+- Az `mc` és a `cp -v` másolás közben mutatja, hol tart. Az `mc` F8 a kukát is felajánlja, F2 és `5` ZIP-et készít.
+- `grep -A -B -C -m`, `sort` több kulccsal, `cat -b -s -E`, `paste -s`, `nl -ba`, `sed` `l` és új címek, `set -o pipefail`, `PIPESTATUS`, `;&` és `;;&`, `${v@U}`.
+- Alapos teszt után kijavított hibák, a fontosabbak:
+  - Lemezművelet után hosszú számolás közben megállt az óra, és nem működött a STOP.
+  - Ha egy parancsfájl üres meghajtóra próbált írni, a másik meghajtón éppen készülő fájl tartalma elveszhetett.
+  - `sed -i` másik meghajtón lévő fájlnál, vagy tele lemezen elveszíthette a fájlt.
+  - STOP után újra indított `awk`, illetve elfogyott memória után a gép lefagyhatott.
+  - A gyökérbe áthelyezett könyvtár hibás bejegyzést kapott (az EXDOS hibája, a shell megkerüli).
+  - Ciklusban vagy függvényben megadott függvény másodszorra üres volt.
+  - Egy hiba (osztás nullával, rossz `sed` parancs) az egész parancsfájlt leállította.
+  - Tele lemeznél a kiírás hiba nélkül elveszett.
 
 **1.6.1** (2026-12-23)
 - `mc` F4: az EPVI nyílik meg, ha a lemezen van, különben a beépített szerkesztő. Eddig EPVI nélkül hibát írt ki.

@@ -345,7 +345,7 @@ static cc *dollar(cc *p, u8 q) {
   else if (*e && strchr("@*#?$!-", *e)) e++;
   else { if (xfl & X_RE && !q) act('$'); else lit('$'); return p; }
   t = xm(e - p + 12); memcpy(t, p, e - p); t[e - p] = 0;
-  if (*p != '@' && *p != '*' && (r = (char *)var_get(t)) != 0) value(r, q);
+  if (*p != '@' && *p != '*' && !(e - p == 10 && eq(t, "PIPESTATUS")) && (r = (char *)var_get(t)) != 0) value(r, q);
   else param(t, q);
   xf(t);
   return e;

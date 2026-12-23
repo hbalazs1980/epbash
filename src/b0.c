@@ -113,7 +113,7 @@ B(c_printf) {
   t = fmt_printf(v[i], v + i + 1, n - i - 1);
   if (k) var_set(v[2], t); else outs(t);
   xf(t);
-  return status == 2 ? 1 : 0;
+  return status ? 1 : 0;
 }
 /* the prompt */
 char *BANKED(prompt_text)(cc *ps) {

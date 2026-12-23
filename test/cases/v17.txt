@@ -1,0 +1,67 @@
+false | true | (exit 3); echo ${PIPESTATUS[@]} ${#PIPESTATUS[@]}
+false; echo "${PIPESTATUS[0]}"; echo $PIPESTATUS
+true | false; x=("${PIPESTATUS[@]}"); echo ${x[1]} ${PIPESTATUS[@]}
+case abc in a*) echo 1;;& b) echo 2;; *c) echo 3;& z) echo 4;; *) echo 5;; esac
+###
+false; case x in x) echo $?;; esac; false; for i in 1; do echo $?; done; false; for i in; do :; done; echo $?
+false; case x in y) ;; esac; echo $?; false; case x in x) ;; esac; echo $?
+echo $((-32<<1)) $((-32>>40)) $((5>>33))
+###
+echo "a ${b:-${b:-k}}." ${b:-${b:-k}}
+b=1; echo "a ${b:-${b:-k}}." ${b:-${b:-k}} "${b+${c:-k}}" "${b+x${c:-k}y}"
+c="100%"; [[ $c =~ ^(.*)\.(.*)$ ]] && echo bad; [[ a.b =~ ^(.*)\.(.*)$ ]] && echo ok ${BASH_REMATCH[2]}
+###
+r='a\.b'; [[ axb =~ $r ]] || echo ok; [[ 'a b' =~ a\ b ]] && echo ok; [[ axb =~ "a.b" ]] || echo ok
+[[ a.b =~ $r ]] && echo ok2; s='a+b'; [[ a+b =~ "$s" ]] && echo ok3; [[ aab =~ "$s" ]] || echo ok4; [[ aab =~ ^${s}$ ]] && echo ok5; [[ '$(x)' =~ ^\$\(x\)$ ]] && echo ok6
+###
+[[ 'a|b' =~ ^'a|b'$ ]] && echo ok7
+for i in 1 2 3; do f() { echo f$i "$@"; }; f a; done; g() { h() { echo h$1; cat <<X; }; h 1; h 2; }; g; g; type f >/dev/null
+here $1
+X
+b=; echo "<${b:1:-1}>"; b=ab; echo "<${b:1:-1}>" "<${b:2:0}>"
+k() { echo $?; }; false; k
+###
+x=abc; e=; echo "${x/%/Z} ${x/#/Z} ${x//b/} ${e/%/Q} ${e/#/Q} ${x///Z} ${x/#a/} ${x/%c/}"
+f() { local a={1,2} b=x{3..4}; echo $a $b; local c="a b"$x d=$x$x; echo $c $d; local q='{a,b}'; echo $q; }; f; export E1={5,6}; echo $E1; declare Z=~; [ "$Z" = "$HOME" ] && echo home
+printf '%d %d\n' 12abc 0x1Fz 2>/dev/null
+###
+seq 1 12 > n; seq 1 12 | sed -n '2~3p'; seq 1 12 | sed -n '0~5p;/1/,+1p'; seq 5 | sed '0,/1/d'; seq 5 | sed '1,/1/d'
+###
+printf 'a\tb\\c\x01\n' | sed -n l; seq -s, 60 | sed -n l
+###
+seq 1 12 > n; grep -A1 -B1 5 n; grep -C1 -n 1 n; grep -m2 1 n; grep -m1 -A2 1 n; grep -A1 -c 1 n; grep -vA1 1 n
+###
+printf 'a\n\n\nb\n' > e; cat -s e; cat -b e; cat -E e; cat -sn e
+###
+seq 3 > n; echo a > e; printf 'b  2\na 10\nc    1\n' | sort -b -k2; tr -ds ab o <<< foobarbooz; paste -sd, n; paste -s n e; seq 3 | paste -sd+
+###
+printf '%d %d %x\n' 12abc 0x1Fz 5q 2>/dev/null; printf '%d\n' "'a"
+###
+printf 'b 2 x\na 10 y\nc 2 a\na 2 z\n' > k; sort -k2,2n -k1,1 k; sort -k1,1r -k2n k; sort -k2n -k3,3r k; sort -t' ' -k3 k; sort -r -k2,2n k; sort -u -k2,2 k
+###
+printf 'a\n\nb\n' | nl -ba; echo 'hello ab aa' | awk '{n=gsub(/a*/,"<&>"); print n,$0}'; echo abc | awk '{gsub(//,"-"); print; gsub(/$/,"E"); print; gsub(/^/,"S"); print; x="aaa"; gsub("a","&&",x); print x}'
+###
+awk 'BEGIN { print 1 !2, "a" !"" ; if (!("x" in A)) print "no" }'; printf 'ab\nxx\nca\n' | grep -on 'a*'
+###
+expr 2 \* \( 3 + 4 \) - 1; expr "abc" = "abc"; expr "" \| def; expr 0 \& 5; expr hello : 'h.l'; expr substr abcdef 2 3; expr index hello lo; expr 7 / 0 2>/dev/null; echo $?; expr a + 1 2>/dev/null; echo $?; expr 10 \>= 9; expr 7 % 4; expr -3 + 1
+###
+set -o pipefail; false | true; echo $?; set +o pipefail; false | true; echo $?; echo $LINENO; f() {
+echo $LINENO
+}
+###
+eval 'for' 2>/dev/null
+echo a
+eval 'done' 2>/dev/null
+echo b $?
+awk 'BEGIN{f(' 2>/dev/null
+awk 'BEGIN{print 5}'
+###
+set -- a b c; shift; echo $@
+set -- 1 2 3; x=$((1/0)) 2>/dev/null
+echo $@; shift; echo $@
+###
+mkdir a b; echo 1 > b/x; mv b a; cat a/b/x; mv a/b .; cat b/x; ls a | wc -l; echo hi > r; sed -i s/hi/ho/ r; cat r; tee t1 < r; cat t1
+###
+x=$(seq 200); echo ${#x}; y=; for i in 1 2 3 4 5 6; do y=$y$x; done; echo ${#y}; echo "$y" | tail -1; seq -s, 400 | cut -d, -f399
+###
+alias q='echo hey'; alias q; unalias q; alias; declare -A m; m[a]=1; set -- *; echo $#

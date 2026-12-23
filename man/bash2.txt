@@ -44,8 +44,9 @@ A BASIC-ből a :bash parancs hoz vissza ide. Tömör és szöveges BASIC-program
 
 @ cat
 cat - fájlok kiírása egymás után
-  cat [-n] [fájl ...]
-  -n    sorszámokkal
+  cat [-nbsE] [fájl ...]
+  -n    sorszámokkal     -b   csak a nem üres sorokat számozza
+  -s    több üres sorból egy     -E   $ a sorok végén
 #Példák
   $ cat level.txt
   $ cat a.txt b.txt > ketto.txt
@@ -94,7 +95,7 @@ type, which, command - mi ez a parancs?
 @ cp
 cp - másolás
   cp [-riv] forrás ... cél
-  -r   könyvtárat is     -i   felülírás előtt kérdez     -v   kiírja
+  -r   könyvtárat is     -i   felülírás előtt kérdez     -v   kiírja, és nagy fájlnál mutatja, hol tart
 #Példák
   $ cp a.txt b.txt
   $ cp *.txt b:/
@@ -120,7 +121,8 @@ date - dátum és idő
 
 @ df du
 df, du - szabad hely és foglalt hely
-  df [meghajtó]      a lemez mérete és szabad helye
+  df                 minden meghajtó (az SD-kártya partíciói névvel)
+  df meghajtó        csak ez
   du [-s] [név ...]  könyvtárak mérete KB-ban (-s csak az összeg)
 #Példák
   $ df b:
@@ -142,6 +144,7 @@ env, export, set, unset - a környezet
   set                kiírja a változókat
   set -e             hibánál megáll     set -x   kiírja a parancsokat
   set -u             ismeretlen változó hiba    set +x kikapcsol
+  set -o pipefail    a cső hibás, ha bármelyik tagja hibás
   set -- a b c       új $1 $2 $3
   export név=érték   átadja a parancsoknak
   env                az exportált változók
@@ -166,6 +169,16 @@ exos - EXOS-változó olvasása és írása
 #Példák
   $ exos 27            (a keret színe)
   $ exos 27 36
+
+@ expr
+expr - számolás és szövegek régi módra
+  expr a + b      + - \* / %  = != \< \<= \> \>=  \| \&  \( \)
+  expr szöveg : minta          a minta hossza vagy a \(...\) része
+  expr length s   substr s hol hossz   index s betűk
+A $((...)) gyorsabb és kényelmesebb.
+#Példák
+  $ expr 3 + 4 \* 2
+  $ expr level.txt : '\(.*\)\.txt'
 
 @ false true :
 true, false - mindig sikerül, soha nem sikerül
@@ -195,6 +208,19 @@ find - fájlok keresése könyvtárakban
   $ find . -size +50k
   $ find . -name '*.txt' -exec wc -l {} \;
 
+@ games jatekok
+games - játékindító
+  games              a játékok listája (elsőre végignézi a kártyát)
+  games -r           új lista (F5), ha játékokat másoltál fel
+  games könyvtár ... csak ezekben keres
+Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, az egész kártyát.
+  betűk       keresés a név elejére     ENTER   indítás, utána ide jön vissza
+  F2          indítás visszatérés nélkül       ESC     kilépés
+A lista a games.lst fájlban van.
+#Példák
+  $ games
+  $ games g:/ h:/arcade
+
 @ getopts
 getopts - kapcsolók feldolgozása parancsfájlban
   getopts betűk név
@@ -213,6 +239,7 @@ grep - sorok keresése szövegben
   -w   egész szó                   -x   egész sor
   -F   nem minta, hanem szöveg     -E   kiterjesztett minta (egrep)
   -r   alkönyvtárakban is          -q   nem ír ki semmit
+  -A 2, -B 2, -C 2   2 sor utána, előtte, körülötte     -m 3   csak 3 találat
 A minta reguláris kifejezés: man regkif
 #Példák
   $ grep -in enterprise *.txt
@@ -297,10 +324,11 @@ mv - átnevezés és áthelyezés
 
 @ nl rev tac paste
 nl, rev, tac, paste - sorok átalakítása
-  nl fájl            sorszámozás
+  nl [-ba] fájl      sorszámozás (-ba: az üres sorokat is)
   rev fájl           minden sor visszafelé
   tac fájl           a sorok fordított sorrendben
   paste [-d jel] a b a két fájl sorai egymás mellett
+  paste -s [-d jel] a  a sorok egymás mellé
 #Példák
   $ tac naplo.txt | head -5
   $ paste -d: nevek.txt pontok.txt
@@ -319,7 +347,7 @@ rm - törlés
   rm [-rfiv] fájl ...
   -r   könyvtár is, mindennel együtt    -i   kérdez
   -f   nem szól, ha nincs ilyen         -v   kiírja
-Amit törölsz, az végleg elveszik.
+Amit így törölsz, az végleg elveszik. Visszahozhatóan: trash (alias rm=trash).
 #Példák
   $ rm *.bak
   $ rm -r regi
@@ -367,10 +395,11 @@ sleep - várakozás
 
 @ sort
 sort - sorok rendezése
-  sort [-rnfu] [-k mező] [-t jel] [-o fájl] [fájl ...]
+  sort [-rnfub] [-k mező] [-t jel] [-o fájl] [fájl ...]
   -n   számként       -r   fordítva        -u   egyformákból egy
   -f   kis- és nagybetű mindegy           -k 2   a 2. mező szerint
   -t   mezőelválasztó                     -o   ebbe a fájlba
+  -k 2,2n -k 1,1r   előbb a 2. mező számként, aztán az 1. fordítva
 #Példák
   $ sort -k 2n demo/sales.txt
   $ sort nevek.txt -o nevek.txt
@@ -413,6 +442,19 @@ tr - betűk cseréje és törlése
   $ tr -d '\r' < pc.txt > ep.txt
   $ tr -s ' ' < tabla.txt
 
+@ trash kuka
+trash - törlés a kukába, ahonnan visszahozható
+  trash fájl ...         a kukába teszi, könyvtárat is
+  trash -l [meghajtó]    mi van benne
+  trash -r szám | név    visszateszi oda, ahol volt
+  trash -e [meghajtó]    végleg kiüríti
+A kuka a meghajtó /trash könyvtára. Az mc F8 is felajánlja.
+#Példák
+  $ trash regi.txt
+  $ trash -l
+  $ trash -r 1
+  $ alias rm=trash           (a bash.rc-be: mindig a kukába)
+
 @ trap
 trap - teendő kilépéskor, STOP-ra vagy hibára
   trap 'parancsok' EXIT | INT | ERR
@@ -433,7 +475,7 @@ Előtte rendezni kell.
 #Példák
   $ sort nevek.txt | uniq -c
 
-@ unzip zip
+@ unzip
 unzip - ZIP kibontása
   unzip fájl.zip [név ...] [-d könyvtár]
   -l   csak a lista          -t   ellenőrzés
@@ -466,3 +508,13 @@ xxd - bájtok hexában
 Nagy fájlhoz jobb a less, ott a h a hexa nézet.
 #Példák
   $ xxd bash.com | head
+
+@ zip
+zip - ZIP készítése
+  zip [-fjq] fájl.zip név ...
+  -j   könyvtárnevek nélkül     -q   csendben
+  -f   a meglévő ZIP-et kérdés nélkül lecseréli
+Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-onként egy pont. Az mc-ben: F2, 5. Kibontás: unzip.
+#Példák
+  $ zip mentes.zip *.txt
+  $ zip b:/demo.zip /demo
