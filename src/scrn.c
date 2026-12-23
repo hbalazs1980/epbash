@@ -334,7 +334,7 @@ void BANKED(scr_cur)(u8 on) {
 }
 /* EXOS has its own table of the lines (behind its bitmap and its 24 * 80 characters: 24 words, the place of the line in the characters)
    and its cursor (line, column from 1); both are made right before EXOS prints something. w: 0 at the start, 1 before, 2 after that */
-static u16 vb;                          /* the Nick address of the bitmap */
+u16 vb;                          /* the Nick address of the bitmap */
 #define TAB (vb + 19200)
 #define CUR (vb + 19317)
 static void wr2(u16 a, u16 v) { far_wr(0xFC | a >> 14, a & 0x3FFF, &v, 2); }
