@@ -20,6 +20,7 @@ void xm_fail(void) { fd[2] = con; errs("out of memory", 0, 0); sh_abort(12); }
 void *xm(u16 n) {
   char *p, *q; hs s, need; u8 pass;
   need = (n + HM + HM - 1) & ~(hs)(HM - 1);
+  if (need >= 256) rov = hbeg;
   for (pass = 0; pass < 2; pass++) {
     if (pass) rov = hbeg;
     for (p = rov; p < hend; p += SZ(s)) {
@@ -67,12 +68,12 @@ static char *resize(char *p, u16 n, u16 m) {
   if (p) { memcpy(q, p, n); xf(p); }
   return q;
 }
-void sb_grow(Sb *b) { b->cap += (b->cap >> 1) + 16; b->p = resize(b->p, b->n, b->cap); }
+void sb_grow(Sb *b) { b->cap += (b->cap >> 2) + 16; b->p = resize(b->p, b->n, b->cap); }
 #ifdef HOST
 void sb_c(Sb *b, char c) { if (b->n + 1 >= b->cap) sb_grow(b); b->p[b->n++] = c; }
 #endif
 void sb_sn(Sb *b, cc *s, u16 n) {
-  if (b->n + n + 1 >= b->cap) { b->cap = b->n + n + 16 + (b->n >> 1); b->p = resize(b->p, b->n, b->cap); }
+  if (b->n + n + 1 >= b->cap) { b->cap = b->n + n + 16 + (b->n >> 3); b->p = resize(b->p, b->n, b->cap); }
   memcpy(b->p + b->n, s, n); b->n += n;
 }
 void sb_s(Sb *b, cc *s) { sb_sn(b, s, strlen(s)); }

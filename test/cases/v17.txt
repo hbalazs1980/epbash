@@ -64,4 +64,8 @@ mkdir a b; echo 1 > b/x; mv b a; cat a/b/x; mv a/b .; cat b/x; ls a | wc -l; ech
 ###
 x=$(seq 200); echo ${#x}; y=; for i in 1 2 3 4; do y=$y$x; done; echo ${#y}; echo "$y" | tail -1; seq -s, 400 | cut -d, -f399
 ###
-alias q='echo hey'; alias q; unalias q; alias; declare -A m; m[a]=1; set -- *; echo $#
+alias q='echo hey'; alias q; unalias q; alias | grep -c q=; declare -A m; m[a]=1; set -- *; echo $#
+###
+a=x; a+=(y z); echo "${a[@]}" ${#a[@]}; b=1; b+=2; echo $b; declare -i c=3; c+=4; echo $c; d+=q; echo $d; d+=; echo $d; d=$d$d; d+=$d; echo $d
+###
+f() { local e=1; e+=5; e=$e$e; echo $e; }; e=k; f; echo $e; a[1]+=w; echo ${a[1]}; a=n; echo ${a[0]}; export p=1; p+=2; env | grep ^p=; z=; z+=; echo "[$z]"; y=5 ; y=$((y+1)); echo $y

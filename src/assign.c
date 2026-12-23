@@ -29,7 +29,7 @@ static void arr_list(cc *name, cc *list, u8 app) {
   x = var_make(name);
   if (!app) var_clear(x);
   x->fl |= VF_ARR;
-  if (x->val) { t = sdup(x->val); xf(x->val); x->val = 0; x->fl &= ~VF_ARR; x->val = kdup(t); xf(t); var_seti(name, 0, x->val); }
+  if ((t = x->val) != 0) { x->val = 0; var_seti(name, 0, t); xf(t); }
   for (e = x->el; e; e = e->next) idx = e->i + 1;
   for (i = 0; i < v.n; i++) {
     p = v.v[i];
@@ -43,23 +43,32 @@ static void arr_list(cc *name, cc *list, u8 app) {
   }
   vec_free(&v);
 }
-static void assign(cc *name, u8 app, cc *val) {
-  char *br, *n = sdup(name), *k; cc *old; Sb b; Var *v; i16 idx = 0; char *t = 0; u8 arr = 0;
+/* takes over val: the variable gets it as it is (a long text would not fit twice) */
+static void assign(cc *name, u8 app, char *val) {
+  char *br, *n = sdup(name), *k; cc *old; Sb b; Var *v; i16 idx = 0; u8 arr = 0;
   br = strchr(n, '[');
   if (br) {
     *br++ = 0; br[strlen(br) - 1] = 0; arr = 1;
     v = var_find(n); k = expand1(br, 0); idx = arr_ix(v, k); xf(k);
   }
-  v = var_find(n);
-  if (app) {
-    old = v ? arr_get(v, idx) : 0;
-    if (!old) old = "";
-    if (v && (v->fl & VF_INT)) { sb_init(&b); sb_n(&b, atol_(old) + arith((char *)val)); }
-    else { sb_init(&b); sb_s(&b, old); sb_s(&b, val); }
-    val = t = sb_done(&b);
+  v = arr ? var_find(n) : var_make(n);
+  if (!arr && !(v->fl & (VF_ARR | VF_INT | VF_RO))) {
+    if (app && v->val) {                /* += grows it in its place */
+      b.p = v->val; b.n = b.cap = strlen(b.p);
+      sb_s(&b, val); v->val = xkeep(sb_done(&b));
+    } else { xf(v->val); v->val = xkeep(val); val = 0; }
+  } else {
+    if (app) {
+      old = v ? arr_get(v, idx) : 0;
+      if (!old) old = "";
+      sb_init(&b);
+      if (v && (v->fl & VF_INT)) sb_n(&b, atol_(old) + arith(val));
+      else { sb_s(&b, old); sb_s(&b, val); }
+      xf(val); val = sb_done(&b);
+    }
+    if (arr) var_seti(n, idx, val); else var_set(n, val);
   }
-  if (arr) var_seti(n, idx, val); else var_set(n, val);
-  xf(t); xf(n);
+  xf(val); xf(n);
 }
 /* a raw word (quotes and $ inside) */
 void BANKED(do_assign)(cc *raw) {
@@ -70,18 +79,15 @@ void BANKED(do_assign)(cc *raw) {
   name = xm(l + 1); memcpy(name, raw, l); name[l] = 0;
   if (*p == '(' && p[l = strlen(p) - 1] == ')') {
     val = sdup(p + 1); val[l - 1] = 0;
-    arr_list(name, val, app);
-  } else {
-    val = expand1(p, 0);
-    assign(name, app, val);
-  }
-  xf(val); xf(name);
+    arr_list(name, val, app); xf(val);
+  } else assign(name, app, expand1(p, 0));
+  xf(name);
 }
 /* name=value, the value is ready */
 void BANKED(assign_text)(cc *w) {
   char *t = sdup(w), *p = strchr(t, '='); u8 app = 0;
   *p = 0;
   if (p[-1] == '+') { p[-1] = 0; app = 1; }
-  assign(t, app, p + 1);
+  assign(t, app, sdup(p + 1));
   xf(t);
 }

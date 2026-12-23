@@ -383,7 +383,7 @@ _func_find::
 	jr	1$
 9$:	ex	de, hl
 	ret
-; void *xm(u16 n): next fit from _rov. A block: u16 size with this word, bit 0 used, bit 15 permanent
+; void *xm(u16 n): next fit from _rov (first fit for 256 bytes and more). A block: u16 size with this word, bit 0 used, bit 15 permanent
 _xm::
 	inc	hl
 	inc	hl
@@ -391,8 +391,11 @@ _xm::
 	res	0, l
 	ld	a, h
 	or	a
-	jr	nz, 10$
-	ld	a, l
+	jr	z, 11$
+	ld	de, #HEAP0		; a big block: search from the start, this keeps the free memory together
+	ld	(_rov), de
+	jr	10$
+11$:	ld	a, l
 	cp	#4
 	jr	nc, 10$
 	ld	l, #4
