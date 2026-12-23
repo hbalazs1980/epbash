@@ -1,86 +1,90 @@
-alias unalias|11833|193|alias - rövid név egy parancsnak
+alias unalias|11951|193|alias - rövid név egy parancsnak
 atiranyitas csovek redirection pipe|3066|655|atiranyitas - átirányítás és csövek
-awk|12026|890|awk - táblázatos szövegek feldolgozása
-basename dirname|12916|218|basename, dirname - a név és a könyvtár egy útvonalból
+awk|12144|890|awk - táblázatos szövegek feldolgozása
+basename dirname|13404|218|basename, dirname - a név és a könyvtár egy útvonalból
 bash sh shell|771|959|bash - a shell, vagyis a parancsértelmező
-basic|13134|191|basic - az IS-BASIC indítása
-cat|13325|306|cat - fájlok kiírása egymás után
-cd pwd|13631|213|cd, pwd - az aktuális könyvtár
-chmod attrib|13844|211|chmod - a fájl tulajdonságai
+basic|13622|191|basic - az IS-BASIC indítása
+baslist|13034|370|baslist - BASIC program listája
+bc szamologep|13813|588|bc - számológép tetszőleges pontossággal
+cal naptar|14401|185|cal - naptár
+cat|14586|306|cat - fájlok kiírása egymás után
+cd pwd|14892|213|cd, pwd - az aktuális könyvtár
+chmod attrib|15105|211|chmod - a fájl tulajdonságai
 ciklus for while until loop break continue|3721|441|ciklus - for, while, until
-clear|14055|64|clear - törli a képernyőt
-cmp diff|14119|682|cmp, diff - fájlok és könyvtárak összehasonlítása
-comm|14801|209|comm - két rendezett fájl közös és eltérő sorai
-command builtin type which|15010|244|type, which, command - mi ez a parancs?
-cp|15254|229|cp - másolás
-cut|15483|235|cut - oszlopok kivágása
-date|15718|220|date - dátum és idő
-df du|15938|249|df, du - szabad hely és foglalt hely
-echo printf|16187|308|echo, printf - kiírás
+clear|15316|64|clear - törli a képernyőt
+cmp diff|15380|682|cmp, diff - fájlok és könyvtárak összehasonlítása
+comm|16062|209|comm - két rendezett fájl közös és eltérő sorai
+command builtin type which|16271|244|type, which, command - mi ez a parancs?
+cp|16515|229|cp - másolás
+cut|16744|235|cut - oszlopok kivágása
+date|16979|220|date - dátum és idő
+df du|17199|249|df, du - szabad hely és foglalt hely
+echo printf|17448|308|echo, printf - kiírás
 edit|10437|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|7873|478|ekezet - ékezetes betűk írása
-env export set unset|16495|487|env, export, set, unset - a környezet
+env export set unset|17756|487|env, export, set, unset - a környezet
 epvi vi|9906|531|epvi - az EPVI szövegszerkesztő
-eval exec exit logout . source|16982|343|eval, exec, exit, source - futtatás másképp
-exos|17325|132|exos - EXOS-változó olvasása és írása
-expr|17457|335|expr - számolás és szövegek régi módra
-false true :|17792|161|true, false - mindig sikerül, soha nem sikerül
+eval exec exit logout . source|18243|343|eval, exec, exit, source - futtatás másképp
+exos|18586|132|exos - EXOS-változó olvasása és írása
+expr|18718|335|expr - számolás és szövegek régi módra
+false true :|19053|161|true, false - mindig sikerül, soha nem sikerül
 felteteles feltetel if case test [ [[|4162|651|felteteles - if, case, test
-file|17953|130|file - milyen fájl ez?
-find|18083|457|find - fájlok keresése könyvtárakban
-fold|19774|177|fold - hosszú sorok tördelése
+file|19214|130|file - milyen fájl ez?
+find|19344|457|find - fájlok keresése könyvtárakban
+fold|21215|177|fold - hosszú sorok tördelése
 fuggveny function return local|4813|339|fuggveny - saját függvények
-games jatekok|18540|1234|games - játékindító
-getopts|19951|222|getopts - kapcsolók feldolgozása parancsfájlban
-grep egrep|20173|687|grep - sorok keresése szövegben
-gunzip zcat gzip gz|20860|205|gunzip, zcat - .gz fájl kibontása
-head tail|21065|297|head, tail - az első vagy az utolsó sorok
-history|21362|211|history - a korábbi parancsok
+games jatekok|19801|1414|games - játékindító
+getopts|21392|222|getopts - kapcsolók feldolgozása parancsfájlban
+grep egrep|21614|737|grep - sorok keresése szövegben
+gunzip zcat gzip gz|22351|205|gunzip, zcat - .gz fájl kibontása
+head tail|22556|297|head, tail - az első vagy az utolsó sorok
+history|22853|211|history - a korábbi parancsok
 idezojel idezes quoting|2661|405|idezojel - idézőjelek és különleges jelek
-join|22086|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
+join|23626|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
 lemez meghajto exdos|9057|482|lemez - meghajtók és könyvtárak
-less more|21573|513|less, more - szöveg lapozása
-ls dir|22405|366|ls - a könyvtár tartalma
+less more|23064|562|less, more - szöveg lapozása
+locate keres|23945|602|locate - fájl keresése az egész kártyán, listából
+ls dir|24547|366|ls - a könyvtár tartalma
 man help kezikonyv sugo|0|771|man - a beépített kézikönyv
-mapfile readarray|22771|170|mapfile - sorok beolvasása tömbbe
-mc commander|10810|1023|mc - Midnight Commander, kétpaneles fájlkezelő
+mapfile readarray|24913|170|mapfile - sorok beolvasása tömbbe
+mc commander|10810|1141|mc - Midnight Commander, kétpaneles fájlkezelő
 memoria memory ram free|9539|367|memoria - a memória használata
 mintak glob wildcard|6111|298|mintak - fájlnévminták
-mkdir rmdir|22941|277|mkdir, rmdir - könyvtár létrehozása és törlése
-mv|23218|167|mv - átnevezés és áthelyezés
-nl rev tac paste|23385|378|nl, rev, tac, paste - sorok átalakítása
-pic kep kepek|23763|484|pic - képek megnézése
-play zene|24247|461|play - zenelejátszó
+mkdir rmdir|25083|277|mkdir, rmdir - könyvtár létrehozása és törlése
+mv|25360|167|mv - átnevezés és áthelyezés
+nl rev tac paste|25527|378|nl, rev, tac, paste - sorok átalakítása
+pic kep kepek|25905|484|pic - képek megnézése
+play zene|26389|626|play - zenelejátszó
 programok program com bas|8351|706|programok - programok és BASIC indítása
-read|24708|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
+read|27015|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
 regkif regex regexp|6409|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
-rm|25036|269|rm - törlés
-sed|25305|477|sed - szöveg átírása soronként
-select|25782|229|select - egyszerű menü
-seq|26011|168|seq - számsor
-shift|26179|147|shift - a paraméterek léptetése
-sleep|26326|72|sleep - várakozás
+rm|27343|269|rm - törlés
+sed|27612|477|sed - szöveg átírása soronként
+select|28089|229|select - egyszerű menü
+seq|28318|168|seq - számsor
+shift|28486|147|shift - a paraméterek léptetése
+sleep|28633|72|sleep - várakozás
 sorszerkeszto billentyuk keys|7021|852|sorszerkeszto - billentyűk a parancssorban
-sort|26398|458|sort - sorok rendezése
-split|26856|320|split - egy nagy fájl darabolása
-sync mentes|27176|580|sync - egy könyvtár vagy partíció mentése
+sort|28705|458|sort - sorok rendezése
+split|29163|320|split - egy nagy fájl darabolása
+sync mentes|29483|580|sync - egy könyvtár vagy partíció mentése
 szamolas let arithmetic|5700|411|szamolas - számolás egész számokkal
-tar tgz|27756|520|tar - több fájl egy archívumban
-tee|28276|142|tee - a kimenet fájlba is és tovább is
-time|28418|81|time - mennyi ideig fut egy parancs
+tar tgz|30063|520|tar - több fájl egy archívumban
+tee|30583|142|tee - a kimenet fájlba is és tovább is
+time|30725|81|time - mennyi ideig fut egy parancs
 tomb array declare typeset readonly|5152|548|tomb - tömbök és a declare
-touch|28499|105|touch - új, üres fájl, vagy a mostani idő beállítása
-tr|28604|239|tr - betűk cseréje és törlése
-trap|29273|216|trap - teendő kilépéskor, STOP-ra vagy hibára
-trash kuka|28843|430|trash - törlés a kukába, ahonnan visszahozható
-uname|29489|60|uname - a rendszer neve és a shell változata
-uniq|29549|209|uniq - egymás utáni egyforma sorokból egy
-unzip|29758|575|unzip - ZIP kibontása
+touch|30806|105|touch - új, üres fájl, vagy a mostani idő beállítása
+tr|30911|239|tr - betűk cseréje és törlése
+trap|31580|216|trap - teendő kilépéskor, STOP-ra vagy hibára
+trash kuka|31150|430|trash - törlés a kukába, ahonnan visszahozható
+uname|31796|60|uname - a rendszer neve és a shell változata
+uniq|31856|209|uniq - egymás utáni egyforma sorokból egy
+unzip|32065|690|unzip - ZIP és lemezkép kibontása
 valtozok valtozo variables|1730|931|valtozok - a shell változói
-wc|30333|100|wc - sorok, szavak, bájtok száma
-xargs|30433|247|xargs - a bemenet szavaiból paraméterek
-xxd hexa|30680|121|xxd - bájtok hexában
-zip|30801|353|zip - ZIP készítése
+wc|32755|100|wc - sorok, szavak, bájtok száma
+xargs|32855|247|xargs - a bemenet szavaiból paraméterek
+xxd hexa|33102|121|xxd - bájtok hexában
+zip|33223|353|zip - ZIP készítése
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -320,17 +324,18 @@ Rövid szövegekhez és parancsfájlokhoz (kb. 7 KB-ig).
   $ edit bash.rc
 mc - Midnight Commander, kétpaneles fájlkezelő
   mc [bal_könyvtár [jobb_könyvtár]]
-  ENTER     könyvtárba vagy ZIP-be belép, programot indít, fájlt megmutat
+  ENTER     könyvtárba, ZIP-be, lemezképbe belép, programot indít
   TAB       a másik panel
   INS       kijelölés    + - *  kijelölés mintával
   F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
   F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés vagy kuka
   F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
   CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
+  CTRL+W  keresés az egész kártyán (locate)
   CTRL+D  összehasonlítás     CTRL+L  meghajtók listája
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP: ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet. ZIP készítése a kijelöltekből: F2, 5.
-ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén (.pt3, .psg) lejátssza. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
+ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet. ZIP készítése a kijelöltekből: F2, 5.
+ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén (.pt3, .psg, .m3u) lejátssza. F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
 #Példák
   $ mc a:/ b:/
@@ -358,6 +363,14 @@ Függvények: length substr index split sub gsub match sprintf tolower toupper i
   $ awk '{s[$1] += $2} END {for (k in s) print k, s[k]}' demo/sales.txt
   $ ls -l | awk '{o += $2} END {print o/1024 " KB"}'
 Lásd: demo/awk.sh, demo/chart.awk
+baslist - BASIC program listája
+  baslist [fájl ...]
+Úgy írja ki az elmentett IS-BASIC programot, ahogy a BASIC LIST parancsa. Ugyanez látszik a less, a cat és az mc-ben az F3 után, és a grep is ebben keres.
+A SAVE ALL-lal mentett fájl minden programját kiírja.
+#Példák
+  $ baslist jatek.bas | less
+  $ baslist jatek.bas > jatek.txt
+  $ grep -n GOSUB *.bas
 basename, dirname - a név és a könyvtár egy útvonalból
   basename útvonal [végződés]
   dirname útvonal
@@ -370,6 +383,26 @@ A BASIC-ből a :bash parancs hoz vissza ide. Tömör és szöveges BASIC-program
 #Példák
   $ basic
   $ basic demo/jatek.bas
+bc - számológép tetszőleges pontossággal
+  bc [-l] [-q] [fájl ...]
+  +  -  *  /  %  ^      scale=20  ennyi tizedesjegy osztásnál
+  sqrt(x)  length(x)  scale(x)      last  az előző eredmény
+  ibase  obase          számrendszer be és ki (2-16)
+  if  while  for  define f(x) { return x*x }  tömbök: a[i]
+  -l   s(x) c(x) a(x) l(x) e(x): szinusz, koszinusz, arkusz tangens, ln, exp
+Kilépés: quit vagy ESC. A shellben az egész számokhoz elég a $((...)).
+#Példák
+  $ echo "scale=10; 22/7" | bc
+  $ echo "2^200" | bc
+  $ echo "obase=16; 255" | bc
+  $ echo "4*a(1)" | bc -l
+cal - naptár
+  cal [-3] [-s] [[hónap] év]
+  -3   az előző, ez és a következő hónap     -s   a hét vasárnappal kezdődik
+#Példák
+  $ cal
+  $ cal 12 2026
+  $ cal 2027 | less
 cat - fájlok kiírása egymás után
   cat [-nbsE] [fájl ...]
   -n    sorszámokkal     -b   csak a nem üres sorokat számozza
@@ -520,11 +553,13 @@ Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, a
   F2          indítás visszatérés nélkül       ESC     kilépés
   F4          a játék adatai: cím, év, kiadó, irányítás, jegyzet
   F6 (INS)    kedvenc be vagy ki               F5      új lista
+  F7          a játék képe
 A játékok kezdőbetű szerint csoportokban vannak (a legelső a számoké):
   ENTER       a csoport kinyitása, becsukása   F3      mindet
   balra       becsukás                         jobbra  kinyitás
 Elöl a Kedvencek és az utoljára indítottak csoportja áll.
 A címek, évek és kiadók a GAMES.DAT fájlból jönnek (a BASH.COM mellett kell lennie), a fájlnév alapján. A Spectrum-eredeti adatai ezek. Ami hibás vagy hiányzik, azt az F4-gyel írhatod át. A saját adataid a games.usr fájlba kerülnek, ezt egy frissítés nem írja felül, és másnak is odaadhatod.
+Kép (F7): a játék mellett vagy a BASH.COM melletti pics könyvtárban a játék nevével, .pic vagy .scr végződéssel, például pics/dizzy.scr.
 #Példák
   $ games
   $ games g:/ h:/arcade
@@ -549,7 +584,7 @@ grep - sorok keresése szövegben
   -F   nem minta, hanem szöveg     -E   kiterjesztett minta (egrep)
   -r   alkönyvtárakban is          -q   nem ír ki semmit
   -A 2, -B 2, -C 2   2 sor utána, előtte, körülötte     -m 3   csak 3 találat
-A minta reguláris kifejezés: man regkif
+A minta reguláris kifejezés: man regkif. Elmentett BASIC programnak a listájában keres.
 #Példák
   $ grep -in enterprise *.txt
   $ ls | grep '\.com$'
@@ -584,7 +619,7 @@ less, more - szöveg lapozása
   g, G         az eleje, a vége           1 - 9     10 - 90 százalék
   /szó         keresés                    n, N      következő, előző
   h            hexa vagy szöveg           q         kilépés
-A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz.
+A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz. Elmentett BASIC programnak a listáját mutatja.
 #Példák
   $ less readme.txt
   $ ls -lR / | less
@@ -594,6 +629,16 @@ join - két rendezett fájl összekapcsolása egy közös mező szerint
   -a 1   az első fájl pár nélküli sorai is      -v 1   csak azok
 #Példa
   $ join -t : nevek.txt cimek.txt
+locate - fájl keresése az egész kártyán, listából
+  locate [-c] [-n szám] név vagy minta ...
+  locate -u [könyvtár ...]      a lista újra elkészítése
+  -c   csak a darabszám     -n   legfeljebb ennyit ír ki
+Az első használatkor végigolvassa a kártya partícióit, és a neveket a BASH.COM mellé, a locate.db fájlba írja. Utána a keresés szinte azonnali. Ha új fájlok kerültek a kártyára: locate -u. Könyvtárral csak azokat veszi fel.
+Ha a mintában / van, a teljes névre illeszti. Az mc-ben: CTRL+W.
+#Példák
+  $ locate dizzy
+  $ locate "*.pt3"
+  $ locate "g:/*.bas"
 ls - a könyvtár tartalma
   ls [-la1htrSdpR] [név ...]
   -l   részletesen          -a   rejtett fájlok is
@@ -640,14 +685,16 @@ Az mc-ben az ENTER és az F3 is ezt indítja; ha többet jelölsz ki, sorban meg
   $ pic hajo.pic
   $ pic -t 5 kepek/*.pic
 play - zenelejátszó
-  play [-l] zene ...
+  play [-l] [-z] zene vagy lista ...
   .pt3   ProTracker 3 és Vortex Tracker      .psg   az AY regiszterei
-  -l     ismétlés, amíg meg nem állítod
+  .m3u   lejátszási lista: soronként egy fájlnév (a # megjegyzés)
+  -l     ismétlés, amíg meg nem állítod      -z   összekeverve
   SPACE  szünet      jobbra, balra  a következő, az előző      ESC  vége
 A ZX Spectrum AY-zenéit a Dave hangján szólaltatja meg. A Dave-nek nincs burkológenerátora, ezért néhány basszus másképp szól. Az mc-ben az ENTER indítja.
 #Példák
   $ play demo/sail.pt3
   $ play -l zene/*.pt3
+  $ ls zene/*.pt3 > kedvenc.m3u; play -z kedvenc.m3u
 read - egy sor beolvasása a billentyűzetről vagy fájlból
   read [-p kérdés] [-s] [-n szám] [-a tömb] [-r] [változó ...]
   -s   nem látszik, amit írsz      -n   ennyi betű után kész
@@ -775,15 +822,17 @@ uniq - egymás utáni egyforma sorokból egy
 Előtte rendezni kell.
 #Példák
   $ sort nevek.txt | uniq -c
-unzip - ZIP kibontása
+unzip - ZIP és lemezkép kibontása
   unzip fájl.zip [név ...] [-d könyvtár]
   -l   csak a lista          -t   ellenőrzés
   -o   kérdés nélkül felülír -n   ami megvan, azt kihagyja
   -j   alkönyvtárak nélkül   -p   a képernyőre vagy csőbe     -q   csendben
 A hosszú neveket 8+3 karakterre rövidíti (ha kettő egyforma lenne, name~2 a második). A lista ilyenkor az eredeti nevet is kiírja. Jelszavas ZIP-et nem tud. Az mc-ben a ZIP könyvtárként nyílik meg.
+Lemezképet (.img, .dsk) ugyanígy bont ki, a kapcsolók is ugyanazok.
 #Példák
   $ unzip -l jatek.zip
   $ unzip jatek.zip -d /jatek
+  $ unzip lemez.img -d /jatek
   $ unzip -p doksi.zip olvass.txt | less
 wc - sorok, szavak, bájtok száma
   wc [-lwc] [fájl ...]

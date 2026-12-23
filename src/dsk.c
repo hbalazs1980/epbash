@@ -72,7 +72,7 @@ u8 BANKED(dk_next)(Ent *e, char *path) {
 }
 /* the data of the last file: to the open file h, or (h < 0) to the stream s (0: only read). 1: damaged, 2: cannot write */
 u8 BANKED(dk_data)(i16 h, Str *s) {
-  Dsk *k = k_; u32 left = k->fsz, cl = (u32)k->spc * 512, o, len; u16 c = k->fclu, x, n, bz = 512, f = heap_free(); char *b; u8 r = 0;
+  Dsk *k = k_; u32 left = k->fsz, cl = (u32)k->spc * 512, o, len; u16 c = k->fclu, x, n, bz = 512, f = heap_big(); char *b; u8 r = 0;
   while (bz < 8192 && bz < f / 4) bz <<= 1;
   b = xm(bz);
   while (left && !r) {

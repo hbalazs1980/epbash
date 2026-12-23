@@ -191,7 +191,7 @@ static i16 files(cc *a, cc *b, u8 rec, u8 miss) {       /* miss: 1 / 2 = a / b d
   if (r) goto out;
   if ((dq && !(di | dw | dbl)) || bin) { st = 1; outs(bin && !dq ? "Binary files " : "Files "); outs(a); outs(" and "); outs(b); outln(" differ"); goto out; }
   rdall(fa); rdall(fb);
-  k = (heap_free() - 1500) / 4; if (heap_free() < 1700) k = 50; vmax = fa->n + fb->n + 3; if (vmax > k) vmax = k;
+  k = heap_free(); k = k < 1700 ? 50 : (k - 1500) / 4; if (k > heap_big() / 4) k = heap_big() / 4; vmax = fa->n + fb->n + 3; if (vmax > k) vmax = k;
 #ifdef VMX
   vmax = VMX;
 #endif

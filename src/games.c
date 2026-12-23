@@ -251,9 +251,9 @@ static u8 isfav(u16 i) { u8 k; for (k = 0; k < gr->nf; k++) if (gr->fx[k] == i) 
 static u8 gscan(char *dirs) {           /* searches the directories (separated by spaces), sorts, writes the file. dirs: heap, stays */
   u16 i, j, g; char *p, *q, *t, c; Str *s; u16 *x;
   gfree(); gn = 0; full = 0; memset(gr->st, 0, sizeof(gr->st)); rs = RS; per = 16384 / RS;
-  g = (heap_free() - 3500) / 2; gmax = g > 4000 ? 4000 : g;
+  g = (heap_big() - 1000) / 2; gmax = g > 4000 ? 4000 : g;
   segs(1);
-  if (!ng) { gmax = (heap_free() - 3000) / (RS + 2); gm = xm(gmax * RS); }
+  if (!ng) { gmax = (heap_big() - 3000) / (RS + 2); gm = xm(gmax * RS); }
   for (p = dirs; *p; p = q) {
     while (*p == ' ') p++;
     for (q = p; *q && *q != ' '; q++) ;
@@ -369,7 +369,7 @@ static void gbar(cc *b) {
   ltoa10(ri == NOREC ? gn : ri + 1, t); os(t); if (ri != NOREC) { oc('/'); ltoa10(gn, t); op(t, 5); } else op(" games", 7);
   if (*b) { os("Search: "); op(b, 13); op("ENTER start  F2 start alone  ESC clear", 47); }
   else if (ri == NOREC) op("type: search  ENTER open, close  F3 all  F5 new list  ESC end", 68);
-  else op("type: search  ENTER start  F4 data  F6 favourite  F7 picture  ESC end", 68);
+  else op("type: search  ENTER start  F4 data  F6 favourite  F7 image  ESC end", 68);
   eol();
 }
 static void gall(u8 o) { memset(gr->op, o, NG); rows(); }

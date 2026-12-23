@@ -22,6 +22,11 @@ u16 BANKED(heap_free)(void) {
   while (p < hend) { s = H(p); if (!(s & 1)) t += s; p += SZ(s); }
   return t > 60000 ? 60000 : (u16)t;
 }
+u16 BANKED(heap_big)(void) {            /* the longest free piece: one block cannot be bigger, however much is free */
+  char *p = hbeg; hs s, r = 0, t = 0;
+  while (p < hend) { s = H(p); if (s & 1) r = 0; else { r += s; if (r > t) t = r; } p += SZ(s); }
+  return t > 60000 ? 60000 : (u16)t;
+}
 u16 BANKED(heap_temps)(void) {
   char *p = hbeg; hs s; u16 t = 0;
   while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) t++; p += SZ(s); }

@@ -44,7 +44,7 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
   if (p->seg) max = 16384 / ESZ;
   else {
     if (!od(p, d)) while (rd(p, d, &f1.e)) n++;
-    n += dd; max = (heap_free() - 3000) / (ESZ + 2); if (max > 32000) max = 0; if (p == pn) max >>= 1;
+    n += dd; max = heap_free(); max = max > 3000 ? max - 3000 : 0; g = heap_big() - 16; if (g < max) max = g; max /= ESZ + 2; if (max > 32000) max = 0; if (p == pn) max >>= 1;
     if (n < max) max = n;
     p->mem = xm(max * ESZ + 1); n = 0;
   }

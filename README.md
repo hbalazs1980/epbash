@@ -596,6 +596,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - `play`: `.m3u` lejátszási listák, `-z` véletlen sorrend.
 - A kézikönyv 87 oldalas.
 - Hibajavítás: ha egy frissen létrehozott fájl írása közben a shell a meghajtókat nézte végig, az üres meghajtó miatt a fájl bejegyzése elveszhetett.
+- Hibajavítás: egy játékból visszatérve a feldarabolódott memóriában néhány művelet (`diff`, `games` új lista, az `mc` fájllistája) feleslegesen memóriahiánnyal állhatott le.
 
 **1.8** (2026-12-24)
 - `games`: cím, év, kiadó, irányítás a `GAMES.DAT` adatbázisból, saját adatok és jegyzet (F4), kedvencek (F6), utoljára indított játékok.

@@ -91,7 +91,7 @@ static void hit(char *l) {              /* a line without its LF */
 u8 BANKED(loc_find)(cc *p, Vec *v, u16 max, u8 count) {
   char *f = dbn(), *b, *q, *e, *l, *z, *pp, *a; i16 h = fs_open(f, 0); u16 bz = 8192, n, k = 0; i16 g; u8 c, best = 0;
   xf(f); if (h < 0) return 1;
-  while (bz > 512 && bz > heap_free() / 3) bz >>= 1;
+  while (bz > 512 && bz > heap_big() / 3) bz >>= 1;
   b = xm(bz + 1); dir_ = xm(90); dir_[0] = 0; out_ = v; cnt = 0; maxn = max; ups = count;
   if (fs_read((u8)h, b, 9) != 9 || memcmp(b, SIG, 9)) { fs_close((u8)h); xf(b); xf(dir_); return 2; }
   pp = sdup(p); for (a = pp; *a; a++) *a = *a == '\\' ? '/' : lo((u8)*a);

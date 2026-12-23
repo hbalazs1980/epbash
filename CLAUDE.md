@@ -69,3 +69,4 @@
 - bc runs straight from the text (bc_p); after an error bc_p points to a NUL. Compared with the GNU bc: test/bcfuzz.py (host), test/bcep.py (makes a script for the emulator). Difference on purpose: none known except 1&&0.00.
 - The clock may be 0 (month 0, day 0) before it is set: clamp what hal_time gives.
 - pics/ = pictures for games (F7), go into the SD card package. demo/SAIL.PT3 and HARBOUR.PT3: tools/mktune.py.
+- Size a big block by heap_big() (the longest free piece), not by heap_free(): after coming back from a program the free memory is in pieces.
