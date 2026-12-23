@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main', 'table']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand'], 3: ['b1', 'awkp'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed', 'edit'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2'], 14: ['view'], 15: ['zip'], 16: ['tar']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand'], 3: ['b1', 'awkp'], 4: ['regex', 'txt'], 5: ['u1'], 6: ['sed', 'edit'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view'], 15: ['zip'], 16: ['tar', 'man']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)

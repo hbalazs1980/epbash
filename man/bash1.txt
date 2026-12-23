@@ -1,0 +1,276 @@
+@ man help kezikonyv sugo
+man - a beépített kézikönyv
+  man téma            help téma
+  man -k szó          témák keresése
+  man                 az összes téma felsorolása
+Minden parancsnak van oldala, és van néhány általános téma is: bash, valtozok, idezojel, atiranyitas, ciklus, felteteles, fuggveny, tomb, szamolas, mintak, regkif, sorszerkeszto, programok, lemez, memoria, mc, edit, epvi.
+#Mozgás az oldalon
+  SPACE, b     lapozás előre és hátra (botkormány balra, jobbra is)
+  fel, le      egy sor
+  g, G         az eleje és a vége
+  /szó, n, N   keresés, következő és előző találat (ékezet nélkül is jó)
+  q vagy ESC   kilépés
+#Példák
+  $ man grep
+  $ man -k masol
+  $ man awk | head -20
+A kézikönyv a BASH.MAN fájlban van, a BASH.COM mellett.
+
+@ bash sh shell
+bash - a shell, vagyis a parancsértelmező
+  bash fájl [paraméter ...]
+  bash -c 'parancsok'
+Ha beírsz egy parancsot, a shell végrehajtja. Az első szó a parancs neve, a többi a paramétere. A parancsfájl (.sh) ugyanilyen sorokból áll.
+#A legfontosabbak
+  ls, cd, cat, cp, mv, rm    fájlok és könyvtárak
+  mc                         fájlkezelő két panellel
+  edit fájl, epvi fájl       szövegszerkesztők
+  TAB                        kiegészíti a nevet
+  fel, le                    a korábbi parancsok
+  STOP vagy CTRL+C           megállítja a futó parancsot
+  exit                       kilépés a BASIC-be
+#Példák
+  $ ls -l | grep sh
+  $ for f in *.txt; do wc -l $f; done
+  $ bash -c 'echo 1; echo 2'
+#Beállítás
+Indításkor a bash.rc fájl fut le (abból a könyvtárból, ahonnan a shell elindult). Ide írd az aliasokat, a függvényeket és a változókat.
+Lásd: man valtozok, man ciklus, man atiranyitas, man programok
+
+@ valtozok valtozo variables
+valtozok - a shell változói
+  név=érték          az = két oldalán nincs szóköz
+  $név, ${név}       az érték
+#Helyettesítések
+  ${v:-alap}         alap, ha v üres
+  ${v:=alap}         ugyanaz, és be is állítja
+  ${#v}              a hossza
+  ${v:2:3}           a 3. betűtől 3 betű
+  ${v#minta}         a minta levágása az elejéről (## a leghosszabb)
+  ${v%minta}         levágás a végéről (%% a leghosszabb)
+  ${v/mit/mire}      csere, // az összes
+  ${v^^}, ${v,,}     nagybetűs, kisbetűs
+#Különleges változók
+  $1 $2 ... $# $@    a paraméterek, a számuk, mind
+  $?                 az utolsó parancs eredménye (0 = sikerült)
+  RANDOM, SECONDS    véletlen szám, eltelt másodpercek
+  PATH, HOME, PWD    keresési út, saját és aktuális könyvtár
+  PS1                a prompt
+#Példák
+  $ nev=Hami; echo "Szia, $nev!"
+  $ f=kep.pic; echo ${f%.pic}.bak
+  $ echo $((RANDOM % 6 + 1))
+
+@ idezojel idezes quoting
+idezojel - idézőjelek és különleges jelek
+  'szöveg'     minden betű önmagát jelenti
+  "szöveg"     a $változó és a $(parancs) működik benne
+  \x           a következő jel önmagát jelenti
+  $'a\tb\n'    \t tabulátor, \n új sor, \e ESC, \x41 kód
+A szóközös nevet idézőjelbe kell tenni.
+#Példák
+  $ echo "Ma: $(date)"
+  $ echo 'Ez $nem változó'
+  $ grep "két szó" level.txt
+
+@ atiranyitas csovek redirection pipe
+atiranyitas - átirányítás és csövek
+  parancs > fájl     a kimenet fájlba (felülírja)
+  parancs >> fájl    a fájl végére
+  parancs < fájl     a bemenet fájlból
+  parancs 2> fájl    a hibaüzenetek fájlba
+  parancs &> fájl    minden egy fájlba
+  a | b              az a kimenete a b bemenete
+  parancs <<VEGE     a következő sorok a VEGE szóig
+  parancs <<< szó    egy szó a bemenet
+  > /dev/null        a kimenet eldobása
+#Példák
+  $ ls -l > lista.txt
+  $ sort nevek.txt | uniq -c | sort -rn | head -5
+  $ echo "LOAD BASH.COM" >> /exdos.ini
+Egy cső tagjai itt egymás után futnak, az adat közben a szabad memóriában van.
+
+@ ciklus for while until loop break continue
+ciklus - for, while, until
+  for x in szavak; do ...; done
+  for ((i=0; i<10; i++)); do ...; done
+  while feltétel; do ...; done
+  until feltétel; do ...; done
+  break [n]          kilép a ciklusból
+  continue [n]       a következő körre ugrik
+#Példák
+  $ for i in {1..5}; do echo $i; done
+  $ for f in *.bas; do cp $f mentes/; done
+  $ while read sor; do echo "> $sor"; done < level.txt
+  $ until [ -f kesz.txt ]; do sleep 5; done
+
+@ felteteles feltetel if case test [ [[
+felteteles - if, case, test
+  if parancs; then ...; elif ...; else ...; fi
+  case szó in minta) ...;; *) ...;; esac
+  a && b     b csak akkor, ha a sikerült
+  a || b     b csak akkor, ha a nem sikerült
+#Feltételek: [ ... ] vagy [[ ... ]] (belül kell a szóköz)
+  -f fájl  -d könyvtár  -e létezik  -s nem üres
+  -z "$v" üres szöveg   -n "$v" nem üres
+  = != szövegek   -eq -ne -lt -le -gt -ge számok
+  [[ $v == a*z ]]    minta   [[ $v =~ ^[0-9]+$ ]] reguláris kifejezés
+#Példák
+  $ if [ -f bash.rc ]; then echo van; else echo nincs; fi
+  $ [[ $a -gt 5 && $b != x ]] && echo jo
+  $ case $1 in *.txt) edit $1;; *.bas) basic $1;; esac
+
+@ fuggveny function return local
+fuggveny - saját függvények
+  név() { parancsok; }
+  local v=érték      csak a függvényben látszik
+  return [n]         vissza, n az eredmény ($?)
+A paraméterek $1, $2, ... és $@. Ha mindig kell, írd a függvényt a bash.rc-be.
+#Példák
+  $ dup() { cp "$1" "$1.bak"; }
+  $ dup() { local i; for i in "$@"; do echo $i; done; }
+
+@ tomb array declare typeset readonly
+tomb - tömbök és a declare
+  a=(egy kettő)      számozott tömb
+  a[5]=x  a+=(y)     egy elem, hozzáfűzés
+  ${a[0]} ${a[@]}    egy elem, mind
+  ${#a[@]} ${!a[@]}  hány elem van, az indexek
+  declare -A t       szöveges indexű tömb: t[alma]=3
+  declare -i n       egész szám
+  declare -r x=1     nem módosítható (readonly)
+  declare -x v       átadja a parancsoknak (export)
+  declare -p v       kiírja
+#Példák
+  $ szin=(piros zold kek); echo ${szin[1]}
+  $ declare -A t; t[alma]=3; for k in ${!t[@]}; do echo $k ${t[$k]}; done
+
+@ szamolas let arithmetic
+szamolas - számolás egész számokkal
+  $((kifejezés))     az eredmény
+  ((kifejezés))      feltételnek is jó
+  let n=n+1
+Műveletek: + - * / % ** ++ -- += << >> & | ^ ~ < <= == != && || ?:
+Számok: 255, 0xFF, 2#1111. Az érték -2147483648 és 2147483647 között lehet. Törtekhez awk kell.
+#Példák
+  $ echo $((3*(4+5)))
+  $ i=0; while ((i<3)); do ((i++)); echo $i; done
+  $ awk 'BEGIN {print 10/3}'
+
+@ mintak glob wildcard
+mintak - fájlnévminták
+  *          bármi            ?         egy betű
+  [abc]      ezek egyike      [!abc]    nem ezek
+  [a-z]      tartomány        {a,b}     mindkettő
+  {1..5}     1 2 3 4 5        ~         a HOME könyvtár
+#Példák
+  $ ls *.txt
+  $ rm kep?.bak
+  $ cp {a,b}.txt /demo
+
+@ regkif regex regexp
+regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
+  .          egy tetszőleges jel
+  ^  $       a sor eleje, vége
+  [a-z]      egy jel ezek közül     [^a-z]   nem ezek közül
+  x*         x akárhányszor (0 is)
+  \.         maga a pont
+Kiterjesztett (grep -E, sed -E, awk, =~):
+  x+  x?     legalább egy, legfeljebb egy
+  a|b        ez vagy az             (ab)     csoport
+  x{2,4}     2-4-szer
+Az egyszerű grep-ben és sed-ben ezek elé \ kell: \( \) \{ \} \| \+ \?
+#Példák
+  $ grep '^LOAD' exdos.ini
+  $ grep -E '[0-9]+ (KB|MB)' readme.txt
+  $ sed -E 's/([a-z]+) ([a-z]+)/\2 \1/' nevek.txt
+
+@ sorszerkeszto billentyuk keys
+sorszerkeszto - billentyűk a parancssorban
+  balra, jobbra      mozgás (CTRL: szavanként, SHIFT: a sor eleje, vége)
+  fel, le            a korábbi parancsok
+  TAB                kiegészítés; ha több lehetőség van, listát mutat
+  TAB TAB            választás a listából a nyilakkal, ENTER beírja
+  CTRL+R             keresés a korábbi parancsokban
+  CTRL+A, CTRL+E     a sor eleje, vége
+  CTRL+U, CTRL+K     törlés a sor elejéig, végéig
+  CTRL+W, CTRL+Y     egy szó törlése, a törölt rész vissza
+  CTRL+L             képernyőtörlés
+  ESC                a sor törlése
+  CTRL+D             üres sorban kilépés
+A TAB figyeli a parancsot: a cd után csak könyvtárakat, az epvi, a cat és társaik után csak szöveges fájlokat, az unzip után csak ZIP-eket ajánl.
+
+@ programok program com bas
+programok - programok és BASIC indítása
+  név  vagy  név.com     program indítása (a PATH könyvtáraiban keresi)
+  név.bas                BASIC-program
+  basic [fájl.bas]       az IS-BASIC
+  exec név               indítás visszatérés nélkül
+  :parancs               EXOS- vagy EXDOS-parancs, pl. :dir, :format b:
+Kilépés után a program visszajön a shellbe. BASIC-ből a :bash hoz vissza. Ha a programból nem lehet kilépni, egy RESET is jó.
+192 KB alatt a visszatérés ki van kapcsolva: BASHRET=1 bekapcsolja, BASHRET=0 mindenhol kikapcsolja.
+#Példák
+  $ epvi level.txt
+  $ demo/jatek.bas
+  $ :format b:
+
+@ lemez meghajto exdos
+lemez - meghajtók és könyvtárak
+  b:               átvált a B: meghajtóra
+  b:/dir/fajl.txt  teljes név; a / és a \ is jó
+  .  ..  ~         ez, a fölötte lévő és a saját könyvtár
+A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
+#Példák
+  $ df b:
+  $ cp *.txt b:/mentes
+  $ :format b:
+
+@ memoria memory ram free
+memoria - a memória használata
+  free             a szabad RAM és a shell szabad helye
+A shell 16 KB-os részekből áll. 128 KB-on ezeket menet közben a lemezről tölti, ezért maradjon bent a BASH.COM lemeze. Bővített memóriával minden bent marad.
+A változóknak kb. 10 KB jut. Nagy fájlt ne változóba tölts, hanem csővel dolgozz.
+#Példák
+  $ free
+
+@ epvi vi
+epvi - az EPVI szövegszerkesztő
+  epvi [fájl]
+Külön program (/bin/epvi.com). A vi billentyűit ismeri.
+  i        beírás        ESC    vissza a parancsokhoz
+  :w       mentés        :q     kilépés      :wq   mindkettő
+  :q!      kilépés mentés nélkül
+  dd  yy  p    sor törlése, másolása, beillesztése
+  /szó  n      keresés, következő
+  u            visszavonás
+Az mc F4 is ezt nyitja meg, ha a bash.rc-ben benne van: EDITOR=epvi
+#Példák
+  $ epvi level.txt
+
+@ edit
+edit - egyszerű, beépített szövegszerkesztő
+  edit fájl
+Rövid szövegekhez és parancsfájlokhoz (kb. 7 KB-ig).
+  CTRL+S  mentés             CTRL+X, ESC  kilépés
+  CTRL+F  keresés            CTRL+G       következő találat
+  CTRL+K  sor kivágása       CTRL+Y       beillesztés
+  CTRL+D  sor megkettőzése   SHIFT+fel,le lapozás
+#Példák
+  $ edit bash.rc
+
+@ mc commander
+mc - Midnight Commander, kétpaneles fájlkezelő
+  mc [bal_könyvtár [jobb_könyvtár]]
+  ENTER     könyvtárba vagy ZIP-be belép, programot indít, fájlt megmutat
+  TAB       a másik panel
+  INS       kijelölés    + - *  kijelölés mintával
+  F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
+  F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés
+  F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
+  CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
+  CTRL+D  összehasonlítás     CTRL+L  meghajtóváltás
+  ALT+ENTER   az aktuális fájl neve a parancssorba
+ZIP: ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet.
+A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
+#Példák
+  $ mc a:/ b:/

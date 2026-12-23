@@ -1,0 +1,468 @@
+@ alias unalias
+alias - rövid név egy parancsnak
+  alias [név='parancs']
+  unalias név
+Paraméter nélkül kiírja a listát. Ha mindig kell, írd a bash.rc-be.
+#Példák
+  $ alias l='ls -l'
+  $ unalias l
+
+@ awk
+awk - táblázatos szövegek feldolgozása
+  awk [-F jel] [-v név=érték] 'program' [fájl ...]
+  awk -f program.awk [fájl ...]
+A program sorai: minta {utasítások}. Minden bemeneti sorra lefut, amire a minta illik. A sor mezői $1, $2, ..., az egész sor $0.
+  NR, NF             a sor száma, a mezők száma
+  BEGIN {} END {}    az elején, a végén fut le
+  /regkif/           csak az ilyen sorokra
+  $2 > 10            csak ha a 2. mező nagyobb
+  print, printf      kiírás
+  s[$1] += $2        tömb bármilyen indexszel
+Függvények: length substr index split sub gsub match sprintf tolower toupper int sqrt sin cos rand
+#Példák
+  $ awk '{print $1, $3}' adat.txt
+  $ awk -F: '$2 > 10 {n++} END {print n}' adat.txt
+  $ awk '{s[$1] += $2} END {for (k in s) print k, s[k]}' demo/sales.txt
+  $ ls -l | awk '{o += $2} END {print o/1024 " KB"}'
+Lásd: demo/awk.sh, demo/chart.awk
+
+@ basename dirname
+basename, dirname - a név és a könyvtár egy útvonalból
+  basename útvonal [végződés]
+  dirname útvonal
+#Példák
+  $ basename /demo/hello.sh .sh        (hello)
+  $ dirname /demo/hello.sh             (/demo)
+
+@ basic
+basic - az IS-BASIC indítása
+  basic [fájl.bas]
+A BASIC-ből a :bash parancs hoz vissza ide. Tömör és szöveges BASIC-programot is betölt.
+#Példák
+  $ basic
+  $ basic demo/jatek.bas
+
+@ cat
+cat - fájlok kiírása egymás után
+  cat [-n] [fájl ...]
+  -n    sorszámokkal
+#Példák
+  $ cat level.txt
+  $ cat a.txt b.txt > ketto.txt
+  $ cat > uj.txt           (gépelés, a végén CTRL+D)
+
+@ cd pwd
+cd, pwd - az aktuális könyvtár
+  cd [könyvtár]      váltás (név nélkül a HOME)
+  cd -               vissza az előzőbe
+  pwd                kiírja, hol vagy
+#Példák
+  $ cd /demo
+  $ cd ..
+  $ cd b:/
+
+@ chmod attrib
+chmod - a fájl tulajdonságai
+  chmod +-[whsa] fájl ...
+  w írható   h rejtett   s rendszer   a archív
+#Példák
+  $ chmod -w fontos.txt     (írásvédett)
+  $ chmod +h titok.txt      (ls -a mutatja csak)
+
+@ clear
+clear - törli a képernyőt
+  clear           (CTRL+L ugyanaz)
+
+@ cmp diff
+cmp, diff - két fájl összehasonlítása
+  cmp [-s] a b       az első eltérő bájt helye
+  diff [-q] a b      az eltérő sorok (szövegekhez)
+  -s, -q             csak az eredmény kell
+#Példák
+  $ cmp -s a.com b.com && echo egyforma
+  $ diff regi.txt uj.txt
+
+@ command builtin type which
+type, which, command - mi ez a parancs?
+  type név           beépített, függvény, alias vagy fájl
+  which név          melyik fájl indul el
+  command név        függvény és alias nélkül hívja
+#Példák
+  $ type ls
+  $ which epvi
+
+@ cp
+cp - másolás
+  cp [-riv] forrás ... cél
+  -r   könyvtárat is     -i   felülírás előtt kérdez     -v   kiírja
+#Példák
+  $ cp a.txt b.txt
+  $ cp *.txt b:/
+  $ cp -r /demo b:/demo
+
+@ cut
+cut - oszlopok kivágása
+  cut -c lista [fájl ...]           betűk
+  cut -f lista [-d jel] [fájl ...]  mezők (-d nélkül TAB választja el)
+Lista: 1,3 vagy 2-5 vagy 3-
+#Példák
+  $ cut -c 1-8 lista.txt
+  $ cut -d: -f 2 adat.txt
+
+@ date
+date - dátum és idő
+  date [+formátum]
+  date -s ÉÉÉÉ-HH-NN | ÓÓ:PP[:MM]    beállítás
+  %Y %m %d év, hónap, nap    %H %M %S óra, perc, másodperc
+#Példák
+  $ date +%Y-%m-%d
+  $ date -s 2026-12-24 18:00
+
+@ df du
+df, du - szabad hely és foglalt hely
+  df [meghajtó]      a lemez mérete és szabad helye
+  du [-s] [név ...]  könyvtárak mérete KB-ban (-s csak az összeg)
+#Példák
+  $ df b:
+  $ du -s /demo
+
+@ echo printf
+echo, printf - kiírás
+  echo [-n] [-e] szöveg ...
+  -n   nincs sorvége       -e   \n, \t, \e működik
+  printf 'formátum' érték ...
+  %s szöveg   %d szám   %5d jobbra igazítva   %-8s balra   %x hexa
+#Példák
+  $ echo "Szia!"
+  $ echo -e "\e[33msarga\e[0m"
+  $ printf '%-8s %4d\n' alma 12 korte 7
+
+@ env export set unset
+env, export, set, unset - a környezet
+  set                kiírja a változókat
+  set -e             hibánál megáll     set -x   kiírja a parancsokat
+  set -u             ismeretlen változó hiba    set +x kikapcsol
+  set -- a b c       új $1 $2 $3
+  export név=érték   átadja a parancsoknak
+  env                az exportált változók
+  unset név          törli
+#Példák
+  $ export EDITOR=epvi
+  $ set -x
+
+@ eval exec exit logout . source
+eval, exec, exit, source - futtatás másképp
+  . fájl             lefut az aktuális shellben (source ugyanaz)
+  eval szöveg        a szöveget parancsként hajtja végre
+  exec program       elindítja, nem tér vissza
+  exit [n]           kilépés: a BASIC-be, illetve a parancsfájlból
+#Példák
+  $ . /bash.rc
+  $ p='ls -l'; eval $p
+
+@ exos
+exos - EXOS-változó olvasása és írása
+  exos szám [érték]
+#Példák
+  $ exos 27            (a keret színe)
+  $ exos 27 36
+
+@ false true :
+true, false - mindig sikerül, soha nem sikerül
+  while true; do ...; done
+  : semmit nem csinál, de sikerül
+#Példák
+  $ while true; do date; sleep 5; done
+
+@ file
+file - milyen fájl ez?
+  file név ...
+Felismeri a programot, a BASIC-programot, a szöveget és az adatot.
+#Példák
+  $ file *
+
+@ find
+find - fájlok keresése könyvtárakban
+  find [könyvtár ...] [feltételek] [művelet]
+  -name minta        név szerint (-iname ugyanaz)
+  -type f | d        fájl, könyvtár
+  -size +10k         nagyobb, mint 10 KB (- kisebb)
+  -maxdepth n        ilyen mélyre
+  -delete            törli
+  -exec parancs {} ; lefuttatja mindegyikre (a ; elé \ kell)
+#Példák
+  $ find / -name '*.bak'
+  $ find . -size +50k
+  $ find . -name '*.txt' -exec wc -l {} \;
+
+@ getopts
+getopts - kapcsolók feldolgozása parancsfájlban
+  getopts betűk név
+A betű után : azt jelenti, hogy értéke is van (OPTARG).
+#Példa
+  while getopts "vo:" k; do
+    case $k in v) bo=1;; o) ki=$OPTARG;; esac
+  done
+
+@ grep egrep
+grep - sorok keresése szövegben
+  grep [kapcsolók] minta [fájl ...]
+  -i   kis- és nagybetű mindegy    -v   ami nem illik rá
+  -n   sorszámmal                  -c   csak a darabszám
+  -l   csak a fájlnevek            -o   csak a talált rész
+  -w   egész szó                   -x   egész sor
+  -F   nem minta, hanem szöveg     -E   kiterjesztett minta (egrep)
+  -r   alkönyvtárakban is          -q   nem ír ki semmit
+A minta reguláris kifejezés: man regkif
+#Példák
+  $ grep -in enterprise *.txt
+  $ ls | grep '\.com$'
+  $ grep -r TODO /demo
+  $ grep -q LOAD /exdos.ini && echo van
+
+@ gunzip zcat gzip gz
+gunzip, zcat - .gz fájl kibontása
+  gunzip [-c] [-k] fájl.gz ...
+  zcat fájl.gz
+  -c   a képernyőre vagy csőbe     -k   a .gz is megmarad
+#Példák
+  $ gunzip level.gz
+  $ zcat naplo.gz | grep hiba
+
+@ head tail
+head, tail - az első vagy az utolsó sorok
+  head [-n szám] [-c szám] [fájl ...]
+  tail [-n szám] [-c szám] [fájl ...]
+  -n   ennyi sor (10)     -c   ennyi bájt
+  tail -n +5              az 5. sortól a végéig
+#Példák
+  $ head -5 level.txt
+  $ ls -t | head -3
+  $ tail -n 20 naplo.txt
+
+@ history
+history - a korábbi parancsok
+  history [szám]     az utolsó ennyi parancs
+  history -c         törli
+A lista a bash.his fájlban marad meg. Keresés: CTRL+R.
+#Példák
+  $ history 10
+  $ history | grep zip
+
+@ less more
+less, more - szöveg lapozása
+  less [fájl ...]          parancs | less
+  SPACE, b     lapozás előre, hátra       fel, le   egy sor
+  g, G         az eleje, a vége           1 - 9     10 - 90 százalék
+  /szó         keresés                    n, N      következő, előző
+  h            hexa vagy szöveg           q         kilépés
+A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz.
+#Példák
+  $ less readme.txt
+  $ ls -lR / | less
+
+@ ls dir
+ls - a könyvtár tartalma
+  ls [-la1htrSdpR] [név ...]
+  -l   részletesen          -a   rejtett fájlok is
+  -t   idő szerint          -S   méret szerint       -r   fordítva
+  -h   méret KB-ban         -1   egy sorban egy      -R   alkönyvtárak is
+  -d   a könyvtár maga      -p   / jel a könyvtárak után
+#Példák
+  $ ls -l *.txt
+  $ ls -lt | head -5
+
+@ mapfile readarray
+mapfile - sorok beolvasása tömbbe
+  mapfile [-t] tömb < fájl
+  -t   a sorvégek nélkül
+#Példák
+  $ mapfile -t s < nevek.txt; echo ${#s[@]} sor, az első: ${s[0]}
+
+@ mkdir rmdir
+mkdir, rmdir - könyvtár létrehozása és törlése
+  mkdir [-p] könyvtár ...    -p: a hiányzó szülőket is
+  rmdir könyvtár ...         csak üres könyvtárat töröl
+#Példák
+  $ mkdir -p /jatek/mentes
+  $ rm -r regi               (nem üres könyvtár törlése)
+
+@ mv
+mv - átnevezés és áthelyezés
+  mv [-iv] forrás ... cél
+  -i   felülírás előtt kérdez     -v   kiírja
+#Példák
+  $ mv regi.txt uj.txt
+  $ mv *.pic /kepek
+
+@ nl rev tac paste
+nl, rev, tac, paste - sorok átalakítása
+  nl fájl            sorszámozás
+  rev fájl           minden sor visszafelé
+  tac fájl           a sorok fordított sorrendben
+  paste [-d jel] a b a két fájl sorai egymás mellett
+#Példák
+  $ tac naplo.txt | head -5
+  $ paste -d: nevek.txt pontok.txt
+
+@ read
+read - egy sor beolvasása a billentyűzetről vagy fájlból
+  read [-p kérdés] [-s] [-n szám] [-a tömb] [-r] [változó ...]
+  -s   nem látszik, amit írsz      -n   ennyi betű után kész
+#Példák
+  $ read -p "Neved: " nev; echo "Szia $nev"
+  $ read -n 1 -p "Mehet? " v
+  $ while read a b; do echo $b; done < adat.txt
+
+@ rm
+rm - törlés
+  rm [-rfiv] fájl ...
+  -r   könyvtár is, mindennel együtt    -i   kérdez
+  -f   nem szól, ha nincs ilyen         -v   kiírja
+Amit törölsz, az végleg elveszik.
+#Példák
+  $ rm *.bak
+  $ rm -r regi
+
+@ sed
+sed - szöveg átírása soronként
+  sed [-n] [-E] [-i] 'parancs' [fájl ...]
+  s/mit/mire/g       csere (g: a sorban mindet, i: kisbetű mindegy)
+  3d   /minta/d      sorok törlése
+  5,10p              kiírás (a -n kapcsolóval)
+  $                  az utolsó sor
+  -i                 a fájlt írja át     -E   kiterjesztett minta
+#Példák
+  $ sed 's/kutya/macska/g' mese.txt
+  $ sed -i '/^$/d' lista.txt         (üres sorok törlése)
+  $ sed -n '10,20p' level.txt
+
+@ select
+select - egyszerű menü
+  select x in szavak; do ...; done
+A választott szó az x-be, a száma a REPLY-ba kerül. A kérdés a PS3. Kilépés: break.
+#Példák
+  $ PS3="Melyik? "; select j in hami deep; do echo $j; break; done
+
+@ seq
+seq - számsor
+  seq [-w] [-s jel] [első [lépés]] utolsó
+  -w   vezető nullákkal     -s   ez legyen köztük
+#Példák
+  $ seq 5
+  $ seq 10 -2 0
+  $ seq -s , 1 5
+
+@ shift
+shift - a paraméterek léptetése
+  shift [n]          a $2 lesz a $1, és így tovább
+#Példák
+  $ while [ $# -gt 0 ]; do echo $1; shift; done
+
+@ sleep
+sleep - várakozás
+  sleep másodperc
+#Példák
+  $ sleep 3; echo kesz
+
+@ sort
+sort - sorok rendezése
+  sort [-rnfu] [-k mező] [-t jel] [-o fájl] [fájl ...]
+  -n   számként       -r   fordítva        -u   egyformákból egy
+  -f   kis- és nagybetű mindegy           -k 2   a 2. mező szerint
+  -t   mezőelválasztó                     -o   ebbe a fájlba
+#Példák
+  $ sort -k 2n demo/sales.txt
+  $ sort nevek.txt -o nevek.txt
+  $ du | sort -rn | head
+
+@ tar tgz
+tar - több fájl egy archívumban
+  tar tf fájl.tar               mi van benne (tvf részletesen)
+  tar xf fájl.tar [név ...]     kibontás     (-C könyvtár: oda)
+  tar cf fájl.tar név ...       készítés, könyvtárakat is
+  v    kiírja a neveket         f -   csőből vagy csőbe
+A tömörített .tgz fájlt is kibontja (gunzip nem kell hozzá), készíteni csak tömörítetlent tud. A hosszú neveket 8+3 karakterre rövidíti.
+#Példák
+  $ tar xvf program.tgz -C /jatek
+  $ tar cvf b:/mentes.tar /demo
+
+@ tee
+tee - a kimenet fájlba is és tovább is
+  parancs | tee [-a] fájl ...     -a: a fájl végére
+#Példák
+  $ ls -l | tee lista.txt | wc -l
+
+@ time
+time - mennyi ideig fut egy parancs
+#Példák
+  $ time sort nagy.txt > /dev/null
+
+@ touch
+touch - új, üres fájl, vagy a mostani idő beállítása
+  touch fájl ...
+#Példák
+  $ touch uj.txt
+
+@ tr
+tr - betűk cseréje és törlése
+  tr [-cds] halmaz1 [halmaz2]
+  -d   törlés     -s   ismétlődőkből egy     -c   ami nincs a halmazban
+#Példák
+  $ tr a-z A-Z < level.txt
+  $ tr -d '\r' < pc.txt > ep.txt
+  $ tr -s ' ' < tabla.txt
+
+@ trap
+trap - teendő kilépéskor, STOP-ra vagy hibára
+  trap 'parancsok' EXIT | INT | ERR
+  trap '' INT        a STOP nem állítja meg
+  trap - INT         vissza az eredetire
+#Példák
+  $ trap 'rm -f ideigl.tmp' EXIT
+
+@ uname
+uname - a rendszer neve és a shell változata
+  uname [-a]
+
+@ uniq
+uniq - egymás utáni egyforma sorokból egy
+  uniq [-cdui] [fájl]
+  -c   hányszor volt     -d   csak az ismétlődők     -u   csak az egyediek
+Előtte rendezni kell.
+#Példák
+  $ sort nevek.txt | uniq -c
+
+@ unzip zip
+unzip - ZIP kibontása
+  unzip fájl.zip [név ...] [-d könyvtár]
+  -l   csak a lista          -t   ellenőrzés
+  -o   kérdés nélkül felülír -n   ami megvan, azt kihagyja
+  -j   alkönyvtárak nélkül   -p   a képernyőre vagy csőbe     -q   csendben
+A hosszú neveket 8+3 karakterre rövidíti (ha kettő egyforma lenne, name~2 a második). A lista ilyenkor az eredeti nevet is kiírja. Jelszavas ZIP-et nem tud. Az mc-ben a ZIP könyvtárként nyílik meg.
+#Példák
+  $ unzip -l jatek.zip
+  $ unzip jatek.zip -d /jatek
+  $ unzip -p doksi.zip olvass.txt | less
+
+@ wc
+wc - sorok, szavak, bájtok száma
+  wc [-lwc] [fájl ...]
+#Példák
+  $ wc -l *.txt
+  $ ls | wc -l
+
+@ xargs
+xargs - a bemenet szavaiból paraméterek
+  parancs | xargs [-n szám] [-I jel] parancs2
+  -n   egyszerre ennyit ad át     -I {}   soronként, a {} helyére
+#Példák
+  $ find . -name '*.bak' | xargs rm
+  $ ls *.txt | xargs -I {} cp {} b:/{}.old
+
+@ xxd hexa
+xxd - bájtok hexában
+  xxd [fájl]
+Nagy fájlhoz jobb a less, ott a h a hexa nézet.
+#Példák
+  $ xxd bash.com | head

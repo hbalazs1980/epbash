@@ -188,13 +188,14 @@ B(c_file) {
   return st;
 }
 B(c_help) {
-  const Bi *b; u8 x = 0; (void)n; (void)v;
+  const Bi *b; u8 x = 0;
+  if (n > 1) return c_man(n, v);
   outln("Shell: if for while until case select [[ (( function { ( | && || ! < > >> << <<< 2> &>");
   outln("       $v ${v:-w} ${v#p} ${v/a/b} ${v:o:l} ${#v} $(cmd) $((expr)) * ? [a-z] {a,b} {1..9}");
   outln("Built-in commands:");
   for (b = bis; b->name; b++) { if (b->name[0] == '.' || b->name[0] == ':' || b->name[0] == '[') continue; outpad(b->name, 10); if (++x == 8) { x = 0; nl(); } }
   if (x) nl();
   outln("Others: name.com or name.sh from PATH;  :command = EXOS/EXDOS (e.g. :format a:)");
-  outln("Keys: TAB completes, UP/DOWN history, Ctrl-R search, STOP breaks.  mc = files");
+  outln("Keys: TAB completes, UP/DOWN history, Ctrl-R search, STOP breaks.  mc = files\nman ls = manual page (in Hungarian),  man = all the pages");
   return 0;
 }
