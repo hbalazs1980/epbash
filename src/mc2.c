@@ -83,7 +83,9 @@ void BANKED(mc_help)(void) {
     " Ctrl-F find a file  Ctrl-D compare the directories  Ctrl-L change drive\n"
     " Ctrl-R read again   Ctrl-U swap the panels   Ctrl-E same directory in both\n\n"
     " ENTER on a ZIP opens it like a directory: F5 copies files out, F3 shows them.\n"
-    " F2, 5 makes a ZIP. F8, T puts the files into the trash (trash -l, trash -r).\n"
+    " ENTER on a picture (.pic, .scr) or music (.pt3, .psg) shows or plays it.\n"
+    " F2, 5 makes a ZIP. F2, 8 brings the other directory up to date (sync).\n"
+    " F8, T puts the files into the trash (trash -l, trash -r).\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */
@@ -165,9 +167,12 @@ char *BANKED(mc_zipnm)(void) {          /* a name for the ZIP: on the other pane
   t = strrchr(b, '.'); if (t && !strchr(t, '/')) *t = 0; strcat(b, ".zip");
   return b;
 }
-char *BANKED(mc_tar)(cc *nm) {          /* ENTER on a .tar, .tgz or .gz */
-  Sb b;
-  sb_init(&b); sb_s(&b, extis(nm, "gz") && !extis(nm, ".tgz") ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less");
+char *BANKED(mc_tar)(cc *nm) {          /* files with a command of their own: archives, pictures, music; 0: the viewer */
+  Sb b; cc *c = 0; u8 g = extis(nm, ".gz") && !extis(nm, ".tgz");
+  if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (extis(nm, ".pt3") || extis(nm, ".psg")) c = "play %s";
+  if (!c && !g && !extis(nm, ".tar") && !extis(nm, ".tgz")) return 0;
+  sb_init(&b);
+  if (c) subst(&b, c); else { sb_s(&b, g ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less"); }
   return sb_done(&b);
 }
 void BANKED(mc_zipcmd)(char *nm) {      /* nm: the ZIP; the selected files or the current one */
@@ -175,7 +180,7 @@ void BANKED(mc_zipcmd)(char *nm) {      /* nm: the ZIP; the selected files or th
   sb_init(&b); sb_s(&b, "zip -r "); qname(&b, nm); sb_c(&b, ' '); subst(&b, t); xf(t); mcmd = sb_done(&b);
 }
 static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare the directories    Ctrl-D", "3  Change the drive           Ctrl-L", "4  Go to a name               Ctrl-S",
-  "5  Pack into a ZIP file", "6  Games", "7  The trash" };
+  "5  Pack into a ZIP file", "6  Games", "7  The trash", "8  Update the other directory from this one (sync)" };
 static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP };
 u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
   Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
@@ -185,10 +190,14 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     str_close(s);
   }
   u = v.n;
-  for (i = 0; i < 7; i++) vec_add(&v, sdup(own[i]));
+  for (i = 0; i < 8; i++) vec_add(&v, sdup(own[i]));
   k = pick("Menu", &v, 1); vec_free(&v);
   if (k < 0) return 0;
   k -= u;
+  if (k == 7) {                         /* it only adds and replaces, nothing is deleted there */
+    sb_init(&b); subst(&b, "read -r -p \"Copy the new and changed files to %D? (y/n) \" a; [ \"$a\" = y ] && sync %d %D");
+    mcmd = sb_done(&b); return K_RUN;
+  }
   if (k >= 5) { mcmd = sdup(k == 5 ? "games" : "trash -l"); return K_RUN; }
   if (k >= 0) return okey[k];
   k += u;

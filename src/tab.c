@@ -12,8 +12,11 @@ static void add(Vec *v, cc *s, u8 d) { char *t; if (v->n >= TMAX) return; t = xm
 /* what a command takes. 0 anything, 1 directories, 2 text, 3 names of commands, or a list of extensions */
 static cc *kind(cc *c) {
   if (in("cd rmdir mkdir games", c)) return "1";
-  if (in("epvi epvi.com edit cat less more head tail grep egrep sed awk sort uniq wc cut paste nl rev tac diff source . sh bash", c)) return "2";
+  if (in("epvi epvi.com edit cat less more head tail grep egrep sed awk sort uniq wc cut paste nl rev tac diff comm join fold split source . sh bash", c)) return "2";
   if (in("man help type which", c)) return "3";
+  if (eq(c, "sync")) return "1";
+  if (eq(c, "pic")) return "pic scr";
+  if (eq(c, "play")) return "pt3 psg";
   if (eq(c, "unzip")) return "zip";
   if (eq(c, "tar")) return "tar tgz";
   if (in("gunzip zcat", c)) return "gz tgz";
@@ -51,7 +54,7 @@ again:
       t = strchr(e->name, '.'); p = t ? t + 1 : "";
       ok = 1;
       if (cmd) { if (nm == w) ok = in("com sh bas", p); }
-      else if (k) ok = *k == '1' ? 0 : *k == '2' ? !in("com ext img zip tgz tar gz sys pic mp3 dtf vsc trn prg", p) : in(k, p);
+      else if (k) ok = *k == '1' ? 0 : *k == '2' ? !in("com ext img zip tgz tar gz sys pic scr pt3 psg mp3 dtf vsc trn prg", p) : in(k, p);
       if (!ok) continue;
     }
     add(v, e->name, n);

@@ -277,7 +277,9 @@ static u8 dive(cc *nm) {                /* the ZIP nm, or its directory nm, beco
   return k;
 }
 static void view(cc *nm_) {
-  char *nm = sdup(nm_); u8 r = kind(nm) != 0;
+  char *nm = mc_tar(nm_); u8 r;
+  if (nm) { keep = pn->seg && pn[1].seg; leave(); run_string(nm); xf(nm); back(status != 0); return; }
+  nm = sdup(nm_); r = kind(nm) != 0;
   keep = pn->seg && pn[1].seg; leave();
   r = viewf(nm, r); if (r) errfs("mc", nm);
   xf(nm); back(r);
@@ -305,9 +307,6 @@ static void enter(void) {               /* ENTER on a file or a directory */
     return;
   }
   if (eq(ext(nm), ".zip")) { if (dive(nm)) say("ZIP", "This is not a ZIP file"); return; }
-  if (eq(ext(nm), ".tar") || eq(ext(nm), ".tgz") || eq(ext(nm), ".gz")) {
-    t = mc_tar(nm); keep = pn->seg && pn[1].seg; leave(); run_string(t); xf(t); back(status != 0); return;
-  }
   k = kind(nm);
   if (k == 1 || k == 3 || eq(ext(nm), ".bas")) {      /* a program: it takes the place of the shell */
     leave(); hist_save(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); back(1);
