@@ -120,7 +120,7 @@ void BANKED(ret_back)(void) {           /* after bash.rc: everything as it was *
   t = xm(STORE); far_rd(seg, a, t, STORE - HEAD - 200); t[STORE - HEAD - 200] = 0;
   { char *m = t + strlen(t) + 1;
     m = m < t + STORE - HEAD - 200 ? sdup(m) : 0;
-    run_string(t); xf(t);
+    run_string(t); xf(t); if (!flow) heap_pack();             /* (everything was made behind t) */
     if (m) { run_string(m); xf(m); } }
 }
 #endif

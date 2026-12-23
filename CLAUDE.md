@@ -70,3 +70,4 @@
 - The clock may be 0 (month 0, day 0) before it is set: clamp what hal_time gives.
 - pics/ = pictures for games (F7), go into the SD card package. demo/SAIL.PT3 and HARBOUR.PT3: tools/mktune.py.
 - Size a big block by heap_big() (the longest free piece), not by heap_free(): after coming back from a program the free memory is in pieces.
+- heap_pack (pack.c) moves variables and aliases down after coming back from a program (ret_back). Only at a point where nothing else points to them. Host test: ./hostbash --pack 'line' 'line' ...; a map of the heap on the emulator: test/heap.py.

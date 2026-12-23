@@ -88,7 +88,7 @@ void *xm(u16 n);                        /* never returns 0: aborts */
 void xf(void *p);
 void *xkeep(void *p);                   /* make it permanent */
 void heap_sweep(void);
-u16 heap_free(void); u16 heap_big(void);
+u16 heap_free(void); u16 heap_big(void); void heap_pack(void);
 u16 heap_temps(void);
 char *sdup(cc *s);
 char *kdup(cc *s);                      /* permanent copy */
