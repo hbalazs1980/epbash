@@ -1,5 +1,5 @@
 alias unalias|13719|193|alias - rövid név egy parancsnak
-asm assembler z80|40128|1559|asm - Z80 assembler
+asm assembler z80|40128|1994|asm - Z80 assembler
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
 awk|13912|890|awk - táblázatos szövegek feldolgozása
 basename dirname|15172|218|basename, dirname - a név és a könyvtár egy útvonalból
@@ -19,7 +19,7 @@ comm|18815|209|comm - két rendezett fájl közös és eltérő sorai
 command builtin type which|19024|244|type, which, command - mi ez a parancs?
 cp|19268|229|cp - másolás
 cut|19497|235|cut - oszlopok kivágása
-dasm visszafejto|41687|1204|dasm - visszafejtő: programból assembly forrás
+dasm visszafejto|42122|1204|dasm - visszafejtő: programból assembly forrás
 date|19732|220|date - dátum és idő
 df du|19952|249|df, du - szabad hely és foglalt hely
 dsk lemezkep floppy|11299|707|dsk - lemezkép készítése, írása; floppy másolása
@@ -28,7 +28,7 @@ edit|10926|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
 env export set unset|20509|487|env, export, set, unset - a környezet
 epvi vi|10297|629|epvi - az EPVI szövegszerkesztő
-epz80 oktato|43494|264|epz80 - Z80 assembly oktató- és hibakereső program
+epz80 oktato|43929|264|epz80 - Z80 assembly oktató- és hibakereső program
 eval exec exit logout . source|20996|361|eval, exec, exit, source - futtatás másképp
 exos|21357|132|exos - EXOS-változó olvasása és írása
 expr|21489|335|expr - számolás és szövegek régi módra
@@ -43,7 +43,7 @@ getopts|24163|222|getopts - kapcsolók feldolgozása parancsfájlban
 grep egrep fgrep|24385|820|grep - sorok keresése szövegben
 gunzip zcat gzip gz|25205|205|gunzip, zcat - .gz fájl kibontása
 head tail|25410|357|head, tail - az első vagy az utolsó sorok
-hexedit|42891|603|hexedit - fájl bájtjainak átírása
+hexedit|43326|603|hexedit - fájl bájtjainak átírása
 history|25767|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
 join|26784|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
@@ -976,6 +976,13 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
   ds 10,0         hely       end       a forrás vége
   include "a.asm"            incbin "kep.bin"
   exos 5          EXOS-hívás (RST 30h és a száma)
+#Makrók és feltételek
+  ADDK MACRO r,k  a makró neve és paraméterei, utána a sorai
+       ENDM       a vége. Hívása:  ADDK hl,5
+  REPT 8          a sorok az ENDM-ig, nyolcszor
+  IF x-3          ha nem nulla (ELSE, ENDIF is), IFDEF név, IFNDEF név
+  n DEFL n+1      állandó, amelynek új értéket is lehet adni
+A .címke a makróban és a REPT minden körében külön él. A listában + jelzi a makróból lett sorokat.
 #A program
 Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
 #Az EPVI-ben
