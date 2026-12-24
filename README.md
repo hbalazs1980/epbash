@@ -4,15 +4,16 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.14.1)
+## Mit tud? (1.15)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
-- **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, a lemezképbe **írni is lehet**.
+- **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
   Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
 - **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+V):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
+- **Több fájlból álló program (projekt):** a `PROJECT.PRJ` felsorolja a forrásokat; az `asm`, a `:run` és a `:debug` bármelyik fájlból a teljes programot fordítja, hiba esetén a hibás fájl nyílik meg.
 - **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg.
 - **Visszafejtő (`dasm`):** egy `.com` programból olvasható assembly forrást készít címkékkel, amelyet átírhatsz, és az `asm` újra lefordít. A nézőben a `d` gomb azonnal utasításként mutatja a bájtokat.
 - **Gyorsnézet az `mc`-ben (CTRL+Q):** a másik panel mindig azt mutatja, amin a kurzor áll: szöveg eleje, ZIP tartalma, játék címe és éve, zene szerzője, kép mérete.
@@ -30,7 +31,7 @@ hasonlítva teszteltem.
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
-- **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
+- **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
 - **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik, a `check` ezeket is ellenőrzi (az emulátorban kipróbálva).
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
@@ -67,7 +68,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.14.1_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.15_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -481,7 +482,8 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 |---|---|
 | `unzip fájl.zip [név ...] [-d könyvtár]` | `-l` lista, `-t` ellenőrzés, `-o` kérdés nélkül felülír, `-n` ami megvan, azt kihagyja, `-j` könyvtárak nélkül, `-p` a kimenetre, `-q` csendben |
 | `unzip lemez.img`, `lemez.dsk` | lemezkép kibontása, ugyanezekkel a kapcsolókkal (FAT12, FAT16) |
-| `zip fájl.zip név ...` | könyvtárakat is becsomagol; `-j` könyvtárnevek nélkül, `-f` meglévő ZIP-et kérdés nélkül lecserél, `-q` csendben |
+| `zip fájl.zip név ...` | könyvtárakat is becsomagol. Ha a ZIP már megvan, hozzáadja a fájlokat, az azonos nevűeket kicseréli. `-p könyvtár` a ZIP-en belül ebbe a könyvtárba, `-j` könyvtárnevek nélkül, `-f` mindig új ZIP-et kezd, `-q` csendben |
+| `zip -d fájl.zip név ...` | töröl a ZIP-ből: fájl, könyvtár vagy minta (`'*.bak'`) |
 | `tar tf`, `tar xf`, `tar cf` | `v` kiírja a neveket, `-C könyvtár`, `O` a kimenetre; a `.tgz`-t magától felismeri |
 | `gunzip`, `zcat` | `-c` a kimenetre, `-k` a `.gz` is megmarad |
 
@@ -489,7 +491,8 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 - Kibontáskor ellenőrzi az adatok épségét (CRC), és megtartja a dátumot.
 - Sebesség az emulátorban, 512 KB-tal: kb. 3 KB másodpercenként, lemezről olvasva.
 - A `zip` kb. 2,5 KB-ot tömörít másodpercenként (egy 33 KB-os szöveg 13,5 másodperc), 8 KB-onként kiír egy pontot. A szövegek kb. harmadával lesznek kisebbek; a PC-s `zip` jobban tömörít, cserébe ez elfér a gépen.
-  Az eredményt PC-n is ki lehet bontani. Meglévő ZIP-hez nem tud hozzáadni, csak lecserélni.
+  Az eredményt PC-n is ki lehet bontani.
+- **Meglévő ZIP módosítása:** az új ZIP a régi mellett készül el (`zip0.tmp`), és csak akkor lép a helyére, amikor teljesen kész. Ha közben betelik a lemez vagy STOP-ot nyomsz, a régi ZIP érintetlen marad. Ehhez a ZIP méretének megfelelő szabad hely kell. A megmaradó fájlokat nem tömöríti újra, csak átmásolja.
 - Ami nincs: jelszavas ZIP, a nagyon régi ZIP-ek más eljárásai (shrink, implode), tömörített `tar` készítése.
 - 128 KB-on a nagyobb fájlokhoz átmeneti fájlt használ (`bash0.tmp`, `bash1.tmp`), ezért legyen hely a lemezen. Utána törli őket.
 - Minta: `demo/minta.zip`.
@@ -577,6 +580,7 @@ A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig sem
     asm -o jatek.com fo.asm     más néven
     asm -b adat.asm             fejléc nélkül (.bin)
     asm -n fo.asm               előkészítő rész nélkül, lásd lejjebb
+    asm                         a projektet fordítja (PROJECT.PRJ), lásd lejjebb
 
 ![asm](kepek/asm.png)
 
@@ -599,7 +603,27 @@ A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig sem
 - **A program** 0100h-n kezdődik, EXOS-fejléccel. Ha nem nyit saját csatornát, az `asm` a végére tesz egy rövid előkészítő részt (142 bájt), ezért kész géppel indul: az 1-es csatorna egy 40x24-es képernyő, a 2-es a billentyűzet, van verem, és a `RET` a program vége. Utána egy gombnyomással oda térsz vissza, ahonnan indítottad (minta: `demo/proba.asm`). Az `asm -n` ezt elhagyja.
 - **Saját csatornákkal** (`exos 1`) a program mindent maga intéz. Úgy lép ki, hogy visszajöjjön a shell: `exos 0` (C = 60h), majd a `BASIC` meghívása (`exos 26`). A minta, a `demo/hello.asm` ezt mutatja.
 - **Hiba esetén** a fájl, a sor száma és az ok látszik (legfeljebb 10), és nem készül program: `hello.asm:12: undefined label`.
-- **Sebesség:** kb. 20 sor másodpercenként. 128 KB-os gépen kb. 350 címke fér el, bővített gépen több ezer.
+- **Sebesség:** kb. 100 sor másodpercenként; egy 685 soros program 7 másodperc (SD-kártyáról, 1,6 MB memóriával). 128 KB-os gépen kb. 350 címke fér el, bővített gépen több ezer.
+
+**Több fájlból álló program: a projekt**
+
+Tedd a forrásokat egy könyvtárba, és írj melléjük egy `PROJECT.PRJ` szövegfájlt:
+
+    ; a jatek
+    out=jatek.com
+    main.asm
+    rajz.asm
+    adat/palyak.asm
+
+    asm                 a projekt könyvtárában: lefordítja az egészet
+    asm -r              le is futtatja
+    asm -r -p rajz.asm  a rajz.asm projektjét fordítja és futtatja
+
+- A fordítás úgy olvassa a fájlokat, mintha egyetlen forrás lennének, ebben a sorrendben. A címkék és a makrók közösek, az `INCLUDE` és az `INCBIN` most is használható.
+- `out=` a kész program neve (nélküle az első fájlé, `.com` végződéssel), `list=` fordítási lista. A `;` és a `#` kezdetű sor megjegyzés. Legfeljebb 40 fájl, soronként 80 karakter.
+- **Az EPVI-ben a `:run` és a `:debug` a projekt bármelyik fájljából a teljes programot fordítja**, `.inc` fájlból is. A `PROJECT.PRJ` fájlt a forrás könyvtárában keresi, és ha ott nincs, eggyel feljebb. Hiba esetén az a fájl nyílik meg, amelyikben a hiba van; a `:cn` és a `:cp` a többi hibára lép, akkor is, ha az másik fájlban van.
+- Az `asm fo.asm` most is csak azt az egy fájlt fordítja, akkor is, ha van mellette projekt.
+- Minta: a `DEMO/PROJEKT` könyvtár a csomagban.
 
 **Visszafejtő (`dasm`)**
 
@@ -715,7 +739,7 @@ A TAB átvált a másik könyvtárra, a CTRL+Q újra kikapcsolja. Az F5 közben 
 ![Gyorsnézet](kepek/mc_qv.png)
 
 **ZIP mint könyvtár.** Az ENTER belép a ZIP-be, a `..` kilép belőle. Az F3 vagy ENTER megmutatja a fájlt, az F5 kimásolja az aktuális vagy a kijelölt fájlokat és könyvtárakat
-a másik panelre. A ZIP-be írni, abból törölni vagy programot indítani nem lehet: előbb másold ki. A parancssor ilyenkor abban a könyvtárban dolgozik, ahol a ZIP van.
+a másik panelre. **A ZIP-be írni is lehet:** a másik panelről az F5 belemásolja a kijelölt fájlokat és könyvtárakat (az azonos nevűeket kicseréli), belül az F8 törli őket. Új könyvtárat csinálni és programot indítani benne nem lehet: a programot előbb másold ki. A parancssor ilyenkor abban a könyvtárban dolgozik, ahol a ZIP van.
 
 ![ZIP az mc-ben](kepek/mc_zip.png)
 
@@ -841,9 +865,18 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 ## 10. Változások
 
+**1.15** (2026-12-24)
+- Új: több fájlból álló programok. A `PROJECT.PRJ` felsorolja a forrásokat, az `asm` fájlnév nélkül az egészet fordítja; az EPVI-ben a `:run` és a `:debug` a projekt bármelyik fájljából működik.
+- Az `asm` több mint kétszer olyan gyors: egy 685 soros program 16,4 mp helyett 7,2 mp.
+- A `zip` meglévő ZIP-hez is hozzáad, kicseréli az azonos nevű fájlokat, és a `-d` töröl belőle. **Változás:** eddig a meglévő ZIP-nél hibát írt, a `-f` továbbra is újat kezd. A régi ZIP a munka végéig megmarad.
+- Az `mc`-ben a ZIP-be F5-tel lehet másolni, F8-cal belőle törölni.
+- Az `mc` 256 KB-os gépen is megtartja a paneleket: egy parancs után 5,2 mp helyett 0,5 mp múlva használható. Bővített gépen akkor is gyors marad, ha előtte sok különböző parancs futott.
+- Javítás: hosszú, egysoros parancsoknál a memória sok apró darabra esett szét, ezért a `zip` és más nagyobb parancsok „out of memory” hibával állhattak le.
+- A mellékelt EPVI 1.16-os: 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` a kurzor alatti fájl megnyitása, a fordítási hibák között fájlokon át is lépked. A mellékelt EPZ80 1.3-as: projektek, egymásba ágyazott `INCLUDE`.
+
 **1.14.1** (2026-12-24)
 - Az `mc` gyorsabb. SD-kártyán, 180 fájlos könyvtárral mérve: a megnyitás 4 mp helyett 2,4 mp, az `mc` indulása 8,4 mp helyett 3,6 mp, 200 KB másolása F5-tel 17 mp helyett 10 mp.
-- Egy parancs vagy az F3 után az `mc` csak akkor olvassa újra a paneleket, ha közben változott valami a lemezen (hajlékonylemeznél mindig, mert azt ki is cserélhették). Így 180 fájlnál 8 mp helyett 0,6 mp múlva használható. A CTRL+R most is mindent újraolvas. 512 KB-os vagy kisebb gépen, ha előtte már sok különböző parancs futott, a képnek nem mindig jut memória, és ilyenkor a panelek a régi sebességgel jönnek vissza.
+- Egy parancs vagy az F3 után az `mc` csak akkor olvassa újra a paneleket, ha közben változott valami a lemezen (hajlékonylemeznél mindig, mert azt ki is cserélhették). Így 180 fájlnál 8 mp helyett 0,6 mp múlva használható. A CTRL+R most is mindent újraolvas.
 - Az F2 menü és a kérdések ablaka azonnal eltűnik.
 - Lenyomva tartott nyílnál a lista nem gördül tovább másodpercekig az elengedés után.
 - A `cp` is gyorsabb a 4 KB-nál nagyobb fájloknál (256 KB memóriától).

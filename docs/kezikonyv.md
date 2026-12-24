@@ -446,7 +446,7 @@ Gyors mozgásnál nem kell megvárnod, amíg kirajzolja: a következő billenty�
 
 ![ZIP belül](kepek/mc_zip.png) ![Lemezkép belül](kepek/mc_img.png)
 
-Az ENTER belép, a `..` kilép. F3 megmutatja a fájlt, F5 kimásolja a kijelölteket a másik panelre. A lemezképbe (`.img`, `.dsk`, `.ima`) írni is lehet: a másik panelről F5 belemásol, belül az F7 új könyvtárat készít, az F8 véglegesen töröl. ZIP-be nem lehet így írni, csak újat készíteni (F2, 5). Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
+Az ENTER belép, a `..` kilép. F3 megmutatja a fájlt, F5 kimásolja a kijelölteket a másik panelre. A lemezképbe (`.img`, `.dsk`, `.ima`) írni is lehet: a másik panelről F5 belemásol, belül az F7 új könyvtárat készít, az F8 véglegesen töröl. A ZIP ugyanígy bővíthető: F5 belemásolja a kijelölteket (az azonos nevűt kicseréli), belül az F8 töröl. Új ZIP készítése: F2, 5. Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
 
 ## Két fájl egymás mellett
 
@@ -620,6 +620,7 @@ asm hello.asm               # elkészíti a hello.com programot
 asm -r hello.asm            # fordítás után rögtön futtatja
 asm -l hello.lst hello.asm  # fordítási lista is készül
 asm -o jatek.com fo.asm     # más néven
+asm                         # a projekt (PROJECT.PRJ) fordítása
 ```
 
 ![asm: hiba, majd sikeres fordítás](kepek/asm.png)
@@ -632,8 +633,9 @@ asm -o jatek.com fo.asm     # más néven
 | `-b` | fejléc nélküli bájtok (`.bin`), bármilyen címre |
 | `-n` | nem teszi hozzá a képernyőt előkészítő részt, lásd: A kész program |
 | `-q` | siker esetén nem ír ki semmit |
+| `-p` | a megadott fájl projektjét fordítja, nem csak azt az egy fájlt |
 
-A forrás végződése elhagyható, ha `.asm`. Hiba esetén nem marad félkész program a lemezen.
+Több fájlból álló programhoz a következő fejezetben van minden (Több fájlból álló program: a projekt). A forrás végződése elhagyható, ha `.asm`. Hiba esetén nem marad félkész program a lemezen.
 
 ## Egy sor felépítése
 
@@ -793,7 +795,7 @@ Az `mc`-ben **F2, `a`** a kurzor alatti program forrását készíti el és nyit
 
 ## Hibaüzenetek
 
-A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 hibát ír ki. Az EPVI `:run` parancsánál ugyanezek a forrás melletti `ERRORS.ERR` fájlba is bekerülnek; a következő sikeres fordítás törli.
+A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 hibát ír ki. Az EPVI `:run` parancsánál ugyanezek a forrás melletti (projektnél a `PROJECT.PRJ` melletti) `ERRORS.ERR` fájlba is bekerülnek; a következő sikeres fordítás törli.
 
 | Üzenet | Mit jelent |
 |---|---|
@@ -823,12 +825,13 @@ A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 
 | `no INCLUDE in a macro or REPT` | makróban nem lehet `INCLUDE` |
 | `a .com program begins at 0100h` | más címre a `-b` kapcsolóval fordíts |
 | `beyond 0FFFFh` | a program túlnyúlik a memórián |
+| `the program would be written over this source` | az `-o` vagy az `out=` egy forrásfájl nevét adja meg |
 
 Ha az EPVI-ből a `:run` paranccsal fordítasz, a szerkesztő az első hibás sorra áll, és alul kiírja az okot:
 
 ![Hiba esetén az EPVI a hibás sorra áll](kepek/epvi_hiba.png)
 
-**Sebesség:** kb. 20 sor másodpercenként. Egy 100 soros program fordítása így kb. 5 másodperc.
+**Sebesség:** kb. 100 sor másodpercenként. Egy 685 soros program SD-kártyáról 7 másodperc alatt fordul le.
 
 # Programírás: EPVI, shell és EPZ80 együtt
 
@@ -906,6 +909,38 @@ A `:debug` ugyanezt a programot az EPZ80 debuggerében nyitja meg, a kurzor ann�
 | **F1** | súgó |
 
 Ha a debuggerből **E** helyett ESC-pel lépsz ki, akkor is oda kerülsz vissza, ahonnan jöttél.
+
+## Több fájlból álló program: a projekt
+
+Egy nagyobb programot érdemes több forrásfájlba írni: külön a főprogramot, a rajzolást, az adatokat. Tedd őket egy könyvtárba, és írj mellé egy `PROJECT.PRJ` nevű szövegfájlt, amelyik sorban felsorolja őket:
+
+```
+; a jatek
+out=jatek.com
+main.asm
+rajz.asm
+adat/palyak.asm
+```
+
+A fordítás úgy olvassa a fájlokat, mintha egyetlen hosszú forrás lennének, ebben a sorrendben. Ezért a címkék és a makrók közösek: a `main.asm` egyszerűen meghívhatja a `rajz.asm` alprogramjait. A program elején az első fájl áll, tehát az `ORG` és a főprogram oda kerüljön.
+
+| A fájl sorai | |
+|---|---|
+| `main.asm` | egy forrásfájl, az útvonal a `PROJECT.PRJ` könyvtárához képest értendő |
+| `out=jatek.com` | a kész program neve; nélküle az első fájl neve `.com` végződéssel |
+| `list=jatek.lst` | fordítási lista is készül |
+| `;` vagy `#` a sor elején | megjegyzés |
+
+Legfeljebb 40 fájl lehet, egy sor legfeljebb 80 karakter. A fájlokban lehet `INCLUDE` és `INCBIN` is.
+
+A `:run` és a `:debug` ugyanúgy működik, mint egy fájlnál, és **a projekt bármelyik fájljából** indíthatod: mindig a teljes program fordul le. A `PROJECT.PRJ` fájlt a forrás könyvtárában keresi, és ha ott nincs, eggyel feljebb. Hiba esetén az a fájl nyílik meg, amelyikben a hiba van, a hibás sornál. Ha nincs `PROJECT.PRJ`, minden úgy megy, mint egyetlen fájlnál.
+
+A shellben a projekt könyvtárában elég ennyi:
+
+```
+asm          lefordítja a projektet
+asm -r       le is futtatja
+```
 
 > A teljes leírás az EPZ80 kézikönyvében van: 29 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
 
@@ -997,11 +1032,19 @@ MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont át
 unzip -l jatekok.zip     # mi van benne
 unzip jatekok.zip -d uj  # kibontás az uj könyvtárba
 zip mentes.zip *.txt kepek   # új ZIP, könyvtárral együtt
+zip mentes.zip uj.txt        # már van: hozzáadja vagy kicseréli
+zip -p doc mentes.zip a.txt  # a ZIP-en belül a doc könyvtárba
+zip -d mentes.zip '*.bak'    # töröl a ZIP-ből
+zip -f mentes.zip *.txt      # a régi helyett újat kezd
 tar tf csomag.tgz        # TAR tartalma; xf: kibontás, cf: készítés
 gunzip fajl.gz; zcat fajl.gz
 ```
 
-A hosszú nevekből 8+3 karakteres lesz, az eredetit az `unzip -l` kiírja. Az itt készült ZIP PC-n is kibontható. Kb. 3 KB-ot bont ki és 2,5 KB-ot tömörít másodpercenként. Jelszavas ZIP-et nem kezel.
+A hosszú nevekből 8+3 karakteres lesz, az eredetit az `unzip -l` kiírja. Az itt készült ZIP PC-n is kibontható.
+
+Meglévő ZIP módosításakor az új változat a régi mellett készül el (`zip0.tmp`), és csak a végén lép a helyére. Ha betelik a lemez, vagy STOP-pal megszakítod, a régi ZIP érintetlen marad. Ehhez a ZIP méretének megfelelő szabad hely kell a lemezen.
+
+ Kb. 3 KB-ot bont ki és 2,5 KB-ot tömörít másodpercenként. Jelszavas ZIP-et nem kezel.
 
 ## Lemezképek és floppyk
 

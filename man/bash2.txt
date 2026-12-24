@@ -721,14 +721,18 @@ Nagy fájlhoz jobb a less, ott a h a hexa nézet.
   $ xxd bash.com | head
 
 @ zip
-zip - ZIP készítése
-  zip [-fjq] fájl.zip név ...
+zip - ZIP készítése és módosítása
+  zip [-fjq] [-p könyvtár] fájl.zip név ...
+  zip -d [-q] fájl.zip név ...      törlés a ZIP-ből
   -j   könyvtárnevek nélkül     -q   csendben
-  -f   a meglévő ZIP-et kérdés nélkül lecseréli
-Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-onként egy pont. Az mc-ben: F2, 5. Kibontás: unzip.
+  -f   új ZIP-et kezd, a régi elvész
+  -p   a ZIP-en belül ebbe a könyvtárba teszi
+Ha a ZIP már megvan, hozzáadja a fájlokat, az azonos nevűeket kicseréli. A régi ZIP addig megmarad, amíg az új el nem készül (zip0.tmp).
+Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-onként egy pont. Az mc-ben: F2, 5; meglévő ZIP-be F5. Kibontás: unzip.
 #Példák
   $ zip mentes.zip *.txt
   $ zip b:/demo.zip /demo
+  $ zip -d mentes.zip '*.bak'
 
 @ asm assembler z80
 asm - Z80 assembler
@@ -736,6 +740,7 @@ asm - Z80 assembler
   -r   fordítás után rögtön futtatja        -o   a kész program neve
   -l   fordítási lista címekkel, címkékkel  -b   fejléc nélkül (.bin)
   -q   siker esetén nem ír ki semmit        -n   képernyő nélkül
+  asm             (fájl nélkül) a projektet fordítja, asm -r futtatja
 A kész program a forrás mellé kerül, .com névvel. Hibánál a fájl, a sor száma és az ok látszik, és nem készül program.
 #Egy sor
   címke:  utasítás operandusok   ; megjegyzés
@@ -759,6 +764,13 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
 A .címke a makróban és a REPT minden körében külön él. A listában + jelzi a makróból lett sorokat.
 #A program
 Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
+#Több fájl: a projekt
+A forrásaid mellé tegyél egy project.prj szövegfájlt. Minden sora egy forrásfájl, a fordítás sorrendjében; a címkék közösek.
+  ; a jatek             megjegyzés
+  out=jatek.com         a kész program neve
+  main.asm
+  rajz.asm
+A :run és a :debug a projekt bármelyik fájljából az egészet fordítja. A project.prj a forrás könyvtárában vagy eggyel feljebb legyen. asm -p rajz.asm: ennek a fájlnak a projektje. Minta: demo/projekt.
 #Az EPVI-ben
   :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll,
             a hibák a forrás melletti errors.err fájlban is ott vannak

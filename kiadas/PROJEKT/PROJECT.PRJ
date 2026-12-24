@@ -1,0 +1,5 @@
+; mozgo labda, harom fajlbol
+out=LABDA.COM
+FO.ASM
+LABDA.ASM
+RUTINOK.ASM

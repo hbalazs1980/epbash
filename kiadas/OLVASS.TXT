@@ -1,4 +1,4 @@
-EPBASH 1.14.1: bash-szerű shell Enterprise 128-ra
+EPBASH 1.15: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -33,6 +33,7 @@ Az első parancsok:
   hexedit f   egy fájl bájtjainak átírása
   asm -r demo/proba.asm   Z80 program fordítása, futtatása
   demo/kigyo.com          kígyó játék, a forrása kigyo.asm
+  cd demo/projekt; asm -r            több fájlból álló program
   dasm p.com | less       program visszafejtése
   saver       képernyővédő, magától 5 perc után
   basic       az IS-BASIC, onnan :bash hoz vissza

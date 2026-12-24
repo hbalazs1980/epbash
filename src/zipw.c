@@ -12,7 +12,7 @@ static u8 *hpg; static u8 *pg(u8 k) { return hpg + (k - 5) * 256; }
 static u8 zws, ztp; static u32 zcrc;    /* the window (a RAM segment: two halves of 8 KB, the new part of the file and the one before it) */
 #include "crc.h"
 #define HB 1024                         /* places of the table of the last positions */
-#define OB 1200
+#define OB 880
 static u16 zp, ze, zlim, zdist;         /* the position, the end of the new part, the end of this piece (4000h-8000h); the distance of the match */
 static u8 zhis, zmax, zbuf;             /* the high byte of the oldest position; the bits that wait for a full byte (a 1 follows them) */
 static u16 *zhash; static u8 *zo, *obuf; static u8 opn;
@@ -387,7 +387,7 @@ static void pack(void) {                /* the new part zp ... ze */
   u16 p0, n; u8 l, *o0, b0, k0;
   while (zp < ze) {
     o0 = zo; b0 = zbuf; k0 = opn; p0 = zp;
-    n = 512;                            /* (9 bits a byte at worst; without zos 511 bytes may still wait in obuf) */
+    n = zos ? 512 : 256;                /* (9 bits a byte at worst; without zos 511 bytes may still wait in obuf) */
     zlim = ze - zp > n ? zp + n : ze;
     if (!opn) { bits(2, 3); opn = 1; }
     while ((l = zlz()) != 0) {
@@ -504,7 +504,7 @@ static i16 keep(u8 del) {               /* the entries of the old ZIP which stay
   zpos = at; return del && !r ? 12 : 0;
 }
 B(c_zip) {
-  i16 i, st = 0; char *f, *p; Ent *e; u16 g; u32 a, b; u8 fo = 0, del = 0, old;
+  i16 i, st = 0; char *f, *p; Ent *e; u16 g; u32 a, b; u8 fo = 0, del = 0, old, was;
   z = xm(sizeof(Out)); memset(z, 0, sizeof(Out)); z->pre = ""; vec_init(&z->nm);
   for (i = 1; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     if (*p == 'q') z->q = 1; else if (*p == 'j') z->j = 1; else if (*p == 'f') fo = 1; else if (*p == 'd') del = 1;
@@ -514,14 +514,15 @@ B(c_zip) {
   if (n - i < 2) { xf(z); outln("usage: zip [-f new ZIP] [-j no directories] [-p directory in the ZIP] [-q quiet] file.zip file|directory ...\n       zip -d file.zip name ...   deletes from the ZIP"); return 2; }
   f = xm(strlen(v[i]) + 5); strcpy(f, v[i++]); if (!strchr(basen(f), '.')) strcat(f, ".zip");
   e = xm(sizeof(Ent));
-  old = !fs_stat(f, e) && !(e->attr & A_DIR) && !fo ? 1 + (e->attr & A_RO) : 0;
-  xf(e);
+  was = !fs_stat(f, e); if (was && e->attr & (A_DIR | A_RO)) { fs_err = 0xA7; errfs(v[0], f); xf(e); xf(z); xf(f); return 1; }
+  old = was && !fo;
   z->self = fs_abs(f); z->tmp = sdup(z->self); zwerr = 0; zpos = 0;
-  if (del && !old) { errfs(v[0], f); goto no; }
-  if (old) {                            /* the new ZIP is made beside the old one, which stays as it is until everything is written */
-    if (old > 1) { fs_err = 0xA7; errfs(v[0], f); goto no; }
-    p = (char *)basen(z->tmp); g = p - z->tmp; p = xm(g + 9); memcpy(p, z->tmp, g); strcpy(p + g, "zip0.tmp"); xf(z->tmp); z->tmp = p;
-    e = xm(sizeof(Ent)); while (!fs_stat(p, e) && p[g + 3] < '9') p[g + 3]++; xf(e);
+  if (del && !old) { errfs(v[0], f); xf(e); goto no; }
+  /* it is made as zip0.tmp: an old ZIP stays as it is until everything is written, and after STOP there is no half of a ZIP */
+  p = (char *)basen(z->tmp); g = p - z->tmp; p = xm(g + 9); memcpy(p, z->tmp, g); strcpy(p + g, "zip0.tmp"); xf(z->tmp); z->tmp = p;
+  while (!fs_stat(p, e) && p[g + 3] < '9') p[g + 3]++;
+  xf(e);
+  if (old) {
     if (del) for (; i < n; i++) vec_add(&z->nm, sdup(v[i])); else { z->dry = 1; for (g = i; g < (u16)n; g++) zadd(v[g], 0); z->dry = 0; }
     z->cd = str_mem();                  /* (first the things which stay: no holes in the heap) */
     if (zo_open(f)) { str_close(z->cd); goto no; }
@@ -530,12 +531,12 @@ B(c_zip) {
   p = 0; zhash = 0; obuf = 0;
   if (!zws) { g = seg_get(); zws = g ? (u8)g : seg_force(); }
   if (!zws) { errs(v[0], 0, "out of memory"); st = 1; goto out; }
-  zh = fs_open(z->tmp, 1);
+  zh = fs_open(z->tmp, 3);              /* (it goes away by itself, see fs_keep) */
   if (zh < 0) { errfs(v[0], z->tmp); st = 1; goto out; }
   if (old) { st = keep(del ? 1 + z->q : 0); zo_close(); }             /* (its buffers go before those of the packing come) */
   if (st == 12) errs(v[0], f, "no such name in it");
   if (!zos) zos = (u8)seg_get();       /* (after an abort it may be still there) */
-  obuf = xm(zos ? 800 : OB); zo = obuf; zon = 0;
+  obuf = xm(OB); zo = obuf; zon = 0;
   if (!del && st < 2) {
     zhash = xm(HB * 2);
 #ifdef HOST
@@ -552,19 +553,21 @@ B(c_zip) {
   for (; i < n && !del && !intr && !zwerr && st < 2; i++) st |= zadd(v[i], 0);
   if (!intr && !zwerr && st < 2) {
     drain(1); a = zpos; str_rewind(z->cd);
-    while ((g = sfill(z->cd)) != 0) { if (g > 512) g = 512; memcpy(zo, z->cd->buf + z->cd->pos, g); zo += g; z->cd->pos += g; drain(0); }
+    while ((g = sfill(z->cd)) != 0) { if (g > 256) g = 256; memcpy(zo, z->cd->buf + z->cd->pos, g); zo += g; z->cd->pos += g; drain(0); }
     b = zpos + (zo - obuf) - a;
     w4(0x06054B50ul); w4(0); w2(z->cnt); w2(z->cnt); w4(b); w4(a); w2(0); drain(1); zflush(1);
   }
   str_close(z->cd); z->cd = 0;
-  if (fs_close((u8)zh)) zwerr = 1;
-  if (zwerr) errs(v[0], f, "write error (is the disk full?)");
-  if (intr || zwerr || st > 1) { fs_unlink(z->tmp); if (st < 12) st = 1; }
-  else if (!z->cnt && !del) { fs_unlink(z->tmp); errs(v[0], 0, "nothing to do"); st = 12; }
-  else if (old) {
-    fs_unlink(f);
-    if (fs_rename(z->tmp, basen(f))) { errfs(v[0], z->tmp); st = 1; }      /* (everything is in the scratch file) */
+  if (!intr && !zwerr && st < 2 && (z->cnt || del)) {
+    fs_keep((u8)zh);
+    if (fs_close((u8)zh)) { zwerr = 1; fs_unlink(z->tmp); }
+    else if (was && fs_unlink(f)) { errfs(v[0], f); fs_unlink(z->tmp); st = 1; }
+    else if (fs_rename(z->tmp, basen(f))) { errfs(v[0], z->tmp); st = 1; }      /* (everything is in the scratch file) */
+  } else {
+    fs_close((u8)zh);
+    if (!intr && !zwerr && st < 2) { errs(v[0], 0, "nothing to do"); st = 12; } else if (st < 12) st = 1;
   }
+  if (zwerr) { errs(v[0], f, "write error (is the disk full?)"); st = 1; }
 out:
   zo_close(); if (z->cd) str_close(z->cd); if (zws) seg_put(zws); zws = 0; if (zos) seg_put(zos); zos = 0; xf(zhash); xf(obuf); xf(p); xf(z->self); xf(z->tmp); vec_free(&z->nm); xf(z); xf(f);
 #ifdef HOST

@@ -1,4 +1,14 @@
-# Az EPBASH 1.14.1 újdonságai
+# Az EPBASH 1.15 újdonságai
+
+- **Több fájlból álló programok.** Írj a források mellé egy `PROJECT.PRJ` fájlt, amely felsorolja őket. Az `asm` a teljes programot fordítja, az EPVI-ben a `:run` és a `:debug` a projekt bármelyik fájljából működik, és hibánál a hibás fájl nyílik meg. Minta: `DEMO/PROJEKT`.
+- **Gyorsabb assembler.** Egy 685 soros program 16,4 mp helyett 7,2 mp alatt fordul le.
+- **ZIP bővítése.** A `zip` egy meglévő ZIP-hez is hozzáad fájlokat, az azonos nevűeket kicseréli, a `zip -d` töröl belőle. Az `mc`-ben F5-tel másolhatsz a ZIP-be, F8-cal törölhetsz belőle. A régi ZIP megmarad, amíg az új teljesen el nem készül.
+- **Gyors `mc` kevesebb memóriával is.** 256 KB-os gépen egy parancs után 5,2 mp helyett 0,5 mp múlva használható, és bővített gépen sok különböző parancs után is gyors marad.
+- **Jobb memóriakezelés.** Hosszú, egysoros parancsoknál ritkábban fogy el a memória.
+- **EPVI 1.16 a csomagban.** 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` megnyitja a kurzor alatti fájlt, a `:cn` és a `:cp` a projekt többi fájljába is átlép.
+- **EPZ80 1.3 a csomagban.** Projektek és egymásba ágyazott `INCLUDE` a debuggerben is.
+
+## Az 1.14.1 újdonsága
 
 - **Gyorsabb `mc`.** A könyvtárak hamarabb megnyílnak, a parancsok és az F3 után a panelek azonnal visszajönnek, a menü rögtön eltűnik, a másolás is gyorsabb. Lenyomva tartott nyílnál a lista az elengedéskor megáll.
 
@@ -54,17 +64,18 @@
 - Tömeges átnevezés (`ren`), teendők (`todo`), `bc`, `cal`, `sync` mentés, `trash` kuka, `zip`, `split`, `diff -u -r`.
 - Fájltípusok az `mc`-ben (`mc.ext`), partíciók listája (CTRL+L), ékezetes betűk ALT + magánhangzóval.
 
-Mindezt a bemutató videó (`epbash_1.14.1_bemutato.mp4`) együtt mutatja.
+Mindezt a bemutató videó (`epbash_1.15_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 
-A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI-t (`BIN/EPVI.COM`) és az EPZ80-at használja. Az EPZ80 1.1-hez öt fájl kell a `BIN`-be: `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG`, `JATEK.INC`, `GAME.INC`.
+A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI-t (`BIN/EPVI.COM`) és az EPZ80-at használja. Az EPZ80-hoz öt fájl kell a `BIN`-be: `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG`, `JATEK.INC`, `GAME.INC`.
 
 ## Amit érdemes tudni
 
 - A `check` nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (`fsck.fat`).
 - 128 KB-os gépen a `diff` és az `mcdiff` kb. 700 soros fájlokig, az `asm` kb. 350 címkéig működik.
-- Az `asm` kb. 20 sort fordít másodpercenként.
+- Az `asm` kb. 100 sort fordít másodpercenként.
+- ZIP módosításához a lemezen a ZIP méretének megfelelő szabad hely kell. Az `mc`-ben a ZIP-en belül új könyvtár nem készíthető.
 - A `dasm` egy 28 KB-os játékból kb. másfél perc alatt készít forrást. Amit csak ugrótáblából indít a program, az `DB` sor marad, amíg a címét meg nem adod (`-c`).
 - 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
 - A 32 MB-nál nagyobb partíción a `check` nem hasonlítja össze a FAT két példányát.

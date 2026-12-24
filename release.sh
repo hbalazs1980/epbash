@@ -10,6 +10,6 @@ command -v zip >/dev/null || { echo "zip kell hozza (Manjaro: sudo pacman -S zip
 cp build/BASH.COM build/BASH.MAN build/epbash.img $K/
 if ./docs.sh; then cp build/docs/EPBASH_kezikonyv.pdf $K/; else echo "(the PDF manual stays the old one)"; fi
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT
-mcopy -s -n -m -i build/epbash.img '::*' "$T"; cp $K/OLVASS.TXT $K/GAMES.DAT "$T"; cp $K/EPZ80.* $K/JATEK.INC $K/GAME.INC "$T/BIN"; cp $K/JATEK.INC $K/GAME.INC $K/KIGYO.* $K/SNAKE.ASM $K/RAJZ.ASM $K/DRAW.ASM "$T/DEMO"; mkdir -p "$T/PICS"; cp pics/*.PIC "$T/PICS"; cp hang/*.EPA "$T/DEMO"
+mcopy -s -n -m -i build/epbash.img '::*' "$T"; cp $K/OLVASS.TXT $K/GAMES.DAT "$T"; cp $K/EPZ80.* $K/JATEK.INC $K/GAME.INC "$T/BIN"; cp $K/JATEK.INC $K/GAME.INC $K/KIGYO.* $K/SNAKE.ASM $K/RAJZ.ASM $K/DRAW.ASM "$T/DEMO"; cp -r $K/PROJEKT "$T/DEMO"; mkdir -p "$T/PICS"; cp pics/*.PIC "$T/PICS"; cp hang/*.EPA "$T/DEMO"
 rm -f $K/epbash_sdkartya.zip; Z="$PWD/$K/epbash_sdkartya.zip"; (cd "$T"; zip -qrX "$Z" .)
 unzip -l "$Z"; cat build/version.inc

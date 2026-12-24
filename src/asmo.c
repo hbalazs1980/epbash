@@ -57,7 +57,8 @@ static void err(AsmC *c, u8 e, cc *t) {
       v = sdup("ASMERR"); sb_init(&x); sb_s(&x, nm); sb_c(&x, '\t'); sb_s(&x, b); sb_c(&x, '\t'); sb_s(&x, m); y = sb_done(&x); var_set(v, y); xf(y); xf(v);
     }
     sb_init(&x); if (c->el) { sb_s(&x, c->el); xf(c->el); }           /* the list for :cn, :cp of the editor: path:line: message */
-    sb_s(&x, nm); sb_c(&x, ':'); sb_s(&x, b); sb_s(&x, ": "); sb_s(&x, m); sb_c(&x, '\n'); c->el = sb_done(&x);
+    for (v = nm; *v; v++) sb_c(&x, *v == '/' ? '\\' : *v);           /* (EPVI gives the path to the EXDOS as it is) */
+    sb_c(&x, ':'); sb_s(&x, b); sb_s(&x, ": "); sb_s(&x, m); sb_c(&x, '\n'); c->el = sb_done(&x);
   }
   con_flush();
   { Str *old = fd[1]; fd[1] = fd[2]; outs(nm); outs(":"); outs(b); outs(": "); outs(m); nl(); if (t && *t) { outs("    "); outln(t); } fd[1] = old; }
