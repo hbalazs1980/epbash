@@ -46,6 +46,6 @@ u8 mc_each(u8 what); u8 mc_do(u8 c); u8 mc_led(i16 c); u8 mc_pfx(i16 c, u8 x); v
 extern char *mccl; extern u8 mccn, mccp; extern u16 mcmv;      /* the line of the commands: text, length, cursor; A_MOVE */
 void mc_save(void); void mc_rest(u8 keep); void mc_undlg(void);         /* mc.c: the picture before a dialog, and back */
 u8 mc_own(u8 k); void mc_ini(void); char *hist_get(u16 back);  /* mc3.c, tree.c, ed.c */
-void mc_cols(void); void mc_lpal(void); u8 mc_lset(u8 k, u8 r, u8 i); u8 mc_fcol(u8 k, u8 r, Fe *e); u8 mc_pzin(Pane *p, u16 i); char *mc_pnm(Pane *p, u16 i, cc *nm); u8 mc_pzv(Pane *p, Vec *v); u16 mc_pzl(Pane *p); extern u8 mcpzi; u8 mc_extp(void); u8 mc_vs(void); void mc_vt(void); char *mc_view(cc *nm);     /* mcx.c, mc3.c */
+void mc_cols(void); void mc_lpal(void); u8 mc_lset(u8 k, u8 r, u8 i); u8 mc_fcol(u8 k, u8 r, Fe *e); u8 mc_pzin(Pane *p, u16 i); char *mc_pnm(Pane *p, u16 i, cc *nm); u8 mc_pzv(Pane *p, Vec *v); u16 mc_pzl(Pane *p); extern u8 mcpzi; u8 mc_extp(void); u8 mc_vs(void); void mc_vt(u8 k); char *mc_view(cc *nm);     /* mcx.c, mc3.c */
 extern u8 qvi;                          /* the quick view shows information (C-x i) */
 #define CARD 3

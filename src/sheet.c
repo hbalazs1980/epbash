@@ -19,6 +19,7 @@ static i16 con_key_(void) { return 0; }
 #define con_key con_key_
 #include "mcv.h"
 #define seg_get sg_
+#define seg_mc sg_
 #define far_rd rd_
 #define far_wr wr_
 #define seg_put(s) free(hseg[s])
@@ -51,11 +52,11 @@ static u8 put(u16 r, u8 c) {            /* q into the cell; 1: no memory */
   u16 x = ref(r, c); u8 u = units(q->n, q->rn), h[4], i; char *z;
   if (!q->n) { if (x) { x = 0; far_wr(rs[r >> 7], ((r & 127) << 7) | (c << 1), &x, 2); } return 0; }
   if (r >= rows) rows = r + 1; if (c >= cols) cols = c + 1;
-  if (!rs[r >> 7]) { u8 g = (u8)seg_get(); if (!g) return full = 1; z = xm(128); memset(z, 0, 128); for (i = 0; i < 128; i++) far_wr(g, (u16)i << 7, z, 128); xf(z); rs[r >> 7] = g; }
+  if (!rs[r >> 7]) { u8 g = (u8)seg_mc(); if (!g) return full = 1; z = xm(128); memset(z, 0, 128); for (i = 0; i < 128; i++) far_wr(g, (u16)i << 7, z, 128); xf(z); rs[r >> 7] = g; }
   if (x) { far_rd(ps[x >> 12], (x & 0xFFF) << 2, h, 4); if (units(h[0], h[1]) < u) x = 0; }
   if (!x) {
     if ((pu & 0xFFF) + u > 0xFFF) pu = (pu | 0xFFF) + 1;
-    if ((pu >> 12) == np) { u8 g = np < 16 ? (u8)seg_get() : 0; if (!g) return full = 1; ps[np++] = g; pu |= 1; }
+    if ((pu >> 12) == np) { u8 g = np < 16 ? (u8)(np < 2 ? seg_mc() : seg_get()) : 0; if (!g) return full = 1; ps[np++] = g; pu |= 1; }
     x = pu; pu += u; far_wr(rs[r >> 7], ((r & 127) << 7) | (c << 1), &x, 2);
   }
   far_wr(ps[x >> 12], (x & 0xFFF) << 2, q, HD + q->n + 1 + (q->rn ? q->rn + 1 : 0)); return 0;
@@ -267,7 +268,7 @@ static void wout(Str *o, Sh *x) {        /* x->vals: what is seen, not the formu
     for (c = 0; c < m; c++) {
       if (c) sputc(o, sep);
       if (!get(r, c)) continue;
-      t = x->vals ? show() : sdup(q->t); i = q->fl & F_QUO || *t == ' ' || *t == '"'; for (z = t; *z && !i; z++) if (*z == sep || *z == '"' || *z == nlb || *z == '\r') i = 1;
+      t = x->vals ? show() : sdup(q->t); i = (q->fl & F_QUO && !(x->vals && q->fl & F_FORM)) || *t == ' ' || *t == '"'; for (z = t; *z && !i; z++) if (*z == sep || *z == '"' || *z == nlb || *z == '\r') i = 1;
       if (i) sputc(o, '"'); for (z = t; *z; z++) { if (*z == '"') sputc(o, '"'); sputc(o, *z); } if (i) sputc(o, '"');
       xf(t);
     }
@@ -393,7 +394,7 @@ i16 BANKED(c_sheet)(i16 n, char **v) {  /* sheet [-v] [-s separator] [file] */
 #ifdef HOST
     if (getenv("SHOPS")) hops(getenv("SHOPS"), x);
 #endif
-    wout(fd[1], x); st = x->cut; end_(); xf(x); if (st) errs("sheet", nm ? nm : "-", "too big: a part is missing"); return st;
+    wout(fd[1], x); st = x->cut; end_(); xf(x); if (st) errs("sheet", nm ? nm : "-", "too big for the memory: a part is missing"); return st;
   }
 #ifndef HOST
   return sh_ui(nm, sp);

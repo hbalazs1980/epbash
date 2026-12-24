@@ -446,6 +446,25 @@ Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugya
 #Példák
   $ mcdiff regi.txt uj.txt
 
+@ mcview nezo
+mcview - néző, a linuxos mcview mintájára (256 KB-os géptől kényelmes)
+  mcview [+sor] fájl ...          parancs | mcview          mc-ben: F3
+  fel, le, k, j   egy sor          SPACE, f, CTRL+le   lap előre     b, CTRL+fel   vissza
+  d, u   fél lap                   g, G   az eleje, a vége
+  F2     hosszú sorok törése ki, be; törés nélkül balra, jobbra, CTRL+balra, CTRL+jobbra
+  F4     hexa vagy szöveg           F5   ugrás sorra, százalékra, helyre
+  F7, /  keresés előre, ? hátra: szöveg, reguláris kifejezés, hexa bájtok vagy * ? minta
+  n, N   a következő, ugyanaz a másik irányba         CTRL+S előre, CTRL+R hátra
+  F8     nyersen vagy értelmezve (BASIC lista)        F9   vastag és aláhúzott (nroff)
+  5 m    könyvjelző (0-9), 5 r  vissza oda            ESC r   vonalzó
+  CTRL+F, CTRL+B   a könyvtár következő, előző fájlja
+  F3, F10, q, ESC ESC   kilépés
+Hexában: nyilak, TAB a szöveges oldalra visz, F2 szerkeszt, F6 menti a megváltozott bájtokat.
+A less is megmaradt (man less). Hogy az mc F3 gombja melyiket nyissa: man mc.
+#Példák
+  $ mcview +120 readme.txt
+  $ ls -lR / | mcview
+
 @ mkdir rmdir
 mkdir, rmdir - könyvtár létrehozása és törlése
   mkdir [-p] könyvtár ...    -p: a hiányzó szülőket is
@@ -493,6 +512,20 @@ Megnyitja a pic parancs .pic képeit (IVIEW, tömörítetlen, legfeljebb 256 sor
 #Példák
   $ paint hajo.pic
   $ paint -4 terkep.pic
+
+@ patch folt
+patch - a diff kimenetét alkalmazza a fájlokra
+  patch [-pN] [-R] [-N] [-b] [-F N] [-o fájl] [--dry-run] [fájl] <folt     vagy -i folt
+  -p0     a folt teljes útvonala számít, -p1 az első könyvtár nélkül (különben csak a név)
+  -R      visszafelé: az új fájlból lesz a régi       -N   ami már benne van, azt kihagyja
+  -b      a régi fájl .org néven megmarad             -F 0  csak pontos egyezésnél
+  --dry-run  csak megmutatja, mi lenne                -s   csendben
+Érti a diff szokásos, -u és -c formáját. A foltot akkor is megtalálja, ha a sorok elcsúsztak. Ami nem illik, .rej fájlba kerül, és a régi fájl .org néven megmarad.
+Az új szöveg előbb a patch0.tmp fájlba megy, a régi csak akkor cserélődik le, ha az ép.
+#Példák
+  $ diff -u regi.asm uj.asm >valt.dif
+  $ patch regi.asm <valt.dif
+  $ patch -R regi.asm <valt.dif
 
 @ pic kep kepek
 pic - képek megnézése
@@ -596,6 +629,24 @@ seq - számsor
   $ seq 5
   $ seq 10 -2 0
   $ seq -s , 1 5
+
+@ sheet tablazat csv
+sheet - táblázatkezelő .csv fájlokhoz (256 KB-os géptől)
+  sheet [-s jel] [fájl.csv]        mc-ben: ENTER a .csv fájlon
+  sheet -v [fájl.csv]              nem nyitja meg, csak kiírja az értékeket (a képletek eredményét)
+Legfeljebb 64 oszlop, 1024 sor, 600 képlet, cellánként 250 karakter. Az elválasztó , ; vagy TAB lehet, magától felismeri, vagy -s adja meg.
+  nyilak     mozgás     CTRL+nyilak  lapozás     ALT+nyilak  a szélére     SHIFT+nyilak  kijelölés
+  Gépelni kezdve új tartalom kerül a cellába, F4 a régit javítja. ENTER lefelé, TAB jobbra lép tovább.
+  ERASE, DEL, F8   ürítés      F3   kijelölés be, ki      F2   mentés      F10   kilépés
+  F5, F6     másolás és beillesztés. Ha a beillesztés helye ki van jelölve, az egészet kitölti; a képletek hivatkozásai vele mozdulnak ($A$1 nem).
+  F7   keresés      F9   menü: rendezés, sor és oszlop beszúrása, törlése, oszlopszélesség, ugrás, mentés más néven, csak az értékek mentése, elválasztó
+Képlet: =B2*C2   =(A1+3)/2^4   =B2*27%   =A1&" Ft"   =A1>5
+Függvények: SUM AVG MIN MAX COUNT (tartománnyal: B2:B9), IF(feltétel;ha igen;ha nem), ROUND(szám;jegyek), ABS, INT
+Ha a fájl pontosvesszős, a tizedesvessző is jó: 1,5. Szövegként rögzített szám: '0036
+Ha a fájl nem fér be egészben, csak nézni engedi, menteni nem.
+#Példák
+  $ sheet bolt.csv
+  $ sheet -v bolt.csv | awk -F ';' '{s+=$4} END {print s}'
 
 @ shift
 shift - a paraméterek léptetése

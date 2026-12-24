@@ -303,9 +303,9 @@ u8 BANKED(mc_do)(u8 c) {
   case MK_HID: mcop ^= 2; mc_ini(); return A_LOAD;
   case MK_LAY: mcop ^= 1; mcmb = !(mcop & 1); mcro = 17 - mcmb; mc_ini(); p->top = q->top = 0; return A_DRAW;
   case MK_PAUSE: mcop ^= 4; mc_ini(); return A_NONE;
-  case MK_VIEW: mc_vt(); mc_ini(); return A_NONE;
+  case MK_VIEW: mc_vt(0); mc_ini(); return A_NONE;
   case MK_FCOL: mcop ^= 16; mc_ini(); mc_scr(1); mc_cols(); return A_DRAW;
-  case MK_COLF: mcmd = cfile("mc.col"); return A_EDIT;
+  case MK_COLF: mc_vt(1); mcmd = cfile("mc.col"); return A_EDIT;
   case MK_EXTP: return mc_extp();
   case MK_TOP: mcmv = p->top; return A_MOVE;
   case MK_MID: i = p->top + ROWS / 2; goto mv;

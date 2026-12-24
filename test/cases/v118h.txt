@@ -1,0 +1,9 @@
+printf 'a\nb\nc\nd\ne\nf\ng\nh\n' >p1; sed 's/c/C/;s/g/G G/' p1 >p2; echo x >>p2; diff -u p1 p2 >p.dif; diff p1 p2 >n.dif; diff -c p1 p2 >c.dif; cp p1 q; patch q <p.dif; cmp q p2 && echo same; patch -R q <p.dif; cmp q p1 && echo back
+cp p1 q; patch q n.dif; cmp q p2 && echo same; cp p1 q; patch q <c.dif; cmp q p2 && echo same; patch -N q <p.dif; echo $?; ls -1
+###
+printf 'a\nb\nc\nd\ne\nf\n' >f; printf '1\n2\n3\na\nb\nc\nd\ne\nf\n' >g; printf -- '--- f\n+++ f\n@@ -2,3 +2,3 @@\n b\n-c\n+CC\n d\n' >d; patch g <d; cat g; printf -- '--- f\n+++ f\n@@ -2,3 +2,3 @@\n x\n-y\n+CC\n z\n' >d; patch g <d; echo $?; cat g.rej; patch --dry-run f <d; echo $?
+###
+printf 'a;b;c\n1;2,5;=A2*B2\n"x;y";;=SUM(A1:C2)\n' >t.csv; sheet -v t.csv; sheet t.csv | cat; printf 'a,b\n3,=A2^2/4\n4,=ROUND(A3/3,2)\n,=B2&"!"\n' | sheet -v; sheet -v nincs.csv; echo $?
+printf 'x\t=1/0\t=foo\t=C1+1\t=E1\n' | sheet -v -s t | tr '\t' '|'
+###
+seq 200 >s; mcview s | tail -1; mcview nincs; echo $?; echo a b | mcview | wc -w; sheet -q; echo $?; patch nincs </dev/null; echo $?

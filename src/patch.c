@@ -28,7 +28,7 @@ static u32 lget(u16 i) {
 static void lput(u16 i, u32 v) {
 #ifndef HOST
   if (!g.f.hp) {
-    if (!(i & 4095)) { u16 s; if (i >> 12 >= NSG || !(s = seg_get())) { errs("patch", g.nm, "too many lines"); sh_abort(2); } g.f.h->segs[i >> 12] = (u8)s; g.f.h->nseg = (u8)(i >> 12) + 1; }
+    if (!(i & 4095)) { u16 s; if (i >> 12 >= NSG || !(s = i ? seg_get() : seg_mc())) { errs("patch", g.nm, "too many lines"); sh_abort(2); } g.f.h->segs[i >> 12] = (u8)s; g.f.h->nseg = (u8)(i >> 12) + 1; }
     far_wr(g.f.h->segs[i >> 12], (i & 4095) << 2, &v, 4); return;
   }
 #endif
@@ -150,7 +150,7 @@ static void room(void) {                /* where the table of the lines goes: RA
 #ifdef HOST
   m = 15000;
 #else
-  f->h = str_mem(); f->h->segs = xm(NSG); m = seg_get();
+  f->h = str_mem(); f->h->segs = xm(NSG); m = seg_mc();
   if (m) { seg_put((u8)m); return; }
   m = heap_big(); if (m > 5000) { m -= 3500; m >>= 2; } else m = 300; if (m > 2000) m = 2000;
 #endif

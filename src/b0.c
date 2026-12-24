@@ -109,6 +109,7 @@ B(c_read) {
 B(c_printf) {
   char *t; i16 i = 1, k = 0;
   if (n > 2 && eq(v[1], "-v")) { i = 3; k = 2; }
+  if (i < n && eq(v[i], "--")) i++;
   if (i >= n) return usage(v, "[-v var] format [arguments]");
   t = fmt_printf(v[i], v + i + 1, n - i - 1);
   if (k) var_set(v[2], t); else outs(t);

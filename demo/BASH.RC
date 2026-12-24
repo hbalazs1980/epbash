@@ -3,6 +3,8 @@ alias l='ls -l'
 alias epvim=epvi
 # F4 in mc opens EPVI if it is in /bin; this line chooses the built-in editor
 # EDITOR=edit
+# F3 in mc opens mcview; another viewer: less, epvi, or any other command
+# VIEWER=less
 # today's and late items of the todo list
 # todo -t
 # the screen saver after so many minutes, 0 = never: man saver

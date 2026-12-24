@@ -124,21 +124,16 @@ u8 BANKED(mc_vs)(void) {                /* 1: it is some other command */
   if (v && *v) { if (eq(v, "less")) mcop |= 8; else if (eq(v, "mcview")) mcop &= ~8; else r = 1; }
   return r;
 }
-void BANKED(mc_vt)(void) {              /* the other one of the two */
-  char *t = sdup("VIEWER"), *u; b_mc_vs(); mcop ^= 8; if (var_get(t)) { u = sdup(mcop & 8 ? "less" : "mcview"); var_set(t, u); xf(u); } xf(t);
-}
-/* ---- the information panel */
-static void nv(Sb *b, cc *n, cc *v) { sb_s(b, n); sb_c(b, '\n'); sb_s(b, *v ? v : "-"); sb_c(b, '\n'); }
-static void nn(Sb *b, cc *n, u32 v, cc *u) { char t[40]; ltoa10(v, t); strcat(t, u); nv(b, n, t); }
-char *BANKED(mc_inf)(void) {            /* the information panel (C-x i): lines for qv.c, a name (with a space before it) and its value, or "-" */
-  Pane *p = pn + act; Sb b, d; u32 x, y; u8 i; char t[4]; static cc *const n[] = { "read only ", "hidden ", "system ", 0, "directory ", "archive " };
-  get(p, p->cur, &f1); sb_init(&b); sb_s(&b, "-\n"); nv(&b, " File", f1.e.name); if (f1.e.attr & A_DIR && !f1.e.size) nv(&b, " Size", "a directory"); else nn(&b, " Size", f1.e.size, " bytes");
-  sb_init(&d); if (f1.e.date) { char *q = sdup("%Y-%m-%d %H:%M"); date_text(q, &d, f1.e.time, f1.e.date); xf(q); } { char *q = sb_done(&d); nv(&b, " Modified", q); xf(q); }
-  sb_init(&d); for (i = 0; i < 6; i++) if (n[i] && f1.e.attr & 1 << i) sb_s(&d, n[i]); { char *q = sb_done(&d); nv(&b, " Attribs", q); xf(q); }
-  sb_s(&b, "-\n"); nv(&b, " Directory", p->path); nn(&b, " Files", p->n, "");
-  t[0] = up((u8)p->path[0]); t[1] = ':'; t[2] = 0;
-  if (!fs_df(t[0] - '@', &x, &y)) { x >>= 10; y >>= 10; sb_s(&b, "-\n"); nv(&b, " Drive", t); nn(&b, " Total", x, " KB"); nn(&b, " Free", y, " KB"); }
-  sb_s(&b, "-\n"); nn(&b, " Memory", heap_free(), " bytes free");
-  return sb_done(&b);
+void BANKED(mc_vt)(u8 k) {              /* the other one of the two; k: mc.col is made, if there is none, with the colours that are built in */
+  if (k) {
+    char *f = joinpath(sdir, "mc.col"); Ent *e = xm(sizeof(Ent)); Str *s; cc *c;
+    if (fs_stat(f, e) && (s = str_open(f, 1)) != 0) {
+      for (c = "# The colours of the files in mc. Extensions : colour (a name, or #RGB with digits 0-F)\n# Names: black gray lightgray white red brightred green brightgreen brown yellow blue\n# brightblue magenta brightmagenta cyan brightcyan\n"; *c; c++) { if (*c == '\n') sputc(s, '\r'); sputc(s, *c); }
+      for (c = std; *c; c++) { if (*c == '\n') sputc(s, '\r'); sputc(s, *c); } str_close(s); werr = 0;
+    }
+    xf(e); xf(f); return;
+  }
+  {
+  char *t = sdup("VIEWER"), *u; b_mc_vs(); mcop ^= 8; if (var_get(t)) { u = sdup(mcop & 8 ? "less" : "mcview"); var_set(t, u); xf(u); } xf(t); }
 }
 #endif

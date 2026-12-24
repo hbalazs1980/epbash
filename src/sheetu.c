@@ -25,7 +25,7 @@ u8 BANKED(sh_load)(Str *s, Sh *x) {     /* the file into the cells (SO_OPEN was 
     if (c < 0 && nl0) break;
     if (b.n || was) {
       if (row >= 1024 || col >= 64) x->cut = 1;
-      else { memcpy(x->t, b.p, b.n); x->t[b.n] = 0; wd = *x->t == '=' ? 8 : b.n > 28 ? 28 : (u8)b.n; if (x->wid[col] < wd + 1) x->wid[col] = wd + 1; x->r = row; x->c = col; x->fl = was ? 8 : 0; full = sh_op(SO_PUT, x); }
+      else { if (b.n) memcpy(x->t, b.p, b.n); x->t[b.n] = 0; wd = *x->t == '=' ? 8 : b.n > 28 ? 28 : (u8)b.n; if (x->wid[col] < wd + 1) x->wid[col] = wd + 1; x->r = row; x->c = col; x->fl = was ? 8 : 0; full = sh_op(SO_PUT, x); }
     }
     b.n = 0; was = 0; if (full) { x->cut = 1; break; }
     if (c == sep) { if (col < 255) col++; nl0 = 0; continue; }
@@ -142,7 +142,7 @@ i16 BANKED(sh_ui)(char *nm, u8 sep) {
   u16 or_, r, f0 = 0, f1 = 0, g; u8 oc_, c0 = 0, c1 = 0, clip = 0, all = 1, i, m0; i16 c; char fnd[62];
   w = xm(sizeof(Mv)); memset(w, 0, sizeof(Mv)); x = xm(sizeof(Sh)); memset(x, 0, sizeof(Sh)); on = li = 0; tr = 0; lc = mod = mark = 0; fnd[0] = 0;
   x->nm = nm ? fs_abs(nm) : 0; x->sep = sep; if (!nm) fs_err = 0;
-  w->ss = (u8)seg_get(); i = (u8)seg_get(); if (!i) { if (w->ss) seg_put(w->ss); xf(w); xf(x); errs("sheet", 0, "not enough memory"); return 1; } seg_put(i);
+  w->ss = (u8)seg_mc(); i = (u8)seg_mc(); if (!i) { if (w->ss) seg_put(w->ss); xf(w); xf(x); errs("sheet", 0, "needs 256 KB of memory"); return 1; } seg_put(i);
   outs("Loading...\r"); con_flush(); sh_op(SO_OPEN, x); i = 1;
   if (x->nm) { Str *s = str_open(x->nm, 0); if (s) { sh_load(s, x); str_close(s); i = 0; } } if (i) { if (!x->sep) x->sep = ';'; memset(x->wid, 9, 64); sh_op(SO_SEP, x); }
   mc_scr(3); li = 0; skeys();

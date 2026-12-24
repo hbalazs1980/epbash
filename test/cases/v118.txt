@@ -1,0 +1,16 @@
+a='x y'; b=; c='*'; d='a*b'; for w in $a "$a" $b "$b" x$b; do echo "<$w>"; done; printf '[%s]' $a "$a" $b "$b" "$c" '' "$d"; echo
+IFS=:; p=a:b:c; for i in $p "$p"; do echo "<$i>"; done; q=1:2; echo $((1+2)) $q; IFS=3; echo $((1+2))5 $((130)); IFS=
+r=' a  b '; printf '<%s>' $r "$r"; echo; unset IFS; printf '<%s>' $r "$r"; echo
+###
+i=5; echo $((i+1)) $((i)) $(( (i+1)*(i-1) )) "$((i*2))" $((i++)) $i $((i=7)) $i $(($i+1)) $((i>3?1:0))
+echo $((1+(2*3)))$((4)) $((1))x $(( 0x1F )) $((-3)) $(((2+3)*2)); x=$((i+1)); y="$((x*x))"; z="$x"; w=$z; echo $x $y $z $w
+s='a\b'; echo $s "$s"; t=$s; echo "$t"; n='~'; echo $n "$n"; u='$x'; echo $u "$u"; v=$u; echo "$v"
+###
+f() { local a=$1 b="$2" c=$((a*2)); r=$c; echo $a "$b" $c; }; f 3 'x  y'; echo $r; declare -i k=2+3; echo $k; k=$k; echo $k
+arr=(1 2 3); echo $arr "$arr" $((arr[1]+1)); arr[$((1+1))]=9; echo "${arr[@]}"; e=; [ -z $e ] && echo z; [ -n "$e" ] || echo e
+###
+case $((2*3)) in 6) echo six;; esac; m='a?'; case ab in $m) echo pat;; esac; case ab in "$m") echo no;; *) echo lit;; esac; k='[ab]'; [[ a == $k ]] && echo y; [[ a == "$k" ]] || echo n
+for ((i=0;i<3;i++)); do v=$i; echo -n "$v$((i))$i "; done; echo; c=0; while [ $c -lt 5 ]; do c=$((c+1)); done; echo $c; until [ "$c" = 0 ]; do c=$((c-1)); done; echo $c
+g=out; echo hi >$g; cat <"$g"; cat < $g; h="o ut"; echo hi2 >"$h"; cat "$h"; echo $LINENO "$#" $# "$?" $?; rm -f $g "$h"
+###
+printf -- '--- f\n'; printf -- '-x%s\n' 1 2; printf -v q -- '-%d' 5; echo $q; printf '%s\n' -- a

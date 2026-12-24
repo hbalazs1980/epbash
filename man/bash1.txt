@@ -326,6 +326,8 @@ A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = 
   SHIFT+F4 új fájl    SHIFT+F5, SHIFT+F6 másolat, átnevezés ugyanitt
   CTRL+S  gyorsugrás névre      ESC ?, CTRL+F  fájlkeresés
   CTRL+W  keresés az egész kártyán (locate)
+  A találatok listájában a p gomb az összeset a panelbe teszi: együtt másolhatók, törölhetők.
+  CTRL+X !  egy parancs kiírt fájlneveiből lesz lista a panelben, például  grep -l szo *.txt
   CTRL+O  a parancsok képernyője, egy gomb visszahoz
   CTRL+U  panelcsere    CTRL+R  újraolvasás    CTRL+L  meghajtók listája
   CTRL+K  könyvtárfa: ENTER nyit és csuk, TAB odaviszi a panelt
@@ -343,6 +345,9 @@ Az ablakokban TAB vagy a nyilak választanak gombot, ENTER megnyomja; a gomb nag
 ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Írni is lehet bele: a másik panelről F5, benne F8 töröl (lemezképben F7 is). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 F4 egy képet a paint, egy .pt3 zenét a compose programmal nyit meg. F2, u: végleg törölt fájl visszahozása (man undelete).
+Az F3 nézője az mcview (man mcview). Másik: F9, Options, vagy a bash.rc fájlban VIEWER=less, VIEWER=epvi vagy bármilyen parancs.
+Egy .csv fájlt ENTER a táblázatkezelőben nyit meg (man sheet).
+A fájlok színe a típusukat mutatja. F9, Options: ki és be, és az mc.col szerkesztése, soronként például  txt doc : brown
 A színek: F9, Options, Appearance (vagy F2, m). Kilenc színtéma közül választhatsz, a képernyő rögtön mutatja. A választás a BASH.COM mellé, az mc.ini fájlba kerül.
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.

@@ -1,0 +1,12 @@
+Termék;Ár;Darab;Összesen
+Magnókazetta;890;3;=B2*C2
+Hajlékonylemez;420;10;=B3*C3
+Joystick;6990;2;=B4*C4
+EPROM 27C512;1250;4;=B5*C5
+SD kártya;3490;1;=B6*C6
+;;;
+Nettó;;=SUM(C2:C6);=SUM(D2:D6)
+ÁFA 27%;;;"=ROUND(D8*27%;0)"
+Bruttó;;;=D8+D9
+Átlagár;"=ROUND(AVG(B2:B6);1)";;
+Legdrágább;=MAX(B2:B6);;
