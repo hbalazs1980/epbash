@@ -56,7 +56,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI egyben |
+| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI és az EPZ80 egyben |
 | `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
@@ -168,7 +168,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 - `BASHRET=0` kikapcsolja a visszatérést (tedd a `bash.rc`-be, ha mindig így kell). A rezidens rész 16 KB-ot foglal a gép kikapcsolásáig vagy a teljes újraindításig.
 - **192 KB-nál kisebb gépen** (pl. 128 KB) a visszatérés alapból ki van kapcsolva, mert a 16 KB hiányozhat a programnak (a THE DEEP például nem indul el így).
   Bekapcsolás: `BASHRET=1`. Az EPVI így 128 KB-on is működik, de a visszatérés hajlékonylemezről kb. fél percig tart (bővített memóriával kb. 6 másodperc).
-- **Kipróbálva** (emulátorban, 1,6 MB-tal): EPVI, THE DEEP, HAMI. Mások játékaival és valódi gépen még nem.
+- **Kipróbálva** (emulátorban, 1,6 MB-tal): EPVI, THE DEEP, HAMI. Mások játékaival nem próbáltam.
 - **EPVI fájllal:** `epvi fajl.txt` (vagy `vi fajl.txt`) megnyitja a fájlt, `:q` után a shellben vagy az `mc`-ben vagy. Az EPVI-hez nem kellett
   hozzányúlni: a shell begépeli neki az `:e fajl.txt` parancsot. Egy fájlt lehet megadni. Más programnak nem tud paramétert átadni.
   128 KB-os gépen ilyenkor a visszatérés is bekapcsol (kivéve `BASHRET=0` esetén).
@@ -780,7 +780,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas && git commit -m "Kiadás"
 
-A csomagba a `kiadas/EPVI.COM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI frissítéséhez elég ezt a fájlt lecserélni.
+A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
 
 ### A PDF-kézikönyv
 
@@ -803,7 +803,8 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - `check`: a 32 MB feletti FAT16 partíciókat is ellenőrzi (EXDOS 3.0).
 - `epz80 prog.asm`: a program rögtön a fájllal indul. Az `mc`-ben ENTER egy `.asm` fájlon.
 - Új minta: `demo/hello.asm`. A gépen olvasható kézikönyv 96 oldalas.
-- A mellékelt EPVI 1.13-as.
+- A mellékelt EPVI 1.13-as. Az EPZ80 az SD-csomag `BIN` könyvtárában van; a 720 KB-os lemezképre nem fér rá.
+- Az egyszerű assembly programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
 
 **1.11.1** (2026-12-24): javítások egy alapos tesztelés után, új program nincs benne
 - **A FAT védelme.** Négy olyan helyzetet javítottam, amelyben a lemez FAT-ja vagy egy fájl megsérülhetett:

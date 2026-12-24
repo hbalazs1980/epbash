@@ -60,7 +60,7 @@
 - play.c: state at a fixed address (BE00h of bank 19, limit 3E00h in link.py), interrupt counter `_icnt` through USR_ISR keeps the tempo when a frame takes too long; at 128 KB `slow()` moves the bank out of the video memory.
   Checked with an own tune only (tools/mktune.py).
 - sync must never delete after a read error of the source (fs_readdir: d->first = 3).
-- Emulator test disks are 1440 KB. Video of everything since 1.6: test/video/demo111.txt.
+- Emulator test disks are 1440 KB. Video of everything since 1.6: test/video/demo112.txt.
 - 1.9: banks 21 dsk + bas + loc, 22 bc + cal, 23 bcn (the numbers of bc) + gpic. NBK is 24 (hal.h, the three tables in crt.s), HEAP0 is C6C0h (sh.h, crt.s, tools/link.py): change them together.
 - SDCC 4.2 makes wrong code for `pointer + a - b` as an argument with 16-bit a, b (it loses the high byte): compute the offset in a u16 first. The host build does not show it: run test/bcep.py output on the emulator after changes in bcn.c.
 - dsk.c reads FAT12/16 images (a boot sector at the beginning, see dk_open for what else) and gives entries to zip.c (flag dk), so mc and unzip work with both.
@@ -86,6 +86,12 @@
 - The PDF manual: ./docs.sh (tools/mkdoc.py: docs/kezikonyv.md + the pages of man/ -> HTML -> Chrome). Update docs/kezikonyv.md and the pictures with every release.
 - 1.11.1, the disk must never be damaged: EXDOS lets a file be created again, deleted or renamed while an FCB still writes it, and the clusters then belong to two files. So fs_open/unlink/rename/move ask busy() (error FE_OPEN), scratch files try bash0.tmp ... bash9.tmp, fs_sync() (hal2.c) writes and closes everything before a program, BASIC, an EXOS command and the end. A close sets the position in the FCB back to 0: save it. gone() + the check in bank_load(): BASH.COM itself, from which the code banks are read.
 - heap_sweep() after every line of the prompt keeps the streams of `exec 3>file` (they are not PERM when they are made).
-- The FCB of EXDOS 3.0 has the number of the entry at 22h (1.x: 20h); compare names and the sector (1Dh) only. FISH 18 takes only 16 bits of the sector number in 3.0 too, so check stops at 32 MB.
+- The FCB of EXDOS 3.0 has the number of the entry at 22h (1.x: 20h); compare names and the sector (1Dh) only. FISH 18 is refused on partitions over 32 MB (only sector 0), so check follows the files through EXDOS there (fatc.c, `bchain`: FISH 23h, cluster in the FCB).
 - FAT tests: test/fatcheck.py (strict checker), test/fatfuzz.py SEED N RAM [stop|full|sd|sd3], test/fatmc.py SEED N RAM (random keys in mc), test/fatscen.py RAM kiadas/EPVI.COM (open files and programs, BASIC, exit, STOP, dsk, trash, BASH.COM itself). sd3 needs a ROM with EXDOS 3.0 + SD card (EP_FLASH of the runner test/ephx.cpp; not in the repo).
-- More cases: test/cases/v112.txt (against bash), v112h.txt (REF=host). The core has about 80 bytes left.
+- More cases: test/cases/v112.txt (against bash), v112h.txt (REF=host). The core has 9 bytes left with SDCC 4.2 (2 KB with 4.6).
+- 1.12: NBK is 34. 32 asm + z80asm (z80asm.c/.h is the common core with EPZ80: keep it the same there), 33 hexe (hexedit) + edit; sync is in 31. Bank 32 has its variables in the bank (`--dataseg` in link.py):
+  `banklk` keeps it in memory while asm works, and nothing in it may be given to far_rd/far_wr or another bank. With banklk and the resident part at 128 KB even bank 10 may be dropped (bank_load).
+- asm: labels are in RAM segments. A program without EXOS 1 gets the start part (tools/stub.asm, bytes in sync.c): made with `asm -b tools/stub.asm`, 128 bytes at most, it runs at 0080h.
+  `asm -e` sets ASMERR (file, line, message), `asm -E` goes back to the editor with it. EPVI/EPZ80 write "RUNB", "DBUG", "EDIT" into the store (want() in ret.c).
+- diff.c: a line = 4 bytes (hash) in RAM segments, linear-space Myers with a cost limit. Tests: test/asmtest.py [RAM], test/hexed.py [RAM], test/diffbig.py SEED N [hostbash] [big].
+- hexedit opens files with mode 4 (read and write, the length stays) and compares the old bytes before it writes.
