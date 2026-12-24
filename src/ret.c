@@ -12,6 +12,7 @@ extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 bankseg[NBK];
 char *sdir;                      /* where the shell was started */
 u8 ret_st;                              /* not 0: a return, bash.rc is running */
 u8 noret;                               /* exec: don't come back */
+static char *aft;                       /* what comes after the program that starts now, instead of the old mc (see ret_back) */
 static u8 query(u16 *a) {               /* the segment and the address of the store, 0 = not loaded */
   strcpy(pb, "\005BASHR"); fr.bc = 0; fr.de = (u16)pb;
   if (exos(26) || (u8)fr.bc) return 0;
@@ -49,7 +50,7 @@ static void lstr(Sb *b, cc *a, cc *s, u16 n) {
 }
 /* before a program starts: bas = the BASIC (back with :bash), keys = what it gets as typed.
    1 = it must not start (bash.rc after a return), 2 = the keys can't be given */
-static u8 ret_arm(u8 bas, cc *keys) {
+static u8 ret_arm(u8 bas, cc *keys, cc *vp) {       /* vp: the path of EPVI */
   u16 a, n; u8 seg; char *p, *t, *q; Sb b; cc *v;
   if (ret_st) return 1;
   t = sdup("BASHRET"); v = var_get(t); xf(t);
@@ -68,10 +69,11 @@ static u8 ret_arm(u8 bas, cc *keys) {
   xf(q);
   q = xm(80); fs_getcwd(q); sb_s(&b, "cd '"); sb_s(&b, q); sb_s(&b, "'\n"); xf(q);
   sb_c(&b, 0);                          /* (apart: the big text is freed before mc starts) */
-  if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
+  if (aft) sb_s(&b, aft); else if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
+  if (vp) { q = fs_abs(vp); sb_s(&b, "\n#e "); sb_s(&b, q); xf(q); }
   sb_c(&b, 0);
   far_wr(seg, a + HEAD, b.p, b.n);
-  pc[0] = !bas && !noret && !(v && *v == '0'); pc[1] = 0; pc[2] = bas; pc[3] = bas ? 0 : 2;   /* (EPVI has the keyboard on channel 2) */
+  memset(pc, 0, HEAD); pc[0] = !bas && !noret && !(v && *v == '0'); pc[2] = bas; pc[3] = bas ? 0 : 2;   /* (EPVI has the keyboard on channel 2) */
   strcpy(pc + 4, keys ? keys : ""); far_wr(seg, a, pc, HEAD);
   xf(sb_done(&b)); xf(p);
   return 0;
@@ -85,11 +87,11 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
     vi = n && extis(path, "epvi.com");  /* the only one that can take a name */
-    if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); }
+    if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
-  r = ret_arm(bas, *t ? t : 0); xf(t);
+  r = ret_arm(bas, *t ? t : 0, vi || extis(path ? path : "", "epvi.com") ? path : 0); xf(t);
   if (r == 1) return 0;
   if (r == 2 && (path && (bas || vi))) { errs("bash", 0, "not enough memory, or no BASH.COM on the disk"); return status = 126; }
   hist_save(); con_flush();
@@ -110,17 +112,37 @@ u8 ret_init(cc *cwd) {
   if (ret_st == 1) outln("bash: the program could not be loaded (too big?)");
   return ret_st;
 }
-void BANKED(ret_back)(void) {           /* after bash.rc: everything as it was */
-  u16 a; u8 seg, i, c; char *t;
+/* After bash.rc: everything as it was. The last text in the store: a line for each program that has to come back (the last one: mc).
+   EPVI can ask for a run of a BASIC program: it writes 0, "RUNB", the path, 0, keys, 0 to the feed of the store before it ends.
+   Then the BASIC starts with that program, and :bash brings EPVI back with the same file; the keys are typed there */
+void BANKED(ret_back)(void) {
+  u16 a, b; u8 seg, i, c; char *t, *m, *q; Sb k;
   if (!ret_st) return;
   ret_st = 0;
-  seg = query(&a); a += HEAD;
-  for (i = 0; i < 3; i++) { far_rd(seg, a, &c, 1); a += c + 1; }
-  a++;
-  t = xm(STORE); far_rd(seg, a, t, STORE - HEAD - 200); t[STORE - HEAD - 200] = 0;
-  { char *m = t + strlen(t) + 1;
-    m = m < t + STORE - HEAD - 200 ? sdup(m) : 0;
-    run_string(t); xf(t); if (!flow) heap_pack();             /* (everything was made behind t) */
-    if (m) { run_string(m); xf(m); } }
+  seg = query(&a); b = a + HEAD;
+  for (i = 0; i < 3; i++) { far_rd(seg, b, &c, 1); b += c + 1; }
+  b++;
+  t = xm(STORE); far_rd(seg, b, t, STORE - HEAD - 200); t[STORE - HEAD - 200] = 0;
+  m = t + strlen(t) + 1;
+  m = m < t + STORE - HEAD - 200 ? sdup(m) : 0;
+  run_string(t); xf(t); if (flow) return;
+  heap_pack();                          /* (everything was made behind t) */
+  t = xm(96); far_rd(seg, a + 5, t, 95); t[95] = 0;
+  if (m && !memcmp(t, "RUNB", 4)) {
+    sb_init(&k); q = t; while ((q = strchr(q, BS)) != 0) *q = '/';
+    sb_s(&k, "basic '"); sb_s(&k, t + 4); sb_s(&k, "'\n'");
+    q = m; while (*q && !(q[0] == '#' && q[1] == 'e')) q++;
+    sb_s(&k, *q ? q + 3 : "epvi"); if (*q) *q = 0;
+    sb_s(&k, "' '"); sb_s(&k, t + 4); sb_s(&k, "' '\033"); sb_s(&k, t + strlen(t) + 1); sb_s(&k, "'\n");
+    sb_s(&k, m); xf(m); m = sb_done(&k);
+  }
+  xf(t);
+  for (t = m; t && *t; t = q) {
+    q = strchr(t, '\n'); if (q) *q++ = 0;
+    if (*t == '#') continue;
+    aft = q && *q ? q : 0; run_string(t); aft = 0;
+    if (flow) break;
+  }
+  xf(m);
 }
 #endif
