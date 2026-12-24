@@ -13,7 +13,8 @@ i16 bcall_(i16 argc, char **argv);
 extern u8 depth, cond, ron, lon, rbk, rin; extern jmp_buf rj, lj; extern Sub *subs, *rsub, rsb;
 extern Str *strs; extern char *rov;
 void BANKED(heap_sweep)(void) {
-  char *p = hbeg; hs s;
+  char *p = hbeg; hs s; Str *f;
+  for (f = strs; f; f = f->next) { xkeep(f); if (f->buf) xkeep(f->buf); if (f->segs) xkeep(f->segs); }      /* exec 3>file: it stays open */
   while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) H(p) = SZ(s); p += SZ(s); }
   rov = hbeg;
 }

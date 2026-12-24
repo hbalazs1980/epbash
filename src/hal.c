@@ -88,6 +88,13 @@ static void fatal(cc *s) {
   con_write(s, strlen(s));
   con_write("\r\n(key)", 7); kread(); conclose(); hal_exit2();
 }
+static u8 rself(u8 b, u16 n, u16 to) {   /* a part of BASH.COM */
+  memcpy(selfm + 0x28, &banktab[b].off, 4);
+  fr.bc = n; fr.de = (u16)selfm; fr.ix = to;
+  n = fish(15); fseg = 0; return n;
+}
+static u8 mark[8];
+static u8 other(void) { fseg = dseg; return rself(0, 8, ((u16)mark & 0x3FFF) | 0x4000) || memcmp(mark, buildid, 8); }       /* not our file (any more) */
 void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
   if (!s) {                             /* the memory is full: drop another bank */
@@ -100,10 +107,8 @@ void bank_load(u8 b) {
     if (!s) fatal("BASH: out of memory");
   }
   for (;;) {
-    memcpy(selfm + 0x28, &banktab[b].off, 4);
-    fseg = s; fr.bc = banktab[b].size; fr.de = (u16)selfm; fr.ix = 0x4000;
-    k = fish(15);
-    fseg = 0;
+    k = other();
+    if (!k) { fseg = s; k = rself(b, banktab[b].size, 0x4000); }
     if (!k) break;
     con_write("\r\nBASH.COM ?", 12); kread();   /* the disk was changed: try again */
   }
@@ -210,7 +215,6 @@ u8 fs_readdir(Dir *d, Ent *e) {         /* at the end d->first is 0, or 3 after 
 end:
   d->first = r == 0xCF ? 0 : 3; return 0;
 }
-typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
 Fh *fh[12];
 u8 busyh;
 /* Is the file of kf open for writing? Its entry and its clusters are in our FCB then: when the file is created again, deleted or
@@ -235,7 +239,7 @@ i16 fs_open(cc *p, u8 mode) {
     if (r && (mode != 2 || fs_err != 0xCF)) return -1;
     if (r && setp(p, pb)) return -1;
     if (mode && !r && busy()) return -1;
-  } else { r = 1; for (i = 0; i < 12; i++) if (fh[i] && fh[i]->mode) { if (!lookup() && busy() || setp(p, pb)) return -1; break; } }
+  } else { r = 1; for (i = 0; i < 12; i++) if ((fh[i] && fh[i]->mode) || (*basen(p) | 32) == 'b') { if (!lookup() && gone() || setp(p, pb)) return -1; break; } }
   if (mode && !r && mf[0x13] & A_RO) { fs_err = 0xA7; return -1; }
   if (r) {                              /* create */
     if (parse(0)) return -1;
@@ -284,16 +288,11 @@ u8 fs_close(u8 h) {
   return e;
 }
 u8 look1(cc *p) { u8 r = look(p); if (r == 2) fs_err = 0x9E; return r; }
-u8 fs_unlink(cc *p) {
-  if (look1(p) || busy()) return 1;
-  fr.de = (u16)mf; fr.hl = (u16)kf;
-  if (er(fish(8))) return 1;
-  flush(); return 0;
-}
 /* ---- time, the rest ----------------------------------------------- */
 void hal_sleep(u16 n) { while (n--) { hal_wait(); if (!(n & 7)) { kpoll(); if (intr) return; } } }
 static u8 allfree(void) {               /* everything is given back; 0 = done */
   u8 i;
+  fs_sync(1);
   for (i = 1; i < NBK; i++) if (bankseg[i]) { seg_put(bankseg[i]); bankseg[i] = 0; }
   conclose();
   return 0;
@@ -301,6 +300,7 @@ static u8 allfree(void) {               /* everything is given back; 0 = done */
 u8 hal_ext(cc *s) {
   u8 n = strlen(s), r;
   if (n > 126) return 1;
+  fs_sync(0);
   strcpy(pb + 1, s); pb[0] = n;
   if (!memcmp(s, "LOAD ", 5) || eq(s, "BASIC")) { allfree(); hal_go(); }
   fr.bc = 0; fr.de = (u16)pb;
@@ -315,9 +315,7 @@ static u8 self(cc *p) {
   memcpy(selfk, kf, 48); memcpy(selfm, mf, 48);
   fr.de = (u16)selfm; fr.hl = (u16)selfk;
   if (fish(12)) return 0;
-  memcpy(selfm + 0x28, &banktab[0].off, 4);     /* the end mark: it is our file */
-  fr.bc = 8; fr.de = (u16)selfm; fr.ix = (u16)pc;
-  return !fish(15) && !memcmp(pc, buildid, 8);
+  return !other();
 }
 void hal_init(void) {
   u8 d, r;

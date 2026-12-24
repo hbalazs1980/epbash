@@ -116,11 +116,11 @@ void str_close(Str *s) {
 Str *str_mark(void) { return strs; }
 void str_drop(Str *m) {                 /* closes what was opened since the mark */
   Str *s, *n;
-  for (s = strs; s && s != m; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
+  for (s = strs; s && s != m; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) { str_flush(s); fs_close(s->h); } sfree(s); } }
 }
 void str_abort(void) {
   Str *s, *n; u8 i;
-  for (s = strs; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) fs_close(s->h); sfree(s); } }
+  for (s = strs; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) { str_flush(s); fs_close(s->h); } sfree(s); } }
   for (i = 0; i < 10; i++) fd[i] = i < 3 ? con : 0;
 #ifndef HOST
   csi = 0;

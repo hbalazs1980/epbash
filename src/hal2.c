@@ -2,7 +2,7 @@
 #include "sh.h"
 #include "hal.h"
 #ifndef HOST
-extern Str *strs; extern void *fh[12];
+extern Str *strs; extern Fh *fh[12]; extern u8 selfm[48], bankseg[NBK]; void bank_load(u8 b);
 /* after an error: closes the files which belong to no stream (a copy, zip ...) */
 void BANKED(fs_sweep)(void) {
   u8 h; Str *s;
@@ -10,6 +10,37 @@ void BANKED(fs_sweep)(void) {
     for (s = strs; s; s = s->next) if ((s->type == S_FILE && s->h == h) || s->spill == h) break;
     if (!s) fs_close(h);
   }
+}
+/* Everything which is written so far goes to the disk, with the entries in the directory: before a program, BASIC or an EXOS command
+   (it may never return), and when the shell ends (end = 1: the scratch files go).  The files stay open. */
+void BANKED(fs_sync)(u8 end) {
+  u8 h; Str *s; Fh *f;
+  for (s = strs; s; s = s->next) if (s->type == S_FILE) str_flush(s);
+  for (h = 0; h < 12; h++) if ((f = fh[h]) != 0 && f->mode) {
+    if (end && f->mode == 3) { fs_close(h); continue; }
+    memcpy(mf, f->m, 48); memcpy(kf, f->k, 48);
+    fr.de = (u16)mf; fr.hl = (u16)kf;
+    if (er(fish(13))) errfs("write error", 0);
+    memcpy(f->m, mf, 0x28); flush();    /* (EXDOS goes back to the beginning of the file) */
+  }
+}
+/* The file of mf is going to be emptied or deleted: 1 = it cannot be.  The code banks come from BASH.COM when they are needed: without
+   the file all of them must be in the memory. */
+u8 BANKED(gone)(void) {
+  u8 b;
+  if (mf[7] == selfm[7] && !memcmp(mf + 0x22, selfm + 0x21, 2))
+    for (b = 1; b < NBK; b++) if (!bankseg[b]) {
+      fr.de = (u16)pb; exos(20);
+      if (!pb[1]) { fs_err = FE_OPEN; return 1; }
+      bank_load(b);
+    }
+  return busy();
+}
+u8 BANKED(fs_unlink)(cc *p) {
+  if (look1(p) || gone()) return 1;
+  fr.de = (u16)mf; fr.hl = (u16)kf;
+  if (er(fish(8))) return 1;
+  flush(); return 0;
 }
 void BANKED(hal_meminfo)(u8 *b) { fr.de = (u16)pb; exos(20); memcpy(b, pb, 8); }
 

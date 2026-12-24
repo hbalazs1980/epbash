@@ -221,7 +221,7 @@ extern Args *ptop; extern u8 ptl; void pos_top(void);
 #ifdef HOST
 #define fs_sweep()
 #else
-void fs_sweep(void);
+void fs_sweep(void); void fs_sync(u8 end);
 #endif
 
 /* ---- expansion ---------------------------------------------------- */
