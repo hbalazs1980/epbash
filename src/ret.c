@@ -83,7 +83,7 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   Sb k, l; char *t; cc *p; u8 r, vi = 0;
   sb_init(&k);
   if (bas) {
-    sb_s(&k, "PRINT \":bash = back to the shell\"\r");
+    if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
     vi = n && extis(path, "epvi.com");  /* the only one that can take a name */
@@ -114,9 +114,9 @@ u8 ret_init(cc *cwd) {
 }
 /* After bash.rc: everything as it was. The last text in the store: a line for each program that has to come back (the last one: mc).
    EPVI can ask for a run of a BASIC program: it writes 0, "RUNB", the path, 0, keys, 0 to the feed of the store before it ends.
-   Then the BASIC starts with that program, and :bash brings EPVI back with the same file; the keys are typed there */
+   Then the BASIC starts with that program, and :epvi (the line with #v) brings EPVI back with the same file; the keys are typed there */
 void BANKED(ret_back)(void) {
-  u16 a, b; u8 seg, i, c; char *t, *m, *q; Sb k;
+  u16 a, b; u8 seg, i, c, back = ret_st; char *t, *m, *q; Sb k;
   if (!ret_st) return;
   ret_st = 0;
   seg = query(&a); b = a + HEAD;
@@ -130,13 +130,16 @@ void BANKED(ret_back)(void) {
   t = xm(96); far_rd(seg, a + 5, t, 95); t[95] = 0;
   if (m && !memcmp(t, "RUNB", 4)) {
     sb_init(&k); q = t; while ((q = strchr(q, BS)) != 0) *q = '/';
-    sb_s(&k, "basic '"); sb_s(&k, t + 4); sb_s(&k, "'\n'");
+    sb_s(&k, "basic '"); sb_s(&k, t + 4); sb_s(&k, "'\n#v '");
     q = m; while (*q && !(q[0] == '#' && q[1] == 'e')) q++;
     sb_s(&k, *q ? q + 3 : "epvi"); if (*q) *q = 0;
     sb_s(&k, "' '"); sb_s(&k, t + 4); sb_s(&k, "' '\033"); sb_s(&k, t + strlen(t) + 1); sb_s(&k, "'\n");
     sb_s(&k, m); xf(m); m = sb_done(&k);
   }
   xf(t);
+  if (back == 3) {                      /* :epvi */
+    q = m && !memcmp(m, "#v ", 3) ? 0 : m; sb_init(&k); sb_s(&k, q ? "epvi\n" : m ? m + 3 : "epvi\n"); if (q) sb_s(&k, q); xf(m); m = sb_done(&k);
+  }
   for (t = m; t && *t; t = q) {
     q = strchr(t, '\n'); if (q) *q++ = 0;
     if (*t == '#') continue;
@@ -144,5 +147,20 @@ void BANKED(ret_back)(void) {
     if (flow) break;
   }
   xf(m);
+}
+/* exit: in the BASIC :bash starts the shell again, :epvi the editor */
+void BANKED(ret_exit)(void) {
+  u16 a, n; u8 seg = query(&a); char *p, *t; cc *v; Sb b;
+  if (ret_st) return;
+  t = sdup("BASHRET"); v = var_get(t); xf(t);
+  fr.de = (u16)pb; exos(20);
+  if ((v && *v == '0') || (!seg && !(v && *v == '1') && (u8)pb[5] < 12) || !(p = home())) return;
+  if (!seg) seg = install(p, &a);
+  if (seg) {
+    sb_init(&b); n = strlen(p) - 9;
+    lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, "LOAD ", p + n + 1, 8); sb_c(&b, 0); sb_c(&b, 0); sb_c(&b, 0);
+    far_wr(seg, a + HEAD, b.p, b.n); memset(pc, 0, HEAD); pc[2] = 2; far_wr(seg, a, pc, HEAD); xf(sb_done(&b));
+  }
+  xf(p);
 }
 #endif

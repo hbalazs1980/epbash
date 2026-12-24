@@ -256,6 +256,7 @@ i16 run_argv(char **v, u16 n) {
   Func *f; u8 b; char *p;
   chkint();
   if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
+  if (v[0][0] == ':' && (eq(p = v[0] + 1, "basic") || eq(p, "epvi"))) v[0] = strcpy(v[0], p);    /* (the way back works only so) */
   if ((b = bi_find(v[0])) != 0) {
 #ifdef HOST
     status = b & 128 ? leaf(b, n, v) : bc_fn(n, v);
@@ -266,7 +267,7 @@ i16 run_argv(char **v, u16 n) {
     return status;
   }
   if (v[0][0] && v[0][1] == ':' && !v[0][2]) { char *c[3]; c[0] = "cd"; c[1] = v[0]; c[2] = 0; return run_argv(c, 2); }     /* b: = the other drive */
-  if (v[0][0] == ':' && v[0][1]) {      /* :command = an EXOS / EXDOS command */
+  if (v[0][0] == ':' && v[0][1]) { /* :command = an EXOS / EXDOS command */
     Sb s; u16 i;
     sb_init(&s); sb_s(&s, v[0] + 1);
     for (i = 1; i < n; i++) { sb_c(&s, ' '); sb_s(&s, v[i]); }

@@ -1,4 +1,4 @@
-/* check: looks for damage on a disk (reads the FAT itself, writes nothing), for files that are there twice, and shows what takes the room */
+/* check: the files of a disk: which are there twice, and what takes the room (the damages: fatc.c) */
 #include "sh.h"
 #ifdef HOST
 u8 *host_seg(u8 s);
@@ -9,29 +9,23 @@ u8 *host_seg(u8 s);
 #include "hal.h"
 #include "mc.h"
 __sfr __at (0xB1) P_B1;
-extern u8 fseg, wdrv; void fldrv(u8 d);
+extern u8 fseg, wdrv; void fldrv(u8 d); extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);
 #define P ((u8 *)0x4000)
 /* the segment s is seen at 4000h: the core (and so the library of the compiler) is away between these two */
 #define P1ON(s) u8 p1 = P_B1; P_B1 = s
 #define P1OFF P_B1 = p1
 #endif
 extern u8 fs_seg;
-#define FATW 8192                       /* the segment: 8 KB with a bit for every cluster, then 16 sectors of the FAT */
 #define NTOP 10
 #define NEXT 24
 #define NRS 12                          /* 2048 files in each */
 typedef struct { u32 sz; char *nm; } Top;
 typedef struct {
-  u8 seg, f16, spc, nf, spf, drv, st; u8 sh; u16 fat1, root, data, ents, max, win, cnt; i16 h;
-  u8 b[512]; char path[104];
-  u32 files, dirs, cl; u16 bad;
-} Fat;
-typedef struct {
   Top d[NTOP], f[NTOP]; struct { char e[4]; u32 sz; u16 n; } x[NEXT]; u8 nx;
   Str *t; u32 tn; u8 rs[NRS], nr; u16 n; u8 full;       /* the names; the records {size, place of the name} */
-  u8 opt; u32 files; u8 err;
+  u8 opt, sg; u32 files, dirs, sum; u16 err;
 } Usg;
-static Fat *k; static Usg *u;
+static Usg *u; static Str *hs;                         /* holds the segments, so that they are given back after an abort too */
 #define O_F 1
 #define O_D 2
 #define O_S 4
@@ -50,136 +44,242 @@ static void prog(cc *a) {               /* what is looked at now; never into a p
 }
 static void onum(u32 v, i16 w) { char x[12]; ltoa10(v, x); outpad(x, w); }
 static void kb(u32 v, i16 w) { onum((v + 1023) >> 10, w); outs(" KB"); }
-static u8 getseg(void) { u8 s = (u8)seg_get(); return s ? s : seg_force(); }
+static u8 getseg(u8 frc) {
+  u8 s = (u8)seg_get(); if (!s && frc) s = seg_force();
+  if (s) hs->segs[hs->nseg++] = s; else if (frc) { errs("check", 0, "out of memory"); sh_abort(1); }
+  return s;
+}
+static void segs(void) { hs = str_mem(); hs->segs = xm(NRS + 4); }
 
-/* ---- the disk ----------------------------------------------------- */
-static u8 rdsec(u16 n, u8 c, u16 off) { /* c sectors from the number n on into the segment. 0 = ok */
-#ifndef HOST
-  if (k->h < 0) {
-    fr.de = n; fr.hl = (u16)c << 8 | k->drv; fr.ix = 0x4000 | off; fseg = k->seg; n = fish(18); fseg = 0;
-    if (n) fs_err = (u8)n;
-    return n != 0;
-  }
-  fs_seek((u8)k->h, (u32)n << 9); fs_seg = k->seg; n = fs_read((u8)k->h, (void *)(0x4000 | off), (u16)c << 9) != (i16)((u16)c << 9); fs_seg = 0;
-  return (u8)n;
+/* ---- the files ---------------------------------------------------- */
+static void top_(Top *t, u32 z, cc *nm) {
+  u8 i = NTOP - 1;
+  if (z <= t[i].sz) return;
+  xf(t[i].nm); while (i && t[i - 1].sz < z) { t[i] = t[i - 1]; i--; }
+  t[i].sz = z; t[i].nm = sdup(nm);
+}
+static void ext(char *n, u32 z) {
+  char *p = strchr(n, '.'), e[4]; u8 i;
+  e[0] = 0; if (p && p != n) { strncpy(e, p + 1, 3); e[3] = 0; }
+  for (i = 0; i < u->nx; i++) if (eq(u->x[i].e, e)) break;
+  if (i == u->nx) { if (u->nx < NEXT - 1) { strcpy(u->x[i].e, e); u->nx++; } else i = NEXT - 1; }
+  u->x[i].sz += z; u->x[i].n++;
+}
+static void rec(char *f, u32 z) {
+  u32 x[2]; u8 s = (u8)(u->n >> 11);
+  if (u->full || !z) return;
+  if (s >= u->nr) { if (s >= NRS || !(u->rs[s] = getseg(!s))) { u->full = 1; return; } u->nr++; }
+  x[0] = z; x[1] = u->tn; far_wr(u->rs[s], (u->n & 2047) << 3, x, 8); u->n++;
+  s = strlen(f) + 1; sputn(u->t, f, s); u->tn += s;
+}
+static i16 sread(i16 h, u16 off) {      /* 8 KB of a file to the segment */
+#ifdef HOST
+  return fs_read((u8)h, host_seg(u->sg) + off, 8192);
 #else
-  fs_seek((u8)k->h, (u32)n << 9); return fs_read((u8)k->h, host_seg(k->seg) + off, (u16)c << 9) != (u16)c << 9;
+  i16 n; fs_seg = u->sg; n = fs_read((u8)h, (void *)(0x4000 | off), 8192); fs_seg = 0; return n;
 #endif
 }
-static u8 window(u16 c) {               /* the part of the FAT with the cluster c (16 bits an entry) */
-  u16 w = c >> 12; u8 n = 16;
-  if (w == k->win) return 0;
-  k->win = 0xFFFF; w <<= 4;
-  if (k->spf - w < 16) n = (u8)(k->spf - w);
-  if (rdsec(k->fat1 + w, n, FATW)) return 1;
-  k->win = w >> 4; return 0;
+static void readall(char *f, u32 z) {
+  i16 h, n; u32 t = 0;
+  prog(f); h = fs_open(f, 0);
+  if (h >= 0) { while ((n = sread(h, 0)) > 0) { t += (u16)n; con_brk(); if (intr) { fs_close((u8)h); chkint(); } } fs_close((u8)h); if (n >= 0 && t == z) return; if (n >= 0) fs_err = 0; }
+  prog(0); if (h >= 0 && !fs_err) errs("check", f, "it ends too early"); else errfs("check", f);
+  u->err++;
 }
-static u16 nxt(u16 c) {                 /* the entry of the cluster c */
-  u16 v = 0;
-  if (k->f16) { if (window(c)) return 1; far_rd(k->seg, FATW + ((c & 0xFFF) << 1), &v, 2); return v; }
-  far_rd(k->seg, FATW + c + (c >> 1), &v, 2);
-  v = c & 1 ? v >> 4 : v & 0xFFF;
-  return v >= 0xFF0 ? v | 0xF000 : v;
-}
-static const u8 bit_[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
-/* follows a chain from c inside of the window and marks it. k->st: 0 it goes on in another window, 1 the cluster is taken already, 2 the end, 3 it points to nothing */
-static u16 run(u16 c) {
-  u16 hi = c & 0xF000, n = k->cnt, max = k->max; u8 s = 0, m, *q; u16 *ft;
-  P1ON(k->seg); ft = (u16 *)(P + FATW);
-  for (;;) {
-    q = P + (c >> 3); m = bit_[c & 7];
-    if (*q & m) { s = 1; break; }
-    *q |= m; n++; c = ft[c & 0xFFF];
-    if (c >= 0xFFF8) { s = 2; break; }
-    if (c < 2 || c >= max) { s = 3; break; }
-    if ((c & 0xF000) != hi) break;
-  }
-  P1OFF;
-  k->cnt = n; k->st = s;
-  return c;
-}
-static u8 mark(u16 c) {                 /* 1: it was marked */
-  u8 v, m = bit_[c & 7]; far_rd(k->seg, c >> 3, &v, 1); if (v & m) return 1; v |= m; far_wr(k->seg, c >> 3, &v, 1); return 0;
-}
-static u8 chain(u16 c) {                /* k->cnt clusters are good; the state of run(), 4: the FAT can't be read */
-  k->cnt = 0;
-  for (;;) {
+static u32 walk(char *dir, u8 deep) {
+  Dir *d = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent)); Vec sub; u16 i; u32 z = 0; char *f;
+  prog(dir); vec_init(&sub); u->dirs++;
+  if (fs_opendir(d, dir)) { prog(0); errfs("check", dir); u->err++; }
+  else while (fs_readdir(d, e)) {
     con_brk(); chkint();
-    if (k->f16) { if (window(c)) return 4; c = run(c); if (k->st) return k->st; continue; }
-    if (mark(c)) return 1;
-    k->cnt++; c = nxt(c);
-    if (c >= 0xFFF8) return 2;
-    if (c < 2 || c >= k->max) return 3;
+    if (e->name[0] == '.' && (!e->name[1] || e->name[1] == '.')) continue;
+    if (e->attr & A_DIR) { if (deep < 10 && strlen(dir) + strlen(e->name) < 76) vec_add(&sub, sdup(e->name)); continue; }
+    u->files++; z += e->size; f = joinpath(dir, e->name);
+    if (u->opt & O_S) { top_(u->f, e->size, f); ext(e->name, e->size); }
+    if (u->opt & O_D) rec(f, e->size);
+    if (u->opt & O_R) { u32 s = e->size; readall(f, s); }
+    xf(f);
   }
+  xf(e); xf(d);
+  for (i = 0; i < sub.n; i++) { f = joinpath(dir, sub.v[i]); z += walk(f, deep + 1); xf(f); }
+  vec_free(&sub);
+  if (deep && (u->opt & O_S)) top_(u->d, z, dir);
+  return z;
 }
-/* the clusters of the window which are in use but were not marked */
-static u16 lostw(u16 c, u16 e, u16 *badc) {
-  u16 n = 0, v, w = 0; u16 *ft; u8 m, *q;
-  P1ON(k->seg); ft = (u16 *)(P + FATW) + (c & 0xFFF); q = P + (c >> 3); m = bit_[c & 7];
-  for (; c != e; c++) {
-    v = *ft++;
-    if (v) { if (v == 0xFFF7) w++; else if (!(*q & m)) n++; }
-    m <<= 1; if (!m) { m = 1; q++; }
-  }
-  P1OFF;
-  *badc += w; return n;
+/* the names again */
+static void nameat(u32 o, char *b) {
+  Str *s = u->t; u8 sg = (u8)(o >> 14); u16 p = (u16)o & 0x3FFF, n = 104, m;
+  if (!s->nseg && s->spill < 0) { memcpy(b, s->buf + p, p + n > BUFSZ ? BUFSZ - p : n); return; }
+  if (sg < s->nseg) { m = 0x4000 - p; if (m > n) m = n; far_rd(s->segs[sg], p, b, m); if (m == n) return; b += m; n -= m; o += m; if (++sg < s->nseg) { far_rd(s->segs[sg], 0, b, n); return; } }
+  if (s->spill >= 0) { fs_seek((u8)s->spill, o - ((u32)s->nseg << 14)); fs_read((u8)s->spill, b, n); }
 }
-static void sayb(cc *what) { prog(0); outs("  "); outs(k->path); outs(": "); outln(what); k->bad++; }
-static void entry(u8 *e, u8 dir) {      /* the chain of a file; k->cnt: how many clusters a directory has */
-  u16 c = *(u16 *)(e + 26), need, r; u32 z = *(u32 *)(e + 28); char *t; u8 s = 0;
-  k->cnt = 0;
-  if (dir) z = 0;
-  if (!dir && !z && !c) return;
-  if (c < 2 || c >= k->max) { sayb(c ? "its data begin outside of the disk" : "its data are nowhere"); return; }
-  s = chain(c); k->cl += k->cnt;
-  if (s == 4) { sayb("the FAT can't be read here"); return; }
-  if (s == 1) { sayb(k->cnt ? "another file uses the same clusters, or its chain runs in a circle" : "another file uses the same clusters"); return; }
-  if (s == 3) { sayb(dir ? "the directory is broken" : "the file is broken"); if (dir) return; }
-  if (dir) return;
-  z = (z + ((u32)k->spc << 9) - 1) >> k->sh; need = z > 0xFFFF ? 0xFFFF : (u16)z;
-  if (k->cnt == need || (s == 3 && k->cnt > need)) return;
-  t = xm(80);
-  if (k->cnt < need) {
-    strcpy(t, "only "); ltoa10(((u32)k->cnt << k->sh) >> 10, t + 5); strcat(t, " KB of "); r = strlen(t);
-    ltoa10((*(u32 *)(e + 28) + 1023) >> 10, t + r); strcat(t, " KB are there");
-  } else { ltoa10(((u32)(k->cnt - need) << k->sh) >> 10, t); strcat(t, " KB more are taken than its size (the file is good)"); }
-  sayb(t); if (s == 3) k->bad--;
-  xf(t);
-}
-static u8 good(u8 *e) { u8 i; for (i = 0; i < 11; i++) if (e[i] < 32 && !(e[i] == 5 && !i)) return 0; return !(e[11] & 0xC0); }
-/* a directory: from the cluster c on (n clusters), or the root (c = 0) */
-static void fdir(u16 c, u16 n, u8 pl, u8 deep) {
-  u16 s, m, i; u8 *e, j, l; char *q; u16 cc_, cn;
-  m = c ? k->spc : (k->ents + 15) >> 4;
-  prog(k->path);
-  for (;;) {
-    s = c ? k->data + (c - 2) * k->spc : k->root;
-    for (cc_ = 0; cc_ < m; cc_++, s++) {
-      i = 0;
-    again:
-      if (rdsec(s, 1, FATW - 512)) { sayb("the directory can't be read"); return; }
-      k->win = k->win;                  /* (the last 512 bytes before the FAT: free, a bit is used only up to cluster 61439 there) */
-      far_rd(k->seg, FATW - 512, k->b, 512);
-      for (; i < 512; i += 32) {
-        e = k->b + i;
-        if (!e[0]) return;
-        if (e[0] == 0xE5 || e[0] == '.' || (e[11] & 0x3F) == 0x0F || (e[11] & 8)) continue;
-        if (!good(e)) { sayb("damaged entries in this directory, the rest of it is left out"); return; }
-        q = k->path + pl; if (pl && q[-1] != '/') *q++ = '/';
-        for (j = 0; j < 11; j++) { if (j == 8 && e[8] != ' ') *q++ = '.'; if (e[j] != ' ') *q++ = lo(e[j]); }
-        *q = 0; l = (u8)(q - k->path);
-        con_brk(); chkint();
-        if (e[11] & A_DIR) {
-          k->dirs++; entry(e, 1); cn = *(u16 *)(e + 26);
-          if (k->cnt) {
-            if (l > 88 || !deep) sayb("too deep, not looked at");
-            else { u16 kc = k->cnt; fdir(cn, kc, l, deep - 1); k->path[pl] = 0; i += 32; if (i < 512) goto again; break; }
-          }
-        } else { k->files++; entry(e, 0); }
-        k->path[pl] = 0;
+typedef struct { u16 lo, hi, a, b; } Rec;
+static void sortseg(u8 s, u16 n) {      /* the biggest first */
+  u16 g, i, j; Rec *r, *x, *y; u16 lo, hi, a, b;
+  for (g = 1; g < n; g = g * 3 + 1) ;
+  while (g > 1) {
+    g /= 3; con_brk(); chkint();
+    {
+      P1ON(s); r = (Rec *)P;
+      for (i = g; i < n; i++) {
+        x = r + i; lo = x->lo; hi = x->hi; a = x->a; b = x->b;
+        for (j = i; j >= g; j -= g) {
+          y = r + (j - g);
+          if (y->hi > hi || (y->hi == hi && y->lo >= lo)) break;
+          x = r + j; x->lo = y->lo; x->hi = y->hi; x->a = y->a; x->b = y->b;
+        }
+        x = r + j; x->lo = lo; x->hi = hi; x->a = a; x->b = b;
       }
+      P1OFF;
     }
-    if (!c || !--n) return;
-    c = nxt(c); if (c < 2 || c >= k->max) return;
   }
+}
+#define NG 200
+typedef struct { u32 of[NG]; u16 h[NG]; u8 dn[NG]; u8 b[512]; char n1[106], n2[106]; } Grp;
+static Grp *g;
+static u16 diffat(u16 n) {              /* the 8 KB blocks: 0 = the same */
+  u8 *a, *b; u16 r = 0;
+  P1ON(u->sg); a = P; b = P + 8192;
+  while (n--) if (*a++ != *b++) { r = 1; break; }
+  P1OFF;
+  return r;
+}
+static u8 same(void) {                  /* the files n1 and n2 */
+  i16 a = fs_open(g->n1, 0), b = fs_open(g->n2, 0), n, m; u8 r = 0;
+  if (a >= 0 && b >= 0) for (;;) {
+    n = sread(a, 0); m = sread(b, 8192); con_brk();
+    if (n != m || n < 0 || intr) break;
+    if (!n) { r = 1; break; }
+    if (diffat((u16)n)) break;
+  }
+  if (a >= 0) fs_close((u8)a);
+  if (b >= 0) fs_close((u8)b);
+  chkint();
+  return r;
+}
+static u32 waste; static u16 ndup;
+static void group(u32 z, u8 n) {        /* n files with the same size */
+  u8 i, j, c; i16 h, m; u16 x, y; u8 *p;
+  for (i = 0; i < n; i++) {
+    nameat(g->of[i], g->n1); prog(g->n1); g->dn[i] = 0; x = 0;
+    h = fs_open(g->n1, 0);
+    if (h < 0) g->dn[i] = 1;
+    else { m = fs_read((u8)h, g->b, 512); fs_close((u8)h); if (m < 0) g->dn[i] = 1; for (p = g->b, y = m; y; y--) x = (x << 1 | x >> 15) ^ *p++; }
+    g->h[i] = x; con_brk(); chkint();
+  }
+  for (i = 0; i < n; i++) {
+    if (g->dn[i]) continue;
+    c = 1;
+    for (j = i + 1; j < n; j++) {
+      if (g->dn[j] || g->h[j] != g->h[i]) continue;
+      nameat(g->of[i], g->n1); nameat(g->of[j], g->n2);
+      if (z > 4096) prog(g->n2);
+      if (!same()) continue;
+      if (c == 1) { prog(0); if (!ndup++) outln("The same file more than once:"); kb(z, -8); outs("  "); outln(g->n1); }
+      prog(0); outpad("", 13); outln(g->n2); g->dn[j] = 1; c++; waste += z;
+    }
+  }
+}
+static void dups(void) {
+  u16 cu[NRS], left; u32 hz[NRS], z; u8 i, n; u32 x[2];
+  if (u->n < 2) { outln("No file is there twice"); return; }
+  prog("sorting"); str_rewind(u->t);
+  for (i = 0; i < u->nr; i++) {
+    left = i == u->nr - 1 ? u->n - ((u16)i << 11) : 2048; sortseg(u->rs[i], left);
+    if (left < 2048) { x[0] = 0; far_wr(u->rs[i], left << 3, x, 8); }
+    cu[i] = 0; far_rd(u->rs[i], 0, hz + i, 4);
+  }
+  if (!u->sg) u->sg = getseg(1);
+  g = xm(sizeof(Grp)); waste = 0; ndup = 0;
+  for (;;) {
+    z = 0; for (i = 0; i < u->nr; i++) if (hz[i] > z) z = hz[i];
+    if (!z) break;
+    n = 0;
+    for (i = 0; i < u->nr; i++) while (hz[i] == z) {
+      far_rd(u->rs[i], cu[i] << 3, x, 8);
+      if (n == NG) { group(z, n); n = 0; }
+      g->of[n++] = x[1]; hz[i] = 0;
+      if (++cu[i] < 2048) far_rd(u->rs[i], cu[i] << 3, hz + i, 4);
+    }
+    if (n > 1) group(z, n);
+    con_brk(); chkint();
+  }
+  prog(0); xf(g);
+  if (ndup) { outs("Without the copies "); outn((waste + 1023) >> 10); outln(" KB would be free"); } else outln("No file is there twice");
+  if (u->full) { outs("(there is memory only for "); outn(u->n); outln(" files, the others were not compared)"); }
+}
+static void tops(cc *t, Top *p) {
+  u8 i; if (!p->nm) return;
+  outln(t); for (i = 0; i < NTOP && p[i].nm; i++) { kb(p[i].sz, -8); outs("  "); outln(p[i].nm); }
+}
+static void room(void) {
+  u8 i, j, m; char b[6];
+  tops("The biggest directories:", u->d); tops("The biggest files:", u->f);
+  outln("Types:");
+  for (j = 0; j < 12; j++) {
+    m = 255; for (i = 0; i < NEXT; i++) if (u->x[i].n && (m == 255 || u->x[i].sz > u->x[m].sz)) m = i;
+    if (m == 255) break;
+    kb(u->x[m].sz, -8); outs("  "); b[0] = '.'; strcpy(b + 1, u->x[m].e); outpad(m == NEXT - 1 ? "others" : u->x[m].e[0] ? b : "(none)", 8); onum(u->x[m].n, -5); outln(u->x[m].n == 1 ? " file" : " files");
+    u->x[m].n = 0;
+  }
+}
+static u8 fatdrv(u8 d) {
+#ifdef HOST
+  (void)d; return 0;
+#else
+  char b[3]; b[0] = 'A' - 1 + d; b[1] = ':'; b[2] = 0;
+  if (wdrv) fldrv(wdrv);
+  return fat_check(b, d, -1);
+#endif
+}
+static u8 one(char *a) {                /* a drive, a directory or an image */
+  Ent *e; u8 r = 0, l = strlen(a), root = 0; i16 h; char *f;
+  if (l == 2 && a[1] == ':') { char t[4]; t[0] = a[0]; t[1] = ':'; t[2] = '/'; t[3] = 0; f = fs_abs(t); } else f = fs_abs(a);
+#ifndef HOST
+  root = f[1] == ':' && strlen(f) < 4;
+#endif
+  e = xm(sizeof(Ent));
+  if (!root && fs_stat(f, e)) { errfs("check", a); r = 1; }
+  else if (!root && !(e->attr & A_DIR)) {
+    if (!extis(f, ".dsk") && !extis(f, ".img") && !extis(f, ".ima")) { errs("check", a, "not a drive, a directory or a disk image"); r = 1; }
+    else if ((h = fs_open(f, 0)) < 0) { errfs("check", a); r = 1; } else { r = fat_check(a, 0, h); fs_close((u8)h); }
+  } else {
+    if (u->opt & O_F && (root || !(u->opt & (O_D | O_S)))) r = fatdrv(lo(f[0]) - 'a' + 1);
+    if (u->opt & (O_D | O_S | O_R)) { con_flush(); u->sum += walk(f, 0); }
+  }
+  xf(e); xf(f); return r;
+}
+i16 BANKED(c_check)(i16 n, char **v) {
+  i16 i; char *p; u8 r = 0, all_ = 0, o = 0; (void)all_;
+  for (i = 1; i < n && v[i][0] == '-'; i++) for (p = v[i] + 1; *p; p++) switch (*p) {
+    case 'a': all_ = 1; break;
+    case 'f': o |= O_F; break;
+    case 'd': o |= O_D; break;
+    case 's': o |= O_S; break;
+    case 'r': o |= O_R; break;
+    default: errs("usage", v[0], "[-afdsr] [drive:|directory|image]..."); return 2;
+  }
+  if (!(o & (O_F | O_D | O_S))) o |= o & O_R ? O_F : O_F | O_D | O_S;
+  u = xm(sizeof(Usg)); memset(u, 0, sizeof(Usg)); u->opt = o; u->t = str_mem();
+  { Str *t; segs(); t = hs; 
+  if (o & O_R) u->sg = getseg(1);
+#ifndef HOST
+  if (all_ || i == n) {
+    char b[4]; u8 d; b[1] = ':'; b[2] = '/'; b[3] = 0;
+    if (all_) { drives(); xf(dn); for (d = 1; d < 27; d++) if (dk[d] == CARD) { b[0] = 'a' - 1 + d; r |= one(b); hs = t; all_ = 2; } }
+    if (all_ < 2 && i == n) { b[0] = 'a' - 1 + curd(); r = one(b); hs = t; }
+  }
+#endif
+  for (; i < n; i++) { r |= one(v[i]); hs = t; }
+  prog(0);
+  if (u->files) {
+    if (o & O_D) dups();
+    if (o & O_S) room();
+    if (o & (O_D | O_S | O_R)) { outn(u->files); outs(" files in "); outn(u->dirs); outs(" directories, "); outn((u->sum + 1023) >> 10); outln(" KB"); }
+    if (o & O_R) { if (u->err) { outn(u->err); outln(" can't be read"); } else outln("Every file can be read"); }
+  }
+  for (n = 0; n < NTOP; n++) { xf(u->d[n].nm); xf(u->f[n].nm); }
+  str_close(t); str_close(u->t); }
+  if (u->err) r = 1;
+  xf(u); return r;
 }

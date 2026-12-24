@@ -50,7 +50,7 @@ void main(void) {
     con_flush(); if (con_x) nl();
     n = parse_cmd(&eof);
     if (n) { exec(n); node_free(n); }
-    if (flow == FL_EXIT || (eof && !tt.p)) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); hal_exit(); }
+    if (flow == FL_EXIT || (eof && !tt.p)) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); ret_exit(); hal_exit(); }
     flow = 0; pos0 = pos;
     if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */
     xf(tt.own); tt.own = 0; tt.p = ""; tt.un = -1;

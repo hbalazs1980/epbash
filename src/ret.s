@@ -209,24 +209,42 @@ cmd:	ld	a, b
 4$:	pop	de
 	pop	bc
 	ret
-bash:	ld	a, (inb)		; "BASH" typed in the BASIC
+bash:	push	de			; "BASH" typed in the BASIC: back (inb = 1) or a new start (2)
+	push	bc
+	ld	hl, #mine
+	call	cmp4
+	jr	nz, 1$
+	ld	a, (inb)
+	or	a
+	jr	z, 1$
+	dec	a
+	jr	nz, 2$
+	ld	a, #2
+	jr	fire
+2$:	xor	a
+	jr	fire
+1$:	pop	bc
+	pop	de
+	ld	a, (inb)
 	or	a
 	ret	z
 	push	de
 	push	bc
-	ld	hl, #mine
-	inc	de
-1$:	ld	a, (de)
-	cp	(hl)
-	jr	nz, 4$
-	inc	de
-	inc	hl
-	djnz	1$
-	ld	a, #2
-	jr	fire
-4$:	pop	bc
+	ld	hl, #vi			; "EPVI": back to the editor
+	call	cmp4
+	ld	a, #3
+	jr	z, fire
+	pop	bc
 	pop	de
 	ret
+cmp4:	inc	de			; B characters
+	ld	a, (de)
+	cp	(hl)
+	ret	nz
+	inc	hl
+	djnz	cmp4
+	ret
+vi:	.ascii	"EPVI"
 ; a new application starts here: the commands in the store, then the BASIC if nothing came of them
 fire:	ld	(back), a
 	xor	a
@@ -271,7 +289,7 @@ basic:	.ascii	"BASIC"
 store:
 armed:	.db	0			; not 0: "BASIC" is for us (1: a program is being loaded, 2: it was started)
 back:	.db	0			; this start is a return: the old value of armed
-inb:	.db	0			; "BASH" brings the shell back
+inb:	.db	0			; "BASH" brings the shell back (1) or starts it (2: after exit)
 fch:	.db	0
 feed:	.db	0			; what the program gets as typed, 0 (the .ds is not cleared when this is loaded)
 	.ds	FEED - 1

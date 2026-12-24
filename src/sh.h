@@ -80,7 +80,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC6C0u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC700u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -275,6 +275,11 @@ i16 leaf(u8 b, i16 n, char **v);
 void drop_func(Func *f);
 
 void mc_end(void);
+#ifdef HOST
+#define ret_exit()
+#else
+void ret_exit(void);                    /* (ret.c) */
+#endif
 /* ---- banks */
 #define B3 3
 #define B4 4
@@ -300,6 +305,8 @@ void mc_end(void);
 #define B25 25
 #define B26 26
 #define B27 27
+#define B28 28
+#define B29 29
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -319,6 +326,7 @@ u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to
 u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
 u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); u8 dk_del(char *path); u8 dk_free(u32 *n);
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
+u8 fat_check(cc *name, u8 drv, i16 h);     /* (fatc.c) */
 u8 loc_find(cc *p, Vec *v, u16 max, u8 count);     /* (loc.c) */
 u8 mx_open(cc *f, u32 size, char *t); u8 mx_tick(u8 *r); void mx_close(void);     /* (mus.c) */
 u8 wav_play(cc *f, u32 size); void snd_err(cc *c, cc *f, u8 r);     /* (wav.c) */
