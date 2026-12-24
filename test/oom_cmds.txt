@@ -237,3 +237,12 @@ cal; cal 2 2024; cal -3; cal 2027 | tail -3; cal 13 1
 locate -u d; locate g; locate -c '*'; locate nothing; locate -n 1 'd/*'; rm -f locate.db
 baslist b.bas; baslist f; grep -n PRINT b.bas; cat b.bas | wc -c; baslist nofile
 unzip -l i.dsk; unzip -qo i.dsk -d di; unzip -p i.dsk | wc -c; unzip -t i.dsk; unzip -l f
+dsk new n.dsk 720; dsk add n.dsk f d s.sh; dsk mkdir n.dsk zz; dsk add -d zz n.dsk f; dsk rm n.dsk d; dsk free n.dsk; unzip -l n.dsk; rm -f n.dsk
+dsk add i.dsk f; dsk rm i.dsk f; dsk rm i.dsk nofile; dsk mkdir i.dsk a/b/c; dsk free f; dsk add nofile f; dsk new; dsk
+dsk new n.dsk 360; dsk new n.dsk 1440; dsk new n.dsk 5; dsk add n.dsk 'd/*'; dsk add n.dsk nofile f; rm -f n.dsk
+cp f k1.txt; cp f k2.txt; cp f k3.txt; ren 'z##.*' k*.txt; ren -v -s 5 '*.bak' z*.txt; ren 's/z/yy/g' z*.bak; ren -n '?a*' yy*; rm -f yy* z* k*
+cp f a1; cp f a2; ren 'q' a1 a2; ren 'a2' a1; ren 'toolongname##' a1 a2; ren '*.x' nofile; ren; ren 's/a/' a1; ren 's/1/2/' a1 a2; rm -f a1 a2 a3 q
+cp f a1; cp f a2; cp f a3; ren -s 2 'a#' a1 a2 a3; ls a*; rm -f a1 a2 a3 a4
+export TODO=t.txt; todo add x y; todo add 2026-12-24 karacsony; todo add fri pentek; todo add 12-24 evente; todo add +3 harom; todo; todo -t; todo -a; todo done 1 2; todo rm 1; todo clean; todo; rm -f t.txt
+export TODO=t.txt; todo add; todo add 2026-13-44 x; todo done 9; todo rm x; todo foo; todo -x; todo clean; printf 'szoveg\n\n[x] 2026-01-01 x\n' > t.txt; todo -a; todo done 1; todo; rm -f t.txt
+play nofile.ym; play f; cp f f.ym; play f.ym; cp f f.vtx; play f.vtx; cp f f.stc; play f.stc; rm -f f.ym f.vtx f.stc

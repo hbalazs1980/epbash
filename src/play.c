@@ -367,7 +367,7 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
         if (c >= 0) {
           if (c == ' ') { memset(M->dv + 8, 0, 8); ports(M->dv); do c = con_poll(); while (c < 0 && !intr); done = icnt; if (c == ' ') c = -1; }
           if (c == 'v' || c == 'V' || c == 9) {
-            memset(M->dv + 8, 0, 8); ports(M->dv); vw = viz_next(M->title[0] ? M->title : f_, M->author, sec); if (!vw) head(f_); done = icnt; c = -1; what = 0;
+            memset(M->dv + 8, 0, 8); ports(M->dv); vw = viz_next(M->title[0] ? M->title : f_, M->author, sec); if (!vw) { nl(); head(f_); } done = icnt; c = -1; what = 0;
           }
         }
         if (c >= 0 || intr) break;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the test cases on the emulated Enterprise and compares with the real bash.
+"""Runs the test cases on the emulated Enterprise and compares with the real bash (REF=host: with ./hostbash, for the commands Linux does not have: v110.txt).
 epdiff.py ram cases.txt [first last]"""
 import subprocess, sys, os, re, shutil, tempfile
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + '/test')
@@ -16,7 +16,7 @@ for i, c in cases:
     for f in files:
         if os.path.basename(f) not in ('big.txt', 't.zip', 't.tgz') or os.path.basename(f)[:3 if 'big' in f else 9] in c: shutil.copy(f, w)
     sh('mcopy', '-s', '-i', img, w, '::'); t = d + '/T%d.SH' % i; open(t, 'w').write(c + '\n'); sh('mcopy', '-i', img, t, '::')
-    try: p = subprocess.run(['bash', '-O', 'lastpipe', '../T%d.SH' % i], cwd=w, capture_output=True, timeout=20, env={'PATH': '/usr/bin:/bin', 'HOME': '/root', 'LC_ALL': 'C'}, stdin=subprocess.DEVNULL); want[i] = p.stdout + b'rc=%d\n' % p.returncode
+    try: p = subprocess.run([H + '/hostbash', '../T%d.SH' % i] if os.environ.get('REF') == 'host' else ['bash', '-O', 'lastpipe', '../T%d.SH' % i], cwd=w, capture_output=True, timeout=20, env={'PATH': '/usr/bin:/bin', 'HOME': '/root', 'LC_ALL': 'C'}, stdin=subprocess.DEVNULL); want[i] = re.sub(rb'(?m)^bash: .*\n', b'', p.stdout) + b'rc=%d\n' % p.returncode
     except subprocess.TimeoutExpired: want[i] = b'timeout'
 e = Emu(d, ram, disk=img, fio=False); e.boot('bash.com', wait=2500 if ram < 200 else 3500); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]
 assert e.ready(sym['_ed_on'])

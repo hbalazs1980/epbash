@@ -1,0 +1,11 @@
+dsk new n.dsk 720; dsk add n.dsk a.txt p.txt; dsk mkdir n.dsk al; dsk add -d al n.dsk a.txt; dsk free n.dsk; unzip -p n.dsk a.txt | cmp - a.txt && echo same; dsk rm n.dsk p.txt; dsk free n.dsk; unzip -p n.dsk | wc -c; echo $?; rm n.dsk
+###
+dsk new n.dsk 360; dsk new m.dsk 5; echo $?; dsk add n.dsk nofile; echo $?; dsk rm n.dsk nofile; echo $?; dsk add a.txt p.txt; echo $?; dsk free nofile; echo $?; dsk mkdir n.dsk a/b/c; echo $?; rm n.dsk
+###
+mkdir d; seq 300 > d/n1; seq 5 > d/n2; mkdir d/e; cp a.txt d/e; dsk new n.dsk; dsk add n.dsk d | sort; unzip -qo n.dsk -d x; diff -r d x/d && echo same; dsk rm n.dsk d; dsk free n.dsk; rm n.dsk
+###
+for i in 1 2 3; do echo $i > k$i.txt; done; ren -v 'z##.*' k*.txt; cat z*.txt; ren -v -s 5 '*.bak' z*.txt; ls *.bak; ren 's/z/yy/g' z*.bak; ls yy*; ren -n '?a*' yy*
+###
+echo 1 > a1; echo 2 > a2; echo 3 > a3; ren q a1 a2; echo $?; ren a2 a1; echo $?; ren 'toolongname##' a1 a2; echo $?; ren -s 2 'a#' a1 a2 a3; cat a2 a3 a4; ren 's/a/' a2; echo $?
+###
+date -s 2026-12-24 >/dev/null 2>&1; export TODO=t.txt; todo add x y; todo add 2099-12-24 karacsony; todo add fri pentek; todo add 12-24 evente; todo add 2026-13-44 rossz; echo $?; cat t.txt; todo done 1 2; todo rm 1; cat t.txt; todo clean; cat t.txt; todo done 9; echo $?; date -s 2026-12-24 >/dev/null; todo
