@@ -38,11 +38,17 @@ u8 tty(u8 f) { return 0; }
 #else
 u8 tty(u8 f) { return fd[f] && fd[f]->type == S_CON; }
 #endif
+#ifndef HOST
+extern u8 busyh;
+#endif
 Str *str_open(cc *path, u8 mode) {
   Str *s; i16 h;
   if (eq(path, "/dev/null")) { s = mk(S_NUL); s->wr = mode; return s; }
   if (eq(path, "/dev/tty")) { con->refs = 200; return con; }
   h = fs_open(path, mode);
+#ifndef HOST
+  if (h < 0 && mode == 2 && fs_err == FE_OPEN) for (s = strs; s; s = s->next) if (s->type == S_FILE && s->wr && s->h == busyh) { s->refs++; return s; }     /* >> to a file which is already open: together */
+#endif
   if (h < 0) return 0;
   s = mk(S_FILE); s->h = (u8)h; s->wr = mode != 0;
   s->buf = xm(BUFSZ);
@@ -62,7 +68,7 @@ static void mem_io(Str *s, u32 off, u8 wr) {
       s->segs = ns; ns[s->nseg++] = (u8)g;
     } else {
       strcpy(t, "bash0.tmp");
-      do { s->spill = fs_open(t, 3); } while (s->spill < 0 && t[4]++ < '7');
+      do { s->spill = fs_open(t, 3); } while (s->spill < 0 && t[4]++ < '9');
       if (s->spill < 0) { errs("pipe", 0, "out of memory"); sh_abort(1); }
     }
   }

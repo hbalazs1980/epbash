@@ -207,7 +207,7 @@ static void merge(Str **run, u8 n, Str *o) {
   for (k = 0; k < n; k++) str_close(run[k]);
 }
 B(c_sort) {
-  i16 i = 1; u8 once = 0, nr = 0; char *p, *l, *of = 0; u16 chk = 0, hf; Str *s, *o, *run[8]; Vec x;
+  i16 i = 1; u8 once = 0, nr = 0; char *p, *l, *of = 0; u16 chk = 0, hf; Str *s, *o, *run[8]; Vec x; u8 lev[8], q;
   gfl = nkey = suniq = sst = 0; ssep = 0; fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     if (sflag(*p)) gfl |= sflag(*p); else if (*p == 'u') suniq = 1; else if (*p == 's') sst = 1;
@@ -221,15 +221,20 @@ B(c_sort) {
     else if (*p == 'o') { of = optarg_(v, n, &i, p); break; }
     else return usage(v, "[-rnfubs] [-k from[,to][nrfb]]... [-t sep] [-o file] [file ...]");
   }
-  vec_init(&x);
+  for (chk = i; (i16)chk + 1 < n; chk++) if (eq(v[chk], "-o")) { of = v[chk + 1]; for (n -= 2; (i16)chk < n; chk++) v[chk] = v[chk + 2]; }       /* sort file -o file */
+  chk = 0; vec_init(&x);
   while ((s = nextin(n, v, &i, &once)) != 0) {
     while ((l = sgets_(s)) != 0) {
       vec_add(&x, l);
-      if (x.n >= chk && (hf = heap_free()) >= 3500) chk = x.n + ((hf - 3500) >> 7) + 1;
-      else if (x.n >= chk) {
+      hf = strlen(l) + 6 + 2 * sizeof(char *);
+      if (chk > hf) { chk -= hf; continue; }           /* (heap_free() looks at every line) */
+      if ((hf = heap_free()) > 3600 + x.n * sizeof(char *)) chk = (hf - 3500 - x.n * sizeof(char *)) >> 1;
+      else {
         chk = 0;
-        ssort(&x); run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); nr++;
-        if (nr == 6) { o = str_mem(); merge(run, 6, o); str_rewind(o); run[0] = o; nr = 1; }
+        ssort(&x); run[nr] = str_mem(); wrrun(&x, run[nr]); str_rewind(run[nr]); lev[nr++] = 0;
+        while ((q = nr > 3 && lev[nr - 4] == lev[nr - 1] ? 4 : nr == 6 ? 3 : 0) != 0) {      /* four of a kind become one bigger run */
+          nr -= q; o = str_mem(); merge(run + nr, q, o); str_rewind(o); run[nr] = o; lev[nr++]++;
+        }
       }
     }
     str_close(s);

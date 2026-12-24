@@ -33,6 +33,7 @@ typedef struct { void *d; char path[200]; } Dir;
 #else
 typedef struct { u8 kfcb[48]; u8 first; char path[66]; } Dir;
 #endif
+#define FE_OPEN 0x91                    /* (no code of EXDOS) the file is being written by the shell itself */
 extern u8 fs_err;                       /* error code of the last fs_ call */
 extern volatile u8 intr;                /* Ctrl-C / STOP seen */
 i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch rw, 4 change an old file; -1 = error */

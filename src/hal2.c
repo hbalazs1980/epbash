@@ -27,7 +27,7 @@ u8 BANKED(fs_rename)(cc *from, cc *name) {
   if (setp(name, pb) || parse(0)) return 1;
   if (!(pflags & 0x18) || pflags & 0x42) { fs_err = 0xA6; return 1; }
   memcpy(mg, kf, 48);
-  if (look1(from)) return 1;
+  if (look1(from) || busy()) return 1;
   mg[7] = kf[7];
   fr.bc = (u16)mg; fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(9))) return 1;
@@ -59,7 +59,7 @@ u8 BANKED(fs_move)(cc *from, cc *dir) {
     char *t = fs_abs(*dir ? dir : "."); u8 r = strlen(t) == 3 ? toroot(from, t) : 2;
     xf(t); if (r < 2) return r;
   }
-  if (look1(from) || setp(*dir ? dir : ".", pc)) return 1;
+  if (look1(from) || busy() || setp(*dir ? dir : ".", pc)) return 1;
   fr.bc = (u16)pc; fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(10))) return 1;
   flush(); return 0;
@@ -143,6 +143,7 @@ u8 BANKED(fs_df)(u8 d, u32 *t, u32 *f) {
   return 0;
 }
 void BANKED(fs_errstr)(u8 c, char *b) {
+  if (c == FE_OPEN) { strcpy(b, "The file is open"); return; }
   fr.a = c; fr.de = (u16)pc; exos(28);
   memcpy(b, pc + 1, 64); b[(u8)pc[0] & 63] = 0;
   if (!b[0]) { strcpy(b, "error "); ltoa10(c, b + 6); }

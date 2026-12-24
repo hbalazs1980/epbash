@@ -212,10 +212,19 @@ end:
 }
 typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
 Fh *fh[12];
+u8 busyh;
+/* Is the file of kf open for writing? Its entry and its clusters are in our FCB then: when the file is created again, deleted or
+   renamed, the FCB would write over clusters which belong to another file by that time. */
+u8 busy(void) {
+  u8 h; u8 *k;
+  for (h = 0; h < 12; h++) if (fh[h] && fh[h]->mode) {
+    k = fh[h]->k;
+    if (k[7] == kf[7] && k[0x1D] == kf[0x1D] && k[0x1E] == kf[0x1E] && k[0x20] == kf[0x20]) { busyh = h; fs_err = FE_OPEN; return 1; }
+  }
+  return 0;
+}
 i16 fs_open(cc *p, u8 mode) {
   u8 i, r, h; Fh *f;
-  /* a scratch file (bash0.tmp ...) that is still open: EXDOS would create it again and free the clusters of the first one */
-  if (mode == 3 && !strncmp(p, "bash", 4) && p[5] == '.') for (h = 0; h < 12; h++) if (fh[h] && fh[h]->mode == 3 && fh[h]->m[12] == p[4]) return -1;
   for (h = 0; h < 12; h++) if (!fh[h]) break;
   if (h == 12) { fs_err = 0xAE; return -1; }
   if (setp(p, pb)) return -1;
@@ -224,7 +233,8 @@ i16 fs_open(cc *p, u8 mode) {
     if (r == 2 || (!r && mf[0x13] & A_DIR)) { fs_err = 0x98; return -1; }
     if (r && (mode != 2 || fs_err != 0xCF)) return -1;
     if (r && setp(p, pb)) return -1;
-  } else r = 1;
+    if (mode && !r && busy()) return -1;
+  } else { r = 1; for (i = 0; i < 12; i++) if (fh[i] && fh[i]->mode) { if (!lookup() && busy() || setp(p, pb)) return -1; break; } }
   if (mode && !r && mf[0x13] & A_RO) { fs_err = 0xA7; return -1; }
   if (r) {                              /* create */
     if (parse(0)) return -1;
@@ -274,7 +284,7 @@ u8 fs_close(u8 h) {
 }
 u8 look1(cc *p) { u8 r = look(p); if (r == 2) fs_err = 0x9E; return r; }
 u8 fs_unlink(cc *p) {
-  if (look1(p)) return 1;
+  if (look1(p) || busy()) return 1;
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(8))) return 1;
   flush(); return 0;
