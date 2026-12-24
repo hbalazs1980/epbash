@@ -99,9 +99,9 @@ static u8 other(void) { fseg = dseg; return rself(0, 8, ((u16)mark & 0x3FFF) | 0
 void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
   if (!s) {                             /* the memory is full: drop another bank */
-    for (k = 0; k < 3 * NBK; k++) {   /* (twice around: the first time only clears the marks) */
+    for (k = 0; k < 5 * NBK; k++) {   /* (the first time around only clears the marks) */
       if (++hand >= NBK) hand = 1;
-      if (!bankseg[hand] || hand == b || hand == 10 || hand == banklk) continue;       /* (the screen stays) */
+      if (!bankseg[hand] || hand == b || (hand == 10 && k < 3 * NBK) || hand == banklk) continue;       /* (the screen stays if it can) */
       if (bankuse[hand]) { bankuse[hand] = 0; continue; }
       s = bankseg[hand]; bankseg[hand] = 0; break;
     }
