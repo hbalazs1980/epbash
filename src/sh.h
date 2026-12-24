@@ -319,6 +319,7 @@ u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); vo
 u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); u8 dk_del(char *path); u8 dk_free(u32 *n);
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
 u8 loc_find(cc *p, Vec *v, u16 max, u8 count);     /* (loc.c) */
+u8 mx_open(cc *f, u32 size, char *t); u8 mx_tick(u8 *r); void mx_close(void);     /* (mus.c) */
 i16 m3u(char **v, i16 n, Vec *o, u8 mix);     /* (cal.c) */
 u8 acckey(u8 c, u8 old); u8 utfin(char *s); char *utfout(cc *s);     /* (drv.c) */
 u8 games_state(char *t); u8 trash_put(cc *p);      /* (drv.c, trash.c) */

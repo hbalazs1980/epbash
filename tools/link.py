@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'edit'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['play', 'viz'], 20: ['diff', 'sync'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc'], 25: ['mc3']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'edit'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['play', 'viz'], 20: ['diff', 'sync'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc'], 25: ['mc3'], 26: ['mus'], 27: ['ayz']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196, 346, 357, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
@@ -13,7 +13,7 @@ def run(c, **k):
 def newer(o, *d): return os.path.exists(o) and all(os.path.getmtime(o) > os.path.getmtime(x) for x in d)
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
-    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/bc.h', 'src/crc.h', 'src/heap.h', 'src/awk.h', 'src/vid.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
+    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/bc.h', 'src/crc.h', 'src/heap.h', 'src/awk.h', 'src/vid.h', 'src/mus.h', 'src/table.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
     o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
     if o_.strip(): print(o_)
@@ -53,7 +53,7 @@ if top > 0x8000: print('CORE TOO BIG by', top - 0x8000)
 out = bytearray(); tab = []
 for b in BANK:
     d = img((b << 16) + 0x8000, (b << 16) + 0x10000)
-    lim = 0x3B80 if b == 10 else 0x3C00 if b == 19 else 0x4000          # (scrn.c keeps the character set behind the code)
+    lim = 0x3B80 if b == 10 else 0x3C00 if b in (19, 26) else 0x3F80 if b == 27 else 0x4000          # (scrn.c keeps the character set behind the code)
     if len(d) > lim: print('BANK %d TOO BIG by %d' % (b, len(d) - lim))
     tab.append((16 + len(core) + len(out), len(d))); out += d
 end = 16 + len(core) + len(out)

@@ -237,7 +237,20 @@ static void dave(void) {                /* ay[] to dv[] */
 }
 #ifndef PLAYTEST
 #ifdef HOST
-i16 c_play(i16 n, char **v) { (void)n; (void)v; (void)start; (void)tick3; (void)tickp; (void)dave; return 0; }
+/* on the PC: the registers of the other musics, a line for each frame (test/mkmus.py) */
+i16 c_play(i16 n, char **v) {
+  u8 r[15], t[70], i; u16 f; Ent e;
+  (void)start; (void)tick3; (void)tickp; (void)dave;
+  if (n < 2 || fs_stat(v[1], &e)) return 1;
+  i = mx_open(v[1], e.size, (char *)t); if (i) { outs("error "); outn(i); nl(); return i; }
+  outs((char *)t); outc('|'); outs((char *)t + 34); nl();
+  memset(r, 0, 15);
+  for (f = 0; f < 12000; f++) {
+    if (mx_tick(r)) break;
+    for (i = 0; i < 15; i++) { outc("0123456789abcdef"[r[i] >> 4]); outc("0123456789abcdef"[r[i] & 15]); } nl();
+  }
+  mx_close(); return 0;
+}
 #else
 static void ports(u8 *d) __naked {      /* A0h-AFh, but not A7h: the interrupts of the EXOS are set there */
   (void)d;
@@ -289,23 +302,32 @@ static u8 load(cc *f, u32 size) {
   }
   fs_close((u8)h); return 0;
 }
+static void drop(void) { while (M->nseg) seg_put(M->seg[--M->nseg]); }
 i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
   i16 i = 1, st = 0, c; Vec l; u8 loop = 0, mix = 0, r, f, what, vw = 0, want = 0, brk = 0; u16 sec; Ent *e;
   for (; i < n && v[i][0] == '-'; i++) if (eq(v[i], "-l")) loop = 1; else if (eq(v[i], "-z")) mix = 1; else if (eq(v[i], "-v")) want = 1; else i = n;
-  if (i >= n) { errs("usage", v[0], "[-l] [-v] [-z] music ...   (.pt3, .psg, a list: .m3u)"); return 2; }
+  if (i >= n) { errs("usage", v[0], "[-l] [-v] [-z] music ...   (.pt3 .psg .ym .vtx .stc .ay .wav .epa, a list: .m3u)"); return 2; }
   st = m3u(v + i, n - i, &l, mix); i = 0; n = l.n;
   if (n == 1 && loop) loop = 2;         /* one tune again and again, or the whole list */
-  viz_init(); cb = xm(40); e = xm(sizeof(Ent)); con_flush(); scr_cur(0);        /* (its bank must be here before the music starts) */
+  viz_init(); cb = xm(110);        /* (32 of the tune, 8 for grab, then the title of mx_open and the registers of mx_tick) */
+  e = xm(sizeof(Ent)); con_flush(); scr_cur(0);        /* (its bank must be here before the music starts) */
   M->nseg = 0;
   while (i < n && !brk) {              /* (no text may be written while a picture is shown: at 128 KB the bank of the screen gave its memory for it) */
     char *f_ = l.v[i];
     c = 0;
     if (fs_stat(f_, e) || e->attr & A_DIR) { viz_off(); vw = 0; errfs(v[0], f_); st = 1; i++; continue; }
-    r = e->size > 65536 ? 3 : e->size < 16 ? 4 : load(f_, e->size);
-    if (!r && start()) r = 4;
+    if (extis(f_, ".pt3") || extis(f_, ".psg")) {
+      r = e->size > 65536 ? 3 : e->size < 16 ? 4 : load(f_, e->size);
+      if (!r && start()) r = 4;
+    } else {
+      if (vw) { viz_off(); vw = 0; want = 1; }        /* (its memory may be needed, and this bank too) */
+      drop(); hal_meminfo(cb); r = e->size < 16 ? 4 : cb[5] < 12 ? 2 : mx_open(f_, e->size, (char *)cb + 40);
+      viz_init(); memset(M, 0, sizeof(mu)); M->type = 2; M->ay[7] = 0x3F;
+      strcpy(M->title, (char *)cb + 40); strcpy(M->author, (char *)cb + 74);
+    }
     if (r) {
       viz_off(); vw = 0;
-      if (r == 1) errfs(v[0], f_); else errs(v[0], f_, r == 2 ? "not enough memory" : r == 3 ? "too big" : "not a music I know (.pt3, .psg)");
+      if (r == 1) errfs(v[0], f_); else errs(v[0], f_, r == 2 ? "not enough memory" : r == 3 ? "too big" : r == 5 ? "its player needs a real Spectrum" : "not a music I know");
       st = 1; c = 0;
     } else {
       if (!vw) head(f_);
@@ -315,7 +337,7 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
       usr((u16)isr);
       for (;;) {
         frame(); ports(M->dv);
-        if (M->type) tickp(); else tick3();
+        if (!M->type) tick3(); else if (M->type == 1) tickp(); else { M->loops += mx_tick(cb + 40); memcpy(M->ay, cb + 40, 14); M->newenv |= cb[54]; }
         dave();
         if (M->loops && loop < 2) break;
         if (++f == 50) { f = 0; sec++; }
@@ -343,12 +365,13 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
       usr(0); memset(M->dv, 0, 16); ports(M->dv);
       brk = intr; intr = 0;             /* (else the first output would leave the function) */
       if (!vw && tty(1)) nl();
+      if (M->type == 2) mx_close();
     }
     if (c == 27 || c == 'q') break;
     if ((c == 0xB8 || c == 0xB0) && i) i--; else i++;
     if (i == n && loop && !st) i = 0;
   }
-  viz_off(); while (M->nseg) seg_put(M->seg[--M->nseg]);
+  viz_off(); drop();
   xf(cb); xf(e); vec_free(&l);
   return st;
 }
