@@ -18,7 +18,7 @@ extern u8 fseg, wdrv; void fldrv(u8 d); extern u8 dk[27]; extern char (*dn)[12];
 extern u8 fs_seg;
 #define FATW 8192                       /* the segment: 8 KB with a bit for every cluster, then 16 sectors of the FAT */
 typedef struct {
-  u8 seg, f16, spc, nf, spf, drv, st; u8 sh; u16 fat1, root, data, ents, max, win, cnt; i16 h;
+  u8 seg, big, f16, spc, nf, spf, drv, st; u8 sh; u16 fat1, root, data, ents, max, win, cnt; i16 h;
   u8 b[512]; char path[104];
   u32 files, dirs, cl; u16 bad;
 } Fat;
@@ -42,17 +42,16 @@ static u8 getseg(u8 frc) {
 static void segs(void) { hs = str_mem(); hs->segs = xm(4); }
 
 /* ---- the disk ----------------------------------------------------- */
-static u8 rdsec(u16 n, u8 c, u16 off) { /* c sectors from the number n on into the segment. 0 = ok */
+static u8 rdsec(u32 n, u8 c, u16 off) { /* c sectors from the number n on into the segment. 0 = ok */
 #ifndef HOST
   if (k->h < 0) {
-    fr.de = n; fr.hl = (u16)c << 8 | k->drv; fr.ix = 0x4000 | off; fseg = k->seg; n = fish(18); fseg = 0;
-    if (n) fs_err = (u8)n;
-    return n != 0;
+    u8 e; fr.de = (u16)n; fr.hl = (u16)c << 8 | k->drv; fr.ix = 0x4000 | off; fseg = k->seg; e = fish(18); fseg = 0;     /* (16 bits: the FAT and the root are always there) */
+    if (e) fs_err = e;
+    return e != 0;
   }
-  fs_seek((u8)k->h, (u32)n << 9); fs_seg = k->seg; n = fs_read((u8)k->h, (void *)(0x4000 | off), (u16)c << 9) != (i16)((u16)c << 9); fs_seg = 0;
-  return (u8)n;
+  { u8 e; fs_seek((u8)k->h, n << 9); fs_seg = k->seg; e = fs_read((u8)k->h, (void *)(0x4000 | off), (u16)c << 9) != (i16)((u16)c << 9); fs_seg = 0; return e; }
 #else
-  fs_seek((u8)k->h, (u32)n << 9); return fs_read((u8)k->h, host_seg(k->seg) + off, (u16)c << 9) != (u16)c << 9;
+  fs_seek((u8)k->h, n << 9); return fs_read((u8)k->h, host_seg(k->seg) + off, (u16)c << 9) != (u16)c << 9;
 #endif
 }
 static u8 window(u16 c) {               /* the part of the FAT with the cluster c (16 bits an entry) */
@@ -113,6 +112,22 @@ static u16 lostw(u16 c, u16 e, u16 *badc) {
   P1OFF;
   *badc += w; return n;
 }
+#ifndef HOST
+/* EXDOS 3.0 reads only the boot sector by its number when the partition is above 32 MB. There the file is read, a byte of every cluster:
+   the MFCB tells where it is (23h). The files are opened for reading only. */
+static u8 bchain(u16 need) {
+  extern Fh *fh[12]; i16 h; u16 i, c; char b; u8 r = 2;
+  k->cnt = 0; h = fs_open(k->path, 0); if (h < 0) return 3;
+  for (i = 0; i < need; i++) {
+    con_brk(); chkint();
+    fs_seek((u8)h, (u32)i << k->sh); if (fs_read((u8)h, &b, 1) != 1) { r = 3; break; }
+    c = *(u16 *)(fh[h]->m + 0x23); if (c < 2 || c >= k->max) { r = 3; break; }
+    if (mark(c)) { r = 1; break; }
+    k->cnt++;
+  }
+  fs_close((u8)h); return r;
+}
+#endif
 static void sayb(cc *what) { prog(0); outs("  "); outs(k->path); outs(": "); outln(what); k->bad++; }
 static void entry(u8 *e, u8 dir) {      /* the chain of a file; k->cnt: how many clusters a directory has */
   u16 c = *(u16 *)(e + 26), need, r; u32 z = *(u32 *)(e + 28); char *t; u8 s = 0;
@@ -120,12 +135,16 @@ static void entry(u8 *e, u8 dir) {      /* the chain of a file; k->cnt: how many
   if (dir) z = 0;
   if (!dir && !z && !c) return;
   if (c < 2 || c >= k->max) { sayb(c ? "its data begin outside of the disk" : "its data are nowhere"); return; }
-  s = chain(c); k->cl += k->cnt;
+  { u32 y = (z + ((u32)k->spc << 9) - 1) >> k->sh; need = y > 0xFFFF ? 0xFFFF : (u16)y; }
+#ifndef HOST
+  if (k->big) { if (dir) { k->cnt = 1; s = mark(c) ? 1 : 2; } else s = bchain(need); } else
+#endif
+  s = chain(c);
+  k->cl += k->cnt;
   if (s == 4) { sayb("the FAT can't be read here"); return; }
   if (s == 1) { sayb(k->cnt ? "another file uses the same clusters, or its chain runs in a circle" : "another file uses the same clusters"); return; }
   if (s == 3) { sayb(dir ? "the directory is broken" : "the file is broken"); if (dir) return; }
   if (dir) return;
-  z = (z + ((u32)k->spc << 9) - 1) >> k->sh; need = z > 0xFFFF ? 0xFFFF : (u16)z;
   if (k->cnt == need || (s == 3 && k->cnt > need)) return;
   t = xm(80);
   if (k->cnt < need) {
@@ -137,13 +156,35 @@ static void entry(u8 *e, u8 dir) {      /* the chain of a file; k->cnt: how many
 }
 static u8 good(u8 *e) { u8 i; for (i = 0; i < 11; i++) if (e[i] < 32 && !(e[i] == 5 && !i)) return 0; return !(e[11] & 0xC0); }
 /* a directory: from the cluster c on (n clusters), or the root (c = 0) */
+static void fdir(u16 c, u16 n, u8 pl, u8 deep);
+#ifndef HOST
+/* a directory of such a partition */
+static void bdir(u8 pl, u8 deep) {
+  Dir *d; Ent *e; u8 b[32]; char *q;
+  if (pl > 62) { sayb("too deep, not looked at"); return; }
+  d = xm(sizeof(Dir)); e = xm(sizeof(Ent));
+  prog(k->path);
+  if (fs_opendir(d, k->path)) d->first = 3;
+  else while (fs_readdir(d, e)) {
+    b[11] = e->attr; *(u16 *)(b + 26) = *(u16 *)(mf + 0x22); *(u32 *)(b + 28) = e->size;
+    q = k->path + pl; if (q[-1] != '/') *q++ = '/';
+    strcpy(q, e->name);
+    con_brk(); chkint();
+    if (e->attr & A_DIR) { k->dirs++; entry(b, 1); if (k->cnt) { if (!deep) sayb("too deep, not looked at"); else bdir(strlen(k->path), deep - 1); } }
+    else { k->files++; entry(b, 0); }
+    k->path[pl] = 0;
+  }
+  if (d->first == 3) sayb("the directory can't be read");
+  xf(e); xf(d);
+}
+#endif
 static void fdir(u16 c, u16 n, u8 pl, u8 deep) {
-  u16 s, m, i; u8 *e, j, l; char *q; u16 cc_, cn;
+  u32 s; u16 m, i; u8 *e, j, l; char *q; u16 cc_, cn;
   u16 dof = k->max > 61440u ? FATW : FATW - 512;        /* (the end of the bits is free on most disks) */
   m = c ? k->spc : (k->ents + 15) >> 4;
   prog(k->path);
   for (;;) {
-    s = c ? k->data + (c - 2) * k->spc : k->root;
+    s = c ? k->data + (u32)(c - 2) * k->spc : k->root;
     for (cc_ = 0; cc_ < m; cc_++, s++) {
       i = 0;
     again:
@@ -187,16 +228,27 @@ u8 BANKED(fat_check)(cc *name, u8 drv, i16 h) {       /* the whole disk; 0: no d
   far_rd(k->seg, 0, b, 512);
   k->spc = b[13]; k->nf = b[16]; k->ents = b[17] | (u16)b[18] << 8; k->spf = b[22]; k->fat1 = b[14] | (u16)b[15] << 8;
   tot = b[19] | (u16)b[20] << 8; if (!tot) tot = *(u32 *)(b + 32);
-  if (b[11] || b[12] != 2 || !k->spc || (k->spc & (k->spc - 1)) || !k->nf || k->nf > 2 || !k->spf || b[23] || !k->ents || !k->fat1 || tot > 65535) {
-    errs("check", name, tot > 65535 && !b[11] ? "bigger than 32 MB" : "not a disk with a FAT"); goto end;
+  if (b[11] || b[12] != 2 || !k->spc || (k->spc & (k->spc - 1)) || !k->nf || k->nf > 2 || !k->spf || b[23] || !k->ents || !k->fat1) {
+    errs("check", name, "not a disk with a FAT"); goto end;
   }
   k->root = k->fat1 + k->nf * k->spf; k->data = k->root + ((k->ents + 15) >> 4);
   for (k->sh = 9, i = k->spc; i > 1; i >>= 1) k->sh++;
   if (tot <= k->data) { errs("check", name, "not a disk with a FAT"); goto end; }
-  n = ((u16)tot - k->data) >> (k->sh - 9); k->max = n + 2; k->f16 = n >= 4085 || !memcmp(b + 54, "FAT16", 5);      /* (a small partition can be made with 16 bits, too) */
+  lost = (tot - k->data) >> (k->sh - 9); if (lost > 65524ul) { errs("check", name, "FAT32 is not known"); goto end; }
+  n = (u16)lost; lost = 0; k->max = n + 2; k->big = tot > 65535 && h < 0; k->f16 = n >= 4085 || !memcmp(b + 54, "FAT16", 5);      /* (a small partition can be made with 16 bits, too) */
   if ((u32)k->spf * 512 < (k->f16 ? (u32)k->max * 2 : (u32)k->max * 3 / 2)) { errs("check", name, "not a disk with a FAT"); goto end; }
   outs(name); outs(k->f16 ? "  FAT16, " : "  FAT12, "); outn((tot + 1) >> 1); outs(" KB, "); outn((u16)n); outs(" clusters of "); 
   if (k->sh > 9) { outn(1 << (k->sh - 10)); outln(" KB"); } else outln("512 bytes");
+#ifndef HOST
+  if (k->big) {
+    outln("  (above 32 MB the two copies of the FAT cannot be compared)");
+    memset(b, 0, 512); for (n = 0; n < FATW; n += 512) far_wr(k->seg, n, b, 512);
+    strcpy(k->path, name); bdir(strlen(name), 10); prog(0);
+    if (!fs_df(drv, &tot, &lost)) { tot = (tot - lost) >> k->sh; lost = tot > k->cl ? tot - k->cl : 0; } else lost = 0;
+    if (lost) { outs("  "); outn(((lost << k->sh) + 1023) >> 10); outln(" KB belongs to no file, or to long directories (it does no harm)"); }
+    goto sum;
+  }
+#endif
   prog("the FAT"); d = 0;
   if (k->nf == 2) for (w = 0; w < k->spf; w += 16) {   /* the two copies */
     i = k->spf - w < 16 ? (u8)(k->spf - w) : 16;
@@ -221,6 +273,7 @@ u8 BANKED(fat_check)(cc *name, u8 drv, i16 h) {       /* the whole disk; 0: no d
   prog(0);
   if (w) { outs("  "); outn((u32)w << k->sh >> 10); outln(" KB is marked as damaged (nothing is written there)"); }
   if (lost) { outs("  "); outn(((lost << k->sh) + 1023) >> 10); outln(" KB belongs to no file (from an interrupted write, it does no harm)"); }
+sum:
   outs("  "); outn(k->files); outs(k->files == 1 ? " file, " : " files, "); outn(k->dirs); outs(k->dirs == 1 ? " directory: " : " directories: ");
   if (k->bad) { outn(k->bad); outln(k->bad == 1 ? " problem (nothing was changed)" : " problems (nothing was changed)"); } else { outln("no damage"); r = 0; }
 end:
