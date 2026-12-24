@@ -191,7 +191,7 @@ void BANKED(init_env)(void) {
   dflt("PS1", "\\[\\e[32m\\]\\w\\[\\e[0m\\]\\$ "); dflt("PS2", "> "); dflt("PS4", "+ ");
   dflt("IFS", " \t\n");
   dflt("HOSTTYPE", "z80"); dflt("HOSTNAME", "ep128"); dflt("SHELL", "bash");
-  dflt("COLUMNS", "80"); dflt("LINES", "24"); { u8 m[8]; hal_meminfo(m); dflt("EDITOR", m[5] < 12 ? "edit" : "epvi"); } dflt("HISTFILE", "bash.his");
+  dflt("COLUMNS", "80"); dflt("LINES", "24"); { u8 m[8]; hal_meminfo(m); dflt("EDITOR", m[5] < 12 ? "edit" : "epvi"); dflt("SAVER", m[5] < 12 ? "0" : "5"); } dflt("HISTFILE", "bash.his");
   al("ll", "ls -l"); al("la", "ls -a"); al("vi", "epvi"); al("dir", "ls -l");
   if (!ret_init(var_get("HOME"))) { outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n"); }
 }
