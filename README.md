@@ -53,6 +53,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 |---|---|
 | `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI egyben |
 | `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
+| `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
     git clone epbash.bundle epbash
