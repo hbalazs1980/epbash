@@ -206,13 +206,13 @@ i16 fs_open(cc *p, u8 mode) {
   for (h = 0; h < 12; h++) if (!fh[h]) break;
   if (h == 12) { fs_err = 0xAE; return -1; }
   if (setp(p, pb)) return -1;
-  if (mode == 0 || mode == 2) {
+  if (mode == 0 || mode == 2 || mode == 4) {
     r = lookup();
     if (r == 2 || (!r && mf[0x13] & A_DIR)) { fs_err = 0x98; return -1; }
-    if (r && (mode == 0 || fs_err != 0xCF)) return -1;
+    if (r && (mode != 2 || fs_err != 0xCF)) return -1;
     if (r && setp(p, pb)) return -1;
   } else r = 1;
-  if (mode == 2 && !r && mf[0x13] & A_RO) { fs_err = 0xA7; return -1; }
+  if (mode && !r && mf[0x13] & A_RO) { fs_err = 0xA7; return -1; }
   if (r) {                              /* create */
     if (parse(0)) return -1;
     if (!(pflags & 0x18)) { if (parse(1) || (all(), !find()) || fs_err == 0xCF) fs_err = 0xA6; return -1; }

@@ -99,6 +99,12 @@ _fish::
 	ld	(fp2), a
 	ld	a, #0xFF
 	out	(B2), a
+	ld	hl, #0xC010		; the FISH, or DISKIO: a floppy without the file system
+	bit	7, c
+	jr	z, 3$
+	res	7, c
+	ld	l, #0x0D
+3$:	ld	(5$+1), hl
 	ld	iy, (_fiy)
 	in	a, (0xB0)
 	ld	-0x5D (iy), a
@@ -126,7 +132,7 @@ _fish::
 	ld	de, (_fr+4)
 	ld	hl, (_fr+6)
 	ld	ix, (_fr+8)
-	call	0xC010
+5$:	call	0xC010
 	jr	nz, 1$
 	xor	a
 1$:	cp	#0xA4			; "aborted": the real error is better
@@ -721,10 +727,10 @@ sa:	.db	0
 sptr:	.dw	0
 _curbank:: .db	0
 _bsp::	.dw	bstk
-_banktab:: .ds	144			; bank: offset (4), size (2); filled by the linker script
+_banktab:: .ds	168			; bank: offset (4), size (2); filled by the linker script
 _buildid:: .ds	8			; the same 8 bytes end the file
-_bankseg:: .ds	24
-_bankuse:: .ds	24
+_bankseg:: .ds	28
+_bankuse:: .ds	28
 _kf::	.ds	48
 _mf::	.ds	48
 _mg::	.ds	48

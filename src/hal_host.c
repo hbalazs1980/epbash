@@ -11,7 +11,7 @@
 u8 fs_err; volatile u8 intr; cc version[] = "EPBASH host";
 static int fds[64]; static char *names[64];
 i16 fs_open(cc *p, u8 m) {
-  int f = open(p, m == 0 ? O_RDONLY : m == 1 ? O_WRONLY | O_CREAT | O_TRUNC : m == 2 ? O_WRONLY | O_CREAT | O_APPEND : O_RDWR | O_CREAT | O_TRUNC, 0644), i;
+  int f = open(p, m == 0 ? O_RDONLY : m == 1 ? O_WRONLY | O_CREAT | O_TRUNC : m == 4 ? O_RDWR : m == 2 ? O_WRONLY | O_CREAT | O_APPEND : O_RDWR | O_CREAT | O_TRUNC, 0644), i;
   struct stat st;
   if (f >= 0 && !fstat(f, &st) && S_ISDIR(st.st_mode)) { close(f); errno = EISDIR; f = -1; }
   if (f < 0) { fs_err = errno; return -1; }

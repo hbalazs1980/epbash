@@ -35,7 +35,7 @@ typedef struct { u8 kfcb[48]; u8 first; char path[66]; } Dir;
 #endif
 extern u8 fs_err;                       /* error code of the last fs_ call */
 extern volatile u8 intr;                /* Ctrl-C / STOP seen */
-i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch rw; -1 = error */
+i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch rw, 4 change an old file; -1 = error */
 i16 fs_read(u8 h, void *buf, u16 n);
 i16 fs_write(u8 h, const void *buf, u16 n);
 void fs_seek(u8 h, u32 pos);
@@ -296,6 +296,9 @@ void mc_end(void);
 #define B21 21
 #define B22 22
 #define B23 23
+#define B24 24
+#define B25 25
+#define B26 26
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -313,6 +316,7 @@ i16 move_file(cc *a, cc *b);
 u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex);      /* (view.c) */
 u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
 u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
+u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); u8 dk_del(char *path); u8 dk_free(u32 *n);
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
 u8 loc_find(cc *p, Vec *v, u16 max, u8 count);     /* (loc.c) */
 i16 m3u(char **v, i16 n, Vec *o, u8 mix);     /* (cal.c) */

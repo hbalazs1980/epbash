@@ -156,7 +156,7 @@ static void box(cc *title, cc *a, u8 h) {
   at(9, bx + 3); op(a, bw - 6); of();
 }
 static void undlg(void) { u8 r; for (r = 5; r < 14; r++) { row(0, r); row(1, r); } }
-static u8 ask(cc *title, cc *a) {       /* yes / no; "Delete": 2 = to the trash */
+u8 BANKED(mc_ask)(cc *title, cc *a) {       /* yes / no; "Delete": 2 = to the trash */
   i16 c;
   u8 d = *title == 'D';
   box(title, a, 3); at(11, d ? 20 : 28); if (d) os("( T ) Trash    "); os(d ? "( D ) Delete" : "( Y ) Yes"); os("     ( N ) No"); of();
@@ -165,6 +165,7 @@ static u8 ask(cc *title, cc *a) {       /* yes / no; "Delete": 2 = to the trash 
 static void say(cc *title, cc *a) { box(title, a, 3); at(11, 31); os("(press a key)"); key(); undlg(); }
 #ifndef HOST
 #define input b_mc_input
+#define ask b_mc_ask
 #endif
 u8 input(cc *title, cc *a, char *b, u8 max) {
   i16 c; u8 n = strlen(b), s, first = 1;
@@ -193,13 +194,13 @@ static void eoff(cc *title) {
   char *l; fd[2] = e0; str_rewind(em); l = sgets_(em); str_close(em);
   if (l) { say(title, l + 6); xf(l); }
 }
-static void unz(char *to);
+static void unz(char *to); static void dsk_(u8 what);
 static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged files or the current one */
   Pane *p = pn + act, *q = pn + (act ^ 1); char *b = xm(130), *a, *t; Ent *e = xm(sizeof(Ent)); u16 i, cnt = p->tags, one = p->cur; u8 isd = 0, all_yes = 0; char nm[13]; char num[12];
   static cc *const ttl[] = { "Copy", "Rename / Move", "Delete" };
   get(p, one, &f1); strcpy(nm, f1.e.name);
   if (!cnt && nm[0] == '.') { xf(b); xf(e); return; }
-  if ((p->zl && what) || (q->zl && what != 2)) { rdo(); xf(b); xf(e); return; }
+  if ((p->zl && what) || (q->zl && what != 2)) { xf(b); xf(e); dsk_(what); return; }
   if (cnt) { ltoa10(cnt, num); strcpy(b, num); strcat(b, " files"); } else { strcpy(b, "\""); strcat(b, nm); strcat(b, "\""); }
   if (what == 2) { strcat(b, " will be deleted"); if (!(isd = ask(ttl[2], b))) { xf(b); xf(e); return; } }
   else {
@@ -384,6 +385,11 @@ static void drive(void) {
 }
 static void wait_(cc *s) { at(22, 0); ik(3); op(s, 78); oc(25); of(); }
 static void run_(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; cwdp(); back(1); }
+static void dsk_(u8 what) {              /* writes into a disk image; into a ZIP it can't */
+  u8 r = mc_dsk(what);
+  li = 0;
+  if (r == 1) rdo(); else if (r) all_(); else run_(mcmd);
+}
 static void find_(u8 w) {               /* the file that was chosen gets under the cursor */
   Pane *p = pn + act; char *b = mc_find(w);
   li = 0;
@@ -492,7 +498,7 @@ on:
         if (p->zl) { if (c == 0xF3) unz(0); else rdo(); } else if (c == 0xF3) view(nm); else edit_(nm); } break;
     case 0xF5: if (p->n) each(0); break;
     case 0xF6: if (p->n) each(1); break;
-    case 0xF7: if (p->zl) rdo(); else { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); mc_load(p, b); all_(); } } xf(b); } break;
+    case 0xF7: if (p->zl) dsk_(3); else { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); mc_load(p, b); all_(); } } xf(b); } break;
     case 0xF8: case 0xA0: if (p->n) each(2); break;
     case 0xF9: p->sort = (p->sort + 1) & 3; mc_load(p, 0); frame(act); list(act); break;
     case 0xFA: goto out;
