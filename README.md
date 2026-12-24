@@ -844,7 +844,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 **1.14** (2026-12-24)
 - Az `asm` makrókat is ismer: `MACRO`, `REPT`, `IF`, `ELSE`, `ENDIF`, `IFDEF`, `IFNDEF`, `DEFL`. Ugyanazok, mint az EPZ80 1.2-ben, ezért a makrós program a `:run`-nal és a `:debug`-gal is működik.
 - A mellékelt EPZ80 1.2-es (memóriatérkép és keresés, rutinkönyvtár, makrók, fájlkezelés a debuggerben), új mintaprogramja a `demo/rajz.asm`.
-- A mellékelt EPVI 1.15-ös (256 KB-tól): a fordítási hibák között `:cn` és `:cp` lép, `gd` a címkéhez ugrik, a BASIC sorokat `:renum` számozza át.
+- A mellékelt EPVI 1.15.1-es (256 KB-tól): a fordítási hibák között `:cn` és `:cp` lép, `gd` a címkéhez ugrik, a BASIC sorokat `:renum` számozza át.
 
 **1.13** (2026-12-24)
 - Új: `dasm`, visszafejtő. Kész programból assembly forrást készít, amelyet az `asm` bájtra pontosan visszafordít. A `less`-ben és az F3-nál a `d` gomb utasításként mutatja a bájtokat; az `mc`-ben F2, majd `a` a program forrását nyitja meg.
