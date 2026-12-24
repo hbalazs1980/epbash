@@ -194,7 +194,7 @@ static void eoff(cc *title) {
   char *l; fd[2] = e0; str_rewind(em); l = sgets_(em); str_close(em);
   if (l) { say(title, l + 6); xf(l); }
 }
-static void unz(char *to); static void dsk_(u8 what); static void run_(char *t);
+static void unz(char *to); static void dsk_(u8 what); static void runq(char *t);
 static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged files or the current one */
   Pane *p = pn + act, *q = pn + (act ^ 1); char *b = xm(130), *a, *t; Ent *e = xm(sizeof(Ent)); u16 i, cnt = p->tags, one = p->cur; u8 isd = 0, all_yes = 0; char nm[13]; char num[12];
   static cc *const ttl[] = { "Copy", "Rename / Move", "Delete" };
@@ -210,7 +210,7 @@ static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged 
     if (!i || !*b) { xf(b); xf(e); return; }
     if (p->zl) { xf(e); unz(b); xf(b); return; }
     if (what && (strchr(b, '*') || strchr(b, '#'))) {
-      xf(e); if (strchr(b, '/')) say(ttl[1], "With * or # only a name, no directory"); else { mc_ren(b); run_(mcmd); }
+      xf(e); if (strchr(b, '/')) say(ttl[1], "With * or # only a name, no directory"); else { mc_ren(b); runq(mcmd); }
       xf(b); return;
     }
     i = strlen(b); if (b[i - 1] == '/') { isd = 1; if (i > 1 && b[i - 2] != ':') b[i - 1] = 0; }
@@ -284,9 +284,15 @@ static u8 dive(cc *nm) {                /* the ZIP nm, or its directory nm, beco
   xf(o); frame(act); list(act); cmdline();
   return k;
 }
-static void view(cc *nm_, u8 f3) {
-  char *nm = mc_tar(nm_, f3); u8 r;
-  if (nm) { keep = pn->seg && pn[1].seg; leave(); run_string(nm); xf(nm); back(status != 0); return; }
+/* runs t; what it says is only shown until a key when it failed */
+static void runq(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; cwdp(); back(status != 0); }
+static u8 opens(cc *nm, u8 f3) {        /* 1: it had a command of its own (mc.ext, or a picture, music ...) */
+  char *t = mc_tar(nm, f3);
+  if (!t) return 0;
+  keep = pn->seg && pn[1].seg; runq(t); return 1;
+}
+static void view(cc *nm_) {
+  char *nm; u8 r;
   nm = sdup(nm_); r = kind(nm); r = r && r != 3;
   keep = pn->seg && pn[1].seg; leave();
   r = viewf(nm, r); if (r) errfs("mc", nm);
@@ -315,13 +321,14 @@ static void enter(void) {               /* ENTER on a file or a directory */
     frame(act); list(act); cmdline();
     return;
   }
+  if (opens(nm, 0)) return;
   if (in_(ext(nm))) { if (dive(nm)) say("ZIP, disk image", "This file cannot be opened"); return; }
   k = kind(nm);
   if (k == 1 || k == 3 || eq(ext(nm), ".bas")) {      /* a program: it takes the place of the shell */
     leave(); hist_save(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); back(1);
   } else if (eq(ext(nm), ".sh")) {
     leave(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); if (flow) flow = 0; back(1);
-  } else view(nm, 0);
+  } else view(nm);
 }
 static void tagit(u16 i, u8 t) {        /* 0 off, 1 on, 2 toggle */
   Pane *p = pn + act;
@@ -499,7 +506,7 @@ on:
     case K_DRV: drive(); break;
     case K_QS: if (p->n && (c = quick()) != 0) goto again; break;
     case 0xF3: case 0xF4: if (p->n) { char nm[13]; get(p, p->cur, &f1); if (f1.e.attr & A_DIR) { enter(); break; } strcpy(nm, f1.e.name);
-        if (p->zl) { if (c == 0xF3) unz(0); else rdo(); } else if (c == 0xF3) view(nm, 1); else edit_(nm); } break;
+        if (p->zl) { if (c == 0xF3) unz(0); else rdo(); } else if (c == 0xF3) { if (!opens(nm, 1)) view(nm); } else edit_(nm); } break;
     case 0xF5: if (p->n) each(0); break;
     case 0xF6: if (p->n) each(1); break;
     case 0xF7: if (p->zl) dsk_(3); else { char *b = xm(80); b[0] = 0; if (input("Create a new directory", "Name:", b, 70) && *b) { if (fs_mkdir(b)) { char *m = xm(66); fs_errstr(fs_err, m); say("Mkdir", m); xf(m); } else { reload(); mc_load(p, b); all_(); } } xf(b); } break;

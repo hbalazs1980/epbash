@@ -1,0 +1,9 @@
+# mc: which command opens a file. Extensions, a colon, the command.
+# %f the file   %s the selected files (or this one)   %d the directory   %D the other panel
+# These lines are for ENTER; a line with F3 in front is for the F3 key.
+# Without a line here mc knows programs, scripts, pictures, music, archives and disk images,
+# and shows everything else. A line here is stronger. - is a file without extension.
+csv : sort %f | less
+F3 com ext sys rom : xxd %f | less
+# txt doc : edit %f
+# bas : baslist %f | less
