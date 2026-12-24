@@ -316,6 +316,16 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
     char *f_ = l.v[i];
     c = 0;
     if (fs_stat(f_, e) || e->attr & A_DIR) { viz_off(); vw = 0; errfs(v[0], f_); st = 1; i++; continue; }
+    if (extis(f_, ".wav") || extis(f_, ".epa")) {      /* no music: the sound itself */
+      if (vw) { viz_off(); vw = 0; want = 1; }
+      drop(); outs(f_); outs(tty(1) ? "   ESC stop, < > another\n" : "\n"); con_flush();
+      r = wav_play(f_, e->size); viz_init(); M->nseg = 0;       /* (this bank may have been away) */
+      if (r && r < 16) { snd_err(v[0], f_, r); st = 1; }
+      if (r == 16) break;
+      if (r == 17 && i) i--; else i++;
+      if (i == n && loop && !st) i = 0;
+      continue;
+    }
     if (extis(f_, ".pt3") || extis(f_, ".psg")) {
       r = e->size > 65536 ? 3 : e->size < 16 ? 4 : load(f_, e->size);
       if (!r && start()) r = 4;
@@ -327,7 +337,7 @@ i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
     }
     if (r) {
       viz_off(); vw = 0;
-      if (r == 1) errfs(v[0], f_); else errs(v[0], f_, r == 2 ? "not enough memory" : r == 3 ? "too big" : r == 5 ? "its player needs a real Spectrum" : "not a music I know");
+      snd_err(v[0], f_, r);
       st = 1; c = 0;
     } else {
       if (!vw) head(f_);

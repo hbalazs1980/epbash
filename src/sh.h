@@ -299,6 +299,7 @@ void mc_end(void);
 #define B24 24
 #define B25 25
 #define B26 26
+#define B27 27
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -320,6 +321,7 @@ u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); 
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
 u8 loc_find(cc *p, Vec *v, u16 max, u8 count);     /* (loc.c) */
 u8 mx_open(cc *f, u32 size, char *t); u8 mx_tick(u8 *r); void mx_close(void);     /* (mus.c) */
+u8 wav_play(cc *f, u32 size); void snd_err(cc *c, cc *f, u8 r);     /* (wav.c) */
 i16 m3u(char **v, i16 n, Vec *o, u8 mix);     /* (cal.c) */
 u8 acckey(u8 c, u8 old); u8 utfin(char *s); char *utfout(cc *s);     /* (drv.c) */
 u8 games_state(char *t); u8 trash_put(cc *p);      /* (drv.c, trash.c) */
