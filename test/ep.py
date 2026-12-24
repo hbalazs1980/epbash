@@ -74,7 +74,7 @@ class Emu:
             s.type('load "%s"\n' % prog)
             if not sym: return True
             for _ in range(500):
-                s.w(10); s.dseg = s.speek(0xF8, sym['_dseg'], 1)[0]
+                s.w(10); s.dseg = s.peek(sym['_dseg'])[0]
                 if s.dseg and s.speek(s.dseg, sym['_ed_on'] & 0x3FFF, 1) == [1]: return True
             print('(start %d failed)' % (k + 1), flush=True); s.close(); s.__init__(*s.args)
         return False
