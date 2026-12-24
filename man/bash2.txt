@@ -308,7 +308,7 @@ A betű után : azt jelenti, hogy értéke is van (OPTARG).
     case $k in v) bo=1;; o) ki=$OPTARG;; esac
   done
 
-@ grep egrep
+@ grep egrep fgrep
 grep - sorok keresése szövegben
   grep [kapcsolók] minta [fájl ...]
   -i   kis- és nagybetű mindegy    -v   ami nem illik rá
@@ -316,6 +316,7 @@ grep - sorok keresése szövegben
   -l   csak a fájlnevek            -o   csak a talált rész
   -w   egész szó                   -x   egész sor
   -F   nem minta, hanem szöveg     -E   kiterjesztett minta (egrep)
+  -e minta -e minta   több minta egyszerre     -f fájl   a minták egy fájlból
   -r   alkönyvtárakban is          -q   nem ír ki semmit
   -A 2, -B 2, -C 2   2 sor utána, előtte, körülötte     -m 3   csak 3 találat
 A minta reguláris kifejezés: man regkif. Elmentett BASIC programnak a listájában keres.
@@ -340,6 +341,7 @@ head, tail - az első vagy az utolsó sorok
   tail [-n szám] [-c szám] [fájl ...]
   -n   ennyi sor (10)     -c   ennyi bájt
   tail -n +5              az 5. sortól a végéig
+  head -n -5              minden, az utolsó 5 sor nélkül
 #Példák
   $ head -5 level.txt
   $ ls -t | head -3
@@ -563,11 +565,12 @@ sleep - várakozás
 
 @ sort
 sort - sorok rendezése
-  sort [-rnfub] [-k mező] [-t jel] [-o fájl] [fájl ...]
+  sort [-rnfubs] [-k mező] [-t jel] [-o fájl] [fájl ...]
   -n   számként       -r   fordítva        -u   egyformákból egy
   -f   kis- és nagybetű mindegy           -k 2   a 2. mező szerint
   -t   mezőelválasztó                     -o   ebbe a fájlba
   -k 2,2n -k 1,1r   előbb a 2. mező számként, aztán az 1. fordítva
+  -s   az egyforma kulcsúak sorrendje marad
 #Példák
   $ sort -k 2n demo/sales.txt
   $ sort nevek.txt -o nevek.txt

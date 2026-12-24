@@ -227,7 +227,7 @@ Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HI
 - **Fájlnévminták:** `*`, `?`, `[a-z]`, `[!x]`.
 - **Tömbök:** `a=(1 2 3)`, `a[5]=x`, `a+=(4)`, `${a[@]}`, `${#a[@]}`, `${!a[@]}`, `${a[@]:1:2}`.
 - **Asszociatív tömbök** (szöveges index): `declare -A a`, `a[alma]=1`, `a=([alma]=1 ["két szó"]=2)`, `a+=([x]=3)`, `${a[alma]}`, `${a[$k]}`,
-  `${!a[@]}` (a kulcsok), `${#a[@]}`, `unset 'a[alma]'`, `((a[$k]++))`, `[[ -v a[k] ]]`, `local -A`, `declare -p a`. A kulcsok a felvétel sorrendjében jönnek. A listában a szóközös kulcsot
+  `${!a[@]}` (a kulcsok), `${#a[@]}`, `unset 'a[alma]'`, `((a[$k]++))`, `[[ -v a[k] ]]`, `local -A`, `declare -p a`, `declare -u v` és `-l v` (mindig nagy- vagy kisbetűs). A kulcsok a felvétel sorrendjében jönnek. A listában a szóközös kulcsot
   tedd idézőjelbe: `["két szó"]=2`.
 - **`select`:** `select x in egy kettő; do ...; done` számozott menüt ír ki, a választ a `REPLY`, a kiválasztott szót az `x` kapja. A kérdés szövege a
   `PS3`. Üres ENTER újra kiírja a menüt, `break` lép ki.
@@ -487,12 +487,12 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 | Parancs | Kapcsolók |
 |---|---|
 | `cat` | `-n` sorszám, `-b` csak a nem üres sorokhoz, `-s` az üres sorokból egy, `-E` `$` a sorok végén |
-| `head`, `tail` | `-n szám`, `-c szám` |
+| `head`, `tail` | `-n szám`, `-c szám`, `tail -n +5`, `head -n -5` (minden, az utolsó 5 nélkül) |
 | `less`, `more` | fájlnéző, részletesen lejjebb; a `more` csak előre lapoz |
-| `grep`, `egrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x -e`, `-A n`, `-B n`, `-C n` (környező sorok), `-m n` (ennyi találatig) |
+| `grep`, `egrep`, `fgrep` | `-v -n -c -l -i -q -o -E -F -h -r -w -x`, `-e minta` (több is lehet), `-f fájl` (minták fájlból), `-A n`, `-B n`, `-C n` (környező sorok), `-m n` (ennyi találatig) |
 | `sed` | `-n -E -i -e -f`; `s y p d D a i c q n N g G h H x r w l = b t { }`, címek számmal, `$`-ral, mintával, `2~3`, `/x/,+2` |
 | `awk` | `-F elválasztó -v név=érték -f program`, részletesen lejjebb |
-| `sort` | `-r -n -f -u -b -t: -o fájl`, `-k 2,2n -k 1,1r` (legfeljebb 4 kulcs) |
+| `sort` | `-r -n -f -u -b -s -t: -o fájl`, `-k 2,2n -k 1,1r` (legfeljebb 4 kulcs) |
 | `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
 | `diff` | `-u`, `-U n` egyesített alak, `-r` könyvtárak, `-N -q -i -b -w`; a képernyőn színes |
 | `mcdiff` | két fájl egymás mellett, átvétellel, lásd lejjebb |

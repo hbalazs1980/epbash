@@ -24,15 +24,21 @@ B(c_cat) {
   return fst;
 }
 B(c_head) {
-  i16 i = 1, c; u8 once = 0, many, first = 1, bytes = 0; i32 k = 10, j; Str *s;
+  i16 i = 1, c; u8 once = 0, many, first = 1, bytes = 0, less = 0; i32 k = 10, j; Str *s; u16 m, w; char **q, *l;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) {
-    if (v[i][1] == 'n' || v[i][1] == 'c') { bytes = v[i][1] == 'c'; k = atol_(optarg_(v, n, &i, v[i] + 1)); } else k = atol_(v[i] + 1);
+    if (v[i][1] == 'n' || v[i][1] == 'c') { bytes = v[i][1] == 'c'; l = optarg_(v, n, &i, v[i] + 1); less = *l == '-'; k = atol_(l + less); } else k = atol_(v[i] + 1);
   }
   many = n - i > 1;
   while ((s = nextin(n, v, &i, &once)) != 0) {
     if (many) { if (!first) nl(); first = 0; outs("==> "); outs(fname); outln(" <=="); }
-    for (j = k; j > 0 && (c = sgetc(s)) >= 0; ) { outc((char)c); if (bytes || c == '\n') j--; }
+    if (less && k) {                    /* everything but the last k: they wait in a ring */
+      m = (u16)k; w = 0; q = xm(bytes ? m : m * sizeof(char *)); if (!bytes) memset(q, 0, m * sizeof(char *));
+      if (bytes) for (j = 0; (c = sgetc(s)) >= 0; ) { l = (char *)q + w; if (j < k) j++; else outc(*l); *l = (char)c; if (++w == m) w = 0; }
+      else { while ((l = sgets_(s)) != 0) { if (q[w]) { outln(q[w]); xf(q[w]); } q[w] = l; if (++w == m) w = 0; } for (w = 0; w < m; w++) xf(q[w]); }
+      xf(q);
+    }
+    else for (j = less ? 0x7FFFFFFF : k; j > 0 && (c = sgetc(s)) >= 0; ) { outc((char)c); if (bytes || c == '\n') j--; }
     str_close(s);
   }
   return fst;
@@ -131,7 +137,7 @@ static i16 ncmp(cc *a, cc *b) {
 }
 /* up to 4 keys; one without letters of its own takes the general ones */
 enum { SN = 1, SR = 2, SF = 4, SB = 8 };
-static u8 nkey, kb[4], ke[4], kf[4], gfl;
+static u8 nkey, kb[4], ke[4], kf[4], gfl, sst;
 static i16 scmp(cc *a, cc *b) {
   i16 r = 0; cc *x, *y, *xe, *ye; u8 k = 0, f;
   if (!nkey && !(gfl & ~SR)) { r = strcmp(a, b); return gfl ? -r : r; }
@@ -148,13 +154,22 @@ static i16 scmp(cc *a, cc *b) {
     }
     if (r) return f & SR ? -r : r;
   } while (++k < nkey);
-  if (suniq) return 0;
+  if (suniq | sst) return 0;
   r = strcmp(a, b);
   return gfl & SR ? -r : r;
 }
 static u8 sflag(char c) { return c == 'n' || c == 'g' ? SN : c == 'r' ? SR : c == 'f' ? SF : c == 'b' ? SB : 0; }
 static void ssort(Vec *l) {             /* shell sort */
-  u16 i, j, g, n = l->n; char *t, **a = l->v, **q; u8 plain_ = !nkey && !(gfl & ~SR);
+  u16 i, j, g, n = l->n, e; char *t, **a = l->v, **q; u8 plain_ = !nkey && !(gfl & ~SR);
+  if (!plain_ && suniq | sst && n > 1) {        /* equal ones keep their order: merging */
+    q = xm(n * sizeof(char *));
+    for (g = 1; g < n; g <<= 1) for (i = 0; i + g < n; i = e) {
+      u16 x = 0, y = i + g, o = i; chkint();
+      e = n - y > g ? y + g : n; memcpy(q, a + i, g * sizeof(char *));
+      while (x < g) if (y < e && scmp(q[x], a[y]) > 0) a[o++] = a[y++]; else a[o++] = q[x++];
+    }
+    xf(q); return;
+  }
   for (g = 1; g < n / 3; g = g * 3 + 1) ;
   for (; g; g /= 3) {
     chkint();
@@ -193,9 +208,9 @@ static void merge(Str **run, u8 n, Str *o) {
 }
 B(c_sort) {
   i16 i = 1; u8 once = 0, nr = 0; char *p, *l, *of = 0; u16 chk = 0, hf; Str *s, *o, *run[8]; Vec x;
-  gfl = nkey = suniq = 0; ssep = 0; fst = 0;
+  gfl = nkey = suniq = sst = 0; ssep = 0; fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
-    if (sflag(*p)) gfl |= sflag(*p); else if (*p == 'u') suniq = 1;
+    if (sflag(*p)) gfl |= sflag(*p); else if (*p == 'u') suniq = 1; else if (*p == 's') sst = 1;
     else if (*p == 'k') {
       p = optarg_(v, n, &i, p); if (nkey == 4) break;
       kb[nkey] = (u8)atol_(p); { char *q = strchr(p, ','); ke[nkey] = q ? (u8)atol_(q + 1) : 0; }
@@ -204,7 +219,7 @@ B(c_sort) {
     }
     else if (*p == 't') { ssep = *optarg_(v, n, &i, p); break; }
     else if (*p == 'o') { of = optarg_(v, n, &i, p); break; }
-    else return usage(v, "[-rnfub] [-k from[,to][nrfb]]... [-t sep] [-o file] [file ...]");
+    else return usage(v, "[-rnfubs] [-k from[,to][nrfb]]... [-t sep] [-o file] [file ...]");
   }
   vec_init(&x);
   while ((s = nextin(n, v, &i, &once)) != 0) {

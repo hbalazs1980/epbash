@@ -52,7 +52,7 @@ static void assign(cc *name, u8 app, char *val) {
     v = var_find(n); k = expand1(br, 0); idx = arr_ix(v, k); xf(k);
   }
   v = arr ? var_find(n) : var_make(n);
-  if (!arr && !(v->fl & (VF_ARR | VF_INT | VF_RO))) {
+  if (!arr && !(v->fl & (VF_ARR | VF_INT | VF_RO | VF_UP | VF_LOW))) {
     if (app && v->val) {                /* += grows it in its place */
       b.p = v->val; b.n = b.cap = strlen(b.p);
       sb_s(&b, val); v->val = xkeep(sb_done(&b));

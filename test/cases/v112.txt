@@ -1,0 +1,35 @@
+printf 'c 1\na 2\nb 1\na 1\nd 2\nb 3\n' > s; sort -s -k1,1 s; sort -s -k2,2nr s; sort -u -k1,1 s; sort -sr -k2,2 s; for i in 0 1 3 6 9; do head -n -$i s | wc -l; head -c -$i s | wc -c; done; head -n -2 s; head -n-4 s; head -c -20 s; head -n -1 a.txt p.txt
+###
+seq 4 | sed '2,$c\
+X'; seq 5 | sed '5,$c\
+Y'; seq 6 | sed '1N;2,4s/$/!/'; seq 6 | sed -n '2,3p;4,2p;5,$p'; seq 8 | sed -n '$!N;3,4p'; seq 5 | sed '4,$d'; for i in 1 2 3; do echo x | sed -n '//p' 2>/dev/null; echo $?; done
+###
+p() { printf "<%s>" "$@"; echo; }; b=1; IFS=","; p x${b:+x y}; p ${b:+x y}; p ${b:+x,y}; p ${zz:-a b,c}; a=(007 "" A:B "" x); set -- 1 "" 2 ""; p ${a[*]} z; p ${a[@]} z; p $* z; p x$@y; p ${a[@]:1} q; IFS=":"; p ${b:+a:b c:} ${b:+:q}; for i in ${zz:-1:2:3}; do echo $i; done; p "${b:+a:b}"; unset IFS; p ${b:+a "b c" d}; p ${a[@]} k
+###
+printf '1\n2\n3\n' > n; tac n; rev a.txt; tac a.txt p.txt | head -4; printf 'ab c\n\nxyz\n' | rev; tac nofile 2>/dev/null; echo $?; rev < n
+###
+printf 'a b\nc\\d\n\nlast' > f; mapfile -t m < f; echo ${#m[@]}; printf '[%s]' "${m[@]}"; echo; readarray -t r < f; echo "${r[1]}" "${!r[@]}"; mapfile k < f; printf '%s' "${k[@]}"; echo; mapfile -t e < /dev/null; echo ${#e[@]}; mapfile -t < f; echo "${MAPFILE[0]}"; seq 5 | { mapfile -t q; echo "${q[*]}"; }
+###
+g() { local OPTIND k; while getopts ":vo:n" k "$@"; do case $k in v) echo v;; o) echo "o=$OPTARG";; :) echo "miss $OPTARG";; \?) echo "bad $OPTARG";; *) echo "k $k";; esac; done; shift $((OPTIND-1)); echo "rest $*"; }; g -v -o x a b; g -vox y; g -vn -- -o; g -z -o; g; g a -v; while getopts ab: k -a -b 3 q; do echo $k $OPTARG $OPTIND; done
+###
+readonly R=5; echo $R; (R=6) 2>/dev/null; echo $? $R; typeset -i n=3; n=n+4; echo $n; n=2*3; echo $n; declare -r q=1; readonly -p | grep -c ' [Rq]='; typeset -u u=abc; echo $u; declare -l l=ABC; echo $l; declare -x ex=1; export -p | grep ' ex='; declare -p n; f() { typeset z=9; echo $z; }; f; echo "[$z]"
+###
+echo 'echo in $1 $#; V=3; return 4' > s.sh; source ./s.sh a b; echo $? $V; . ./s.sh; echo $?; sh ./s.sh q 2>/dev/null; bash -c 'echo $0 $1' x y; echo 'exit 7' > t.sh; sh t.sh; echo $?; source nofile 2>/dev/null; echo $((  $? != 0 )); echo 'echo $0 $#' > u.sh; bash ./u.sh 1 2 3
+###
+alias ll='echo LL' q=ls; alias ll; unalias q; alias q 2>/dev/null; echo $?; unalias nonex 2>/dev/null; echo $?; alias; unalias -a; alias | wc -l; builtin echo hi; true x; echo $?; type -t echo; type -t if; f() { :; }; type -t f; type -t nonex; echo $?; command -v echo; command -V nonex 2>/dev/null; echo $?
+###
+[ -f a.txt ]; echo $?; test -d .; echo $?; test -e nofile; echo $?; [ -s a.txt ] && echo s; : > z; [ -s z ] || echo z0; [ a = a -a b != c ]; echo $?; [ 1 -gt 2 -o 3 -le 3 ]; echo $?; [ ! -f z ]; echo $?; [ \( 1 -eq 1 \) -a x ]; echo $?; [ -z "" -a -n x ]; echo $?; [ a \< b ]; echo $?; [ b \> c ]; echo $?; [ x; echo $?; test; echo $?; [ "" ]; echo $?; [ -r a.txt -a -w a.txt ]; echo $?; sleep 0.1; mkdir dd; [ a.txt -ef a.txt ]; echo $?; [ -v HOME ]; echo $?; [[ -d dd && ! -f dd ]]; echo $?; [ 3 -eq x ] 2>/dev/null; echo $?
+###
+pwd | sed 's/.*w[0-9]*$/W/'; mkdir -p k/l/m; cd k/l; pwd | sed 's/.*k/k/'; cd ../..; cd k/l/m; cd - > /dev/null; echo ${OLDPWD##*/}; cd nofile 2>/dev/null; echo $?; rmdir k/l/m k/l; rmdir k; ls -d k 2>/dev/null; echo $?; basename /a/b.txt .txt; dirname /a/b/c.txt; dirname x; basename x/; basename /
+###
+egrep -n 'a|e' a.txt; grep -c a a.txt p.txt; grep -l a *.txt | grep -v big; grep -oi 'E.' a.txt; grep -vx '' a.txt | wc -l; seq 30 | grep -A2 -B1 -m2 '1.'; seq 9 | grep -C1 5; echo $?; grep -q zzz a.txt; echo $?; grep -F '.' a.txt | wc -l; grep -w an a.txt; mkdir d; echo hit > d/f; grep -r hit d; grep -e a -e b -c a.txt; grep x nofile 2>/dev/null; echo $?; seq 20 | grep -nx '1[0-3]'; echo 'a.b' | fgrep -o .
+###
+grep -c -e apple -e an -e red a.txt; printf 'ap\nred\n' > pt; grep -f pt a.txt; grep -v -f pt a.txt; grep -o -e a. -e e. a.txt; grep -w -e an -e red a.txt; grep -F -e . -e e a.txt | wc -l; : > e; grep -f e a.txt; grep $'ap\nred' a.txt; grep -Ec 'a|e' a.txt; grep -xe hello -e 'apple.*' a.txt; grep -f nofile a.txt 2>/dev/null; echo $?
+###
+trap 'echo bye' EXIT; set -u; echo ${a:-d}; set +u; set -f; echo *; set +f; set -- a b c; shift; echo $1 $#; shift 5; echo $? $#; let 'x=3+4'; echo $x; let x-=7; echo $?; eval 'y=5; echo $y'; true; false; echo $?; : ; echo $?; printf '%5s|%-5s|%05d|%x|%c\n' ab cd 42 255 xyz; printf '%s-' 1 2 3; echo; printf '%b' 'a\tb\n'; printf -v pv '%03d' 7; echo $pv; umask >/dev/null 2>&1; times > /dev/null 2>&1; wait; echo end
+###
+seq 3 > a1; seq 2 5 > b1; comm a1 b1; comm -12 a1 b1; join a1 b1; paste a1 b1; paste -s -d, a1 b1; paste -d: a1 b1; nl a1; nl -ba p.txt; echo x;
+###
+seq 3 > a1; seq 2 5 > b1; fold -w 4 a.txt | head -5; tr a-z A-Z < a.txt | head -2; tr -d 'aeiou' < a.txt | head -2; echo aabbcc | tr -s a-c; echo abc | tr -c 'a\n' '-'; cut -d' ' -f2- a.txt; cut -c2-4 a.txt; printf 'a\na\nb\n' | uniq -c; printf 'a\na\nb\n' | uniq -d; printf 'a\na\nb\n' | uniq -u; split -l 2 b1 sp; ls sp*; seq 1 2 9 | tr '\n' ' '; echo; seq 3 -1 1; seq -w 8 11; seq -s: 4; expr 3 + 4 \* 2; expr length abc; expr abc : 'a\(.\)'
+###
+touch -d '2020-01-02 03:04:06' q 2>/dev/null; touch q; ls q; cp a.txt c.txt; mv c.txt e.txt; ls c.txt e.txt 2>/dev/null; cp -r . ../cpx 2>/dev/null; mkdir s; cp a.txt p.txt s; ls s; mv s/a.txt s/z; ls s; rm -r s; ls s 2>/dev/null; echo $?; rm nofile 2>/dev/null; echo $?; rm -f nofile; echo $?; cp nofile x 2>/dev/null; echo $?; echo abc | tee t1 t2; cat t1 t2; echo d | tee -a t1; cat t1; find . -name 'a*.txt' ; find . -type d; find . -name t1 -exec cat {} \; ; ls *.txt | xargs echo; seq 5 | xargs -n 2 echo; seq 3 | xargs -I X echo '[X]'; diff a.txt p.txt > /dev/null; echo $?; diff -u a.txt a.txt; echo $?

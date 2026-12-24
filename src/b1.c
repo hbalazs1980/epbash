@@ -8,8 +8,8 @@ static void showvar(Var *x, u8 d) {
   Elem *e; u8 f = 1; cc *k;
   if (d) {
     outs("declare -");
-    if (x->fl & VF_ARR) outc(x->fl & VF_ASSOC ? 'A' : 'a'); if (x->fl & VF_INT) outc('i'); if (x->fl & VF_RO) outc('r'); if (x->fl & VF_X) outc('x');
-    if (!(x->fl & 15)) outc('-');
+    if (x->fl & VF_ARR) outc(x->fl & VF_ASSOC ? 'A' : 'a'); if (x->fl & VF_INT) outc('i'); if (x->fl & VF_RO) outc('r'); if (x->fl & VF_X) outc('x'); if (x->fl & VF_UP) outc('u'); if (x->fl & VF_LOW) outc('l');
+    if (!(x->fl & (15 | VF_UP | VF_LOW))) outc('-');
     outc(' ');
   }
   outs(x->name);
@@ -64,6 +64,7 @@ B(c_declare) {                          /* declare typeset local export readonly
     if (eq(v[i], "--")) { i++; break; }
     for (p = v[i] + 1; *p; p++) switch (*p) {
       case 'x': *m |= VF_X; break; case 'r': *m |= VF_RO; break; case 'i': *m |= VF_INT; break;
+      case 'u': *m = (*m | VF_UP) & ~VF_LOW; break; case 'l': *m = (*m | VF_LOW) & ~VF_UP; break;
       case 'a': *m |= VF_ARR; break; case 'A': *m |= VF_ARR | VF_ASSOC; break; case 'g': g = 1; break; case 'p': prt = 1; break;
       case 'n': if (c == 'e') { off = VF_X; on = 0; } break;
       case 'F': case 'f': for (f = funcs; f; f = f->next) { outs("declare -f "); outln(f->name); } return 0;
@@ -80,7 +81,8 @@ B(c_declare) {                          /* declare typeset local export readonly
     x = var_make(t);
     if (on & VF_ARR && !(x->fl & VF_ARR)) { if (x->val) var_seti(t, 0, x->val); else x->fl |= VF_ARR; }
     if (on & VF_ASSOC && !x->el) x->fl |= VF_ASSOC;
-    x->fl |= on & (VF_X | VF_INT);
+    if (on & (VF_UP | VF_LOW)) x->fl &= ~(VF_UP | VF_LOW);
+    x->fl |= on & (VF_X | VF_INT | VF_UP | VF_LOW);
     x->fl &= ~off;
     if (a) assign_text(v[i]);
     x = var_make(t); x->fl |= on & VF_RO;
@@ -122,7 +124,7 @@ B(c_source) {
 B(c_bash) {                             /* bash script args / bash -c 'commands' args */
   if (n < 2) return usage(v, "script [arguments] | -c commands");
   if (eq(v[1], "-c") && n > 2) { Args o; i16 r;
-    o = pos; pos.v = v + (n > 3 ? 4 : 3); pos.n = n > 4 ? n - 4 : 0; pos.own = 0; scope_push(1);
+    o = pos; pos.v = v + (n > 3 ? 4 : 3); pos.n = n > 4 ? n - 4 : 0; pos.own = 0; if (n > 3) pos.name = v[3]; scope_push(1);
     { char *t = sdup(v[2]); run_string(t); xf(t); } r = status; flow = 0; scope_pop(); pos = o; return r; }
   return run_file(v[1], v + 2, n - 2, 1);
 }
@@ -145,11 +147,16 @@ B(c_command) {                          /* command [-v] name ...   builtin name 
 
   { Func *f = funcs; i16 r; funcs = 0; r = run_argv(v + 1, n - 1); if (!funcs) funcs = f; return r; }
 }
+static u8 kwd(cc *s) {
+  static cc *const k[] = { "if", "then", "else", "elif", "fi", "case", "esac", "for", "select", "while", "until", "do", "done", "in", "function", "{", "}", "!", "[[", "]]", 0 };
+  u8 i; for (i = 0; k[i]; i++) if (eq(k[i], s)) return 1;
+  return 0;
+}
 B(c_type) {
   i16 i = 1, st = 0; Func *f; char *p;
   if (n > 1 && eq(v[1], "-t")) {
     for (i = 2; i < n; i++) {
-      if (func_find(funcs, v[i])) outln("function"); else if (bi_find(v[i])) outln("builtin");
+      if (func_find(funcs, v[i])) outln("function"); else if (kwd(v[i])) outln("keyword"); else if (bi_find(v[i])) outln("builtin");
       else if ((p = find_cmd(v[i])) != 0) { outln("file"); xf(p); } else st = 1;
     }
     return st;
@@ -157,6 +164,7 @@ B(c_type) {
   for (; i < n; i++) {
     if ((f = func_find(aliases, v[i])) != 0 && interactive) { outs(v[i]); outs(" is aliased to `"); outs((char *)f->body); outln("'"); }
     else if (func_find(funcs, v[i])) { outs(v[i]); outln(" is a function"); }
+    else if (kwd(v[i])) { outs(v[i]); outln(" is a shell keyword"); }
     else if (bi_find(v[i])) { outs(v[i]); outln(" is a shell builtin"); }
     else if ((p = find_cmd(v[i])) != 0) { outs(v[i]); outs(" is "); outln(p); xf(p); }
     else { errs("type", v[i], "not found"); st = 1; }
@@ -174,7 +182,7 @@ B(c_alias) {
   }
   return 0;
 }
-B(c_unalias) { i16 i; for (i = 1; i < n; i++) { if (eq(v[i], "-a")) while (aliases) alias_del(aliases->name); else alias_del(v[i]); } return 0; }
+B(c_unalias) { i16 i, st = 0; for (i = 1; i < n; i++) { if (eq(v[i], "-a")) while (aliases) alias_del(aliases->name); else if (func_find(aliases, v[i])) alias_del(v[i]); else { errs("unalias", v[i], "not found"); st = 1; } } return st; }
 B(c_let) { i16 i; i32 r = 0; for (i = 1; i < n; i++) r = arith(v[i]); return r == 0; }
 B(c_mapfile) {
   i16 i = 1, k = 0; u8 t = 0; char *l; Var *x; char *nm;
@@ -182,7 +190,7 @@ B(c_mapfile) {
   nm = i < n ? v[i] : "MAPFILE";
   x = var_make(nm); var_clear(x); x->fl |= VF_ARR;
   while ((l = sgets_(fd[0])) != 0) {
-    if (!t) { Sb b; sb_init(&b); sb_s(&b, l); sb_c(&b, '\n'); xf(l); l = sb_done(&b); }
+    if (!t) { Sb b; sb_init(&b); sb_s(&b, l); if (lastnl) sb_c(&b, '\n'); xf(l); l = sb_done(&b); }
     var_seti(nm, k++, l); xf(l);
   }
   return 0;
@@ -198,14 +206,14 @@ B(c_getopts) {
   if (!sub || sub >= strlen(a)) sub = 1;
   t[0] = a[sub++];
   o = t[0] == ':' ? 0 : strchr(v[1], t[0]);
-  if (!o) { if (v[1][0] != ':') errs(pos.name, "illegal option --", t); else var_set("OPTARG", t); var_set(v[2], "?"); }
+  if (!o) { if (v[1][0] != ':') { errs(pos.name, "illegal option --", t); var_unset("OPTARG"); } else var_set("OPTARG", t); var_set(v[2], "?"); }
   else {
     if (o[1] == ':') {
       if (a[sub]) { var_set("OPTARG", a + sub); }
       else if (oi < an) { var_set("OPTARG", av[oi++]); }
       else { if (v[1][0] == ':') { var_set("OPTARG", t); t[0] = ':'; } else { errs(pos.name, "option requires an argument --", t); t[0] = '?'; } }
       sub = strlen(a);
-    }
+    } else var_unset("OPTARG");
     var_set(v[2], t);
   }
   if (!a[sub]) { sub = 0; oi++; }

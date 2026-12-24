@@ -1,0 +1,13 @@
+printf 'abc\0\1\377z\n' > b; xxd b; seq 9 | xxd; zcat t.tgz | xxd | head -3; zcat t.tgz | wc -c; cp t.tgz u.tgz; cp t.tgz g.gz; gunzip -c g.gz | wc -c; gunzip -k g.gz; ls g g.gz; rm g; gunzip g.gz; ls g; ls g.gz; echo $?; gunzip nofile.gz; echo $?; gunzip a.txt; echo $?
+###
+cal 2 2024; cal 12 2026; cal -s 1 2025; cal -3 1 2026; cal 13 2026; echo $?; cal 2026 | wc -l; cal x; echo $?; cal 2 1900 | tail -2
+###
+mkdir d; cp a.txt p.txt d; zip z.zip a.txt d; unzip -l z.zip | grep -c txt; zip -jq y.zip d/a.txt; unzip -l y.zip | grep txt | wc -l; zip y.zip a.txt < /dev/null; echo $?; zip -fq y.zip p.txt; unzip -p y.zip p.txt | cmp - p.txt; echo $?; mkdir o; unzip -qo z.zip -d o; cmp o/a.txt a.txt; echo $?; cmp o/d/p.txt p.txt; echo $?; zip; echo $?; zip q.zip nofile; echo $?; unzip -t z.zip | tail -1; unzip nofile.zip; echo $?
+###
+mkdir s s/k; cp a.txt s; cp p.txt s/k; sync -q s t; ls -R t; echo x >> s/a.txt; echo n > s/new; sync -n s t | wc -l; cat t/a.txt | wc -l; sync -q s t; cmp s/a.txt t/a.txt; echo $?; rm s/new; sync -q s t; ls t; sync -qd s t; ls t; sync -c s t | tail -1; sync nofile t; echo $?; sync s; echo $?
+###
+file a.txt nofile; echo $?; file .; file t.zip; mkdir du; cp a.txt p.txt du; du du; du -s du; chmod +q a.txt; echo $?; chmod; echo $?
+###
+uname; uname -a | cut -d' ' -f1; which nofile; echo $?; type ls if nofile; echo $?; help nofile; echo $?; man -k zip | head -3; man nofile; echo $?; locate; echo $?; clear > c; echo $?; sleep 0; echo $?; sleep x; echo $?; free > f; echo $?; df > g; echo $?
+###
+grep x a.txt | cat; declare -u v=abc; v+=def; echo $v; declare -l v; v=XY; echo $v; declare -u u; read u <<< 'hi there'; echo $u; declare -p u; declare -au q=(a b c); echo ${q[*]}; q+=(dd); echo ${q[*]}; unset v; v=Ab; echo $v

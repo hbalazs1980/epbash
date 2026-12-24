@@ -16,29 +16,33 @@ static void gpre(u8 many, u8 num, u16 ln, char k, u8 col) {
   if (num) { outn(ln); outc(k); }
 }
 static void gline(u8 many, u8 num, u16 ln, cc *l, u8 col) { gpre(many, num, ln, '-', col); outln(l); }      /* a neighbour (-A -B -C) */
+static cc gusage[] = "[-vncliqoEFhrwx] [-ABCm number] [-e] pattern | -f file [file ...]";
+/* one more pattern: they are kept one in a line */
+static char *gadd(char *o, cc *p) { Sb b; if (!o) return sdup(p); sb_init(&b); sb_s(&b, o); sb_c(&b, '\n'); sb_s(&b, p); xf(o); return sb_done(&b); }
 B(c_grep) {
-  i16 i = 1; u8 once = 0, inv = 0, num = 0, cnt = 0, lst = 0, qu = 0, fl = 0, only = 0, nofn = 0, fix = 0, rec = 0, many, wd = 0, hit, ln_x = 0; char *p, *pat = 0, *l; u8 cmx; u16 ca = 0, cb = 0, cm = 0, lp = 0, aft = 0; Vec bf; Str *s; u16 ln, c, f; i16 st = 1; Vec fs; u8 col;
+  i16 i = 1; u8 once = 0, inv = 0, num = 0, cnt = 0, lst = 0, qu = 0, fl = 0, only = 0, nofn = 0, fix = 0, rec = 0, many, wd = 0, hit, ln_x = 0; char *p, *pat = 0, *own, *l; u8 cmx; u16 ca = 0, cb = 0, cm = 0, lp = 0, aft = 0; Vec bf; Str *s; u16 ln, c, f; i16 st = 1; Vec fs; u8 col;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     switch (*p) {
     case 'v': inv = 1; break; case 'n': num = 1; break; case 'c': cnt = 1; break; case 'l': lst = 1; break;
     case 'q': qu = 1; break; case 'i': fl |= 2; break; case 'E': fl |= 1; break; case 'o': only = 1; break;
     case 'h': nofn = 1; break; case 'F': fix = 1; break; case 'r': case 'R': rec = 1; break; case 'w': wd = 1; break;
-    case 'x': ln_x = 1; break; case 's': case 'H': break; case 'e': pat = optarg_(v, n, &i, p); p = "e"; break;
+    case 'x': ln_x = 1; break; case 's': case 'H': break; case 'e': pat = gadd(pat, optarg_(v, n, &i, p)); p = "e"; break;
+    case 'f': { char *q = optarg_(v, n, &i, p); Str *t = str_open(q, 0); if (!t) { errfs("grep", q); xf(pat); return 2; } while ((q = sgets_(t)) != 0) { pat = gadd(pat, q); xf(q); } str_close(t); if (!pat) pat = sdup("\1\2"); p = "e"; break; }
     case 'A': case 'B': case 'C': case 'm': { char o = *p; u16 k = (u16)atol_(optarg_(v, n, &i, p)); if (o == 'm') { cm = k; if (!k) return 1; } else { if (o != 'B') ca = k; if (o != 'A') cb = k; } p = "m"; break; }
-    default: return usage(v, "[-vncliqoEFhrwx] [-ABCm number] pattern [file ...]");
+    default: return usage(v, gusage);
     }
   }
-  if (eq(v[0], "egrep")) fl |= 1;
-  if (!pat) { if (i >= n) return usage(v, "[-vncliqoEFhrwx] [-ABCm number] pattern [file ...]"); pat = v[i++]; }
+  if (*v[0] == 'e') fl |= 1; if (*v[0] == 'f') fix = 1;
+  if (!pat) { if (i >= n) return usage(v, gusage); pat = v[i++]; own = 0; } else own = pat;
   { Sb b; char e = fl & 1 ? 0 : '\\'; cc *q;
     sb_init(&b);
     if (ln_x) sb_c(&b, '^'); if (wd) sb_s(&b, "\\<");
     if (ln_x || wd) { if (e) sb_c(&b, e); sb_c(&b, '('); }
-    for (q = pat; *q; q++) { if (fix && strchr("\\.*[]^$", *q)) sb_c(&b, '\\'); if (fix && !e && strchr("(){}|+?", *q)) sb_c(&b, '\\'); sb_c(&b, *q); }
+    for (q = pat; *q; q++) { if (*q == '\n') { if (e) sb_c(&b, e); sb_c(&b, '|'); continue; } if (fix && strchr("\\.*[]^$", *q)) sb_c(&b, '\\'); if (fix && !e && strchr("(){}|+?", *q)) sb_c(&b, '\\'); sb_c(&b, *q); }
     if (ln_x || wd) { if (e) sb_c(&b, e); sb_c(&b, ')'); }
     if (wd) sb_s(&b, "\\>"); if (ln_x) sb_c(&b, '$');
-    pat = sb_done(&b); }
+    pat = sb_done(&b); xf(own); }
   vec_init(&fs); vec_add(&fs, sdup(v[0]));
   if (rec) { if (i >= n) rtree("", &fs); for (; i < n; i++) { Ent *e = xm(sizeof(Ent)); if (!fs_stat(v[i], e) && (e->attr & A_DIR)) rtree(v[i], &fs); else vec_add(&fs, sdup(v[i])); xf(e); } once = 1; }
   else for (; i < n; i++) vec_add(&fs, sdup(v[i]));
@@ -91,7 +95,7 @@ B(c_grep) {
 }
 
 /* ---- sed ---------------------------------------------------------- */
-typedef struct Sc { struct Sc *next; char *a1, *a2; u16 n1, n2, nn, st; u8 neg, on, plus, cmd, g, p, occ, fl; char *x, *y; Str *w; struct Sc *sub; } Sc;
+typedef struct Sc { struct Sc *next; char *a1, *a2; u16 n1, n2, nn, st; u8 neg, on, dn, plus, cmd, g, p, occ, fl; char *x, *y; Str *w; struct Sc *sub; } Sc;
 static cc *sp; static u8 sere; static u8 squit, sdel;
 static Str *sin_; static char *spat, *shold, *snext; static u16 sln; static u8 snq, snl;
 static void serr(cc *m) { errs("sed", 0, m); sh_abort(1); }
@@ -180,7 +184,8 @@ static u8 smatch(Sc *c) {
     if (c->a2 ? sone(c->a2, 0, 0) : (c->nn == 0xFFFF ? !snext : sln >= c->nn)) c->on = 0;
     if (c->a2 || c->nn == 0xFFFF || sln <= c->nn) return 1;
   }
-  if (sone(c->a1, c->n1, c->st)) { if (c->plus) c->nn = c->n2 + sln; c->on = c->a2 || c->nn > sln; return 1; }
+  /* a line number that N or n has jumped over begins the range too, once */
+  if (sone(c->a1, c->n1, c->st) || (!c->a1 && !c->st && !c->dn && c->n1 != 0xFFFF && sln > c->n1)) { c->dn = 1; if (c->plus) c->nn = c->n2 + sln; c->on = c->a2 || (c->nn == 0xFFFF ? snext != 0 : c->nn > sln); return 1; }
   return 0;
 }
 static char *sapp(char *a, cc *b) { char *t = xm(strlen(a) + strlen(b) + 2); strcpy(t, a); strcat(t, "\n"); strcat(t, b); xf(a); return t; }

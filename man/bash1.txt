@@ -142,6 +142,7 @@ tomb - tömbök és a declare
   declare -i n       egész szám
   declare -r x=1     nem módosítható (readonly)
   declare -x v       átadja a parancsoknak (export)
+  declare -u v       mindig nagybetűs lesz (-l kisbetűs)
   declare -p v       kiírja
 #Példák
   $ szin=(piros zold kek); echo ${szin[1]}

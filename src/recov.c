@@ -78,9 +78,10 @@ void BANKED(run_top)(void) {
 }
 /* a command whose errors must not end more than itself (LEAF in table.h) */
 i16 BANKED(leaf)(u8 b, i16 n, char **v) {
-  static u16 bs; static u8 obk; static Str *m, *i, *o; static char **sn; i16 r;
-  sn = snap(); bs = bsp; obk = rbk; rbk = bank_now(); m = str_mark(); i = fd[0]; o = fd[1];
-  if (setjmp(lj)) { lon = 0; bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); fs_sweep(); sweep(sn); xf(sn); re_done(1); return status; }
+  static u16 bs; static u8 obk; static Str *m, *i, *o; static char **sn; static u8 ir; i16 r;
+  sn = snap(); bs = bsp; obk = rbk; rbk = bank_now(); m = str_mark(); i = fd[0]; o = fd[1]; ir = i ? i->refs : 0;
+  if (setjmp(lj)) { lon = 0; if (i) i->refs = ir;      /* (else the pipe would never be closed) */
+    bsp = bs; rbk = obk; fd[0] = i; fd[1] = o; str_drop(m); fs_sweep(); sweep(sn); xf(sn); re_done(1); return status; }
   lon = 1;
 #ifdef HOST
   r = bc_fn(n, v);

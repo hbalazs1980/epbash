@@ -142,7 +142,9 @@ u8 var_ro(Var *v) {
 static char *vint(Var *v, cc *val) {
   char *t, *r;
   if (v->fl & VF_INT) { r = xm(12); t = sdup(val); ltoa10(arith(t), r); xf(t); return xkeep(r); }
-  return kdup(val);
+  r = kdup(val);
+  if (v->fl & (VF_UP | VF_LOW)) for (t = r; *t; t++) if ((u8)((*t | 32) - 'a') < 26 && !(*t & 32) == !(v->fl & VF_UP)) *t ^= 32;
+  return r;
 }
 void var_set(cc *name, cc *val) {
   Var *v = var_make(name); char *n;

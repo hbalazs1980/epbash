@@ -127,7 +127,7 @@ static void list(char **v, u16 n, char kind, u8 q) {
   if (q && (kind == '*' || !(xfl & X_SPLIT))) { joined(v, n, kind == '*' ? *ifs : ' ', 1); have = 1; return; }
   if (!(xfl & X_SPLIT)) { joined(v, n, ' ', q); return; }
   for (i = 0; i < n; i++) {
-    if (i) { endfield(); }
+    if (i) { if (!q && *ifs && !isws((u8)*ifs)) have = 1; endfield(); }      /* (as if joined by it) */
     value(v[i], q);
     if (q) have = 1;
   }
@@ -362,7 +362,7 @@ static cc *btick(cc *p, u8 q) {
 }
 /* mode: 0 a whole word, 1 inside "..." or a here-document, 2 the word of ${v:-word} */
 static cc *scan(cc *p, u8 q) {
-  char c; char *t, *r; cc *e; u16 n; u8 m = q == 1 ? (xfl & X_RE ? 0 : C_SP | C_VAL) : C_SP | C_RB | C_WS;
+  char c; char *t, *r; cc *e; u16 n; u8 m = q == 1 ? (xfl & X_RE ? 0 : C_SP | C_VAL) : q == 2 && xfl & X_SPLIT && strcmp(ifs, " \t\n") ? 0 : C_SP | C_RB | C_WS;
   while ((c = *p) != 0) {
     if (m && (n = span(p, m)) != 0) { sb_sn(&cur, p, n); have = 1; p += n; continue; }
     p++;
@@ -400,7 +400,7 @@ static cc *scan(cc *p, u8 q) {
       t = cut(p, e - p); scan(t, 1); xf(t);
       p = *e ? e + 1 : e;
     }
-    else if (q == 2 && (xfl & X_SPLIT) && isws((u8)c)) endfield();
+    else if (q == 2 && (xfl & X_SPLIT) && strchr(ifs, c)) { if (!isws((u8)c)) have = 1; endfield(); }
     else act(c);
   }
   return p;

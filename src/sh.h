@@ -164,6 +164,8 @@ u8 tty(u8 f);
 #define VF_ARR 8
 #define VF_SET 16
 #define VF_ASSOC 32
+#define VF_UP 64                        /* declare -u, -l */
+#define VF_LOW 128
 typedef struct Elem { struct Elem *next; i16 i; char *v, *k; } Elem;      /* k: the key (associative), i: then only the order */
 typedef struct Var { struct Var *next; char *name; char *val; Elem *el; u8 fl; } Var;
 extern Var *vars;
