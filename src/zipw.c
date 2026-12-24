@@ -387,7 +387,8 @@ static void pack(void) {                /* the new part zp ... ze */
   u16 p0, n; u8 l, *o0, b0, k0;
   while (zp < ze) {
     o0 = zo; b0 = zbuf; k0 = opn; p0 = zp;
-    zlim = ze - zp > 1024 ? zp + 1024 : ze;
+    n = zos ? 1024 : 512;               /* (9 bits a byte at worst, and without zos 511 bytes may still wait in obuf) */
+    zlim = ze - zp > n ? zp + n : ze;
     if (!opn) { bits(2, 3); opn = 1; }
     while ((l = zlz()) != 0) {
       mout(l);

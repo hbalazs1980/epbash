@@ -94,9 +94,14 @@ int main(int argc, char **argv) {
   }
 #ifdef ENABLE_SDEXT
   if (const char *sd = std::getenv("EP_SD")) {     // an SD card adapter with this card image (a multiple of 128 MB)
+    if (const char *fl = std::getenv("EP_FLASH")) {   // the 112 KB image of an SD cartridge with EXDOS 3.0: segments 4, 5, 6 and the 64 KB flash of segment 7
+      for (int i = 0; i < 3; i++) vm.loadROMSegment(4 + i, fl, i * 16384);
+      vm.configureSDCard(true, std::string(fl) + ".64k");
+    } else {
     std::string ex = romdir + "/exdos14isdos10uk.rom";
     vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
     vm.configureSDCard(true, romdir + "/sdext05.rom");
+    }
     vm.setDiskImageFile(8, sd, -1, -1, -1);
   }
 #endif

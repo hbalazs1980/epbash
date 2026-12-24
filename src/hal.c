@@ -214,12 +214,13 @@ typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
 Fh *fh[12];
 u8 busyh;
 /* Is the file of kf open for writing? Its entry and its clusters are in our FCB then: when the file is created again, deleted or
-   renamed, the FCB would write over clusters which belong to another file by that time. */
+   renamed, the FCB would write over clusters which belong to another file by that time. The same name in the same sector of a
+   directory is the same file (the number of the entry is at 20h in EXDOS 1.x, but at 22h in 3.0). */
 u8 busy(void) {
   u8 h; u8 *k;
   for (h = 0; h < 12; h++) if (fh[h] && fh[h]->mode) {
     k = fh[h]->k;
-    if (k[7] == kf[7] && k[0x1D] == kf[0x1D] && k[0x1E] == kf[0x1E] && k[0x20] == kf[0x20]) { busyh = h; fs_err = FE_OPEN; return 1; }
+    if (k[7] == kf[7] && !memcmp(k + 8, kf + 8, 11) && !memcmp(k + 0x1D, kf + 0x1D, 2)) { busyh = h; fs_err = FE_OPEN; return 1; }
   }
   return 0;
 }

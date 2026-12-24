@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Random file operations on two drives of the emulated Enterprise; afterwards the disks go through fatcheck.py and the files are compared with
 what ./hostbash made of the same script.  fatfuzz.py seed count [ram] [mode]   mode: '' | stop (the STOP key comes at random moments) | full (small disks that run full)
-| sd (two partitions of an SD card)     SHOW=1 prints the script, KEEP=n runs only the first n operations"""
+| sd (two partitions of an SD card) | sd3 (FAT16 partitions, EXDOS 3.0)     SHOW=1 prints the script, KEEP=n runs only the first n operations"""
 import subprocess, sys, os, re, random, shutil, tempfile
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + '/test')
 import ep, fatcheck
@@ -59,15 +59,16 @@ def one(seed):
     h = d + '/h'; os.makedirs(h + '/a/w'); os.makedirs(h + '/b/w')
     open(d + '/h.sh', 'w').write('A=%s/a/w; B=%s/b/w; T() { rm -f "$@"; }\n' % (h, h) + body)
     if MODE not in ('stop', 'full'): subprocess.run([H + '/hostbash', d + '/h.sh'], cwd=h, capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
-    sd = MODE == 'sd'; os.mkdir(d + '/x'); a, b = ('f:', 'g:') if sd else ('a:', 'b:')
+    sd = MODE[:2] == 'sd'; big = MODE == 'sd3'; os.mkdir(d + '/x'); a, b = ('f:', 'g:') if sd else ('a:', 'b:')
     open(d + '/x/t.sh', 'w').write('mkdir %s/w %s/w; A=%s/w; B=%s/w; T() { trash "$@"; }\n' % (a, b, a, b) + body + 'trash -l\n')
     shutil.copy(H + '/build/BASH.COM', d + '/x')
     if sd: open(d + '/x/EXDOS.INI', 'w').write('LOAD BASH.COM\r\n')
     A, B = d + '/a.img', d + '/b.img'
     if sd:
-        shutil.copy('/tmp/dt/empty_sd.img', A) if os.path.exists('/tmp/dt/empty_sd.img') else None
-        sh(sys.executable, H + '/test/mksd.py', A, 'UTIL:31.7:' + d + '/x', 'GAMES:31.7:' + d + '/x')
-        ep.EPHX = '/root/w/ephx_sd'; os.environ['EP_SD'] = A; parts = [(A, 2048 * 512), (A, (2048 + int(31.7 * 2048)) * 512)]; disk = None
+        z = (100, 40) if big else (31.7, 31.7)      # sd3: FAT16 with EXDOS 3.0 (EP_FLASH, see ephx.cpp)
+        subprocess.run([sys.executable, H + '/test/mksd.py', A, 'UTIL:%s:%s' % (z[0], d + '/x'), 'GAMES:%s:%s' % (z[1], d + '/x')], check=True, capture_output=True)
+        ep.EPHX = '/root/w/ephx3' if big else '/root/w/ephx_sd'; os.environ['EP_SD'] = A; parts = [(A, 2048 * 512), (A, (2048 + int(z[0] * 2048)) * 512)]; disk = None
+        if big: os.environ.setdefault('EP_FLASH', '/root/w/roms/ex3.rom')
     else:
         for i in (A, B): sh('mformat', '-C', '-i', i, '-f', '720' if MODE == 'full' and i == B else '1440', '::')
         sh('mcopy', '-i', A, d + '/x/BASH.COM', d + '/x/t.sh', '::');

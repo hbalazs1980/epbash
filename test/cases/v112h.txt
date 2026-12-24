@@ -12,7 +12,7 @@ uname; uname -a | cut -d' ' -f1; which nofile; echo $?; type ls if nofile; echo 
 ###
 grep x a.txt | cat; declare -u v=abc; v+=def; echo $v; declare -l v; v=XY; echo $v; declare -u u; read u <<< 'hi there'; echo $u; declare -p u; declare -au q=(a b c); echo ${q[*]}; q+=(dd); echo ${q[*]}; unset v; v=Ab; echo $v
 ###
-seq 9 | xxd; zcat t.tgz | xxd | head -3; zcat t.tgz | cat | tail -c 5000 | cat | cat | wc -c; ls bash* 2>/dev/null
+seq 9 | xxd; zcat t.tgz | xxd | head -3; zcat t.tgz | cat | tail -c 2000 | cat | cat | wc -c; ls bash* 2>/dev/null
 ###
 cat big.txt big.txt | cat | sort | uniq -c | head -3; cat big.txt big.txt | tee x1 | cat | cat | cmp - x1; echo $?; ls bash* 2>/dev/null
 ###

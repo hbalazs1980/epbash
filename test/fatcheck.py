@@ -3,7 +3,7 @@
 check(image, offset) gives (list of problems, {path: content}, {directories}); lost clusters come as problems that begin with "lost"."""
 import sys, struct
 def check(fn, off=0):
-    b = open(fn, 'rb').read() if not off else (lambda f: (f.seek(off), f.read(34 << 20))[1])(open(fn, 'rb'))
+    f = open(fn, 'rb'); f.seek(off); b = f.read(512); n = struct.unpack('<H', b[19:21])[0] or struct.unpack('<I', b[32:36])[0]; f.seek(off); b = f.read(n * 512)
     bad = []; files = {}; dirs = set()
     bps, spc, res, nf, re_, ts, md, spf = struct.unpack('<HBHBHHBH', b[11:24]); ts = ts or struct.unpack('<I', b[32:36])[0]
     if bps != 512 or not spc or not spf: return ['boot sector'], files, dirs

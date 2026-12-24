@@ -19,7 +19,7 @@ put(0, [ent(ty(p), p[1], p[2]) for p in parts if not p[4]] + ([ent(5, e0, pos - 
 for i, p in enumerate(ext): put(p[4], [ent(ty(p), p[1] - p[4], p[2])] + ([ent(5, ext[i + 1][4] - e0, ext[i + 1][2] + 2048)] if i + 1 < len(ext) else []))
 for l, s, n, d, _ in parts:
     im = '%s@@%d' % (out, s * 512)
-    c = 4 if n > 65000 else 16 if n > 32600 else 8 if n > 16300 else 4
+    c = next(k for k in (4, 8, 16, 32, 64, 128) if n // k < 65000) if n > 65000 else 16 if n > 32600 else 8 if n > 16300 else 4
     subprocess.run(['mkfs.fat', '--offset', str(s), '-F', '16' if n > 65000 else '12', '-s', str(c), '-n', l, '-h', str(s), '-R', '1', '-r', '512', out, str(n // 2)], check=True, stdout=subprocess.DEVNULL)
     if d: subprocess.run(['mcopy', '-s', '-n', '-i', im] + sorted(glob.glob(d + '/*')) + ['::/'], check=True)
     print(l, s, n)
