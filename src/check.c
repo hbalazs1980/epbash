@@ -293,3 +293,23 @@ i16 BANKED(c_check)(i16 n, char **v) {
   if (u->err) r = 1;
   xf(u); return r;
 }
+/* ---- for diff.c */
+static void again(Str *s) {
+  s->eof = 0; s->pos = 0;
+  if (s->type == S_FILE) { fs_seek(s->h, 0); s->len = 0; }
+  else if (s->type == S_MEM && (s->nseg || s->spill >= 0)) { s->rp = 0; s->len = 0; }
+}
+u8 BANKED(df_same)(Str *a, Str *b, u8 *bin) {       /* 1: every byte is the same; the streams go back to the beginning */
+  u16 n, m; u8 r = 1, f = 1;
+  *bin = 0;
+  for (;;) {
+    n = sfill(a); m = sfill(b);
+    if (f) { if ((n && memchr(a->buf + a->pos, 0, n)) || (m && memchr(b->buf + b->pos, 0, m))) *bin = 1; f = 0; }
+    if (m < n) n = m;
+    if (!n) { if (sfill(a) || sfill(b)) r = 0; break; }
+    if (memcmp(a->buf + a->pos, b->buf + b->pos, n)) { r = 0; break; }
+    a->pos += n; b->pos += n;
+  }
+  again(a); again(b);
+  return r;
+}

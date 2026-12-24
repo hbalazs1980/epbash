@@ -421,20 +421,6 @@ static void show(void) {
 }
 /* ---- files and directories ---------------------------------------- */
 static char *opts;                      /* for the line "diff -r a b" */
-static u8 same(Str *a, Str *b, u8 *bin) {       /* 1: every byte is the same; the streams go back to the beginning */
-  u16 n, m; u8 r = 1, f = 1;
-  *bin = 0;
-  for (;;) {
-    n = sfill(a); m = sfill(b);
-    if (f) { if ((n && memchr(a->buf + a->pos, 0, n)) || (m && memchr(b->buf + b->pos, 0, m))) *bin = 1; f = 0; }
-    if (m < n) n = m;
-    if (!n) { if (sfill(a) || sfill(b)) r = 0; break; }
-    if (memcmp(a->buf + a->pos, b->buf + b->pos, n)) { r = 0; break; }
-    a->pos += n; b->pos += n;
-  }
-  again(a); again(b);
-  return r;
-}
 /* a line which the other file does not have cannot be in the common part: big files are compared without them (2 bits for a hash) */
 static void thin(u8 k, u8 *kept, u16 *nk) {
   Fl *f = k ? fb : fa, *g = k ? fa : fb; Wk *w = wk; u16 i, m, z; u8 *t; 
@@ -462,14 +448,13 @@ static void work(void) {                /* finds the differences of fa and fb */
   if ((k = seg_get()) != 0) { wk->hs->segs[0] = wk->sg[0][0] = (u8)k; wk->hs->nseg = 1; wk->far_ = 1; }
 #endif
   rdall(fa); rdall(fb); na = fa->n; nb = fb->n; wk->lim = 400;
-  if (na + nb > BIGN
-#ifndef HOST
-    && wk->far_
-#endif
-  ) {
+  if (na + nb > (wk->far_ ? BIGN : 400)) {
+    if (!wk->far_) {                    /* on the heap: in the same place, the records are read again after it */
 #ifdef HOST
-    wk->m[2] = xm(na * 4 + 4); wk->m[3] = xm(nb * 4 + 4);
+      if (na + nb > BIGN) { wk->m[2] = xm(na * 4 + 4); wk->m[3] = xm(nb * 4 + 4); } else
 #endif
+      { wk->m[2] = wk->m[0]; wk->m[3] = wk->m[1]; }
+    }
     ka = bits(na); kb = bits(nb); thin(0, ka, &na); thin(1, kb, &nb);
     ca = fa->ch; cb = fb->ch; fa->ch = bits(na); fb->ch = bits(nb); wk->cs = 2; wk->lim = 200;
   }
@@ -480,6 +465,9 @@ static void work(void) {                /* finds the differences of fa and fb */
   fd_ = xm(vmax * 2 + 2); bd_ = xm(vmax * 2 + 2); vmax -= 3;
   comp(0, na, 0, nb); xf(bd_); xf(fd_);
   if (ka) { fat(fb, kb, cb); fat(fa, ka, ca); }
+  if (wk->m[2] == wk->m[0] && ka && !wk->far_) {
+    xf(wk->m[1]); xf(wk->m[0]); wk->m[2] = wk->m[3] = 0; ca = fa->ch; cb = fb->ch; rdall(fa); xf(fa->ch); fa->ch = ca; rdall(fb); xf(fb->ch); fb->ch = cb;
+  }
   shift(fa, fb); shift(fb, fa);
 #ifdef HOST
   for (k = 0; k < 4; k++) xf(wk->m[k]);
@@ -494,7 +482,7 @@ u8 BANKED(df_make)(cc *a, cc *b, u8 cr, Dh **o, u16 *no) {
   memset(f, 0, 2 * sizeof(Fl)); fa = f; fb = f + 1; fa->nm = a; fb->nm = b; di = dw = dbl = 0; dcr = cr; *o = 0; *no = 0;
   fa->s = str_open(a, 0); if (!fa->s) { xf(f); return 1; }
   fb->s = str_open(b, 0); if (!fb->s) { str_close(fa->s); xf(f); return 2; }
-  if (!same(fa->s, fb->s, &bin)) {
+  if (!df_same(fa->s, fb->s, &bin)) {
     if (bin) r = 3;
     else {
       work();
@@ -522,7 +510,7 @@ static i16 files(cc *a, cc *b, u8 rec, u8 miss) {       /* miss: 1 / 2 = a / b d
   if (miss == 1) str_rewind(fa->s);
   fb->s = miss == 2 ? str_mem() : inp(b); if (!fb->s) { errfs("diff", b); str_close(fa->s); xf(f); return 2; }
   if (miss == 2) str_rewind(fb->s);
-  r = same(fa->s, fb->s, &bin);
+  r = df_same(fa->s, fb->s, &bin);
   if (r) goto out;
   if ((dq && !(di | dw | dbl)) || bin) { st = 1; outs(bin && !dq ? "Binary files " : "Files "); outs(a); outs(" and "); outs(b); outln(" differ"); goto out; }
   work();

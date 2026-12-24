@@ -335,7 +335,7 @@ u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); 
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
 u8 fat_check(cc *name, u8 drv, i16 h);     /* (fatc.c) */
 i16 asm_back(i16 n, char **v); void asm_stub(Str *o, u16 e, u16 a, char b);     /* (sync.c) */
-typedef struct { u16 x, nx, y, ny, r; u8 st; } Dh; u8 df_make(cc *a, cc *b, u8 cr, Dh **o, u16 *no);     /* (diff.c) nx lines from x are ny lines from y */
+typedef struct { u16 x, nx, y, ny, r; u8 st; } Dh; u8 df_make(cc *a, cc *b, u8 cr, Dh **o, u16 *no); u8 df_same(Str *a, Str *b, u8 *bin);     /* (diff.c) nx lines from x are ny lines from y */
 u8 loc_find(cc *p, Vec *v, u16 max, u8 count);     /* (loc.c) */
 u8 mx_open(cc *f, u32 size, char *t); u8 mx_tick(u8 *r); void mx_close(void);     /* (mus.c) */
 u8 wav_play(cc *f, u32 size); void snd_err(cc *c, cc *f, u8 r);     /* (wav.c) */
