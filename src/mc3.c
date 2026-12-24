@@ -11,6 +11,12 @@ static Str *mnu(void) {
   xf(t); return s;
 }
 static u8 head(cc *l) { return *l && !isws((u8)*l) && *l != '#' && *l != '+' && *l != '='; }
+static u8 in3(cc *l, cc *nm) {          /* is the end of nm one of the list (three letters and a space each) */
+  char x[4]; u8 k; nm = strrchr(nm, '.'); if (!nm) return 0;
+  for (k = 0; k < 3; k++) x[k] = nm[1] && *nm ? lo((u8)*++nm) : ' ';
+  for (; *l; l += 4) if (!memcmp(l, x, 3)) return 1;
+  return 0;
+}
 static void qname(Sb *b, cc *s) { sb_c(b, '\''); sb_s(b, s); sb_c(b, '\''); }
 /* for a program that ends and comes back: mc -R active sort sort name name path path */
 char *BANKED(mc_state)(void) {
@@ -52,9 +58,39 @@ char *BANKED(mc_zipnm)(void) {          /* a name for the ZIP: on the other pane
   t = strrchr(b, '.'); if (t && !strchr(t, '/')) *t = 0; strcat(b, ".zip");
   return b;
 }
-char *BANKED(mc_tar)(cc *nm) {          /* files with a command of their own: archives, pictures, music; 0: the viewer */
+/* mc.ext (beside the files or beside BASH.COM): which command opens what: "txt doc : edit %f"; a line with F3 in front is for F3 */
+static char *byext(cc *nm, u8 f3) {     /* the command without % (heap) or 0 */
+  char *t = joinpath(sdir, "mc.ext"), *l, *r = 0, *c, *p; Str *s = str_open("mc.ext", 0); cc *e = strrchr(nm, '.'); u8 k, j; Sb b;
+  if (!s) s = str_open(t, 0);
+  xf(t); if (!s) return 0;
+  e = e ? e + 1 : "-";                  /* - : without a dot */
+  while (!r && (l = sgets_(s)) != 0) {
+    c = strchr(l, ':');
+    if (*l != '#' && c) {
+      *c++ = 0; p = l; while (isws((u8)*p)) p++;
+      k = p[0] == 'F' && p[1] == '3' && isws((u8)p[2]); if (k) p += 2;
+      if (k == f3) for (;;) {
+        while (isws((u8)*p) || *p == ',') p++;
+        if (!*p) break;
+        for (j = 0; p[j] && !isws((u8)p[j]) && p[j] != ','; j++) ;
+        k = p[j]; p[j] = 0; if (match(p, e)) { while (isws((u8)*c)) c++; sb_init(&b); subst(&b, c); r = sb_done(&b); }
+        p[j] = k; p += j; if (r) break;
+      }
+    }
+    xf(l);
+  }
+  str_close(s); return r;
+}
+u8 BANKED(mc_ren)(char *pat) {          /* F6 with * or # in the new name: ren. 0: do mcmd */
+  Sb b; char *t;
+  sb_init(&b); sb_s(&b, "ren "); qname(&b, pat); sb_c(&b, ' '); t = sdup("%s"); subst(&b, t); xf(t);
+  mcmd = sb_done(&b); return 0;
+}
+char *BANKED(mc_tar)(cc *nm, u8 f3) {          /* files with a command of their own: archives, pictures, music; 0: the viewer */
   Sb b; cc *c = 0; u8 g = extis(nm, ".gz") && !extis(nm, ".tgz");
-  if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (extis(nm, ".pt3") || extis(nm, ".psg") || extis(nm, ".m3u")) c = "play %s";
+  char *x = byext(nm, f3);
+  if (x) return x;
+  if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (in3("pt3 psg ym  vtx stc ay  wav epa m3u ", nm)) c = "play %s";
   if (!c && !g && !extis(nm, ".tar") && !extis(nm, ".tgz")) return 0;
   sb_init(&b);
   if (c) subst(&b, c); else { sb_s(&b, g ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less"); }
