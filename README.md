@@ -4,14 +4,17 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.11.1)
+## Mit tud? (1.12)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
 - **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, a lemezképbe **írni is lehet**.
   Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
-- **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+V):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel.
+- **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+V):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
+- **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
+- **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg.
+- **Hexa szerkesztő (`hexedit`, az `mc` nézőjéből `e`):** bájtok átírása hexában vagy szövegként, keresés, visszavonás.
 - **Kártyaellenőrző (`check`):** megnézi a FAT hibáit, megkeresi a kétszer meglévő fájlokat, és megmutatja, mi foglalja a helyet. Partícióra, floppyra és lemezképre is jó.
 - **Tömeges átnevezés (`ren`, az `mc`-ben F6):** minta szerint, sorszámmal, cserével. Előre ellenőriz, meglévő fájlt nem ír felül.
 - **Játékindító (`games`):** összegyűjti a kártya játékait, kezdőbetű szerint lecsukható csoportokba; a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
@@ -26,12 +29,12 @@ hasonlítva teszteltem.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
-- **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik (az emulátorban kipróbálva).
+- **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik, a `check` ezeket is ellenőrzi (az emulátorban kipróbálva).
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Képernyővédő (`saver`):** nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk; magától is elindul.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 93 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Magyar kézikönyv a gépen (`man`):** 96 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **BASIC, oda és vissza:** a `basic` az IS-BASIC-be visz, a `:bash` a shellbe. Az EPVI-ben a `:run` futtatja a szerkesztett BASIC-programot, onnan az `:epvi` a szövegbe visz vissza.
@@ -61,7 +64,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.11.1_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.12_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -186,6 +189,8 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
   | EPVI | `:q` | vissza a shellbe vagy az `mc`-be |
   | IS-BASIC | `:epvi` | vissza a szövegbe |
   | IS-BASIC | `:bash` | a shellbe vagy az `mc`-be |
+
+- **Assembly program írása és futtatása (EPVI 1.13):** ugyanez `.asm`, `.z80` és `.s` fájllal. Lásd az 5. fejezetben: Z80 assembler.
 
 - A `BASH.COM` maradjon a lemezen ott, ahonnan indítottad, vagy legyen a gyökérben vagy a `/bin` könyvtárban.
 
@@ -340,7 +345,8 @@ Ha a gép órája nincs beállítva, magától a tartalmat hasonlítja. Az `mc`-
 
 A FAT-ban megtalálja az elveszett területeket, a több fájlhoz is tartozó részeket, a megszakadt vagy rossz hosszúságú fájlokat és a két FAT eltérését. **Csak olvas, semmit nem javít.** Ha hibát talál, a `$?` értéke 1;
 javítani a PC-n érdemes, mentés után (`fsck.fat`). A kétszer meglévő fájloknál a tartalmat is összehasonlítja. Az `mc`-ben F2, majd `k`.
-EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíció is lehet; ezek FAT-ját a `check` nem tudja megnézni, a többi része ott is működik.
+EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíció is lehet. Ott az EXDOS a FAT-ot nem engedi közvetlenül olvasni, ezért a `check` minden fájlt végigkövet a kártyán: megtalálja a sérült, a hiányos és a közös területre
+írt fájlokat, és kiírja, mennyi hely nem tartozik fájlhoz. A FAT két példányát itt nem hasonlítja össze. 60 MB-nyi fájlhoz kb. 2 perc kell.
 
 ![check](kepek/check.png)
 
@@ -499,6 +505,8 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 | `uniq`, `wc`, `cut`, `tr`, `paste`, `tee`, `rev`, `tac`, `nl`, `seq`, `xargs` | a szokásos kapcsolókkal |
 | `diff` | `-u`, `-U n` egyesített alak, `-r` könyvtárak, `-N -q -i -b -w`; a képernyőn színes |
 | `mcdiff` | két fájl egymás mellett, átvétellel, lásd lejjebb |
+| `hexedit` | fájl bájtjainak átírása, lásd lejjebb |
+| `asm` | Z80 assembler, lásd lejjebb |
 | `comm`, `join` | két rendezett fájl közös sorai (`-1 -2 -3`), összekapcsolás közös mező szerint (`-t -1 -2 -a -v -i`) |
 | `fold` | hosszú sorok tördelése, `-w szélesség`, `-s` szóköznél |
 | `cmp`, `xxd`, `expr` | |
@@ -513,6 +521,7 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 | `1` ... `9` | ugrás a 10, ... 90 százalékhoz |
 | `/` (F7), `n`, `N` | keresés, következő, előző találat; a kis- és nagybetű mindegy, és ékezet nélkül is megtalálja (`memoria` = `memória`) |
 | `h` (F4) | váltás szöveg és hexa nézet között |
+| `e` (F2) | hexa nézetben: a bájtok szerkesztése (`hexedit`) |
 | `q`, ESC, F3 | kilépés |
 
 Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat szóhatáron töri. A bináris fájlt az `mc` rögtön hexában mutatja, a BASIC programot listaként (`h`: hexa).
@@ -533,8 +542,54 @@ Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat sz�
 | jobbra, balra | a hosszú sorok vége, eleje |
 | ESC, `q` | kilépés; ha van mentetlen változás, megkérdezi |
 
-Egy-egy fájl kb. 700 soros lehet, 128 KB-os gépen kb. 500 (a `diff`-nél is); a sorok bármilyen hosszúak lehetnek. Az `mc`-ben a CTRL+V a két kijelölt fájlt nyitja meg, kijelölés nélkül az aktuálisat a másik panel ugyanilyen nevű fájljával (ha nincs, az ott aktuálissal).
+Egy-egy fájl 16 000 soros lehet, 128 KB-os gépen kb. 700 (a `diff`-nél is); a sorok bármilyen hosszúak lehetnek. Két 3000 soros (100 KB-os) fájl összehasonlítása floppyról kb. 70 másodperc. Az `mc`-ben a CTRL+V a két kijelölt fájlt nyitja meg, kijelölés nélkül az aktuálisat a másik panel ugyanilyen nevű fájljával (ha nincs, az ott aktuálissal).
 Csőbe vagy fájlba írva a `diff` kimenetét adja.
+
+**Hexa szerkesztő (`hexedit fájl`, az `mc`-ben F3, `h`, majd `e`)**
+
+![hexedit](kepek/hexedit.png)
+
+| Billentyű | Hatás |
+|---|---|
+| nyilak; SHIFT + fel, le; CTRL + fel, le | mozgás, lapozás, eleje és vége |
+| `0`-`9`, `a`-`f` | a bájt új értéke, két jegy |
+| TAB | váltás a hexa és a szöveges oldal között; a szöveges oldalon a leírt betű kerül a fájlba |
+| F5 | ugrás egy címre: hexában, vagy `=5000` alakban tízesben |
+| F7, `n` | keresés bájtokra (`3E 05 C9`) vagy szövegre (`"Hello`), a következő találat |
+| F8 | visszavonás, lépésenként |
+| F2 | mentés |
+| ESC | kilépés; ha van mentetlen változás, megkérdezi |
+
+A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig semmi sem kerül a lemezre. Mentés előtt a program ellenőrzi, hogy a fájl közben nem változott-e meg.
+
+**Z80 assembler (`asm`)**
+
+    asm hello.asm               elkészíti a hello.com programot
+    asm -r hello.asm            fordítás után rögtön futtatja
+    asm -l hello.lst hello.asm  fordítási lista: címek, bájtok, címkék
+    asm -o jatek.com fo.asm     más néven
+    asm -b adat.asm             fejléc nélkül (.bin)
+    asm -n fo.asm               előkészítő rész nélkül, lásd lejjebb
+
+![asm](kepek/asm.png)
+
+- **Egy sor:** `címke:  utasítás operandusok ; megjegyzés`. A címke az első oszlopban kezdődik, vagy kettőspont van utána. A `.név` címke a legutóbbi rendes címkéhez tartozik, ezért `.loop` több rutinban is lehet. A kis- és nagybetű mindegy.
+- **Utasítások:** a teljes Z80-készlet Zilog-jelöléssel, a nem dokumentáltak közül az `IXH IXL IYH IYL`, az `SLL`, az `IN F,(C)` és az `OUT (C),0` is.
+- **Számok:** `10`, `0FFh`, `$FF`, `0xFF`, `#FF`, `%1010`, `1010b`, `'A'`; a `$` magában az aktuális cím. **Műveletek:** `+ - * / % & | ^ ~ << >>` és zárójel.
+- **A fordítónak szól:** `org`, `equ` (vagy `=`), `db`, `dw`, `ds`, `include "fájl"`, `incbin "fájl"`, `end`. Az `exos 5` egy EXOS-hívás (`RST 30h` és a szám).
+- **A program** 0100h-n kezdődik, EXOS-fejléccel. Ha nem nyit saját csatornát, az `asm` a végére tesz egy rövid előkészítő részt (142 bájt), ezért kész géppel indul: az 1-es csatorna egy 40x24-es képernyő, a 2-es a billentyűzet, van verem, és a `RET` a program vége. Utána egy gombnyomással oda térsz vissza, ahonnan indítottad (minta: `demo/proba.asm`). Az `asm -n` ezt elhagyja.
+- **Saját csatornákkal** (`exos 1`) a program mindent maga intéz. Úgy lép ki, hogy visszajöjjön a shell: `exos 0` (C = 60h), majd a `BASIC` meghívása (`exos 26`). A minta, a `demo/hello.asm` ezt mutatja.
+- **Hiba esetén** a fájl, a sor száma és az ok látszik (legfeljebb 10), és nem készül program: `hello.asm:12: undefined label`.
+- **Sebesség:** kb. 20 sor másodpercenként. 128 KB-os gépen kb. 400 címke fér el, bővített gépen több ezer.
+
+**Írás, fordítás, futtatás, hibakeresés egy helyen (EPVI 1.13)**
+
+| Az EPVI-ben | Mi történik |
+|---|---|
+| `:run` | menti a forrást, lefordítja és futtatja. A program végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul a hiba szövegével |
+| `:debug` | menti a forrást, és megnyitja az **EPZ80** oktató- és hibakereső programban, ahol lépésenként futtathatod, és látod a regisztereket és a memóriát. Kilépés után visszajössz a szövegbe |
+
+Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a csomagban a `BIN` könyvtárban van. Az `epz80 prog.asm` parancs és az `mc`-ben az ENTER egy `.asm` fájlon szintén ezt indítja; ha nincs a kártyán, az EPVI nyílik meg.
 
 **Képernyővédő és nagy óra (`saver`)**
 
@@ -740,6 +795,15 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.12** (2026-12-24)
+- Új: `asm`, Z80 assembler. Az EPVI-ben a `:run` az assembly forrást is lefordítja és futtatja, hiba esetén a hibás sorra áll; a `:debug` az EPZ80 oktató- és hibakereső programban nyitja meg (EPVI 1.13).
+- Új: `hexedit`, hexa szerkesztő; az `mc` nézőjéből az `e` gomb.
+- `diff` és `mcdiff`: 16 000 soros fájlokig (eddig kb. 700), és gyorsabb.
+- `check`: a 32 MB feletti FAT16 partíciókat is ellenőrzi (EXDOS 3.0).
+- `epz80 prog.asm`: a program rögtön a fájllal indul. Az `mc`-ben ENTER egy `.asm` fájlon.
+- Új minta: `demo/hello.asm`. A gépen olvasható kézikönyv 96 oldalas.
+- A mellékelt EPVI 1.13-as.
 
 **1.11.1** (2026-12-24): javítások egy alapos tesztelés után, új program nincs benne
 - **A FAT védelme.** Négy olyan helyzetet javítottam, amelyben a lemez FAT-ja vagy egy fájl megsérülhetett:

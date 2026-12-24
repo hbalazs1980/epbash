@@ -26,6 +26,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
+- **Programírás:** Z80 assembler (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
+- **Hexa szerkesztő:** bármilyen fájl bájtjainak átírása (`hexedit`).
 - **Magyar kézikönyv a gépen is:** `man parancs`.
 
 ## Mi kell hozzá?
@@ -353,7 +355,9 @@ check regi.dsk           # lemezkép
 - **Kétszer meglévő fájlok:** az azonos méretűek tartalmát is összehasonlítja, és kiírja, mennyi hely szabadulna fel.
 - **Helyfoglalás:** a legnagyobb könyvtárak és fájlok, és melyik fajtából mennyi van.
 
-> A `check` csak olvas, semmit nem ír és nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (Linuxon `fsck.fat`). A FAT-ot legfeljebb 32 MB-os partíción ellenőrzi; az EXDOS 3.0 nagyobb FAT16 partícióin csak a kétszer meglévő fájlokat és a helyfoglalást mutatja.
+> A `check` csak olvas, semmit nem ír és nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (Linuxon `fsck.fat`).
+
+Az EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíciók is lehetnek. Ezeken a `check` minden fájlt végigkövet: megtalálja a sérült, a hiányos és a közös területre írt fájlokat, és kiírja, mennyi hely nem tartozik fájlhoz. A FAT két példányát itt nem hasonlítja össze, mert az EXDOS nem engedi közvetlenül olvasni. 60 MB-nyi fájlhoz kb. 2 perc kell.
 
 ## Lemezhibák
 
@@ -450,6 +454,7 @@ Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panel
 | `1` ... `9` | ugrás 10, ... 90 százalékhoz |
 | `/`, `n`, `N` | keresés, következő, előző találat; ékezet nélkül is talál |
 | `h` | szöveg és hexa nézet váltása |
+| `e` | hexa nézetben: a bájtok szerkesztése, lásd a hexa szerkesztőnél |
 | `q`, ESC | kilépés |
 
 ## A beépített szerkesztő: `edit`
@@ -528,7 +533,30 @@ Az `mcdiff` billentyűi:
 | nyilak, jobbra, balra | görgetés, a hosszú sorok többi része |
 | ESC, `q` | kilépés; mentetlen változásnál kérdez |
 
-Egy-egy fájl kb. 700 soros lehet, 128 KB-os gépen kb. 500, a `diff`-nél is. Nagyobbnál üzenetet ír, hogy nem fér a memóriába.
+Egy-egy fájl 16 000 soros lehet, 128 KB-os gépen kb. 700, a `diff`-nél is. Nagyobbnál üzenetet ír, hogy nem fér a memóriába. Két 3000 soros (100 KB-os) fájl összehasonlítása floppyról kb. 70 másodperc.
+
+> Az EPVI-ben is van kétpaneles összehasonlítás (`:diffsplit fájl`), ott közben szerkesztheted is a szöveget. Az `mcdiff` nagyobb fájlokkal is működik, és az eltéréseket egyenként veszi át.
+
+## Hexa szerkesztő: `hexedit`
+
+`hexedit fajl`, vagy az `mc`-ben F3, `h`, majd `e`. Bármilyen fájl bájtjait átírhatod vele: programét, képét, mentett játékállásét.
+
+![hexedit: a módosított bájtok sárgák](kepek/hexedit.png)
+
+| Billentyű | Hatás |
+|---|---|
+| nyilak | mozgás |
+| SHIFT + fel, le | lapozás |
+| CTRL + fel, le | a fájl eleje, vége |
+| `0` ... `9`, `a` ... `f` | a bájt új értéke, két számjegy |
+| TAB | váltás a hexa és a szöveges oldal között; a szöveges oldalon a leírt betű kerül a fájlba |
+| F5 | ugrás egy címre: hexában (`1A00`), vagy tízesben (`=5000`) |
+| F7, `n` | keresés bájtokra (`3E 05 C9`) vagy szövegre (`"Hello`), a következő találat |
+| F8 | visszavonás, lépésenként |
+| F2 | mentés |
+| ESC | kilépés; mentetlen változásnál kérdez |
+
+A fájl hossza nem változik. Mentésig semmi sem kerül a lemezre. Mentés előtt a program megnézi, hogy a régi bájtok még ugyanazok-e a fájlban; ha nem, nem ír.
 
 # Játékindító
 
@@ -555,6 +583,135 @@ A címek a `GAMES.DAT` adatbázisból jönnek, a fájlnév alapján. Az adatok a
 ![F7: a játék képe](kepek/games_f7.png)
 
 Más helyről: `games g:/ h:/arcade`. Új lista: `games -r`.
+
+# Z80 assembler
+
+Az `asm` a gépen fordít Z80 assembly forrásból futtatható programot. PC nem kell hozzá.
+
+```
+asm hello.asm               # elkészíti a hello.com programot
+asm -r hello.asm            # fordítás után rögtön futtatja
+asm -l hello.lst hello.asm  # fordítási lista is készül
+asm -o jatek.com fo.asm     # más néven
+```
+
+![asm: hiba, majd sikeres fordítás](kepek/asm.png)
+
+| Kapcsoló | Hatás |
+|---|---|
+| `-r` | siker után futtatja a programot |
+| `-o fájl` | a kész program neve; e nélkül a forrásé, `.com` végződéssel |
+| `-l fájl` | fordítási lista: cím, bájtok, forrássor, a végén a címkék |
+| `-b` | fejléc nélküli bájtok (`.bin`), bármilyen címre |
+| `-n` | nem teszi hozzá a képernyőt előkészítő részt, lásd: A kész program |
+| `-q` | siker esetén nem ír ki semmit |
+
+A forrás végződése elhagyható, ha `.asm`. Hiba esetén nem marad félkész program a lemezen.
+
+## Egy sor felépítése
+
+```
+; ez a sor csak megjegyzés
+kezdet: LD   A,5        ; címke, utasítás, operandusok, megjegyzés
+.ujra:  DEC  A          ; helyi címke
+        JR   NZ,.ujra
+```
+
+- **A címke** az első oszlopban kezdődik, vagy kettőspont van utána. Legfeljebb 31 karakter: betű, számjegy, `_`. A kis- és nagybetű mindegy.
+- **A helyi címke** ponttal kezdődik, és a legutóbbi rendes címkéhez tartozik. A `.ujra` így több rutinban is szerepelhet.
+- **Az utasítás** előtt legalább egy szóköz vagy TAB kell.
+
+## Számok és kifejezések
+
+| Írásmód | Jelentés |
+|---|---|
+| `10` | tízes számrendszer |
+| `0FFh`, `$FF`, `0xFF`, `#FF` | hexa; a `h` végű alak számjeggyel kezdődik |
+| `%1010`, `1010b` | kettes számrendszer |
+| `'A'`, `"A"` | a betű kódja |
+| `$` | az aktuális cím |
+| `+ - * / %` | alapműveletek, maradék |
+| `& \| ^ ~ << >>` | bitműveletek, léptetés |
+| `( )` | zárójelezés |
+
+Címkét a meghatározása előtt is használhatsz, mert a fordító kétszer olvassa végig a forrást.
+
+## Utasítások a fordítónak
+
+| Utasítás | Hatás |
+|---|---|
+| `ORG 100h` | a program címe; `.com` esetén 0100h, és e nélkül is ez |
+| `név EQU 5` vagy `név = 5` | állandó |
+| `DB 1,2,"szöveg",13` | bájtok és szövegek |
+| `DW 1000,cimke` | kétbájtos számok |
+| `DS 10` vagy `DS 10,0FFh` | ennyi bájt hely, megadott értékkel |
+| `INCLUDE "masik.asm"` | egy másik forrás beillesztése, legfeljebb 5 szint mélyen |
+| `INCBIN "kep.bin"` | egy fájl bájtjai |
+| `EXOS 7` | EXOS-hívás: `RST 30h` és a szám |
+| `END` | a forrás vége |
+
+## A Z80 utasításai
+
+A fordító a teljes készletet ismeri a Zilog jelölésével:
+
+| Csoport | Utasítások |
+|---|---|
+| Adatmozgatás | `LD PUSH POP EX EXX` |
+| Tömbök | `LDI LDIR LDD LDDR CPI CPIR CPD CPDR` |
+| Számolás | `ADD ADC SUB SBC INC DEC CP NEG DAA` |
+| Logika | `AND OR XOR CPL SCF CCF` |
+| Léptetés | `RLCA RLA RRCA RRA RLC RL RRC RR SLA SRA SRL RLD RRD` |
+| Bitek | `BIT SET RES` |
+| Ugrás, hívás | `JP JR DJNZ CALL RET RETI RETN RST` |
+| Be- és kivitel | `IN OUT INI INIR IND INDR OUTI OTIR OUTD OTDR` |
+| Vezérlés | `NOP HALT DI EI IM` |
+| Nem dokumentált | `SLL`, `IN F,(C)`, `OUT (C),0`, és az `IXH IXL IYH IYL` regiszterek |
+
+Az utasítások működését az EPZ80 oktatóprogram tanítja, leckékkel; a leírásuk az `EPZ80` kézikönyvében van.
+
+## A kész program
+
+**Egyszerű program.** Ha a forrás nem nyit saját csatornát (nincs benne `EXOS 1`), és legfeljebb 15 KB, az `asm` a végére tesz egy 142 bájtos előkészítő részt. Ezért a program kész géppel indul:
+
+- az **1-es csatorna** egy 40x24 karakteres képernyő: `LD A,1`, `LD B,"*"`, `EXOS 7` kiír egy betűt;
+- a **2-es csatorna** a billentyűzet: `LD A,2`, `EXOS 5` után a betű a `B`-ben van;
+- a verem kész, és a `RET` a program vége. A `(key)` felirat után egy gombnyomással oda térsz vissza, ahonnan indítottad.
+
+A `demo/proba.asm` ilyen. A kész `.com` a BASIC-ből is indítható.
+
+**Önálló program.** Ha a forrás maga nyitja a csatornáit, mindent maga intéz. A végén `EXOS 0` (C = 60h), majd a `BASIC` meghívása (`EXOS 26`) adja vissza a gépet; ha a shellből indult, a shell jön vissza. Minta: `demo/hello.asm`.
+
+## Hibaüzenetek
+
+A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 hibát ír ki.
+
+| Üzenet | Mit jelent |
+|---|---|
+| `unknown instruction` | nincs ilyen utasítás, vagy a címke nem az első oszlopban kezdődik |
+| `this instruction has no such operand` | az utasítás létezik, de nem ezekkel az operandusokkal |
+| `bad number or expression` | hibás szám vagy kifejezés |
+| `undefined label` | nincs ilyen címke a forrásban |
+| `the label is defined twice` | ugyanaz a címke kétszer szerepel |
+| `bad label` | nem jó karakter, vagy 31-nél hosszabb |
+| `does not fit in 8 bits` | az érték nem fér egy bájtba |
+| `JR/DJNZ is too far (use JP)` | a cél 128 bájtnál messzebb van |
+| `the displacement is -128 ... 127` | az `(IX+d)` eltolása túl nagy |
+| `the bit is 0 ... 7` | a `BIT`, `SET`, `RES` bitje |
+| `too many bytes in the line` | egy sorban legfeljebb 255 bájt lehet, bontsd ketté |
+| `the quote is not closed` | hiányzik a záró idézőjel |
+| `division by zero` | nullával osztás a kifejezésben |
+| `EQU needs a name` | hiányzik az állandó neve |
+| `extra text at the end` | a sor végén nem oda való szöveg van |
+| `too many labels for the memory` | 128 KB-os gépen kb. 400, bővített gépen több ezer címke fér el |
+| `the file cannot be read` | az `INCLUDE` vagy `INCBIN` fájlja nincs meg |
+| `INCLUDE is too deep` | ötnél több egymásba ágyazott forrás |
+| `ORG goes back` | az új cím kisebb, mint ahol a program tart |
+| `a .com program begins at 0100h` | más címre a `-b` kapcsolóval fordíts |
+| `beyond 0FFFFh` | a program túlnyúlik a memórián |
+
+**Sebesség:** kb. 20 sor másodpercenként. Egy 100 soros program fordítása így kb. 5 másodperc.
+
+@KOZOS@
 
 # Programok, BASIC és az EPVI
 

@@ -1,17 +1,21 @@
-# Az EPBASH 1.11.1 újdonságai
+# Az EPBASH 1.12 újdonságai
 
-## Javítva az 1.11.1-ben
+## Új az 1.12-ben
 
-Az 1.11.1 egy alapos tesztelés eredménye: új program nincs benne, de **a frissítés ajánlott**, mert a FAT-ot és a fájlokat védő javítások vannak benne.
+- **Z80 assembler a gépen: `asm`.** A teljes Z80-készlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r hello.asm` lefordítja és rögtön futtatja a programot. Az egyszerű programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
+- **Írás, fordítás, futtatás, hibakeresés egy helyen.** Az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, és a végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul az okkal. A `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg, ahol lépésenként futtathatod.
+- **EPZ80 a csomagban.** Leckék az alapoktól, a regiszterek és a memória lépésenként. Az `mc`-ben ENTER egy `.asm` fájlon ezt indítja.
+- **Hexa szerkesztő: `hexedit`.** Az `mc`-ben F3, `h`, majd `e`. Bájtok átírása hexában vagy szövegként, keresés, visszavonás. Mentésig semmi sem kerül a lemezre.
+- **`diff` és `mcdiff` nagy fájlokra.** 16 000 sorig (eddig kb. 700), és gyorsabb.
+- **`check` nagy partíciókon.** Az EXDOS 3.0 32 MB-nál nagyobb FAT16 partícióin is megtalálja a sérült és a közös területre írt fájlokat.
+- Új minták: `demo/proba.asm`, `demo/hello.asm`. Új oldalak a gépen: `man asm`, `man hexedit`, `man epz80`.
 
-- **A FAT védelme.** Amit a shell éppen ír, azt nem lehet közben felülírni, törölni vagy átnevezni („The file is open”). Programindítás, `basic` és `exit` előtt minden nyitott fájl a lemezre kerül. A futó `BASH.COM` csak akkor írható felül, ha minden része befér a memóriába.
-- **128 KB-os gépen** két nagy cső egyszerre elronthatta a FAT-ot, a `zip` pedig megállíthatta az `mc`-t. Mindkettő jó.
-- **EXDOS 3.0 és FAT16:** az emulátorban 100 és 300 MB-os partícióval kipróbálva.
-- **Új BASIC-program az EPVI-ben:** a `:run` és a `basic fájl` az üresen kezdett, most írt programot is futtatja (eddig üres programot kapott a BASIC).
-- **Gyorsabb `sort`** (nagy fájlon kb. háromszor), új `sort -s`, `head -n -5`, `grep -f fájl`, több `grep -e`, `fgrep`, `declare -u` és `-l`.
-- Apróbb javítások a `sed`-ben, a tömböknél, a `mapfile`-ban és a `getopts`-ban. A teljes lista a README 10. fejezetében van.
+## Az 1.11.1-ben
 
-## Új az 1.11-ben
+- Alapos tesztelés és a FAT-ot védő javítások: amit a shell éppen ír, azt nem lehet közben felülírni, törölni vagy átnevezni.
+- Gyorsabb `sort`, új kapcsolók a `sort`, `head`, `grep` és `declare` parancsokhoz.
+
+## Új volt az 1.11-ben
 
 - **Két fájl egymás mellett.** Az `mc`-ben jelölj ki két fájlt, és nyomj **CTRL+V**-t, vagy a parancssorban `mcdiff regi.txt uj.txt`. Az eltérések színesek; F5 a bal oldalit veszi át jobbra, F6 a jobb oldalit balra, `u` visszavonja, F2 ment.
 - **Kártyaellenőrző.** A `check` megnézi a FAT hibáit, megkeresi a kétszer meglévő fájlokat, és megmutatja, mi foglalja a helyet. `check -a -f`: a kártya összes partíciója. Lemezképre is jó. Csak olvas, semmit nem ír. Az `mc`-ben F2, majd `k`.
@@ -30,18 +34,19 @@ Az 1.11.1 egy alapos tesztelés eredménye: új program nincs benne, de **a fris
 - Tömeges átnevezés (`ren`), teendők (`todo`), `bc`, `cal`, `sync` mentés, `trash` kuka, `zip`, `split`, `diff -u -r`.
 - Fájltípusok az `mc`-ben (`mc.ext`), partíciók listája (CTRL+L), ékezetes betűk ALT + magánhangzóval.
 
-Mindezt a bemutató videó (`epbash_1.11_bemutato.mp4`) együtt mutatja.
+Mindezt a bemutató videó (`epbash_1.12_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 
-A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` parancshoz a csomagban lévő EPVI (1.12 vagy újabb) kell (`BIN/EPVI.COM`).
+A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI 1.13-at (`BIN/EPVI.COM`) és az EPZ80-at (`BIN/EPZ80.COM`, `BIN/EPZ80.DAT`) használja.
 
 ## Amit érdemes tudni
 
 - A `check` nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (`fsck.fat`).
-- Az `mcdiff` és a `diff` kb. 700 soros fájlokig működik, 128 KB-os gépen kb. 500 sorig.
+- 128 KB-os gépen a `diff` és az `mcdiff` kb. 700 soros fájlokig, az `asm` kb. 400 címkéig működik.
+- Az `asm` kb. 20 sort fordít másodpercenként.
 - 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
-- A `check` a FAT-ot legfeljebb 32 MB-os partíción ellenőrzi. Nagyobb FAT16 partíción csak a kétszer meglévő fájlokat és a helyfoglalást mutatja.
-- Mindent emulátorban próbáltam ki, 128 KB, 512 KB és 1,6 MB memóriával. Valódi gépen még nem.
+- A 32 MB-nál nagyobb partíción a `check` nem hasonlítja össze a FAT két példányát.
+- Mindent emulátorban próbáltam ki, 128 KB, 512 KB és 1,6 MB memóriával. Ezt a kiadást valódi gépen még nem.
 
 A részletes lista a [README](README.md) 10. fejezetében van. A játékadatok forrása a [ZXDB](https://github.com/zxdb/ZXDB) (ODbL 1.0).

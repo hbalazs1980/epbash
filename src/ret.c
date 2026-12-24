@@ -12,6 +12,7 @@ extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 bankseg[NBK];
 char *sdir;                      /* where the shell was started */
 u8 ret_st;                              /* not 0: a return, bash.rc is running */
 u8 noret;                               /* exec: don't come back */
+u8 ret_sm;                              /* asm -r: a small program */
 static char *aft;                       /* what comes after the program that starts now, instead of the old mc (see ret_back) */
 static u8 query(u16 *a) {               /* the segment and the address of the store, 0 = not loaded */
   strcpy(pb, "\005BASHR"); fr.bc = 0; fr.de = (u16)pb;
@@ -50,7 +51,7 @@ static void lstr(Sb *b, cc *a, cc *s, u16 n) {
 }
 /* before a program starts: bas = the BASIC (back with :bash), keys = what it gets as typed.
    1 = it must not start (bash.rc after a return), 2 = the keys can't be given */
-static u8 ret_arm(u8 bas, cc *keys, cc *vp) {       /* vp: the path of EPVI */
+static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim) {       /* vp: the path of EPVI; sim: a small program, it leaves enough memory */
   u16 a, n; u8 seg; char *p, *t, *q; Sb b; cc *v;
   if (ret_st) return 1;
   t = sdup("BASHRET"); v = var_get(t); xf(t);
@@ -58,7 +59,7 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp) {       /* vp: the path of EPVI */
   if (seg) { memset(pc, 0, 5); far_wr(seg, a, pc, 5); }
   if (!keys && (noret || (v && *v == '0'))) return 0;
   fr.de = (u16)pb; exos(20);
-  if (!seg && !keys && !(v && *v == '1') && (u8)pb[5] < 12) return 0;    /* 128 KB: the program may need all of it */
+  if (!seg && !keys && !sim && !(v && *v == '1') && (u8)pb[5] < 12) return 0;    /* 128 KB: the program may need all of it */
   if (!(p = home())) return 2;
   if (!seg) seg = install(p, &a);
   if (!seg) { xf(p); return 2; }
@@ -99,19 +100,20 @@ static void crlf(cc *p) {
 }
 /* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
 i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
-  Sb k, l; char *t; cc *p; u8 r, vi = 0;
+  Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0;
   if (bas && path) crlf(path);
   sb_init(&k);
   if (bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
-    vi = n && (extis(path, "epvi.com") || extis(path, "z80tan.com"));     /* the ones that can take a name */
+    vi = n && (extis(path, "epvi.com") || extis(path, "epz80.com"));     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
+  sim = ret_sm; ret_sm = 0;
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
-  r = ret_arm(bas, *t ? t : 0, vi || extis(path ? path : "", "epvi.com") ? path : 0); xf(t);
+  r = ret_arm(bas, *t ? t : 0, vi || extis(path ? path : "", "epvi.com") ? path : 0, sim); xf(t);
   if (r == 1) return 0;
   if (r == 2 && (path && (bas || vi))) { errs("bash", 0, "not enough memory, or no BASH.COM on the disk"); return status = 126; }
   hist_save(); con_flush();
@@ -132,8 +134,8 @@ u8 ret_init(cc *cwd) {
   if (ret_st == 1) outln("bash: the program could not be loaded (too big?)");
   return ret_st;
 }
-/* What EPVI or Z80TAN wants, in t: "RUNB", the path, 0, keys, 0 = run this BASIC program or assembler source; "DBUG" = the same source in
-   Z80TAN; "EDIT" = this file in EPVI. m = the lines which are waiting; new lines come before them */
+/* What EPVI or EPZ80 wants, in t: "RUNB", the path, 0, keys, 0 = run this BASIC program or assembler source; "DBUG" = the same source in
+   EPZ80; "EDIT" = this file in EPVI. m = the lines which are waiting; new lines come before them */
 static char *want(char *t, char *m) {
   char *q, *vi = 0, *k = t + strlen(t) + 1, *f = t + 4; Sb b; u8 a;
   a = !memcmp(t, "RUNB", 4) ? 1 : !memcmp(t, "DBUG", 4) ? 2 : !memcmp(t, "EDIT", 4) ? 3 : 0;
@@ -152,7 +154,7 @@ static char *want(char *t, char *m) {
   sb_init(&b);
   if (a == 1) { sb_s(&b, "basic '"); sb_s(&b, f); sb_s(&b, "'\n#v '"); }
   else if (!a) { sb_s(&b, "asm -er '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
-  else if (a == 2) { sb_s(&b, "z80tan '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "' || ASMERR='"); sb_s(&b, f); sb_s(&b, "\t0\tZ80TAN.COM is not found'\nasm -E '"); }
+  else if (a == 2) { sb_s(&b, "epz80 '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "' || ASMERR='"); sb_s(&b, f); sb_s(&b, "\t0\tEPZ80.COM is not found'\nasm -E '"); }
   else sb_c(&b, '\'');
   sb_s(&b, vi ? vi : "epvi"); sb_s(&b, "' '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "'\n");
   sb_s(&b, q); xf(m); return sb_done(&b);

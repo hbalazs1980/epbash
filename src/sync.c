@@ -117,3 +117,35 @@ use:
   outln("  -n only shows what would happen   -d deletes what is not in the first one\n  -t the same, into the trash   -c compares the contents too   -q quiet");
   return 2;
 }
+/* for asm.c: asm -E editor file keys: back to the editor after asm -e, on the bad line if there is one */
+i16 BANKED(asm_back)(i16 n, char **v) {
+  char *c[4], *t, *m, *l, *a; cc *w; Sb s; i16 k;
+  if (n != 5) return 2;
+  c[0] = v[2]; c[1] = v[3]; c[2] = v[4]; c[3] = 0;
+  a = sdup("ASMERR"); w = var_get(a); t = w && *w ? sdup(w) : 0; m = 0;
+  if (t && (l = strchr(t, '\t')) != 0) {
+    *l++ = 0; m = strchr(l, '\t'); if (m) *m++ = 0; else m = l;
+    c[1] = t; sb_init(&s);
+    if (*l == '0') sb_s(&s, v[4]); else { sb_c(&s, 27); sb_s(&s, l); sb_c(&s, 'G'); }
+    sb_s(&s, ":echo "); if (*l != '0') { sb_s(&s, l); sb_s(&s, ": "); }
+    k = 94 - (i16)strlen(t) - s.n; if (k > 0) sb_sn(&s, m, (u16)k < strlen(m) ? (u16)k : strlen(m)); sb_c(&s, 13);
+    m = c[2] = sb_done(&s);
+  }
+  var_unset(a); xf(a);
+  k = run_argv(c, 3); if (m) xf(m); xf(t); return k;
+}
+/* For asm.c. A program which opens no channel itself gets a text screen (channel 1), the keyboard (2) and a stack, and RET is its end (then
+   a key, and the BASIC or the shell comes). This is after the program (at e), its first three bytes (a, b) are a jump here meanwhile. It runs
+   at 0080h; the source is tools/stub.asm, bytes 4, 5 and 10 are the first bytes of the program */
+static const u8 stub[128] = {
+  49,0,64,33,0,0,34,0,1,62,0,50,2,1,33,218,0,78,35,86,35,6,1,229,247,16,225,126,254,22,48,241,62,1,17,236,
+  0,247,1,62,2,17,226,0,247,1,62,1,1,1,1,17,1,24,247,11,205,0,1,49,0,64,62,1,17,243,0,1,7,0,247,8,
+  62,2,247,5,14,96,247,0,251,17,250,0,1,0,0,247,26,199,25,24,24,40,23,0,22,0,9,75,69,89,66,79,65,82,68,58,
+  6,86,73,68,69,79,58,13,10,40,107,101,121,41,5,66,65,83,73,67 };
+void BANKED(asm_stub)(Str *o, u16 e, u16 a, char b) {
+  static const u8 cp[14] = { 0x21, 0, 0, 0x11, 0x80, 0, 1, 128, 0, 0xED, 0xB0, 0xC3, 0x80, 0 };
+  char c[142];
+  memcpy(c, cp, 14); memcpy(c + 14, stub, 128);
+  e += 14; c[1] = (char)e; c[2] = (char)(e >> 8); c[18] = (char)a; c[19] = (char)(a >> 8); c[24] = b;
+  sputn(o, c, 142);
+}

@@ -16,7 +16,7 @@ static cc *kind(cc *c) {
   if (in("man help type which", c)) return "3";
   if (eq(c, "sync")) return "1";
   if (eq(c, "check")) return "dsk img ima";
-  if (in("asm z80tan", c)) return "asm z80 s";
+  if (in("asm epz80", c)) return "asm z80 s";
   if (eq(c, "pic")) return "pic scr";
   if (eq(c, "play")) return "pt3 psg ym vtx stc ay wav epa m3u";
   if (eq(c, "dsk")) return "dsk img ima";

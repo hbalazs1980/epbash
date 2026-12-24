@@ -1,5 +1,5 @@
 /* Z80 assembler core: one line in, bytes out. No heap, no files, no big tables.
-   The caller owns the two passes, the files (INCLUDE, INCBIN), the listing and the symbol table. Used by Z80TAN and EPBASH. */
+   The caller owns the two passes, the files (INCLUDE, INCBIN), the listing and the symbol table. Used by EPZ80 and EPBASH. */
 #ifndef Z80ASM_H
 #define Z80ASM_H
 #ifndef HAVE_U8

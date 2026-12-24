@@ -1,4 +1,4 @@
-EPBASH 1.11.1: bash-szerű shell Enterprise 128-ra
+EPBASH 1.12: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -11,7 +11,8 @@ EXDOS.INI   automatikus indítás bekapcsoláskor
 MC.MNU      az mc saját menüje (F2)
 MC.EXT      melyik fájlt mi nyissa meg az mc-ben
 BIN         ide jöhetnek a programok; EPVI szerkesztő
-            (EPVI-ben :run futtatja a BASIC-programot)
+            (:run futtatja a BASIC- és az assembly
+            programot) és EPZ80, Z80 oktató, hibakereső
 DEMO        minták
 PICS        játékok képei a games-hez (F7)
 
@@ -29,6 +30,8 @@ Az első parancsok:
   bc          számológép
   check -a    a kártya ellenőrzése
   mcdiff a b  két fájl egymás mellett (mc: CTRL+V)
+  hexedit f   egy fájl bájtjainak átírása
+  asm -r demo/proba.asm   Z80 program fordítása, futtatása
   saver       képernyővédő, magától 5 perc után
   basic       az IS-BASIC, onnan :bash hoz vissza
   df          partíciók és szabad hely

@@ -1,4 +1,4 @@
-/* asm: the assembler of the shell. One line -> bytes is the common core z80asm.c (also in the tutor Z80TAN); here are the two passes, the
+/* asm: the assembler of the shell. One line -> bytes is the common core z80asm.c (also in the tutor EPZ80); here are the two passes, the
    files, the labels, the listing.  The variables of both files are in this bank (--dataseg in tools/link.py): the bank must stay in the
    memory while asm works (banklk), and nothing here may be given to far_rd/far_wr or to another bank. */
 #include "sh.h"
@@ -16,7 +16,7 @@ extern u8 banklk;
 #define SHEAD 7                         /* a label: next (2), scope (2), value (2), length, name */
 #define NMAX 31
 static struct { Str *s; char *nm; u16 ln; } in[DEEP];
-static u8 lv, raw, eset, beg, nerr;
+static u8 lv, raw, eset, beg, nerr, own, l7, np; static u16 end;       /* own: the program opens a channel itself (EXOS 1) */
 static Str *hs;                         /* the segments hang on a stream: an abort frees them */
 #define ntb hs->nseg
 #define tb hs->segs
@@ -90,16 +90,23 @@ u8 sym_set(char *n, u8 l, u16 v) {
 }
 /* ---- output */
 static char *hx(char *p, u8 v) { u8 c = v >> 4, i; for (i = 0; i < 2; i++) { *p++ = c < 10 ? c + '0' : c + 55; c = v & 15; } return p; }
+static void pw(cc *p, u16 n);
 static u8 put(u16 n) {                  /* n bytes are coming for as_at: the place in the file */
   if (!n) return 0;
   if (!beg) { beg = 1; if (as_at < 0x100 && !raw) return 43; org0 = fp = raw ? as_at : 0x100; }
   if (as_at < fp) return 42;
   if ((u32)as_at + n > 0x10000ul) return 44;
-  for (; fp < as_at; fp++) if (as_pass == 2) sputc(o, 0);
+  for (; fp < as_at; fp++) if (as_pass == 2) pw("", 1);
   fp += n; return 0;
 }
+#define STUB 142                        /* (sync.c) */
+static u8 pre, wn; static char sv[3];
+static void pw(cc *p, u16 n) {          /* to the program */
+  for (; n && pre && wn < 3; n--) { sv[wn] = *p++; sputc(o, wn ? (u8)(end >> (wn == 1 ? 0 : 8)) : 0xC3); wn++; }
+  if (n) sputn(o, p, n);
+}
 static void outh(cc *p) {               /* the 16 bytes of an EXOS application */
-  char h[16]; u16 n = (u16)(fp - org0); (void)p;
+  char h[16]; u16 n = (u16)(end - org0); (void)p; if (pre) n += STUB;
   memset(h, 0, 16); h[1] = 5; h[2] = (char)n; h[3] = (char)(n >> 8); sputn(o, h, 16);
 }
 static void list(cc *t) {               /* address, bytes, line */
@@ -155,7 +162,7 @@ static u8 incbin(void) {
   char *q = near_(as_file, as_filen); Ent *e = xm(sizeof(Ent)); Str *s = 0; u8 r = 40; u16 k;
   if (!fs_stat(q, e) && !(e->attr & A_DIR) && (as_pass == 1 || (s = str_open(q, 0)) != 0)) {
     if (e->size > 0xFFFF) r = 44; else r = put((u16)e->size);
-    if (!r) { as_pc += (u16)e->size; if (s) while ((k = sfill(s)) != 0) { sputn(o, s->buf + s->pos, k); s->pos += k; } }
+    if (!r) { as_pc += (u16)e->size; if (s) while ((k = sfill(s)) != 0) { pw(s->buf + s->pos, k); s->pos += k; } }
   }
   str_close(s); xf(e); xf(q); return r;
 }
@@ -171,8 +178,11 @@ static u8 pass(cc *f) {                 /* 0: the file cannot be opened */
     in[lv].ln++; k = strlen(t); if (k && t[k - 1] == '\r') t[k - 1] = 0;
     e = asm_line(t);
     if (!e) switch (as_kind) {
-    case AS_CODE: case AS_DATA: e = put(as_n); if (!e && as_pass == 2) sputn(o, (char *)as_out, as_n); break;
-    case AS_SPACE: e = put(as_val); if (!e && as_pass == 2) for (k = as_val; k; k--) sputc(o, as_fill); break;
+    case AS_CODE: case AS_DATA:
+      if (as_n > 1 && as_out[0] == 0xF7 && as_out[1] == 1 && as_kind == AS_CODE || l7 && as_out[0] == 1) own = 1;
+      l7 = as_out[as_n - 1] == 0xF7;
+      e = put(as_n); if (!e && as_pass == 2) pw((char *)as_out, as_n); break;
+    case AS_SPACE: e = put(as_val); if (!e && as_pass == 2) { char c = (char)as_fill; for (k = as_val; k; k--) pw(&c, 1); } break;
     case AS_INCBIN: e = incbin(); break;
     }
     else as_n = 0;
@@ -191,33 +201,16 @@ static u8 pass(cc *f) {                 /* 0: the file cannot be opened */
   for (;;) { close_(); if (!lv) break; lv--; }
   return 1;
 }
-/* asm -E editor file keys: back to the editor after asm -e, on the bad line if there is one */
-static i16 back(i16 n, char **v) {
-  char *c[4], *t, *m, *l, *a; cc *w; Sb s; i16 k;
-  if (n != 5) return 2;
-  c[0] = v[2]; c[1] = v[3]; c[2] = v[4]; c[3] = 0;
-  a = sdup("ASMERR"); w = var_get(a); t = w && *w ? sdup(w) : 0; m = 0;
-  if (t && (l = strchr(t, '\t')) != 0) {
-    *l++ = 0; m = strchr(l, '\t'); if (m) *m++ = 0; else m = l;
-    c[1] = t; sb_init(&s);
-    if (*l == '0') sb_s(&s, v[4]); else { sb_c(&s, 27); sb_s(&s, l); sb_c(&s, 'G'); }
-    sb_s(&s, ":echo "); if (*l != '0') { sb_s(&s, l); sb_s(&s, ": "); }
-    k = 94 - (i16)strlen(t) - s.n; if (k > 0) sb_sn(&s, m, (u16)k < strlen(m) ? (u16)k : strlen(m)); sb_c(&s, 13);
-    m = c[2] = sb_done(&s);
-  }
-  var_unset(a); xf(a);
-  k = run_argv(c, 3); if (m) xf(m); xf(t); return k;
-}
 B(c_asm) {
   i16 i, st = 0; char *p, *f, *of = 0, *lf = 0, *t; u8 run = 0, q = 0, k; cc *e;
-  eset = raw = 0; o = ls = 0;
+  eset = raw = np = 0; o = ls = 0;
   for (i = 1; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
-    if (*p == 'E') return back(n, v);
-    if (*p == 'r') run = 1; else if (*p == 'b') raw = 1; else if (*p == 'q') q = 1; else if (*p == 'e') eset = 1;
+    if (*p == 'E') return asm_back(n, v);
+    if (*p == 'r') run = 1; else if (*p == 'b') raw = 1; else if (*p == 'q') q = 1; else if (*p == 'e') eset = 1; else if (*p == 'n') np = 1;
     else if ((*p == 'o' || *p == 'l') && !p[1] && i + 1 < n) { if (*p == 'o') of = v[++i]; else lf = v[++i]; break; }
     else { errs(v[0], v[i], "invalid option"); return 2; }
   }
-  if (i != n - 1) { outln("usage: asm [-r run] [-o out.com] [-l listing] [-b no header] [-q quiet] file.asm"); return 2; }
+  if (i != n - 1) { outln("usage: asm [-r run] [-o out.com] [-l listing] [-b no header] [-n no screen] [-q quiet] file.asm"); return 2; }
 #ifndef HOST
   banklk = B32;
 #endif
@@ -239,14 +232,15 @@ B(c_asm) {
 #endif
     tmem = xm(room);
   }
-  as_pass = 1;
+  as_pass = 1; own = l7 = 0;
   if (!pass(f)) st = 1;
   else if (!nerr && !intr) {
     if (!(o = str_open(of, 1))) { errfs("asm", of); st = 1; }
     else {
       if (lf && !(ls = str_open(lf, 1))) { errfs("asm", lf); st = 1; }
-      if (!raw) outh(of);
-      as_pass = 2; werr = 0; if (!st) pass(f);
+      end = fp; pre = wn = 0;
+      if (!raw) { if (!own && !np && fp - org0 < 0x3C00) { pre = 1; if (end < 0x103) end = 0x103; } outh(of); }
+      as_pass = 2; werr = 0; if (!st) { pass(f); if (pre && !werr) { while (wn < 3) pw("", 1); asm_stub(o, end, (u8)sv[0] | (u16)(u8)sv[1] << 8, sv[2]); } }
       if (ls) { lsym(); str_close(ls); ls = 0; }
       str_close(o); o = 0;
       if (werr) st = 1;
@@ -266,7 +260,7 @@ end:
   if (run && !st) {
     if (raw) { errs("asm", of, "has no header, it cannot be run"); st = 1; }
 #ifndef HOST
-    else st = run_prog(of, 0, 0, 0);
+    else { ret_sm = fp - org0 < 0x3C00; st = run_prog(of, 0, 0, 0); }
 #endif
   }
   xf(of); return st;

@@ -730,10 +730,10 @@ Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-on
 
 @ asm assembler z80
 asm - Z80 assembler
-  asm [-r] [-o ki.com] [-l lista.lst] [-b] [-q] forrás.asm
+  asm [-r] [-o ki.com] [-l lista.lst] [-b] [-n] [-q] forrás.asm
   -r   fordítás után rögtön futtatja        -o   a kész program neve
   -l   fordítási lista címekkel, címkékkel  -b   fejléc nélkül (.bin)
-  -q   siker esetén nem ír ki semmit
+  -q   siker esetén nem ír ki semmit        -n   képernyő nélkül
 A kész program a forrás mellé kerül, .com névvel. Hibánál a fájl, a sor száma és az ok látszik, és nem készül program.
 #Egy sor
   címke:  utasítás operandusok   ; megjegyzés
@@ -748,9 +748,11 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
   ds 10,0         hely       end       a forrás vége
   include "a.asm"            incbin "kep.bin"
   exos 5          EXOS-hívás (RST 30h és a száma)
+#A program
+Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
 #Az EPVI-ben
   :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll
-  :debug    megnyitja a Z80TAN oktató- és hibakereső programban
+  :debug    megnyitja az EPZ80 oktató- és hibakereső programban
 #Példák
   $ asm -r demo/hello.asm
   $ asm -l hello.lst hello.asm
@@ -768,9 +770,9 @@ A fájl hossza nem változik. Mentésig a lemezen minden a régi, és mentés el
 #Példa
   $ hexedit jatek.com
 
-@ z80tan oktato
-z80tan - Z80 assembly oktató- és hibakereső program
-  z80tan [forrás.asm]
-Külön program (Z80TAN.COM és Z80TAN.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
+@ epz80 oktato
+epz80 - Z80 assembly oktató- és hibakereső program
+  epz80 [forrás.asm]
+Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
 #Lásd még
   man asm
