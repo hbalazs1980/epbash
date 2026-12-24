@@ -93,7 +93,7 @@ static u8 rself(u8 b, u16 n, u16 to) {   /* a part of BASH.COM */
   fr.bc = n; fr.de = (u16)selfm; fr.ix = to;
   n = fish(15); fseg = 0; return n;
 }
-static u8 mark[8];
+static u8 mark[8]; u8 selfgone;          /* BASH.COM was emptied or deleted (looking at the end mark costs a seek on a floppy) */
 static u8 other(void) { fseg = dseg; return rself(0, 8, ((u16)mark & 0x3FFF) | 0x4000) || memcmp(mark, buildid, 8); }       /* not our file (any more) */
 void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
@@ -107,7 +107,7 @@ void bank_load(u8 b) {
     if (!s) fatal("BASH: out of memory");
   }
   for (;;) {
-    k = other();
+    k = selfgone && other();
     if (!k) { fseg = s; k = rself(b, banktab[b].size, 0x4000); }
     if (!k) break;
     con_write("\r\nBASH.COM ?", 12); kread();   /* the disk was changed: try again */

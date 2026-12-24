@@ -2,7 +2,7 @@
 #include "sh.h"
 #include "hal.h"
 #ifndef HOST
-extern Str *strs; extern Fh *fh[12]; extern u8 selfm[48], bankseg[NBK]; void bank_load(u8 b);
+extern Str *strs; extern Fh *fh[12]; extern u8 selfm[48], bankseg[NBK]; void bank_load(u8 b); extern u8 selfgone;
 /* after an error: closes the files which belong to no stream (a copy, zip ...) */
 void BANKED(fs_sweep)(void) {
   u8 h; Str *s;
@@ -28,12 +28,14 @@ void BANKED(fs_sync)(u8 end) {
    the file all of them must be in the memory. */
 u8 BANKED(gone)(void) {
   u8 b;
-  if (mf[7] == selfm[7] && !memcmp(mf + 0x22, selfm + 0x21, 2))
+  if (mf[7] == selfm[7] && !memcmp(mf + 0x22, selfm + 0x21, 2)) {
     for (b = 1; b < NBK; b++) if (!bankseg[b]) {
       fr.de = (u16)pb; exos(20);
       if (!pb[1]) { fs_err = FE_OPEN; return 1; }
       bank_load(b);
     }
+    selfgone = 1;
+  }
   return busy();
 }
 u8 BANKED(fs_unlink)(cc *p) {
