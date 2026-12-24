@@ -79,9 +79,10 @@ u16 seg_get(void) {                     /* some room is left for the code banks 
   if ((u8)pb[1] <= k) return 0;
   return segnew();
 }
+u8 banklk;                              /* this bank has something to keep, too (asm) */
 u8 seg_force(void) {                    /* for the window of unzip: the segment of another code bank */
   u8 k, s;
-  for (k = 1; k < NBK; k++) if ((s = bankseg[k]) != 0 && k != 10 && k != curbank) { bankseg[k] = 0; return s; }
+  for (k = 1; k < NBK; k++) if ((s = bankseg[k]) != 0 && k != 10 && k != curbank && k != banklk) { bankseg[k] = 0; return s; }
   return segnew();                      /* (no bank to take: seg_get only kept the free ones for them) */
 }
 static void fatal(cc *s) {
@@ -100,7 +101,7 @@ void bank_load(u8 b) {
   if (!s) {                             /* the memory is full: drop another bank */
     for (k = 0; k < 3 * NBK; k++) {   /* (twice around: the first time only clears the marks) */
       if (++hand >= NBK) hand = 1;
-      if (!bankseg[hand] || hand == b || hand == 10) continue;       /* (the screen stays) */
+      if (!bankseg[hand] || hand == b || hand == 10 || hand == banklk) continue;       /* (the screen stays) */
       if (bankuse[hand]) { bankuse[hand] = 0; continue; }
       s = bankseg[hand]; bankseg[hand] = 0; break;
     }

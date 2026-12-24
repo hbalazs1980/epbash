@@ -106,7 +106,7 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
-    vi = n && extis(path, "epvi.com");  /* the only one that can take a name */
+    vi = n && (extis(path, "epvi.com") || extis(path, "z80tan.com"));     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
   t = sb_done(&k);
@@ -132,8 +132,33 @@ u8 ret_init(cc *cwd) {
   if (ret_st == 1) outln("bash: the program could not be loaded (too big?)");
   return ret_st;
 }
+/* What EPVI or Z80TAN wants, in t: "RUNB", the path, 0, keys, 0 = run this BASIC program or assembler source; "DBUG" = the same source in
+   Z80TAN; "EDIT" = this file in EPVI. m = the lines which are waiting; new lines come before them */
+static char *want(char *t, char *m) {
+  char *q, *vi = 0, *k = t + strlen(t) + 1, *f = t + 4; Sb b; u8 a;
+  a = !memcmp(t, "RUNB", 4) ? 1 : !memcmp(t, "DBUG", 4) ? 2 : !memcmp(t, "EDIT", 4) ? 3 : 0;
+  if (!a) return m;
+  q = t; while ((q = strchr(q, BS)) != 0) *q = '/';
+  if (a == 1 && (extis(f, ".asm") || extis(f, ".z80") || extis(f, ".s"))) a = 0;
+  q = m;
+  if (!memcmp(m, "asm -E '", 8)) {      /* this line would start EPVI, too */
+    vi = m + 8; q = strchr(vi, '\''); if (q) *q++ = 0;
+    if (q && (q = strchr(q, '\n')) != 0) q++; else q = vi + strlen(vi);
+  } else {
+    for (q = m; *q && !(q[0] == '#' && q[1] == 'e'); q++) ;
+    if (*q) { vi = q + 3; *q = 0; }
+    q = m;
+  }
+  sb_init(&b);
+  if (a == 1) { sb_s(&b, "basic '"); sb_s(&b, f); sb_s(&b, "'\n#v '"); }
+  else if (!a) { sb_s(&b, "asm -er '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
+  else if (a == 2) { sb_s(&b, "z80tan '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "' || ASMERR='"); sb_s(&b, f); sb_s(&b, "\t0\tZ80TAN.COM is not found'\nasm -E '"); }
+  else sb_c(&b, '\'');
+  sb_s(&b, vi ? vi : "epvi"); sb_s(&b, "' '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "'\n");
+  sb_s(&b, q); xf(m); return sb_done(&b);
+}
 /* After bash.rc: everything as it was. The last text in the store: a line for each program that has to come back (the last one: mc).
-   EPVI can ask for a run of a BASIC program: it writes 0, "RUNB", the path, 0, keys, 0 to the feed of the store before it ends.
+   EPVI can ask for a run of a BASIC program: it writes 0, "RUNB", the path, 0, keys, 0 to the feed of the store before it ends (want()).
    Then the BASIC starts with that program, and :epvi (the line with #v) brings EPVI back with the same file; the keys are typed there */
 void BANKED(ret_back)(void) {
   u16 a, b; u8 seg, i, c, back = ret_st; char *t, *m, *q; Sb k;
@@ -148,14 +173,7 @@ void BANKED(ret_back)(void) {
   run_string(t); xf(t); if (flow) return;
   heap_pack();                          /* (everything was made behind t) */
   t = xm(96); far_rd(seg, a + 5, t, 95); t[95] = 0;
-  if (m && !memcmp(t, "RUNB", 4)) {
-    sb_init(&k); q = t; while ((q = strchr(q, BS)) != 0) *q = '/';
-    sb_s(&k, "basic '"); sb_s(&k, t + 4); sb_s(&k, "'\n#v '");
-    q = m; while (*q && !(q[0] == '#' && q[1] == 'e')) q++;
-    sb_s(&k, *q ? q + 3 : "epvi"); if (*q) *q = 0;
-    sb_s(&k, "' '"); sb_s(&k, t + 4); sb_s(&k, "' '\033"); sb_s(&k, t + strlen(t) + 1); sb_s(&k, "'\n");
-    sb_s(&k, m); xf(m); m = sb_done(&k);
-  }
+  if (m) m = want(t, m);
   xf(t);
   if (back == 3) {                      /* :epvi */
     q = m && !memcmp(m, "#v ", 3) ? 0 : m; sb_init(&k); sb_s(&k, q ? "epvi\n" : m ? m + 3 : "epvi\n"); if (q) sb_s(&k, q); xf(m); m = sb_done(&k);
