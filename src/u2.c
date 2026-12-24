@@ -125,9 +125,9 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
 #ifndef HOST
   sg = 0;
   if (fs_stat(a, e)) e->size = 0;
-  if (e->size > 4096 && (sg = seg_get()) != 0) for (;;) {                /* 8 KB at once through a RAM segment */
+  if (e->size > 4096 && (sg = seg_get()) != 0) for (;;) {                /* 16 KB at once through a RAM segment */
     if (e->size > 20000) prog(dn, e->size, &o);
-    fs_seg = (u8)sg; k = fs_read((u8)h, (void *)0x4000, 8192); fs_seg = 0;
+    fs_seg = (u8)sg; k = fs_read((u8)h, (void *)0x4000, 16384); fs_seg = 0;
     if (k <= 0) { r = k < 0; break; }
     fs_seg = (u8)sg; r = fs_write((u8)g, (void *)0x4000, k) != k; fs_seg = 0;
     if (r) { errfs(cpn(), b); break; }

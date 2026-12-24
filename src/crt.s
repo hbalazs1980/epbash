@@ -88,6 +88,40 @@ _exos::
 	or	a
 	ret
 
+; void vcpy(u16 va, u16 n): n bytes between the Nick address va (seen through page 1) and the segment vcs (at vco, page 2), for
+; scr_sav in scrn.c. vcd: 0 = out of the screen, 1 = back to it. Must stay in page 0; the bytes must not cross a segment
+_vcpy::
+	ld	b, d
+	ld	c, e
+	in	a, (0xB1)
+	push	af
+	in	a, (B2)
+	push	af
+	ld	a, h
+	rlca
+	rlca
+	or	#0xFC
+	out	(0xB1), a
+	res	7, h
+	set	6, h
+	ld	a, (_vcs)
+	out	(B2), a
+	ld	de, (_vco)
+	ld	a, (_vcd)
+	or	a
+	jr	z, 1$
+	ex	de, hl
+1$:	ldir
+	pop	af
+	out	(B2), a
+	pop	af
+	out	(0xB1), a
+	ret
+_vco::	.dw	0x8000
+_vcs::	.db	0
+_vcd::	.db	0
+_dwr::	.db	1
+
 ; u8 fish(u8 fn): registers in _fr; the result: 0 or the error code
 _fish::
 	push	ix
@@ -99,7 +133,17 @@ _fish::
 	ld	(fp2), a
 	ld	a, #0xFF
 	out	(B2), a
-	ld	hl, #0xC010		; the FISH, or DISKIO: a floppy without the file system
+	bit	7, c
+	jr	nz, 8$
+	ld	a, c			; 6-11: create, rename, delete ..., 16: write
+	cp	#16
+	jr	z, 8$
+	sub	#6
+	cp	#6
+	jr	nc, 9$
+8$:	ld	a, #1
+	ld	(_dwr), a		; the disk changes: mc has to read its lists again
+9$:	ld	hl, #0xC010		; the FISH, or DISKIO: a floppy without the file system
 	bit	7, c
 	jr	z, 3$
 	res	7, c

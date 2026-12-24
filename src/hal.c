@@ -147,15 +147,27 @@ u8 parse(u8 whole) {
 }
 u8 find(void) { fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb; return er(fish(4)); }
 static void ent(u8 *m, Ent *e) {
-  u8 i; char *d = e->name;
-  m += 8;
-  for (i = 0; i < 11; i++) {
-    if (m[i] == ' ') { if (i < 8) i = 7; else break; if (m[8] != ' ') *d++ = '.'; continue; }
-    if (i == 8 && m[7] != ' ') *d++ = '.';
-    *d++ = lo(m[i]);
+  u8 i, c; char *d = e->name; const u8 *p = m + 8;
+  for (i = 11; i; i--) {
+    c = *p++;
+    if (i == 3 && c != ' ') *d++ = '.';
+    if (c != ' ') { if (c >= 'A' && c <= 'Z') c |= 32; *d++ = (char)c; }
   }
   *d = 0;
-  e->attr = m[11]; e->time = *(u16 *)(m + 22); e->date = *(u16 *)(m + 24); e->size = *(u32 *)(m + 28);
+  e->attr = m[19]; e->time = *(u16 *)(m + 30); e->date = *(u16 *)(m + 32); e->size = *(u32 *)(m + 36);
+}
+__sfr __at (0xB2) PB2;
+/* the texts at m + ix[] (seg: in that segment, m = 8000h) get into order. Here, because no code bank may be in page 2 then */
+void ixsort(u8 seg, char *m, u16 *ix, u16 n) {
+  u16 g, i, j, t; u16 *q; char *a; u8 o = PB2;
+  if (seg) PB2 = seg;
+  for (g = 1; g < n / 3; g = g * 3 + 1) ;
+  for (; g; g /= 3) for (i = g; i < n; i++) {
+    q = ix + i; t = *q; a = m + t;
+    for (j = i; j >= g; j -= g) { u16 *r = q - g; if (strcmp(m + *r, a) <= 0) break; *q = *r; q = r; }
+    *q = t;
+  }
+  PB2 = o;
 }
 void all(void) { memset(kf + 8, '?', 11); }
 /* pb -> the entry in mf; 2 = a directory without an entry (root, ., ..) */
@@ -301,7 +313,7 @@ static u8 allfree(void) {               /* everything is given back; 0 = done */
 u8 hal_ext(cc *s) {
   u8 n = strlen(s), r;
   if (n > 126) return 1;
-  fs_sync(0);
+  fs_sync(0); dwr = 1;
   strcpy(pb + 1, s); pb[0] = n;
   if (!memcmp(s, "LOAD ", 5) || eq(s, "BASIC")) { allfree(); hal_go(); }
   fr.bc = 0; fr.de = (u16)pb;

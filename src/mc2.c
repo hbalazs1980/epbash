@@ -11,9 +11,46 @@ static void at(u8 y, u8 x) { if (on > 110) of(); oc(27); oc('='); oc(y + 33); oc
 static void ik(u8 n) { if (n == li) return; li = n; if (on > 110) of(); oc(27); oc('I'); oc(n); }
 static void op(cc *s, u8 w) { for (; w && *s; w--) oc(*s++); for (; w; w--) oc(' '); }
 static void rep(char c, u8 n) { while (n--) oc(c); }
+extern char glyphs[8][9];
+static const char gc[] = "|\177{}`\\[]";
+static const char glyph[8][9] = {
+  { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10 }, { 0, 0, 0, 0, 0x7E, 0, 0, 0, 0 },
+  { 0, 0, 0, 0, 0x1E, 0x10, 0x10, 0x10, 0x10 }, { 0, 0, 0, 0, 0x70, 0x10, 0x10, 0x10, 0x10 },
+  { 0x10, 0x10, 0x10, 0x10, 0x1E, 0, 0, 0, 0 }, { 0x10, 0x10, 0x10, 0x10, 0x70, 0, 0, 0, 0 },
+  { 0x10, 0x10, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10, 0x10 }, { 0x10, 0x10, 0x10, 0x10, 0x70, 0x10, 0x10, 0x10, 0x10 } };
+
+static void font(const char (*g)[9]) {
+  u8 i, j;
+  for (i = 0; i < 8; i++) { if (on > 100) of(); oc(27); oc('K'); oc(gc[i]); for (j = 0; j < 9; j++) oc(g[i][j]); }
+  of();
+}
+static void pal(cc *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
+void BANKED(mc_scr)(u8 open) {      /* the colours and the frame characters of mc, and back again */
+  li = 0;
+  if (open) {
+    con_flush(); os("\033o\033s"); ik(1); pal("\4\4\4\4\4\4\4\4"); oc(26); of();     /* (blue on blue) */
+    font(glyph); pal("\4\377\4\333\266\0\4\222");
+  } else {
+    pal("\0\0\0\0\0\0\0\0"); ik(1); oc(26); font(glyphs); pal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0;
+  }
+}
 static i16 key(void) { i16 c; of(); ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
 
+u8 BANKED(mc_kinds)(Str *s) {               /* the first bytes: 0 text, 1 a loadable program, 2 binary, 3 BASIC */
+  u16 n; u8 r = 0, i, c;
+  n = sfill(s);
+  if (n > 1 && !s->buf[0]) { c = s->buf[1]; r = c == 4 ? 3 : c == 5 || c == 6 || c == 7 || c == 2 ? 1 : 2; }
+  else for (i = 0; i < 100 && i < n; i++) { c = s->buf[i]; if (c < 9 || (c > 13 && c < 26)) r = 2; }
+  return r;
+}
+/* is ALT or CTRL held down? The keyboard driver gives the same code for ENTER with them */
+u8 BANKED(mc_alt)(void) {
+  u8 b5, a, c;
+  far_rd(0xFF, 0x3FFF, &b5, 1);         /* PORTB5: what the EXOS wrote there last (tape and printer bits) */
+  c = kb_row((b5 & 0xF0) | 1); a = kb_row((b5 & 0xF0) | 7); kb_row(b5);
+  return !(a & 0x80) || !(c & 0x80);
+}
 /* ---- the lists ---------------------------------------------------- */
 void BANKED(mc_put)(Pane *p, u16 k, Fe *e) { if (p->seg) far_wr(p->seg, k, e, ESZ); else memcpy(p->mem + k, e, ESZ); }
 static cc *ext(cc *s) { s = strchr(s, '.'); return s ? s : ""; }
@@ -27,6 +64,20 @@ static i16 cmpe(Fe *a, Fe *b, u8 s) {
   else if (s == 3) r = a->e.date != b->e.date ? (a->e.date < b->e.date ? 1 : -1) : a->e.time < b->e.time ? 1 : a->e.time > b->e.time ? -1 : 0;
   return r ? r : strcmp(a->e.name, b->e.name);
 }
+void BANKED(mc_drop)(Pane *p);
+/* While a command runs, the list of p waits in its segment, the order behind the files */
+void BANKED(mc_park)(Pane *p) {
+  p->pk = 0; strcpy(p->was, p->path);
+  if (p->seg && p->ix && p->n <= 16384 / (ESZ + 2)) { p->pk = p->n; far_wr(p->seg, p->n * ESZ, p->ix, p->n * 2); }
+  b_mc_drop(p);
+}
+u8 BANKED(mc_back)(Pane *p, u8 lost) {  /* 1 = it has to be read again: a disk was written, another directory, a floppy (it may be another one) */
+  u16 k = p->pk;
+  p->pk = 0;
+  if (!k || lost || lo(p->path[0]) < 'e' || strcmp(p->path, p->was)) return 1;
+  p->ix = xm(k * 2 + 2); far_rd(p->seg, k * ESZ, p->ix, k * 2); p->n = k; return 0;
+}
+u8 mcsame;
 void BANKED(mc_drop)(Pane *p) { xf(p->ix); xf(p->mem); p->ix = 0; p->mem = 0; p->n = 0; }
 static u8 od(Pane *p, Dir *d) {         /* opendir and readdir, for a ZIP too */
   char c; u8 r;
@@ -38,8 +89,15 @@ static u8 od(Pane *p, Dir *d) {         /* opendir and readdir, for a ZIP too */
 }
 static u8 rd(Pane *p, Dir *d, Ent *e) { return p->zl ? zip_dir(0, 0, e) : fs_readdir(d, e); }
 u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
-  Dir *d = xm(sizeof(Dir)); u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = p->path[3] != 0, r;
+  Dir *d; u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = p->path[3] != 0, r, r_;
   b_mc_drop(p); p->tags = 0; p->tagsz = 0; p->more = 0;
+  if (mcsame) {
+    Pane *x = pn + (p == pn); n = x->n; p->more = x->more; r = 0;
+    p->ix = xm(n * 2 + 2); memcpy(p->ix, x->ix, n * 2);
+    for (i = t = 0; i < n; i++, t += ESZ) { far_rd(x->seg, t, &f1, ESZ); b_mc_put(p, t, &f1); }
+    p->n = n; goto at;
+  }
+  d = xm(sizeof(Dir));
   if (p->seg) max = 16384 / ESZ;
   else {
     if (!od(p, d)) while (rd(p, d, &f1.e)) n++;
@@ -54,6 +112,12 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
   xf(d);
   p->n = n; p->ix = xm(n * 2 + 2);
   for (i = t = 0; i < n; i++, t += ESZ) p->ix[i] = t;
+  if (!p->sort) {                       /* the quick way: the tag tells .., directory or file for a moment */
+    for (i = t = 0; i < n; i++, t += ESZ) { get(p, i, &f1); f1.tag = f1.e.name[0] == '.' ? 1 : f1.e.attr & A_DIR ? 2 : 3; b_mc_put(p, t, &f1); }
+    ixsort(p->seg, p->seg ? (char *)0x8000 : p->mem, p->ix, n);
+    for (i = t = 0; i < n; i++, t += ESZ) { r_ = 0; if (p->seg) far_wr(p->seg, t, &r_, 1); else p->mem[t] = 0; }
+    goto at;
+  }
   for (g = 1; g < n / 3; g = g * 3 + 1) ;
   for (; g; g /= 3) for (i = g; i < n; i++) {
     t = p->ix[i]; get(p, i, &f1);
@@ -61,6 +125,7 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
     for (j = i; j >= g; j -= g) { get(p, j - g, &f2); if (cmpe(&f2, &f1, p->sort) <= 0) break; *q = q[-(i16)g]; q -= g; }
     *q = t;
   }
+at:
   if (p->cur >= n) p->cur = n ? n - 1 : 0;
   if (at_) for (i = 0; i < n; i++) { get(p, i, &f1); if (eq(f1.e.name, at_)) { p->cur = i; break; } }
   if (p->cur < p->top || p->cur >= p->top + ROWS) p->top = p->cur > ROWS / 2 ? p->cur - ROWS / 2 : 0;

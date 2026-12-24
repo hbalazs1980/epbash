@@ -155,6 +155,18 @@ static void fill(u16 va, u16 n) {
   u16 k;
   while (n) { k = 0x4000 - (va & 0x3FFF); if (k > n) k = n; zero(va, k); va += k; n -= k; }
 }
+/* 22 lines of the screen <-> the segment s (for mc: drawing them again takes ten times longer); 0 = done */
+void vcpy(u16 va, u16 n); extern u16 vco; extern u8 vcs, vcd;
+u8 BANKED(scr_sav)(u8 s, u8 back) {
+  u8 y; u16 a, n, k;
+  if (!fast) return 1;
+  vcs = s; vcd = back; vco = 0x8000;
+  for (y = 0; y < 22; y++) {
+    far_rd(0xFF, LPT + ((u16)y << 4), &la, 2); a = la;
+    for (n = 720; n; n -= k) { k = 0x4000 - (a & 0x3FFF); if (k > n) k = n; vcpy(a, k); a += k; vco += k; }
+  }
+  return 0;
+}
 /* the first line becomes the last one */
 static void turn(void) __naked {
   __asm

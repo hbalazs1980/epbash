@@ -55,6 +55,8 @@ char *fs_abs(cc *p);                    /* the one full spelling of a path (heap
 void fs_getcwd(char *buf);              /* buf: 80 bytes, a:/dir */
 u8 fs_df(u8 drive, u32 *total, u32 *freeb);
 void fs_errstr(u8 code, char *buf);     /* buf: 65 bytes */
+extern u8 dwr;                          /* set by everything that changes a disk */
+void ixsort(u8 seg, char *m, u16 *ix, u16 n); u8 scr_sav(u8 seg, u8 back);
 u16 seg_get(void);                      /* a RAM segment (0 = none) */
 void seg_put(u8 s);
 void far_rd(u8 seg, u16 off, void *buf, u16 n);

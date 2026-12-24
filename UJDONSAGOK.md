@@ -1,4 +1,8 @@
-# Az EPBASH 1.14 újdonságai
+# Az EPBASH 1.14.1 újdonságai
+
+- **Gyorsabb `mc`.** A könyvtárak hamarabb megnyílnak, a parancsok és az F3 után a panelek azonnal visszajönnek, a menü rögtön eltűnik, a másolás is gyorsabb. Lenyomva tartott nyílnál a lista az elengedéskor megáll.
+
+## Az 1.14 újdonságai
 
 - **Makrók az assemblerben.** Az `asm` ismeri a `MACRO`, `REPT`, `IF`, `ELSE`, `ENDIF`, `IFDEF`, `IFNDEF` és `DEFL` szavakat. A makrós program az EPVI-ből `:run`-nal és `:debug`-gal is működik. Hiba esetén a hívás sora, a makró neve és a benne lévő sor is látszik.
 - **EPZ80 1.2 a csomagban.** Memóriatérkép és keresés, beszúrható kész rutinok, makrók, és a léptetett program fájlt is olvashat. Új minta: `demo/rajz.asm`.

@@ -4,7 +4,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.14)
+## Mit tud? (1.14.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -67,7 +67,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.14_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.14.1_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -840,6 +840,13 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.14.1** (2026-12-24)
+- Az `mc` gyorsabb. SD-kártyán, 180 fájlos könyvtárral mérve: a megnyitás 4 mp helyett 2,4 mp, az `mc` indulása 8,4 mp helyett 3,6 mp, 200 KB másolása F5-tel 17 mp helyett 10 mp.
+- Egy parancs vagy az F3 után az `mc` csak akkor olvassa újra a paneleket, ha közben változott valami a lemezen (hajlékonylemeznél mindig, mert azt ki is cserélhették). Így 180 fájlnál 8 mp helyett 0,6 mp múlva használható. A CTRL+R most is mindent újraolvas.
+- Az F2 menü és a kérdések ablaka azonnal eltűnik.
+- Lenyomva tartott nyílnál a lista nem gördül tovább másodpercekig az elengedés után.
+- A `cp` is gyorsabb a 4 KB-nál nagyobb fájloknál (256 KB memóriától).
 
 **1.14** (2026-12-24)
 - Az `asm` makrókat is ismer: `MACRO`, `REPT`, `IF`, `ELSE`, `ENDIF`, `IFDEF`, `IFNDEF`, `DEFL`. Ugyanazok, mint az EPZ80 1.2-ben, ezért a makrós program a `:run`-nal és a `:debug`-gal is működik.

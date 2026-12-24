@@ -12,45 +12,26 @@ Pane *pn; u8 act; Fe f1, f2;
 u8 qv;
 char mc_ob[120]; static u8 on;      /* a piece of output */
 static char *cl; static u8 cn;          /* the command line */
-static u8 sg[2];                        /* the RAM segments of the lists (big machines) */
+static u8 sg[3];                        /* the RAM segments of the lists and of the picture (big machines) */
+static u8 pic;                          /* sg[2] has the picture as it is without the box */
+static u8 late;                         /* the list of the active panel is to be drawn when no more keys come */
 #define CLM 120
 /* inks: 1 white on blue, 3 yellow on blue, 5 black on cyan, 7 green on blue */
-extern char glyphs[8][9];
-static const char gc[] = "|\177{}`\\[]";
-static const char glyph[8][9] = {
-  { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10 }, { 0, 0, 0, 0, 0x7E, 0, 0, 0, 0 },
-  { 0, 0, 0, 0, 0x1E, 0x10, 0x10, 0x10, 0x10 }, { 0, 0, 0, 0, 0x70, 0x10, 0x10, 0x10, 0x10 },
-  { 0x10, 0x10, 0x10, 0x10, 0x1E, 0, 0, 0, 0 }, { 0x10, 0x10, 0x10, 0x10, 0x70, 0, 0, 0, 0 },
-  { 0x10, 0x10, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10, 0x10 }, { 0x10, 0x10, 0x10, 0x10, 0x70, 0x10, 0x10, 0x10, 0x10 } };
 
 static u8 li, nb;                       /* the current ink; the keys are only looked at now and then: EXOS is slow */
-static void of(void) { if (on) scr_put(ob, on); on = 0; if (!(++nb & 3)) con_brk(); }
+static void of(void) { if (on) scr_put(ob, on); on = 0; if (!(++nb & 7)) con_brk(); }
 static void oc(char c) { if (on >= 118) of(); ob[on++] = c; }
 static void os(cc *s) { while (*s) oc(*s++); }
 static void at(u8 y, u8 x) { if (on > 110) of(); oc(27); oc('='); oc(y + 33); oc(x + 33); }
 static void ik(u8 n) { if (n == li) return; li = n; if (on > 110) of(); oc(27); oc('I'); oc(n); }
 static void op(cc *s, i16 w) {          /* exactly |w| columns; w < 0: right aligned */
-  i16 n = strlen(s), k = w < 0 ? -w : w;
-  if (w < 0) for (; k > n; k--) oc(' ');
-  for (; k && *s; k--) oc(*s++);
-  for (; k; k--) oc(' ');
+  u8 n = strlen(s), k = w < 0 ? -w : w; char *d;
+  if (on + k > 118) of();
+  d = ob + on; on += k; memset(d, ' ', k); if (n > k) n = k;
+  memcpy(w < 0 ? d + (k - n) : d, s, n);
 }
-static void rep(char c, u8 n) { while (n--) oc(c); }
-static void font(const char (*g)[9]) {
-  u8 i, j;
-  for (i = 0; i < 8; i++) { if (on > 100) of(); oc(27); oc('K'); oc(gc[i]); for (j = 0; j < 9; j++) oc(g[i][j]); }
-  of();
-}
-static void pal(cc *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
-static void scr(u8 open) {
-  li = 0;
-  if (open) {
-    con_flush(); os("\033o\033s"); ik(1); pal("\4\4\4\4\4\4\4\4"); oc(26); of();     /* (blue on blue) */
-    font(glyph); pal("\4\377\4\333\266\0\4\222");
-  } else {
-    pal("\0\0\0\0\0\0\0\0"); ik(1); oc(26); font(glyphs); pal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0;
-  }
-}
+static void rep(char c, u8 n) { if (on + n > 118) of(); memset(ob + on, c, n); on += n; }
+static void scr(u8 open) { of(); mc_scr(open); li = 0; }
 static i16 key(void) { i16 c; of(); con_brk(); if (intr) { intr = 0; return 27; } ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
 
 void BANKED(mc_end)(void) { on = 0; scr(0); }   /* after an abort */
@@ -72,7 +53,9 @@ static void reload(void) {              /* both, the active one last: its direct
   strcpy(t1, p->at); strcpy(t2, q->at); p->at[0] = q->at[0] = 0;
   if (q->n) { get(q, q->cur, &f1); strcpy(t2, f1.e.name); }
   if (p->n) { get(p, p->cur, &f1); strcpy(t1, f1.e.name); }
-  godir(q); mc_load(q, *t2 ? t2 : 0); godir(p); mc_load(p, *t1 ? t1 : 0);
+  godir(q); mc_load(q, *t2 ? t2 : 0); godir(p);
+  mcsame = p->seg && q->seg && !p->zl && !q->zl && p->sort == q->sort && eq(p->path, q->path);
+  mc_load(p, *t1 ? t1 : 0); mcsame = 0;
 }
 
 /* ---- the picture -------------------------------------------------- */
@@ -129,7 +112,7 @@ static void frame(u8 k) {
   at(21, x); oc(B_BL); rep(B_H, 38); oc(B_BR); of();
   if (p->more) { at(19, x + 10); ik(3); os(" more files... "); }
 }
-static void list(u8 k) { u8 r; for (r = 0; r < ROWS; r++) row(k, r); mini(k); }
+static void list(u8 k) { u8 r; if (k == act) late = 0; for (r = 0; r < ROWS; r++) row(k, r); mini(k); }
 static void cmdline(void) {
   u8 w = strlen(pn[act].path), s;
   con_brk(); if (keysw) return;
@@ -147,8 +130,11 @@ static void all_(void) { frame(0); frame(1); list(0); list(1); cmdline(); keys()
 
 /* ---- dialogs ------------------------------------------------------ */
 static u8 bx, bw;
+static void save(void) { of(); pic = sg[2] && !scr_sav(sg[2], 0); }
+static u8 restore(void) { u8 r = pic; of(); li = 0; pic = 0; if (r) scr_sav(sg[2], 1); return r; }
 static void box(cc *title, cc *a, u8 h) {
   u8 i, n = strlen(title), m = strlen(a);
+  if (!pic) save();
   bw = m + 6 > 50 ? m + 6 : 50; if (bw > 76) bw = 76; bx = (80 - bw) / 2;
   ik(5);
   for (i = 0; i < h + 4; i++) {
@@ -160,7 +146,7 @@ static void box(cc *title, cc *a, u8 h) {
   at(8, bx + (bw - n - 2) / 2); oc(' '); os(title); oc(' ');
   at(9, bx + 3); op(a, bw - 6); of();
 }
-static void undlg(void) { u8 r; for (r = 5; r < 14; r++) { row(0, r); row(1, r); } }
+static void undlg(void) { u8 r; if (restore()) return; for (r = 5; r < 14; r++) { row(0, r); row(1, r); } }
 u8 BANKED(mc_ask)(cc *title, cc *a) {       /* yes / no; "Delete": 2 = to the trash */
   i16 c;
   u8 d = *title == 'D';
@@ -199,7 +185,7 @@ static void eoff(cc *title) {
   char *l; fd[2] = e0; str_rewind(em); l = sgets_(em); str_close(em);
   if (l) { say(title, l + 6); xf(l); }
 }
-static void unz(char *to); static void dsk_(u8 what); static void runq(char *t);
+static void group(u8 t); static void unz(char *to); static void dsk_(u8 what); static void runq(char *t);
 static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged files or the current one */
   Pane *p = pn + act, *q = pn + (act ^ 1); char *b = xm(130), *a, *t; Ent *e = xm(sizeof(Ent)); u16 i, cnt = p->tags, one = p->cur; u8 isd = 0, all_yes = 0; char nm[13]; char num[12];
   static cc *const ttl[] = { "Copy", "Rename / Move", "Delete" };
@@ -241,40 +227,44 @@ static void each(u8 what) {             /* 0 copy, 1 move, 2 delete: the tagged 
     xf(t); xf(a);
     if (intr) { intr = 0; break; }
   }
+  i = !what && isd && eq(b, q->path) && !eq(p->path, q->path) && p->seg;
   xf(b); xf(e);
   eoff(ttl[what]);
-  reload(); all_();
+  if (i) { char t2[13]; if (p->tags) group(3); t2[0] = 0; if (q->n) { get(q, q->cur, &f1); strcpy(t2, f1.e.name); } godir(q); mc_load(q, t2); godir(p); cmdline(); if (!qv) { frame(act ^ 1); list(act ^ 1); } }
+  else { reload(); all_(); }
 }
-static u8 keep;                         /* the lists stay: nothing changes on the disk */
+static u8 keep;                         /* the lists stay in the memory, even with a small machine */
 static void leave(void) {
   u8 i;
-  if (keep) { scr(0); return; }
-  for (i = 0; i < 2; i++) if (pn[i].n) { get(pn + i, pn[i].cur, &f1); strcpy(pn[i].at, f1.e.name); }
-  mc_drop(pn); mc_drop(pn + 1); scr(0); }
-static void back(u8 wait) {             /* after a command: the panels again */
+  if (!pic) save(); if (late) pic = 0;
+  dwr = 0;
+  if (!keep) for (i = 0; i < 2; i++) { if (pn[i].n) { get(pn + i, pn[i].cur, &f1); strcpy(pn[i].at, f1.e.name); } mc_park(pn + i); }
+  scr(0);
+}
+static void back(u8 wait) {             /* after a command: the panels again; the lists are only read when something may have changed */
+  u8 i, a = 0;
   if (wait) { con_flush(); if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); }
   godir(pn + act);
-  intr = 0; con_x = 0; scr(1); if (!keep) reload(); keep = 0; all_();
+  intr = 0; con_x = 0; scr(1);
+  if (!keep) for (i = 0; i < 2; i++) if (mc_back(pn + i, dwr)) a |= 1 << i;
+  keep = 0;
+  if (a) pic = 0;
+  if (a == 3) reload();
+  else if (a) { Pane *p = pn + (a >> 1); char t[13]; strcpy(t, p->at); godir(p); mc_load(p, t); godir(pn + act); }
+  if (restore()) { cmdline(); keys(); } else all_();
 }
-static u8 kinds(Str *s) {               /* the first bytes: 0 text, 1 a loadable program, 2 binary, 3 BASIC */
-  u16 n; u8 r = 0, i, c;
-  n = sfill(s);
-  if (n > 1 && !s->buf[0]) { c = s->buf[1]; r = c == 4 ? 3 : c == 5 || c == 6 || c == 7 || c == 2 ? 1 : 2; }
-  else for (i = 0; i < 100 && i < n; i++) { c = s->buf[i]; if (c < 9 || (c > 13 && c < 26)) r = 2; }
-  return r;
-}
-static u8 kind(cc *nm) { Str *s = str_open(nm, 0); u8 r; if (!s) return 0; r = kinds(s); str_close(s); return r; }
+static u8 kind(cc *nm) { Str *s = str_open(nm, 0); u8 r; if (!s) return 0; r = mc_kinds(s); str_close(s); return r; }
 /* files of a ZIP: the selected ones to a directory (to), or the one under the cursor to the viewer (to = 0) */
 static void unz(char *to) {
   Pane *p = pn + act; Vec v; u16 i, k; char *z = sdup(p->path), *in; Str *m = 0; i16 st;
   vec_init(&v); z[p->zl] = 0; in = sdup(p->path[p->zl] ? p->path + p->zl + 1 : "");
   for (i = 0; i < p->n; i++) { get(p, i, &f1); if (to && p->tags ? f1.tag : i == p->cur) vec_add(&v, sdup(f1.e.name)); }
   k = to ? strlen(to) : 0; if (k > 1 && to[k - 1] == '/' && to[k - 2] != ':') to[k - 1] = 0;
-  keep = pn->seg && pn[1].seg && !to; leave();
+  leave();
   outs("\033[36mUnpacking...\033[0m\n"); con_flush();
   if (!to) m = str_mem();
   st = zip_get(z, in, &v, to, m);
-  if (m) { str_rewind(m); if (!st) { u32 n; m = bas_str(m); n = m->wp; viewer(m, n, v.v[0], kinds(m) != 0); } str_close(m); }
+  if (m) { str_rewind(m); if (!st) { u32 n; m = bas_str(m); n = m->wp; viewer(m, n, v.v[0], mc_kinds(m) != 0); } str_close(m); }
   xf(z); xf(in); vec_free(&v);
   back(st != 0);
 }
@@ -294,12 +284,12 @@ static void runq(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; c
 static u8 opens(cc *nm, u8 f3) {        /* 1: it had a command of its own (mc.ext, or a picture, music ...) */
   char *t = mc_tar(nm, f3);
   if (!t) return 0;
-  keep = pn->seg && pn[1].seg; runq(t); return 1;
+  runq(t); return 1;
 }
 static void view(cc *nm_) {
   char *nm; u8 r;
   nm = sdup(nm_); r = kind(nm); r = r && r != 3;
-  keep = pn->seg && pn[1].seg; leave();
+  leave();
   r = viewf(nm, r); if (r) errfs("mc", nm);
   xf(nm); back(r);
 }
@@ -344,25 +334,26 @@ static void tagit(u16 i, u8 t) {        /* 0 off, 1 on, 2 toggle */
   f1.tag = t; mc_put(p, p->ix[i], &f1);
   if (t) { p->tags++; p->tagsz += f1.e.size; } else { p->tags--; p->tagsz -= f1.e.size; }
 }
-static void group(u8 t) {
+static void group(u8 t) {               /* 3: none is selected any more */
   char *b = xm(40); u16 i; Pane *p = pn + act;
   strcpy(b, "*");
-  if (t == 2 || input(t ? "Select" : "Unselect", "Pattern, e.g. *.txt", b, 30))
-    for (i = 0; i < p->n; i++) { get(p, i, &f1); if (!(f1.e.attr & A_DIR) && (t == 2 || match(b, f1.e.name))) tagit(i, t); }
+  if (t > 1 || input(t ? "Select" : "Unselect", "Pattern, e.g. *.txt", b, 30))
+    for (i = 0; i < p->n; i++) { get(p, i, &f1); if (t == 3) tagit(i, 0); else if (!(f1.e.attr & A_DIR) && (t == 2 || match(b, f1.e.name))) tagit(i, t); }
   xf(b); list(act);
 }
 static void move(i16 d) {
   Pane *p = pn + act; i16 c = (i16)p->cur + d; u16 old = p->cur, ot = p->top;
+  if (late) ot = 0xFFFF;
   if (c >= (i16)p->n) c = p->n - 1; if (c < 0) c = 0;
   p->cur = c;
   if (p->cur < p->top) p->top = p->cur;
   if (p->cur >= p->top + ROWS) p->top = p->cur - ROWS + 1;
   if (p->top == ot) { if (old != p->cur) { row(act, old - p->top); row(act, p->cur - p->top); mini(act); } return; }
-  if (d == 1 || d == -1) {              /* half a page at once: scrolling is slow here */
+  if (ot != 0xFFFF && (d == 1 || d == -1)) {              /* half a page at once: scrolling is slow here */
     if (d > 0) p->top = p->cur - ROWS / 2; else p->top = p->cur > ROWS / 2 ? p->cur - ROWS / 2 : 0;
     if (p->top + ROWS > p->n && p->n > ROWS) p->top = p->n - ROWS;
   }
-  list(act);
+  con_brk(); if (keysw) late = 1; else list(act);   /* (the key is held down: the list is drawn when we have caught up with it) */
 }
 static void other(void) { act ^= 1; godir(pn + act); if (qv) { all_(); return; } title(0); title(1); row(0, pn[0].cur - pn[0].top); row(1, pn[1].cur - pn[1].top); cmdline(); }
 static void help(void) { keep = 1; leave(); mc_help(); back(1); }
@@ -409,6 +400,7 @@ static void dsk_(u8 what) {              /* writes into a disk image; into a ZIP
 static void find_(u8 w) {               /* the file that was chosen gets under the cursor */
   Pane *p = pn + act; char *b = mc_find(w);
   li = 0;
+  late = 1;                             /* (the picture is not clean) */
   if (mcmd) { run_(mcmd); return; }
   if (b) { p->zl = 0; godir(p); p->cur = p->top = 0; mc_load(p, b); xf(b); }
   godir(p); all_();
@@ -441,20 +433,14 @@ static void run_line(void) {
   hist_add(t); run_string(t); xf(t);
   if (flow != FL_EXIT) { flow = 0; cwdp(); back(1); }
 }
-/* is ALT or CTRL held down? The keyboard driver gives the same code for ENTER with them */
-static u8 mc_alt(void) {
-  u8 b5, a, c;
-  far_rd(0xFF, 0x3FFF, &b5, 1);         /* PORTB5: what the EXOS wrote there last (tape and printer bits) */
-  c = kb_row((b5 & 0xF0) | 1); a = kb_row((b5 & 0xF0) | 7); kb_row(b5);
-  return !(a & 0x80) || !(c & 0x80);
-}
 i16 BANKED(c_mc)(i16 n, char **v) {
   i16 c; Pane *p; u8 i, u = 0, esc = 0; u16 g; char *t;
   if (!tty(1) || !tty(0)) { errs("mc", 0, "needs the screen"); return 1; }
   if (ret_st && n == 1) return 0;       /* bash.rc after a return: the old mc comes later */
   if (mc_on) { errs("mc", 0, "already running"); return 1; }
-  pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); cl = xm(CLM + 2); cn = act = keep = 0; mc_on = 1;
+  pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); pic = late = 0; cl = xm(CLM + 2); cn = act = keep = 0; mc_on = 1;
   for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_get()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
+  if (sg[1] && !sg[2]) sg[2] = (u8)seg_get();
   if (n == 9 && eq(v[1], "-R")) {
     for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
     act = v[2][0] - '0';
@@ -473,7 +459,9 @@ on:
   for (;;) {
     p = pn + act;
     if (qv > 1) { of(); con_brk(); if (!keysw) { mc_qv(); li = 0; } }
+    con_brk(); if (late && !keysw) list(act);
     c = key();
+    if (late && c != 0xB0 && c != 0xB4 && c != 0xB8 && c != 0xB1 && c != 0xBC && c != 0xB5) list(act);
   again:
     p = pn + act;
     if (esc) {
@@ -503,9 +491,9 @@ on:
     case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; i = pn[0].zl; pn[0].zl = pn[1].zl; pn[1].zl = i; act ^= 1; reload(); all_(); } break;
     case 5: strcpy(pn[act ^ 1].path, p->path); pn[act ^ 1].zl = p->zl; reload(); all_(); break;
     case 0xF1: help(); break;
-    case 0xF2: c = mc_menu(); li = 0;
+    case 0xF2: save(); c = mc_menu(); li = 0;
         if (c == K_RUN) run_(mcmd);
-        else if (c) { all_(); goto again; } else all_(); break;
+        else { if (!restore()) all_(); if (c) goto again; } break;
     case K_QV: qv = !qv; if (qv) qv = 2; else { frame(act ^ 1); list(act ^ 1); } break;
     case K_FIND: case K_LOC: find_(c == K_LOC); break;
     case K_CMP: comp(); break;
