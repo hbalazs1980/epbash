@@ -1,96 +1,96 @@
-alias unalias|13532|193|alias - rövid név egy parancsnak
+alias unalias|13591|193|alias - rövid név egy parancsnak
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
-awk|13725|890|awk - táblázatos szövegek feldolgozása
-basename dirname|14985|218|basename, dirname - a név és a könyvtár egy útvonalból
+awk|13784|890|awk - táblázatos szövegek feldolgozása
+basename dirname|15044|218|basename, dirname - a név és a könyvtár egy útvonalból
 bash sh shell|771|959|bash - a shell, vagyis a parancsértelmező
-basic|15203|298|basic - az IS-BASIC indítása
-baslist|14615|370|baslist - BASIC program listája
-bc szamologep|15501|588|bc - számológép tetszőleges pontossággal
-cal naptar|16089|185|cal - naptár
-cat|16274|306|cat - fájlok kiírása egymás után
-cd pwd|16580|213|cd, pwd - az aktuális könyvtár
-check ellenorzes|16793|711|check - kártya, lemez és lemezkép ellenőrzése
-chmod attrib|17504|211|chmod - a fájl tulajdonságai
+basic|15262|298|basic - az IS-BASIC indítása
+baslist|14674|370|baslist - BASIC program listája
+bc szamologep|15560|588|bc - számológép tetszőleges pontossággal
+cal naptar|16148|185|cal - naptár
+cat|16333|306|cat - fájlok kiírása egymás után
+cd pwd|16639|213|cd, pwd - az aktuális könyvtár
+check ellenorzes|16852|711|check - kártya, lemez és lemezkép ellenőrzése
+chmod attrib|17563|211|chmod - a fájl tulajdonságai
 ciklus for while until loop break continue|3872|441|ciklus - for, while, until
-clear|17715|64|clear - törli a képernyőt
-cmp diff|17779|736|cmp, diff - fájlok és könyvtárak összehasonlítása
-comm|18515|209|comm - két rendezett fájl közös és eltérő sorai
-command builtin type which|18724|244|type, which, command - mi ez a parancs?
-cp|18968|229|cp - másolás
-cut|19197|235|cut - oszlopok kivágása
-date|19432|220|date - dátum és idő
-df du|19652|249|df, du - szabad hely és foglalt hely
-dsk lemezkep floppy|11240|707|dsk - lemezkép készítése, írása; floppy másolása
-echo printf|19901|308|echo, printf - kiírás
-edit|10867|373|edit - egyszerű, beépített szövegszerkesztő
-ekezet ekezetek|8024|478|ekezet - ékezetes betűk írása
-env export set unset|20209|487|env, export, set, unset - a környezet
-epvi vi|10238|629|epvi - az EPVI szövegszerkesztő
-eval exec exit logout . source|20696|361|eval, exec, exit, source - futtatás másképp
-exos|21057|132|exos - EXOS-változó olvasása és írása
-expr|21189|335|expr - számolás és szövegek régi módra
-false true :|21524|161|true, false - mindig sikerül, soha nem sikerül
+clear|17774|64|clear - törli a képernyőt
+cmp diff|17838|736|cmp, diff - fájlok és könyvtárak összehasonlítása
+comm|18574|209|comm - két rendezett fájl közös és eltérő sorai
+command builtin type which|18783|244|type, which, command - mi ez a parancs?
+cp|19027|229|cp - másolás
+cut|19256|235|cut - oszlopok kivágása
+date|19491|220|date - dátum és idő
+df du|19711|249|df, du - szabad hely és foglalt hely
+dsk lemezkep floppy|11299|707|dsk - lemezkép készítése, írása; floppy másolása
+echo printf|19960|308|echo, printf - kiírás
+edit|10926|373|edit - egyszerű, beépített szövegszerkesztő
+ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
+env export set unset|20268|487|env, export, set, unset - a környezet
+epvi vi|10297|629|epvi - az EPVI szövegszerkesztő
+eval exec exit logout . source|20755|361|eval, exec, exit, source - futtatás másképp
+exos|21116|132|exos - EXOS-változó olvasása és írása
+expr|21248|335|expr - számolás és szövegek régi módra
+false true :|21583|161|true, false - mindig sikerül, soha nem sikerül
 felteteles feltetel if case test [ [[|4313|651|felteteles - if, case, test
-file|21685|130|file - milyen fájl ez?
-find|21815|457|find - fájlok keresése könyvtárakban
-fold|23686|177|fold - hosszú sorok tördelése
+file|21744|130|file - milyen fájl ez?
+find|21874|457|find - fájlok keresése könyvtárakban
+fold|23745|177|fold - hosszú sorok tördelése
 fuggveny function return local|4964|339|fuggveny - saját függvények
-games jatekok|22272|1414|games - játékindító
-getopts|23863|222|getopts - kapcsolók feldolgozása parancsfájlban
-grep egrep|24085|737|grep - sorok keresése szövegben
-gunzip zcat gzip gz|24822|205|gunzip, zcat - .gz fájl kibontása
-head tail|25027|297|head, tail - az első vagy az utolsó sorok
-history|25324|211|history - a korábbi parancsok
+games jatekok|22331|1414|games - játékindító
+getopts|23922|222|getopts - kapcsolók feldolgozása parancsfájlban
+grep egrep fgrep|24144|820|grep - sorok keresése szövegben
+gunzip zcat gzip gz|24964|205|gunzip, zcat - .gz fájl kibontása
+head tail|25169|357|head, tail - az első vagy az utolsó sorok
+history|25526|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
-join|26097|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
-lemez meghajto exdos|9389|482|lemez - meghajtók és könyvtárak
-less more|25535|562|less, more - szöveg lapozása
-locate keres|26416|602|locate - fájl keresése az egész kártyán, listából
-ls dir|27018|366|ls - a könyvtár tartalma
+join|26299|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
+lemez meghajto exdos|9448|482|lemez - meghajtók és könyvtárak
+less more|25737|562|less, more - szöveg lapozása
+locate keres|26618|602|locate - fájl keresése az egész kártyán, listából
+ls dir|27220|366|ls - a könyvtár tartalma
 man help kezikonyv sugo|0|771|man - a beépített kézikönyv
-mapfile readarray|27384|170|mapfile - sorok beolvasása tömbbe
-mc commander|11947|1585|mc - Midnight Commander, kétpaneles fájlkezelő
-mcdiff osszehasonlitas|27554|802|mcdiff - két szövegfájl egymás mellett, átvétellel
-memoria memory ram free|9871|367|memoria - a memória használata
-mintak glob wildcard|6262|298|mintak - fájlnévminták
-mkdir rmdir|28356|277|mkdir, rmdir - könyvtár létrehozása és törlése
-mv|28633|167|mv - átnevezés és áthelyezés
-nl rev tac paste|28800|378|nl, rev, tac, paste - sorok átalakítása
-pic kep kepek|29178|484|pic - képek megnézése
-play zene hang mp3|29662|1025|play - zene- és hanglejátszó
-programok program com bas|8502|887|programok - programok és BASIC indítása
-read|30687|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
-regkif regex regexp|6560|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
-ren atnevezes|31015|713|ren - több fájl átnevezése egy minta szerint
-rm|31728|269|rm - törlés
-saver kepernyovedo ora|31997|696|saver - képernyővédő és nagy óra
-sed|32693|477|sed - szöveg átírása soronként
-select|33170|229|select - egyszerű menü
-seq|33399|168|seq - számsor
-shift|33567|147|shift - a paraméterek léptetése
-sleep|33714|72|sleep - várakozás
-sorszerkeszto billentyuk keys|7172|852|sorszerkeszto - billentyűk a parancssorban
-sort|33786|458|sort - sorok rendezése
-split|34244|320|split - egy nagy fájl darabolása
-sync mentes|34564|580|sync - egy könyvtár vagy partíció mentése
-szamolas let arithmetic|5851|411|szamolas - számolás egész számokkal
-tar tgz|35144|520|tar - több fájl egy archívumban
-tee|35664|142|tee - a kimenet fájlba is és tovább is
-time|35806|81|time - mennyi ideig fut egy parancs
-todo teendok|35887|732|todo - teendők listája, dátummal is
-tomb array declare typeset readonly|5303|548|tomb - tömbök és a declare
-touch|36619|105|touch - új, üres fájl, vagy a mostani idő beállítása
-tr|36724|239|tr - betűk cseréje és törlése
-trap|37393|216|trap - teendő kilépéskor, STOP-ra vagy hibára
-trash kuka|36963|430|trash - törlés a kukába, ahonnan visszahozható
-uname|37609|60|uname - a rendszer neve és a shell változata
-uniq|37669|209|uniq - egymás utáni egyforma sorokból egy
-unzip|37878|690|unzip - ZIP és lemezkép kibontása
+mapfile readarray|27586|170|mapfile - sorok beolvasása tömbbe
+mc commander|12006|1585|mc - Midnight Commander, kétpaneles fájlkezelő
+mcdiff osszehasonlitas|27756|802|mcdiff - két szövegfájl egymás mellett, átvétellel
+memoria memory ram free|9930|367|memoria - a memória használata
+mintak glob wildcard|6321|298|mintak - fájlnévminták
+mkdir rmdir|28558|277|mkdir, rmdir - könyvtár létrehozása és törlése
+mv|28835|167|mv - átnevezés és áthelyezés
+nl rev tac paste|29002|378|nl, rev, tac, paste - sorok átalakítása
+pic kep kepek|29380|484|pic - képek megnézése
+play zene hang mp3|29864|1025|play - zene- és hanglejátszó
+programok program com bas|8561|887|programok - programok és BASIC indítása
+read|30889|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
+regkif regex regexp|6619|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
+ren atnevezes|31217|713|ren - több fájl átnevezése egy minta szerint
+rm|31930|269|rm - törlés
+saver kepernyovedo ora|32199|696|saver - képernyővédő és nagy óra
+sed|32895|477|sed - szöveg átírása soronként
+select|33372|229|select - egyszerű menü
+seq|33601|168|seq - számsor
+shift|33769|147|shift - a paraméterek léptetése
+sleep|33916|72|sleep - várakozás
+sorszerkeszto billentyuk keys|7231|852|sorszerkeszto - billentyűk a parancssorban
+sort|33988|504|sort - sorok rendezése
+split|34492|320|split - egy nagy fájl darabolása
+sync mentes|34812|580|sync - egy könyvtár vagy partíció mentése
+szamolas let arithmetic|5910|411|szamolas - számolás egész számokkal
+tar tgz|35392|520|tar - több fájl egy archívumban
+tee|35912|142|tee - a kimenet fájlba is és tovább is
+time|36054|81|time - mennyi ideig fut egy parancs
+todo teendok|36135|732|todo - teendők listája, dátummal is
+tomb array declare typeset readonly|5303|607|tomb - tömbök és a declare
+touch|36867|105|touch - új, üres fájl, vagy a mostani idő beállítása
+tr|36972|239|tr - betűk cseréje és törlése
+trap|37641|216|trap - teendő kilépéskor, STOP-ra vagy hibára
+trash kuka|37211|430|trash - törlés a kukába, ahonnan visszahozható
+uname|37857|60|uname - a rendszer neve és a shell változata
+uniq|37917|209|uniq - egymás utáni egyforma sorokból egy
+unzip|38126|690|unzip - ZIP és lemezkép kibontása
 valtozok valtozo variables|1730|1082|valtozok - a shell változói
-wc|38568|100|wc - sorok, szavak, bájtok száma
-xargs|38668|247|xargs - a bemenet szavaiból paraméterek
-xxd hexa|38915|121|xxd - bájtok hexában
-zip|39036|353|zip - ZIP készítése
+wc|38816|100|wc - sorok, szavak, bájtok száma
+xargs|38916|247|xargs - a bemenet szavaiból paraméterek
+xxd hexa|39163|121|xxd - bájtok hexában
+zip|39284|353|zip - ZIP készítése
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -219,6 +219,7 @@ tomb - tömbök és a declare
   declare -i n       egész szám
   declare -r x=1     nem módosítható (readonly)
   declare -x v       átadja a parancsoknak (export)
+  declare -u v       mindig nagybetűs lesz (-l kisbetűs)
   declare -p v       kiírja
 #Példák
   $ szin=(piros zold kek); echo ${szin[1]}
@@ -620,6 +621,7 @@ grep - sorok keresése szövegben
   -l   csak a fájlnevek            -o   csak a talált rész
   -w   egész szó                   -x   egész sor
   -F   nem minta, hanem szöveg     -E   kiterjesztett minta (egrep)
+  -e minta -e minta   több minta egyszerre     -f fájl   a minták egy fájlból
   -r   alkönyvtárakban is          -q   nem ír ki semmit
   -A 2, -B 2, -C 2   2 sor utána, előtte, körülötte     -m 3   csak 3 találat
 A minta reguláris kifejezés: man regkif. Elmentett BASIC programnak a listájában keres.
@@ -640,6 +642,7 @@ head, tail - az első vagy az utolsó sorok
   tail [-n szám] [-c szám] [fájl ...]
   -n   ennyi sor (10)     -c   ennyi bájt
   tail -n +5              az 5. sortól a végéig
+  head -n -5              minden, az utolsó 5 sor nélkül
 #Példák
   $ head -5 level.txt
   $ ls -t | head -3
@@ -819,11 +822,12 @@ sleep - várakozás
 #Példák
   $ sleep 3; echo kesz
 sort - sorok rendezése
-  sort [-rnfub] [-k mező] [-t jel] [-o fájl] [fájl ...]
+  sort [-rnfubs] [-k mező] [-t jel] [-o fájl] [fájl ...]
   -n   számként       -r   fordítva        -u   egyformákból egy
   -f   kis- és nagybetű mindegy           -k 2   a 2. mező szerint
   -t   mezőelválasztó                     -o   ebbe a fájlba
   -k 2,2n -k 1,1r   előbb a 2. mező számként, aztán az 1. fordítva
+  -s   az egyforma kulcsúak sorrendje marad
 #Példák
   $ sort -k 2n demo/sales.txt
   $ sort nevek.txt -o nevek.txt
