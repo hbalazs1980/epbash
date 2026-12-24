@@ -1,4 +1,4 @@
-/* play, V: what is played, on a graphic screen of its own. 1: a bar for every pitch, 2: the notes run up from a keyboard.
+/* play, V: what is played, on a graphic screen of its own. 1: a bar for every pitch, 2: the notes run up. Below both of them the picture is mirrored in water.
    The screen is 42 bytes wide: a byte is 4 pixels of 4 colours (the three channels of the music are the colours 1-3) = two semitones.
    There is little time in a frame beside the music: only what changes is written, and the colours of the heights are in the line table */
 #include "sh.h"
@@ -8,9 +8,9 @@ extern u8 fs_seg;
 #include "vid.h"
 extern const u16 nt[4][96];
 #define W 42
-#define TXT 0x600                       /* the places in the video segment: two line tables, two texts, the keyboard, the field */
+#define TXT 0x600                       /* the places in the video segment: two line tables, two texts, the field */
 #define TX2 0x800
-#define KBD 0xA00
+#define NW 9                            /* the rows of the notes that are seen in the water */
 #define FLD 0xB00
 #define LT2 0x1600
 #define NR 64                           /* the rows of the running notes */
@@ -19,7 +19,7 @@ typedef struct { u8 tg, h, c, pk, ho; } Lane;     /* a bar: where it goes (| cha
 typedef struct {
   u8 view, n, tick, r, lt, rnd;         /* n: how many bytes wait in pl; r: the next row of the notes; lt: the table in use */
   u8 *pp;
-  u8 lit[3], sem[3], old[3]; u16 per[3];
+  u8 un[3], sem[3], old[3]; u16 per[3];
   Lane b[W];
   u16 ra, rd; u8 rn;                    /* for rows() */
   u16 rt[32];                           /* the addresses of the rows of the bars, from the bottom */
@@ -116,18 +116,20 @@ static void text(u16 a, u8 x, cc *s) {
   }
   xf(b); flushp();
 }
-/* the two pixels of a key: black keys, and a gap between two white ones */
-static u8 key(u8 s, u8 low) {
-  u8 k = s % 12;
-  if (s == vz.lit[0] || s == vz.lit[1] || s == vz.lit[2]) return 0x0C;          /* the colour 2 */
-  if (k == 1 || k == 3 || k == 6 || k == 8 || k == 10) return low ? 0x80 : 0;
-  return k == 4 || k == 11 ? 0x80 : 0xC0;
+static void hue(u8 k) {                 /* the colours of the bars at the height k */
+  lp[9] = k < 16 ? rgb(k >> 1, 6, 0) : rgb(7, 6 - ((k - 15) * 3 >> 3), 0);
+  lp[10] = k < 19 ? rgb(0, 1 + (k * 3 >> 3), 3) : rgb((k - 18) >> 1, 7, 3);
+  lp[11] = rgb(4 + (k >> 3), k < 14 ? 0 : (k - 13) >> 2, 3 - (k / 10));
 }
-static void keys(u8 s) {                /* the byte with the key s */
-  u8 z, a, b; s &= 0xFE;
-  for (z = 0; z < 2; z++) {
-    a = key(s, z); b = key(s + 1, z);
-    poke(KBD + (z ? W : 0) + (s >> 1), a | b >> 2);
+static void water(void) {               /* 21 lines: the same rows upside down, lower and darker */
+  u8 i, j;
+  gap(1);
+  for (i = 0; i < NW; i++) {
+    memset(lp, 0, 16); 
+    if (vz.view == 1) hue(i * 3 + 1); else { lp[9] = rgb(1, 7, 1); lp[10] = rgb(1, 4, 3); lp[11] = rgb(7, 3, 1); }
+    for (j = 9; j < 12; j++) lp[j] <<= 3;     /* half as bright */
+    lp[8] = i ? rgb(0, i > 5, 1) : rgb(0, 2, 2);
+    lin(i < 3 ? 3 : 2, 0x2E, FLD + (vz.view == 1 ? 31 - i * 3 : NR - 1 - i) * W);
   }
 }
 static void build(void) {               /* the table of the view, in the memory of the one that isn't shown */
@@ -139,9 +141,7 @@ static void build(void) {               /* the table of the view, in the memory 
     memset(lp, 0, 16);
     if (vz.view == 1) {
       k = 31 - i;                       /* the height */
-      lp[9] = k < 16 ? rgb(k >> 1, 6, 0) : rgb(7, 6 - ((k - 15) * 3 >> 3), 0);
-      lp[10] = k < 19 ? rgb(0, 1 + (k * 3 >> 3), 3) : rgb((k - 18) >> 1, 7, 3);
-      lp[11] = rgb(4 + (k >> 3), k < 14 ? 0 : (k - 13) >> 2, 3 - (k / 10));
+      hue(k);
       lin(5, 0x2E, FLD + i * W); gap(1);
     } else {
       k = i > 40 ? 7 : 2 + (i >> 3);    /* they fade on their way */
@@ -149,9 +149,7 @@ static void build(void) {               /* the table of the view, in the memory 
       lin(3, 0x2E, FLD + i * W);
     }
   }
-  gap(2);
-  memset(lp, 0, 16); lp[9] = rgb(7, 7, 3); lp[10] = rgb(7, 1, 0); lin(13, 0x2E, KBD);
-  memset(lp, 0, 16); lp[9] = rgb(7, 7, 3); lp[10] = rgb(7, 1, 0); lin(7, 0x2E, KBD + W);
+  water();
   gap(3);
   memset(lp, 0, 16); lp[9] = rgb(3, 5, 3); lin(9, 0x1E, TX2);
 }
@@ -181,11 +179,9 @@ u8 viz_next(cc *t, cc *a, u16 sec) {
   }
   vz.view = v; vz.n = 0; vz.pp = vz.pl; vz.r = vz.tick = 0; vz.rnd = 77; memset(vz.tm, 0, 5); memset(vz.a, 0, 5);
   for (i = 0; i < 32; i++) vz.rt[i] = 0x4000 + FLD + (31 - i) * W;
-  memset(vz.b, 0, sizeof(vz.b)); memset(vz.lit, 255, 3); memset(vz.old, 0, 3); memset(vz.per, 0, 6);
+  memset(vz.b, 0, sizeof(vz.b)); memset(vz.old, 0, 3); memset(vz.per, 0, 6);
   if (v == 1) {
     u8 *z = xm(256); u16 k; memset(z, 0, 256); for (k = 0; k < 0x1600; k += 256) far_wr(vs[0], k, z, 256); xf(z);
-    for (i = 0; i < 84; i += 2) keys(i);
-    flushp();
   } else { u8 *z = xm(W); memset(z, 0, W); for (i = 0; i < NR; i++) far_wr(vs[0], FLD + i * W, z, W); xf(z); }
   build();
   la -= 16; far_rd(vs[0], la, lp, 2); lp[1] |= 1; far_wr(vs[0], la, lp, 2);
@@ -327,7 +323,7 @@ static void draw(void) __naked {        /* moves every bar and peak: a step up o
   __endasm;
 }
 static void notes(u8 *amp, u8 nc, u8 na) {
-  u8 i, *b, s, m, k;
+  u8 i, *b, s, m, k; u16 a, d;
   b = xm(W); memset(b, 0, W);
   for (i = 1; i < 4; i++) {
     k = amp[i - 1];
@@ -346,6 +342,9 @@ static void notes(u8 *amp, u8 nc, u8 na) {
   vz.ra = 0x4000 + (vz.lt ? LT2 : 0) + FIRST * 16 + 4;
   k = NR - vz.r; vz.rd = vad | FLD + vz.r * W; vz.rn = k; rows();
   vz.ra += (u16)k << 4; vz.rd = vad | FLD; vz.rn = vz.r; rows();
+  a = (vz.lt ? LT2 : 0) + (FIRST + NR + 1) * 16 + 4; k = vz.r;    /* in the water: the newest one first */
+  for (i = 0; i < NW; i++, a += 16) { k = k ? k - 1 : NR - 1; d = vad | FLD + k * W; poke(a, (u8)d); poke(a + 1, d >> 8); }
+  flushp();
 }
 static const u8 vl[15] = { 1, 2, 3, 4, 5, 6, 9, 12, 18, 24, 30, 38, 46, 56, 63 };
 static u8 loud(u8 v) { u8 i = 0; if (!v) return 0; while (vl[i] < v) i++; return i + 1; }
@@ -368,7 +367,6 @@ void viz(u8 *dv, u8 *lev) {
       }
       s = vz.sem[i];
     }
-    if ((m = vz.lit[i]) != s) { vz.lit[i] = s; if (m != 255) keys(m); if (s != 255) keys(s); }
   }
   e = loud(dv[11] > dv[15] ? dv[11] : dv[15]);
   vz.nc = dv[6]; vz.na = e; flushp();
