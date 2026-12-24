@@ -51,18 +51,21 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI szerkesztő |
-| `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
-| `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
+| `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI szerkesztő |
+| `kiadas/epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
+| `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 ## SD-kártyára
 
+A csomag a forrásban, így a git bundle-ben is benne van: **`kiadas/epbash_sdkartya.zip`**. A külön letölthető `epbash_@VER@_sdkartya.zip` ugyanez a fájl.
+
 1. Dugd a kártyát a PC-be, és nyisd meg az **első** partícióját. Linuxon az `lsblk` mutatja meg, melyik az.
 2. Ha már van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe:
+3. Csomagold ki a ZIP-et a partíció gyökerébe. Az első sor csak akkor kell, ha a git bundle-ből indulsz:
 
 ```
-unzip epbash_sdkartya.zip -d /a/kartya/partíciója
+git clone epbash.bundle epbash
+unzip epbash/kiadas/epbash_sdkartya.zip -d /a/kartya/partíciója
 ```
 
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.

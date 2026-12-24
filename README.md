@@ -57,13 +57,13 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
     git clone epbash.bundle epbash
-    cd epbash/kiadas
+    cd epbash
 
-**SD-kártyára (első telepítés):**
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.11_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip kiadas/epbash_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
