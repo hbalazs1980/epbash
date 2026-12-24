@@ -259,6 +259,7 @@ void sh_abort(i16 st);                  /* ends the line of a script, or what wa
 void sh_die(i16 st);                    /* ends everything */
 Str *str_mark(void); void str_drop(Str *m);
 void run_top(void);
+void run_safe(char *t, u8 k);
 #ifdef HOST
 #define bank_set(b)
 #else

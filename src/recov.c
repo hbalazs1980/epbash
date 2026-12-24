@@ -77,6 +77,40 @@ void BANKED(run_top)(void) {
   }
   ron = 0; ptop = op; ptl = ol; xf(sn);
 }
+/* t (k = 0: a line, 1: the name of a script) for mc: an error, no memory or Ctrl-C ends only this, not mc too. ron = 2: a script runs below, but errors do not go there */
+typedef struct Rs { struct Rs *up; jmp_buf top; u16 bs; u8 bk, tb, ro, lo, sl, in, dp, ol; Args pos; Src *src; Args *op; Sub *sub; Str *f[10], *m; char **sn; u8 rf[10]; } Rs;
+static Rs *rz;
+#ifndef HOST
+extern u8 topbk;
+#endif
+void BANKED(run_safe)(char *t, u8 k) {
+  static Rs *r; u8 i;
+  r = xm(sizeof(Rs)); r->up = rz; rz = r;
+  memcpy(r->top, top, sizeof(jmp_buf)); r->bs = bsp; r->bk = rbk; r->ro = ron; r->lo = lon; r->sl = scope_lvl; r->in = interactive; r->dp = depth;
+  r->pos = pos; r->src = src; r->op = ptop; r->ol = ptl; r->sub = subs; r->m = str_mark();
+  for (i = 0; i < 10; i++) { r->f[i] = fd[i]; r->rf[i] = fd[i] ? fd[i]->refs : 0; }
+  r->sn = snap();
+#ifndef HOST
+  r->tb = topbk; topbk = bank_now();
+#endif
+  ron = ron ? 2 : 0; lon = 0;
+  if (setjmp(top)) {
+    Sub *q; u8 in = 0;
+    r = rz; con_flush();
+    bsp = r->bs; intr = 0;
+    for (q = subs; q && q != r->sub; q = q->up) { memcpy(&rsb, q, sizeof(Sub)); in = 1; }
+    if (in) { fs_chdir(rsb.cwd); opt_e = rsb.e; opt_x = rsb.x; opt_u = rsb.u; opt_f = rsb.f; opt_p = rsb.p_; }
+    subs = r->sub; depth = r->dp; cond = 0; nocase = 0; interactive = r->in; src = r->src; pos = r->pos; ptop = r->op; ptl = r->ol;
+    while (scope_lvl > r->sl) scope_pop();
+    for (i = 0; i < 10; i++) { fd[i] = r->f[i]; if (fd[i]) fd[i]->refs = r->rf[i]; }
+    str_drop(r->m); fs_sweep(); sweep(r->sn); arith_reset(); re_done(1); awk_on = 0; flow = 0;
+  } else if (k) run_file(t, 0, 0, 1); else run_string(t);
+  r = rz; memcpy(top, r->top, sizeof(jmp_buf)); rbk = r->bk; ron = r->ro; lon = r->lo;
+#ifndef HOST
+  topbk = r->tb;
+#endif
+  xf(r->sn); rz = r->up; xf(r);
+}
 /* a command whose errors must not end more than itself (LEAF in table.h) */
 i16 BANKED(leaf)(u8 b, i16 n, char **v) {
   static u16 bs; static u8 obk; static Str *m, *i, *o; static char **sn; static u8 ir; i16 r;

@@ -993,6 +993,8 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Új: **`mcedit`, szövegszerkesztő a linuxos `mcedit` mintájára.** A képernyő, a menük, a billentyűk és a működés azt követi; véletlen billentyűsorozatokkal, lépésenként hasonlítottam az igazihoz. Az `edit` és az EPVI megmaradt, az `mc` F4 gombjához: `EDITOR=mcedit`. 256 KB memória kell hozzá.
 - Új minta: `MCEDIT.MNU`, az `mcedit` saját menüje.
 - A 720 KB-os lemezképről helyhiány miatt az `mcedit` is kimaradt, minden más rajta van.
+- Javítás: ha az `mc`-ből indított parancs hibával vagy memóriahiány miatt állt meg, vagy CTRL+C-vel szakítottad meg, az `mc` is kilépett. Most kiírja a hibát, és egy billentyű után visszajönnek a panelek.
+- Javítás: a `zip -r` egy sok fájlos könyvtárnál kifogyhatott a memóriából (512 KB-on kb. 180 fájlnál, az `mc`-ből is). Most a fájlok száma nem számít.
 
 **1.16.1** (2026-12-26)
 - **Német Enterprise 128:** a `[ ] { } \ | ~ @` jelek a német gépen is a saját alakjukkal látszanak (eddig Ä Ü ä ü Ö ö ß § volt a helyükön), a `compose` zongorája követi a német kiosztást.

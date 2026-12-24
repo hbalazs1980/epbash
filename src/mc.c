@@ -198,7 +198,7 @@ static u8 dive(cc *nm) {                /* the ZIP nm, or its directory nm, beco
   return k;
 }
 /* runs t; what it says is only shown until a key when it failed */
-static void runq(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; cwdp(); back(status != 0); }
+static void runq(char *t) { leave(); run_safe(t, 0); xf(t); if (flow) flow = 0; cwdp(); back(status != 0); }
 static u8 opens(cc *nm, u8 f3) {        /* 1: it had a command of its own (mc.ext, or a picture, music ...) */
   char *t = mc_tar(nm, f3);
   if (!t) return 0;
@@ -240,7 +240,7 @@ static void enter(void) {               /* ENTER on a file or a directory */
   if (k == 1 || k == 3 || eq(ext(nm), ".bas")) {      /* a program: it takes the place of the shell */
     leave(); hist_save(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); back(1);
   } else if (eq(ext(nm), ".sh")) {
-    leave(); t = sdup(nm); run_file(t, 0, 0, 1); xf(t); if (flow) flow = 0; back(1);
+    leave(); t = sdup(nm); run_safe(t, 1); xf(t); if (flow) flow = 0; back(1);
   } else view(nm);
 }
 static void tagit(u16 i, u8 t) {        /* 0 off, 1 on, 2 toggle */
@@ -310,7 +310,7 @@ static void drive(void) {
   if (b[0]) { pic = 0; cd(b); } else { xf(b); b_mc_rest(0); }
 }
 static void wait_(cc *s) { at(22, 0); ik(3); op(s, 78); oc(25); of(); }
-static void run_(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; cwdp(); back(1); }
+static void run_(char *t) { leave(); run_safe(t, 0); xf(t); if (flow) flow = 0; cwdp(); back(1); }
 static void dsk_(u8 what) {              /* writes into a disk image or a ZIP */
   u8 r = mc_dsk(what);
   li = 0;
@@ -344,7 +344,7 @@ static void comp(void) {
 }
 static void edit_(cc *nm) {             /* the built-in editor or $EDITOR */
   char *t = mc_edit(nm);
-  leave(); run_string(t); xf(t); back(status > 1);
+  leave(); run_safe(t, 0); xf(t); back(status > 1);
 }
 static void screen(void) {              /* C-o: what the commands have written, until a key */
   save(); scr(0);
@@ -375,7 +375,7 @@ static void each(u8 what) { eachk = what & 7; act_(mc_each(what)); li = 0; }
 static void run_line(void) {
   char *t; cl[cn] = 0; t = utfout(cl); cn = mccp = 0; leave();
   outs("\033[32m"); outs(pn[act].path); outs("\033[0m$ "); outln(t);
-  hist_add(t); run_string(t); xf(t);
+  hist_add(t); run_safe(t, 0); xf(t);
   if (flow != FL_EXIT) { flow = 0; cwdp(); back(1); }
 }
 i16 BANKED(c_mc)(i16 n, char **v) {

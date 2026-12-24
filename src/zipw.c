@@ -471,7 +471,7 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
   return k < 0;
 }
 static i16 zadd(char *path, u8 deep) {
-  Ent *e = xm(sizeof(Ent)); Dir *d; Vec l; u16 i; i16 st = 0; char *t, *nm; cc *p;
+  Ent *e = xm(sizeof(Ent)); Dir *d; Str *l; u16 i; i16 st = 0; char *t, *nm, *r; cc *p;
   if (fs_stat(path, e)) { if (!z->dry) errfs("zip", path); xf(e); return 1; }
   t = fs_abs(path); i = eq(t, z->self) || eq(t, z->tmp); xf(t); if (i) { xf(e); return 0; }     /* (not itself) */
   for (p = path; ; ) { if (p[0] && p[1] == ':') p += 2; else if (*p == '/') p++; else if (*p == '.' && p[1] == '/') p += 2; else if (*p == '.' && p[1] == '.' && p[2] == '/') p += 3; else break; }
@@ -481,11 +481,11 @@ static i16 zadd(char *path, u8 deep) {
   if (e->attr & A_DIR) {
     if (i && !eq(p, dot) && !eq(p, "..") && !z->j) { strcat(nm, "/"); st = zfile(path, nm, e); }
     if (deep < 12) {
-      d = xm(sizeof(Dir)); vec_init(&l);
-      if (!fs_opendir(d, path)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
-      xf(d);
-      for (i = 0; i < l.n && !intr && !zwerr; i++) { t = eq(path, dot) ? sdup(l.v[i]) : joinpath(path, l.v[i]); st |= zadd(t, deep + 1); xf(t); }
-      vec_free(&l);
+      d = xm(sizeof(Dir)); l = str_mem();       /* (a stream: many names would fill the heap) */
+      if (!fs_opendir(d, path)) while (fs_readdir(d, e)) { sputn(l, e->name, strlen(e->name)); sputc(l, '\n'); }
+      xf(d); str_rewind(l);
+      while (!intr && !zwerr && (r = sgets_(l)) != 0) { t = eq(path, dot) ? sdup(r) : joinpath(path, r); st |= zadd(t, deep + 1); xf(t); xf(r); }
+      str_close(l);
     }
   } else st = zfile(path, nm, e);
   xf(nm); xf(e);

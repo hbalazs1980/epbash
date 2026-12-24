@@ -27,7 +27,7 @@ void sh_abort(i16 st) {
   Sub *q;
   UNLK
   if (lon) { status = st; bank_set(rbk); longjmp(lj, 1); }
-  if (!ron || tr_set) sh_die(st);
+  if (ron != 1 || tr_set) sh_die(st);
   status = st; rin = 0;
   for (q = subs; q && q != rsub; q = q->up) { memcpy(&rsb, q, sizeof(Sub)); rin = 1; }
   bank_set(rbk); longjmp(rj, 1);

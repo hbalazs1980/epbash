@@ -138,3 +138,5 @@
 - Keys get lost when nobody asks for longer than about 0.1 s: long loops call con_brk().
 - `run_prog` refuses while `me` is set. HEAP0 is C7A0h since then (crt.s, sh.h, link.py, test/heap.py).
 - A 720 KB floppy has no room for these banks: tools/cut720.py takes them out (mkdisk.sh does it).
+- run_safe (recov.c): mc runs its commands through it, an error or Ctrl-C comes back there and not to the main loop (test/mced/mcabort.py). `ron` = 2 while mc or mcedit runs in a script: the script's run_top is under it, but errors must not go to its rj.
+- The clock of the container can jump back: then link.py takes old objects for new. Remove build/ and build again.

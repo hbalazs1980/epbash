@@ -315,9 +315,9 @@ static u16 brack(u16 lo_, u16 hi) {      /* the other one of a pair (it is looke
 extern u8 lon, ron, topbk;
 static void loop_(void) {               /* the keys (me and the first text are ready: mced3.c) */
   i16 c; u8 k, esc = 0, ol = lon, orn = ron, ob = topbk;        /* (an error must come here, not to the script that called) */
-  memcpy(me->keep, top, sizeof(jmp_buf)); me->bs0 = bsp; memcpy(me->f0, fd, sizeof(me->f0)); lon = ron = 0; topbk = B44;
+  memcpy(me->keep, top, sizeof(jmp_buf)); me->bs0 = bsp; memcpy(me->f0, fd, sizeof(me->f0)); lon = 0; ron = ron ? 2 : 0; topbk = B44;
   if (setjmp(top)) {                    /* out of memory or Ctrl-C somewhere: the text is still here */
-    bsp = me->bs0; memcpy(fd, me->f0, sizeof(me->f0)); in(); on = li = 0;
+    bsp = me->bs0; memcpy(fd, me->f0, sizeof(me->f0)); in(); on = li = 0; ron = orn ? 2 : 0;
     lowb = 0; me->play = me->rec = 0; intr = 0; me_x(C_FREE, 0); in(); me->kl = 1; dr = 3; esc = 0;
   }
   while (!me->quit) {

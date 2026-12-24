@@ -6,6 +6,8 @@
 - **Visszavonás és újra** (CTRL+U, ESC `r`), színes `.sh`, `.bas` és `.asm` forrás, sorszámok, könyvjelzők, makrók, szókiegészítés, ugrás a deklarációhoz, bekezdések tördelése, egy parancs kimenete a szövegbe, saját menü (`mcedit.mnu`).
 - **Az `mc` F4 gombjához** írd a `bash.rc`-be: `EDITOR=mcedit`. Az `edit` és az EPVI megmaradt.
 - 256 KB memória kell hozzá, egy szöveg 65 000 bájtig terjedhet (256 KB-os gépen 32 KB).
+- **Javítás az `mc`-ben:** ha egy onnan indított parancs hibával megáll, vagy CTRL+C-vel megszakítod, az `mc` már nem lép ki, a panelek visszajönnek.
+- **Javítás:** a `zip -r` sok fájlos könyvtárnál (kb. 180 fájl) memóriahiánnyal megállhatott.
 
 ## Az 1.16.1 újdonságai
 
