@@ -4,16 +4,13 @@
 #include "hal.h"
 #endif
 #ifndef HOST
-i16 b_zcreate(char *t); void b_uniq0(void); void b_uniq_(char *n);
+i16 b_zcreate(char *t);
 #else                                   /* (own functions are called without the thunk) */
 #define b_zcreate zcreate
 #define b_mkdirs mkdirs
-#define b_short_ short_
 #define b_want want
 #define b_stamp stamp
 #define b_under under
-#define b_uniq_ uniq_
-#define b_uniq0 uniq0
 #endif
 #include "zip.h"
 #define B(x) i16 BANKED(x)(i16 n, char **v)
@@ -479,58 +476,12 @@ static u16 g2(Str *s) { u16 a = (u8)sgetc(s); return a | (u16)(u8)sgetc(s) << 8;
 static u32 g4(Str *s) { u16 a = g2(s); return a | (u32)g2(s) << 16; }
 static void skip(Str *s, u16 n) { while (n) { u16 k = sfill(s); if (!k) return; if (k > n) k = n; s->pos += k; n -= k; } }
 static void sseek(Str *s, u32 o) { fs_seek(s->h, o); s->pos = s->len = 0; s->eof = 0; }
-/* a name for the EXDOS: 8.3, small letters; .. and the drive are left out. 1: it had to be changed */
-u8 BANKED(short_)(cc *p, char *d) {
-  char *o = d; cc *e, *x; u8 n, ch = 0, c;
-  while (*p) {
-    while (*p == '/' || *p == '\\') p++;
-    for (e = p, x = 0; *e && *e != '/' && *e != '\\'; e++) if (*e == '.' && e > p) x = e;
-    if (e == p) break;
-    if (o != d && o[-1] != '/') *o++ = '/';
-    if ((e - p == 1 && *p == '.') || (e - p == 2 && *p == '.' && p[1] == '.')) { p = e; ch = 1; continue; }
-    if (o - d > SN - 14) { *d = 0; return 1; }
-    for (n = 0; p < e; p++) {
-      if (p == x) { if (n) { *o++ = '.'; n = 8; } continue; }
-      c = (u8)*p;
-      if (c == ' ' || c == '.' || (c & 0xC0) == 0x80) { ch = 1; continue; }
-      if (c > 127 || c < 32 || strchr("\"*+,:;<=>?[]|", c)) { c = '_'; ch = 1; }
-      if (n == 8 && (!x || p < x)) { ch = 1; continue; }
-      if (n == 11) { ch = 1; break; }
-      *o++ = lo(c); n++;
-    }
-    if (o > d && o[-1] == '.') o--;
-    p = e;
-    if (*p) *o++ = '/';
-  }
-  *o = 0;
-  return ch;
-}
-static u16 hn, hc, *hs;                 /* the names so far, only 16 bits of each */
-static u8 seen(cc *p) {                 /* is there such a name already? */
-  u16 h = 0, i, *t;
-  for (; *p; p++) h = h * 31 + (u8)*p;
-  for (i = 0; i < hn; i++) if (hs[i] == h) return 1;
-  if (hn == hc) { if (heap_free() < 2500) return 0; hc += 64; t = xm(hc * 2); if (hs) memcpy(t, hs, hn * 2); xf(hs); hs = t; }
-  hs[hn++] = h;
-  return 0;
-}
-void BANKED(uniq0)(void) { hs = 0; hn = hc = 0; }
-void BANKED(uniq1)(void) { xf(hs); hs = 0; }
-void BANKED(uniq_)(char *n) {
-  char *p, *q, x[5]; u8 i;
-  if (!seen(n)) return;
-  for (q = p = n; *p; p++) if (*p == '/') q = p + 1;
-  for (p = q; *p && *p != '.'; p++) ;
-  strcpy(x, p);
-  if (p - q > 6) p = q + 6;
-  for (i = '2'; i <= '9'; i++) { p[0] = '~'; p[1] = i; strcpy(p + 2, x); if (!seen(n)) break; }
-}
 static Zip *zopen(cc *f) {              /* 0: no such file or no ZIP (fs_err = 0) */
   Ent *e = xm(sizeof(Ent)); Zip *z; Str *s; u32 sz, o, b; u16 n, i; char *t;
   if (!dk_open(f)) { xf(e); z = xm(sizeof(Zip)); memset(z, 0, sizeof(Zip)); z->dk = 1; return z; }      /* a disk image */
   i = fs_stat(f, e); sz = e->size; xf(e);
   if (i || !(s = str_open(f, 0))) return 0;
-  z = xm(sizeof(Zip)); memset(z, 0, sizeof(Zip)); z->s = s; b_uniq0();
+  z = xm(sizeof(Zip)); memset(z, 0, sizeof(Zip)); z->s = s; uniq0();
   t = xm(512 + 22);
   for (o = sz > 512 ? sz - 512 : 0; ; o = o > 490 ? o - 490 : 0) {      /* the end record, from behind */
     fs_seek(s->h, o); n = (u16)fs_read(s->h, t, 512);
@@ -544,7 +495,7 @@ static Zip *zopen(cc *f) {              /* 0: no such file or no ZIP (fs_err = 0
   sseek(s, z->off + z->base);
   return z;
 }
-static void zclose(Zip *z) { if (z->dk) { dk_close(); xf(z); return; } str_close(z->s); if (z->d) str_close(z->d); xf(hs); hs = 0; xf(z); }
+static void zclose(Zip *z) { if (z->dk) { dk_close(); xf(z); return; } str_close(z->s); if (z->d) str_close(z->d); uniq1(); xf(z); }
 static u8 znext(Zip *z) {               /* the next entry */
   Str *s = z->s; u16 nl, xl, cl; u8 i; static Ent de;
   if (z->dk) { if (!dk_next(&de, z->sn)) return 0; z->time = de.time; z->date = de.date; z->usize = de.size; strcpy(z->ln, z->sn); return 1; }
@@ -555,9 +506,9 @@ again:
   nl = g2(s); xl = g2(s); cl = g2(s); skip(s, 8); z->off = g4(s) + z->base;
   for (i = 0; nl; nl--) { char c = (char)sgetc(s); if (i < 129) z->ln[i++] = c; }
   z->ln[i] = 0; skip(s, xl); skip(s, cl);
-  b_short_(z->ln, z->sn);
+  short_(z->ln, z->sn);
   if (!z->sn[0]) goto again;
-  if (z->sn[strlen(z->sn) - 1] != '/') b_uniq_(z->sn);
+  if (z->sn[strlen(z->sn) - 1] != '/') uniq_(z->sn);
   return 1;
 }
 static u8 zdir(Zip *z) { return z->sn[strlen(z->sn) - 1] == '/'; }
@@ -747,4 +698,63 @@ i16 BANKED(zcreate)(char *t) {
   h = fs_open(t, 3);
   if (h >= 0) fs_keep((u8)h);
   return h;
+}
+/* ---- an old ZIP goes into a new one (zip): the entries which stay are copied as they are, bit by bit. Only one at a time */
+static Zip *oz; static char *ob;        /* ob: a record of the central directory */
+static u8 same(cc *a, cc *b, u16 n) { for (; n; n--) if (lo(*a++) != lo(*b++)) return 0; return 1; }
+static u8 named(cc *w, cc *n) {         /* the pattern w, or the directory w with everything in it */
+  u8 r; u16 k = strlen(w);
+  nocase = 1; r = match(w, n); nocase = 0;
+  return r || (k && k < strlen(n) && (n[k] == '/' || w[k - 1] == '/') && same(w, n, k));
+}
+static u32 u4(char *p) { u32 v; memcpy(&v, p, 4); return v; }
+u8 BANKED(zo_open)(cc *f) {              /* 0 or 1 = it cannot be used (said) */
+  cc *m = 0;
+  oz = zopen(f);
+  if (!oz) { if (fs_err) { errfs("zip", f); return 1; } m = "not a ZIP file (-f makes a new one)"; }
+  else if (oz->dk) m = "this is a disk image"; else if (oz->base) m = "there is something before the ZIP in it"; else if (oz->left == 0xFFFF || oz->off == 0xFFFFFFFFul) m = "ZIP64";
+  if (m) { errs("zip", f, m); if (oz) zclose(oz); oz = 0; return 1; }
+  if (!(oz->d = str_open(f, 0))) { errfs("zip", f); zclose(oz); oz = 0; return 1; }
+  ob = xm(46); oz->time = 0; return 0;
+}
+void BANKED(zo_close)(void) { if (oz) zclose(oz); oz = 0; xf(ob); ob = 0; }
+/* the next entry which stays: its place and length in the old file. nm: the names which go away (del: patterns or directories; 1 = says it), at: its place in the new file, cd: gets its record. 0 = the end, 3 = the end and something went away, 2 = the ZIP is damaged */
+u8 BANKED(zo_next)(Str *cd, Vec *nm, u8 del, u32 at, u32 *off, u32 *len) {
+  Str *s = oz->s, *d = oz->d; u16 nl, i, k; u32 cs, o; char *n; u8 hit;
+  for (;;) {
+    if (!oz->left) return oz->time ? 3 : 0;
+    oz->left--;
+    for (i = 0; i < 46; i++) { i16 c = sgetc(s); if (c < 0) return 2; ob[i] = (char)c; }
+    if (u4(ob) != 0x02014B50ul) return 2;
+    nl = *(u16 *)(ob + 28); cs = u4(ob + 20); o = u4(ob + 42); if (cs == 0xFFFFFFFFul || o == 0xFFFFFFFFul || nl > 1000) return 2;
+    n = xm(nl + 1); for (i = 0; i < nl; i++) n[i] = (char)sgetc(s); n[nl] = 0;
+    if (del) { short_(n, oz->sn); if (oz->sn[0] && oz->sn[strlen(oz->sn) - 1] != '/') uniq_(oz->sn); }        /* (the names as mc and unzip show them) */
+    for (i = 0, hit = 0; i < nm->n && !hit; i++) {
+      cc *w = nm->v[i];
+      hit = del ? named(w, n) || named(w, oz->sn) : strlen(w) == nl && same(w, n, nl);
+    }
+    if (hit) oz->time = 1;
+    if (hit && del == 1) { outs("deleting: "); outln(n); }
+    k = *(u16 *)(ob + 30); k += *(u16 *)(ob + 32);
+    if (hit) { skip(s, k); xf(n); continue; }
+    memcpy(ob + 42, &at, 4); sputn(cd, ob, 46); sputn(cd, n, nl); xf(n); for (; k; k--) sputc(cd, (char)sgetc(s));
+    sseek(d, o); if (g4(d) != 0x04034B50ul) return 2;
+    skip(d, 22); k = g2(d); k += g2(d);
+    *off = o; *len = 30 + cs + k;
+    if (ob[8] & 8) { sseek(d, o + *len); *len += g4(d) == 0x08074B50ul ? 16 : 12; }     /* the sizes are behind the data */
+    return 1;
+  }
+}
+u8 BANKED(zo_copy)(u8 sg, u8 h, u32 off, u32 len) {    /* 1 = write error or damaged */
+  u16 n; u8 g = oz->d->h;
+  while (len) {
+    n = len > 16384 ? 16384 : (u16)len; fs_seek(g, off);
+#ifdef HOST
+    if ((u16)fs_read(g, host_seg(sg), n) != n || (u16)fs_write(h, host_seg(sg), n) != n) return 1;
+#else
+    fs_seg = sg; if ((u16)fs_read(g, (void *)0x4000, n) != n || (u16)fs_write(h, (void *)0x4000, n) != n) { fs_seg = 0; return 1; } fs_seg = 0;
+#endif
+    off += n; len -= n; con_brk(); if (intr) return 1;
+  }
+  return 0;
 }

@@ -176,7 +176,7 @@ u8 input(cc *title, cc *a, char *b, u8 max) {
   }
 }
 
-static void rdo(void) { say("ZIP", "It can only be read here: F5 copies files out of it"); }
+static void rdo(void) { say("ZIP", "This does not work inside of a ZIP or image"); }
 
 /* ---- the work ----------------------------------------------------- */
 static Str *e0, *em;
@@ -392,7 +392,7 @@ static void drive(void) {
 }
 static void wait_(cc *s) { at(22, 0); ik(3); op(s, 78); oc(25); of(); }
 static void run_(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; cwdp(); back(1); }
-static void dsk_(u8 what) {              /* writes into a disk image; into a ZIP it can't */
+static void dsk_(u8 what) {              /* writes into a disk image or a ZIP */
   u8 r = mc_dsk(what);
   li = 0;
   if (r == 1) rdo(); else if (r) all_(); else runq(mcmd);
@@ -439,8 +439,8 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   if (ret_st && n == 1) return 0;       /* bash.rc after a return: the old mc comes later */
   if (mc_on) { errs("mc", 0, "already running"); return 1; }
   pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); pic = late = 0; cl = xm(CLM + 2); cn = act = keep = 0; mc_on = 1;
-  for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_get()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
-  if (sg[1] && !sg[2]) sg[2] = (u8)seg_get();
+  for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_mc()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
+  if (sg[1] && !sg[2]) sg[2] = (u8)seg_mc();
   if (n == 9 && eq(v[1], "-R")) {
     for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
     act = v[2][0] - '0';

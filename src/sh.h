@@ -58,6 +58,7 @@ void fs_errstr(u8 code, char *buf);     /* buf: 65 bytes */
 extern u8 dwr;                          /* set by everything that changes a disk */
 void ixsort(u8 seg, char *m, u16 *ix, u16 n); u8 scr_sav(u8 seg, u8 back);
 u16 seg_get(void);                      /* a RAM segment (0 = none) */
+u16 seg_mc(void);                       /* the same, but a code bank may have to go for it */
 void seg_put(u8 s);
 void far_rd(u8 seg, u16 off, void *buf, u16 n);
 void far_wr(u8 seg, u16 off, const void *buf, u16 n);
@@ -334,6 +335,7 @@ i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
 u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex); u8 hexed(cc *f, u32 o);      /* (view.c) */
 u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
+u8 zo_open(cc *f); void zo_close(void); u8 zo_next(Str *cd, Vec *nm, u8 del, u32 at, u32 *off, u32 *len); u8 zo_copy(u8 sg, u8 h, u32 off, u32 len);
 u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
 u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); u8 dk_del(char *path); u8 dk_free(u32 *n);
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */

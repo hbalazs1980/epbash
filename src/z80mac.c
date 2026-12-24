@@ -8,8 +8,8 @@ static Frame mf[MAC_DEEP]; static char pool[MAC_ARGS]; static u8 po;     /* name
 static u8 rec, rk, skip, els, ifs, nmac; static u16 top, keep, rhdr, rcnt, rln, nscope;
 u8 mac_dep, mac_open, mac_in; u16 mac_back;
 
-static char up(char c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
-static u8 idc(char c) { return (c >= '0' && c <= '9') || (up(c) >= 'A' && up(c) <= 'Z') || c == '_' || c == '.' || c == '?' || c == '@' || (u8)c > 127; }
+#define up as_up                        /* (from z80asm.c) */
+#define idc as_idc
 void mac_start(void) { mac_dep = mac_open = mac_in = rec = skip = ifs = nmac = po = 0; mac_back = 0; top = keep = nscope = 0; }
 u8 mac_end(void) { return mac_open ? AE_OPEN : 0; }
 u16 mac_scope(u8 i) { return mf[i].scope; }

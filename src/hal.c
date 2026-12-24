@@ -81,9 +81,18 @@ u16 seg_get(void) {                     /* some room is left for the code banks 
 }
 u8 banklk;                              /* this bank has something to keep, too (asm) */
 u8 seg_force(void) {                    /* for the window of unzip: the segment of another code bank */
-  u8 k, s;
-  for (k = 1; k < NBK; k++) if ((s = bankseg[k]) != 0 && k != 10 && k != curbank && k != banklk) { bankseg[k] = 0; return s; }
+  u8 k, s, r;
+  for (r = 0; r < 2; r++) for (k = 1; k < NBK; k++) if ((s = bankseg[k]) != 0 && k != 10 && k != curbank && k != banklk) {
+    if (!r && bankuse[k]) { bankuse[k] = 0; continue; }     /* (rather one that was not needed lately) */
+    bankseg[k] = 0; return s;
+  }
   return segnew();                      /* (no bank to take: seg_get only kept the free ones for them) */
+}
+u16 seg_mc(void) {                      /* for the lists and the picture of mc: from 256 KB up, also when the code banks used so far have taken all the memory */
+  u16 g = seg_get(); u8 k, n;
+  if (g) return g;
+  n = (u8)pb[1]; for (k = 1; k < NBK; k++) if (bankseg[k]) n++;       /* what the code has, and what is free */
+  return n < 9 ? 0 : pb[1] ? segnew() : seg_force();
 }
 static void fatal(cc *s) {
   con_write(s, strlen(s));

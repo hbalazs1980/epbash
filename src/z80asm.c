@@ -1,10 +1,13 @@
 /* Z80 assembler core, see z80asm.h. SDCC 4.2-4.6 and gcc. */
 #include "z80asm.h"
-u8 as_pass, as_out[AS_MAX], as_n, as_kind, as_fill, as_filen;
+u8 as_pass, as_out[AS_MAX], as_n, as_kind, as_fill, as_filen, as_und;
 u16 as_pc, as_at, as_val, as_scope;
 char *as_file, *as_ep;
+#define up as_up
+#define idc as_idc
 static char *p;                         /* where we are in the line */
-static u8 err, undef;
+static u8 err; static char c0, c1;      /* c0, c1: the first two letters of the word that wlen() has looked at */
+#define undef as_und
 
 /* operands */
 enum { T_NO, T_R, T_RR, T_BCDE, T_SP, T_C, T_MEM, T_IMM, T_I, T_RF, T_AFX, T_F };
@@ -12,31 +15,160 @@ typedef struct { u8 t, r, pf; u16 v; } Opd;     /* T_R: r = 0-7, 6 = (HL) or wit
 static Opd a, b;
 
 static u8 fail(u8 e) { if (!err) { err = e; as_ep = p; } return 0; }
-static char up(char c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
+#ifdef __SDCC_z80
+char up(char c) __naked { (void)c; __asm
+	cp	#0x61
+	ret	c
+	cp	#0x7B
+	ret	nc
+	sub	a, #32
+	ret
+__endasm; }
+#else
+char up(char c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
+#endif
+/* the small ones that are called for every character */
+#ifdef __SDCC_z80
+static void sp(void) __naked { __asm            ; (HL = p, A = its character afterwards)
+	ld	hl, (_p)
+	jr	2$
+1$:	inc	hl
+2$:	ld	a, (hl)
+	cp	#32
+	jr	z, 1$
+	cp	#9
+	jr	z, 1$
+	ld	(_p), hl
+	ret
+__endasm; }
+static u8 eol(void) __naked { __asm
+	call	_sp
+	or	a
+	jr	z, 1$
+	cp	#0x3B
+	jr	z, 1$
+	cp	#13
+	jr	z, 1$
+	cp	#10
+	ld	a, #0
+	ret	nz
+1$:	ld	a, #1
+	ret
+__endasm; }
+static u8 dig(char c) __naked { (void)c; __asm
+	sub	a, #0x30
+	jr	c, 1$
+	cp	#10
+	ret	c
+	and	a, #0xDF
+	cp	#17
+	jr	c, 1$
+	cp	#43
+	jr	nc, 1$
+	sub	a, #7
+	ret
+1$:	ld	a, #99
+	ret
+__endasm; }
+u8 idc(char c) __naked { (void)c; __asm
+	call	idcc
+	sbc	a, a
+	ret
+idcc:	cp	#0x30                   ; carry = it can be in a name
+	jr	c, 1$
+	cp	#0x3A
+	ret	c
+	cp	#0x3F
+	ccf
+	ret	nc
+	cp	#0x5B
+	ret	c
+	cp	#0x5F
+	scf
+	ret	z
+	cp	#0x61
+	ccf
+	ret	nc
+	cp	#0x7B
+	ret	c
+	cp	#0x80
+	ccf
+	ret
+1$:	cp	#0x2E
+	scf
+	ret	z
+	or	a
+	ret
+__endasm; }
+static u8 wlen(void) __naked { __asm            ; the length of the word at p
+	ld	hl, (_p)
+	ld	a, (hl)
+	call	_as_up
+	ld	(_c0), a
+	inc	hl
+	ld	a, (hl)
+	call	_as_up
+	ld	(_c1), a
+	dec	hl
+	ld	c, #0xFF
+1$:	inc	c
+	ld	a, (hl)
+	inc	hl
+	call	idcc
+	jr	c, 1$
+	ld	a, c
+	ret
+__endasm; }
+#else
 static void sp(void) { while (*p == ' ' || *p == '\t') p++; }
 static u8 eol(void) { sp(); return !*p || *p == ';' || *p == '\r' || *p == '\n'; }
-static u8 dig(char c) { u8 u = c; if (u < '0') return 99; u -= '0'; if (u < 10) return u; u &= 0xDF; return u < 17 || u > 42 ? 99 : u - 7; }       /* (these two are called for every character) */
-static u8 idc(char c) { u8 u = c; if (u >= 'a' && u <= 'z') return 1; if (u < '0') return u == '.'; if (u <= '9') return 1; if (u < '?') return 0; return u <= 'Z' || u == '_' || u > 127; }
+static u8 dig(char c) { u8 u = c; if (u < '0') return 99; u -= '0'; if (u < 10) return u; u &= 0xDF; return u < 17 || u > 42 ? 99 : u - 7; }
+u8 idc(char c) { u8 u = c; if (u >= 'a' && u <= 'z') return 1; if (u < '0') return u == '.'; if (u <= '9') return 1; if (u < '?') return 0; return u <= 'Z' || u == '_' || u > 127; }
+static u8 wlen(void) { char *q = p; u8 n = 0; c0 = up(q[0]); c1 = c0 ? up(q[1]) : 0; while (idc(*q)) { q++; n++; } return n; }
+#endif
+#ifdef __SDCC_z80
+static void toolong(void) { fail(AE_LONG); }
+static void emit(u8 c) __naked { (void)c; __asm
+	ld	c, a
+	ld	a, (_as_n)
+	cp	#AS_MAX
+	jp	nc, _toolong
+	ld	e, a
+	ld	d, #0
+	inc	a
+	ld	(_as_n), a
+	ld	hl, #_as_out
+	add	hl, de
+	ld	(hl), c
+	ret
+__endasm; }
+#else
 static void emit(u8 c) { if (as_n < AS_MAX) as_out[as_n++] = c; else fail(AE_LONG); }
+#endif
 static void em16(u16 v) { emit((u8)v); emit((u8)(v >> 8)); }
 
 /* ---- expressions ---- */
 static u16 expr(u8 pri);
+static u16 digs(u8 base) {              /* the digits at p */
+  u16 v = 0; u8 d, k = base == 16 ? 4 : base == 8 ? 3 : 1;
+  while ((d = dig(*p)) < base) { if (base == 10) { v += v; v += v << 2; } else v <<= k; v += d; p++; }
+  return v;
+}
 static u16 based(u8 base) {             /* digits of a base after a prefix */
-  u16 v = 0; u8 d;
+  u16 v;
   if (dig(*p) >= base) return fail(AE_SYNTAX);
-  while ((d = dig(*p)) < base) { v = v * base + d; p++; }
-  if (idc(*p)) fail(AE_SYNTAX);
+  v = digs(base); if (idc(*p)) fail(AE_SYNTAX);
   return v;
 }
 static u16 number(void) {
-  char *q = p, l; u8 base = 10; u16 v = 0;
+  char *q = p, l; u8 base = 10; u16 v;
   if (*p == '0' && up(p[1]) == 'X' && dig(p[2]) < 16) { p += 2; return based(16); }
   while (dig(*q) < 36) q++;
   l = up(q[-1]);
   if (l == 'H') base = 16; else if (l == 'B') base = 2; else if (l == 'O' || l == 'Q') base = 8;
   if (base != 10) q--;
-  while (p < q) { if (dig(*p) >= base) return fail(AE_SYNTAX); v = v * base + dig(*p); p++; }
+  v = digs(base);
+  if (p < q) return fail(AE_SYNTAX);
   if (base != 10) p++;
   if (idc(*p)) fail(AE_SYNTAX);
   return v;
@@ -66,7 +198,7 @@ static u16 prim(void) {
   if (c == '%') { p++; return based(2); }
   if (dig(c) < 10) return number();
   if (idc(c)) {
-    q = p; n = 0; while (idc(*p)) { p++; n++; }
+    q = p; n = wlen(); p += n;
     if (sym_get(q, n, &v)) return v;
     undef = 1;
     if (as_pass == 2) { p = q; fail(AE_UNDEF); p += n; }
@@ -79,6 +211,7 @@ static u16 expr(u8 pri) {
   u16 v = prim(), w; char c; u8 k;
   for (;;) {
     sp(); c = *p;
+    if (!c || c == ',' || c == ')' || c == ';') return v;
     if (c == '|') k = 1; else if (c == '^') k = 2; else if (c == '&') k = 3;
     else if ((c == '<' || c == '>') && p[1] == c) k = 4;
     else if (c == '+' || c == '-') k = 5; else if (c == '*' || c == '/' || c == '%') k = 6; else return v;
@@ -103,7 +236,12 @@ static u8 word(const char *w) {
   if (idc(*q)) return 0;
   p = q; return 1;
 }
-static const char r8[] = "BCDEHLMA", rr[] = "BCDEHLSPAF";
+static const char r8[] = "BCDEHLMA", rr[] = "BCDEHLSPAFIXIY";
+static u8 pair(u8 n) {                  /* after wlen(): 0-6 BC DE HL SP AF IX IY, 9 = no register pair */
+  u8 i; const char *q = rr;
+  if (n == 2) for (i = 0; i < 7; i++) { if (c0 == *q++) { if (c1 == *q) return i; } q++; }
+  return 9;
+}
 static u8 closed(void) {                /* p at "(": does its pair end the operand? */
   char *q = p, qu; u8 n = 0;
   for (; *q; q++) {
@@ -115,51 +253,50 @@ static u8 closed(void) {                /* p at "(": does its pair end the opera
 }
 static u8 close(void) { sp(); if (*p != ')') return fail(AE_SYNTAX); p++; return 1; }
 static void opd(Opd *o) {
-  u8 i; char c, *q;
-  o->pf = 0; o->v = 0; o->r = 0; sp(); q = p; c = up(*p);
+  u8 i, n; char x, y, *q;
+  o->pf = 0; o->v = 0; o->r = 0; sp();
   if (*p == '(' && closed()) {
-    p++; sp();
-    o->t = T_R; o->r = 6;
-    if (word("HL")) { close(); return; }
-    if (word("IX")) o->pf = 0xDD; else if (word("IY")) o->pf = 0xFD;
-    if (o->pf) {
-      sp();
-      if (*p == '+' || *p == '-') { q = p; o->v = expr(0); if ((u16)(o->v + 128) > 255 && !undef) { p = q; fail(AE_DISP); } }
+    p++; sp(); n = wlen(); i = pair(n);
+    if (i == 9 || i == 4) {
+      if (n == 1 && c0 == 'C') { p++; o->t = T_C; } else { o->t = T_MEM; o->v = expr(0); }
       close(); return;
     }
-    o->t = T_BCDE; o->r = 0; if (word("BC")) { close(); return; }
-    o->r = 1; if (word("DE")) { close(); return; }
-    o->t = T_SP; if (word("SP")) { close(); return; }
-    o->t = T_C; if (word("C")) { close(); return; }
-    o->t = T_MEM; o->v = expr(0); close(); return;
+    p += 2;
+    if (i < 2) { o->t = T_BCDE; o->r = i; close(); return; }
+    if (i == 3) { o->t = T_SP; close(); return; }
+    o->t = T_R; o->r = 6;
+    if (i > 4) {
+      o->pf = i == 5 ? 0xDD : 0xFD; sp();
+      if (*p == '+' || *p == '-') { q = p; o->v = expr(0); if ((u16)(o->v + 128) > 255 && !undef) { p = q; fail(AE_DISP); } }
+    }
+    close(); return;
   }
-  if (!idc(p[1])) {
+  n = wlen();
+  if (n == 1) {
     o->t = T_R;
-    for (i = 0; i < 8; i++) if (c == r8[i] && c != 'M') { o->r = i; p++; return; }
-    if (c == 'I') { p++; o->t = T_I; return; }
-    if (c == 'R') { p++; o->t = T_RF; return; }
-    if (c == 'F') { p++; o->t = T_F; return; }
-  } else if (!idc(p[2])) {
-    o->t = T_RR;
-    for (i = 0; i < 5; i++) if (c == rr[2 * i] && up(p[1]) == rr[2 * i + 1]) {
-      p += 2; o->r = i;
+    for (i = 0; i < 8; i++) if (c0 == r8[i]) { if (c0 == 'M') break; o->r = i; p++; return; }
+    if (c0 == 'I') { p++; o->t = T_I; return; }
+    if (c0 == 'R') { p++; o->t = T_RF; return; }
+    if (c0 == 'F') { p++; o->t = T_F; return; }
+  } else if (n == 2 || (n == 3 && c0 == 'I')) {
+    i = pair(n);
+    if (i < 9) {
+      p += 2; o->t = T_RR; o->r = i;
+      if (i > 4) { o->pf = i == 5 ? 0xDD : 0xFD; o->r = 2; }
       if (i == 4 && *p == '\'') { p++; o->t = T_AFX; }
       return;
     }
-    if (c == 'I' && (up(p[1]) == 'X' || up(p[1]) == 'Y')) { o->pf = up(p[1]) == 'X' ? 0xDD : 0xFD; o->r = 2; p += 2; return; }
+    if (n == 3) { x = c1; y = up(p[2]); } else if (c1 == 'X' || c1 == 'Y') { x = c1; y = c0; } else { x = c0; y = c1; }       /* IXH, HX, XH */
+    if ((x == 'X' || x == 'Y') && (y == 'H' || y == 'L')) { o->t = T_R; o->r = y == 'H' ? 4 : 5; o->pf = x == 'X' ? 0xDD : 0xFD; p += n; return; }
   }
-  o->t = T_R;
-  if (word("IXH") || word("HX") || word("XH")) { o->r = 4; o->pf = 0xDD; return; }
-  if (word("IXL") || word("LX") || word("XL")) { o->r = 5; o->pf = 0xDD; return; }
-  if (word("IYH") || word("HY") || word("YH")) { o->r = 4; o->pf = 0xFD; return; }
-  if (word("IYL") || word("LY") || word("YL")) { o->r = 5; o->pf = 0xFD; return; }
   o->t = T_IMM; o->v = expr(0);
 }
 static u8 comma(void) { sp(); if (*p != ',') return 0; p++; return 1; }
 static const char cct[] = "NZ\0Z\0\0NC\0C\0\0PO\0PE\0P\0\0M\0";
 static u8 cond(void) {                  /* a condition: 0-7, or 8 */
-  u8 i; sp();
-  for (i = 0; i < 8; i++) if (word(cct + 3 * i)) return i;
+  u8 i, n; const char *q = cct;
+  sp(); n = wlen(); if (n == 1) c1 = 0;
+  if (n && n < 3) for (i = 0; i < 8; i++, q += 3) if (c0 == *q && c1 == q[1]) { p += n; return i; }
   return 8;
 }
 /* an 8 bit register operand: the prefix, then the opcode (o->r is put at bit s), then d */
@@ -187,25 +324,28 @@ static const struct { char n[4]; u8 c, o; } mn[] = {
   {"ORG", C_ORG, 0}, {"EQU", C_EQU, 0}, {"DB", C_DB, 0}, {"DEFB", C_DB, 0}, {"DM", C_DB, 0}, {"DEFM", C_DB, 0}, {"DW", C_DW, 0}, {"DEFW", C_DW, 0},
   {"DS", C_DS, 0}, {"DEFS", C_DS, 0}, {"END", C_END, 0} };
 #define NMN (sizeof mn / sizeof mn[0])
-static u8 fst[26], nxt[NMN], idx;       /* the instructions by their first letter (number + 1): looking at all of them was half of the time */
-static u8 find(void) {                  /* the word at p: its number, or 255. Not taken */
-  const char *m; u8 i, k; char c;
-  if (!idx) for (idx = 1, i = NMN; i--; ) { k = mn[i].n[0] - 'A'; nxt[i] = fst[k]; fst[k] = i + 1; }
-  k = up(*p) - 'A'; if (k > 25) return 255;
-  for (i = fst[k]; i; i = nxt[i]) {
+#define HSH(a, b) ((u8)((u8)(a) + (u8)(b) * 2) & 31)
+static u8 fst[32], nxt[NMN], idx, wn;   /* the instructions by their first two letters (number + 1): looking at all of them was half of the time */
+static u8 find(void) {                  /* the word at p: its number, or 255. Not taken; wn = its length */
+  const char *m; u8 i, k;
+  if (!idx) for (idx = 1, i = NMN; i--; ) { k = HSH(mn[i].n[0], mn[i].n[1]); nxt[i] = fst[k]; fst[k] = i + 1; }
+  wn = wlen(); if (wn < 2 || wn > 4) return 255;
+  for (i = fst[HSH(c0, c1)]; i; i = nxt[i]) {
     i--; m = mn[i].n;
-    for (k = 1; k < 4; k++) { c = m[k]; if (!c || c != up(p[k])) break; }
-    if ((k == 4 || !m[k]) && !idc(p[k])) return i;
+    if (*m++ != c0 || *m++ != c1) continue;
+    if (wn == 2) { if (!*m) return i; continue; }
+    if (*m++ != up(p[2])) continue;
+    if (wn == 3 ? !*m : *m == up(p[3])) return i;
   }
   return 255;
 }
-/* the words that are not in the table above. p = one of them: its kind, then it is taken; k: IFDEF 1, IFNDEF 2 */
+/* the words that are not in the table above. p = one of them: its kind, then it is taken; dk: IFDEF 64, IFNDEF 128 more */
 static u8 dk;
-static const struct { char n[8]; u8 k, d; } dr[] = { {"INCLUDE", AS_INCLUDE, 0}, {"INCBIN", AS_INCBIN, 0}, {"IF", AS_IF, 0}, {"IFDEF", AS_IF, 1}, {"IFNDEF", AS_IF, 2},
-  {"ELSE", AS_ELSE, 0}, {"ENDIF", AS_ENDIF, 0}, {"MACRO", AS_MACRO, 0}, {"REPT", AS_REPT, 0}, {"ENDM", AS_ENDM, 0}, {"ENDR", AS_ENDM, 0}, {"DEFL", AS_DEFL, 0} };
+static const struct { char n[8]; u8 k; } dr[] = { {"INCLUDE", AS_INCLUDE}, {"INCBIN", AS_INCBIN}, {"IF", AS_IF}, {"IFDEF", AS_IF | 64}, {"IFNDEF", AS_IF | 128},
+  {"ELSE", AS_ELSE}, {"ENDIF", AS_ENDIF}, {"MACRO", AS_MACRO}, {"REPT", AS_REPT}, {"ENDM", AS_ENDM}, {"ENDR", AS_ENDM}, {"DEFL", AS_DEFL} };
 static u8 dir(void) {
   u8 i; char c = up(*p);
-  if (c == 'I' || c == 'E' || c == 'M' || c == 'R' || c == 'D') for (i = 0; i < sizeof dr / sizeof dr[0]; i++) if (dr[i].n[0] == c && word(dr[i].n)) { dk = dr[i].d; return dr[i].k; }
+  if (c == 'I' || c == 'E' || c == 'M' || c == 'R' || c == 'D') for (i = 0; i < sizeof dr / sizeof dr[0]; i++) if (dr[i].n[0] == c && word(dr[i].n)) { dk = dr[i].k; return dk & 63; }
   return 0;
 }
 u8 as_dir(char *s) {
@@ -263,7 +403,7 @@ static void add16(u8 k) {               /* ADD/ADC/SBC HL,rr */
 static void rel(u8 op) {
   u16 v = expr(0), d = v - as_at - 2;
   emit(op);
-  if ((u16)(d + 128) > 255 && as_pass == 2 && !undef) fail(AE_JR);
+  if ((u16)(d + 128) > 255 && !undef) { if (as_pass == 2) fail(AE_JR); else undef = 1; }       /* (the first pass goes on to the other errors) */
   emit((u8)d);
 }
 static void op1(void) { opd(&a); }
@@ -408,7 +548,7 @@ u8 asm_line(char *s) {
     } else i = 252;
   }
   if (i < NMN) {
-    while (idc(*p)) p++;
+    p += wn;
     if (mn[i].c == C_EQU) {
       if (!l) return fail(AE_NOLAB), err;
       k = AS_EQU;
@@ -427,11 +567,11 @@ equ:  as_kind = k; as_val = must(); if (k == AS_DEFL && *l != '.') as_scope--;
     else {
       as_kind = k;
       if (k == AS_DEFL) fail(AE_NOLAB);
-      else if (k == AS_REPT || (k == AS_IF && !dk)) as_val = must();
+      else if (k == AS_REPT || (k == AS_IF && dk < 64)) as_val = must();
       else if (k == AS_IF || k == AS_MACRO) {
         sp(); q = as_file = p; as_filen = 0; while (idc(*p)) { p++; as_filen++; }
         if (!as_filen || dig(*q) < 10 || as_filen > 60) { p = q; fail(AE_LABEL); return err; }
-        if (k == AS_IF) as_val = (dk == 1) == (sym_get(q, as_filen, &as_val) != 0);
+        if (k == AS_IF) as_val = (dk < 128) == (sym_get(q, as_filen, &as_val) != 0);
         else { sp(); if (*p == ',') p++;
 mac:      as_kind = AS_MACRO; as_ep = p; return 0; }
       }

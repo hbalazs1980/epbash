@@ -101,25 +101,25 @@ void BANKED(mc_zipcmd)(char *nm) {      /* nm: the ZIP; the selected files or th
   Sb b; char *t = sdup("%s");
   sb_init(&b); sb_s(&b, "zip -r "); qname(&b, nm); sb_c(&b, ' '); subst(&b, t); xf(t); mcmd = sb_done(&b);
 }
-/* what: 0 the selected files of this panel go into the disk image of the other one, 2 they are deleted, 3 a new directory. 0: do mcmd, 1: it can't be written, 2: given up */
+/* what: 0 the selected files of this panel go into the disk image or ZIP of the other one, 2 they are deleted, 3 a new directory. 0: do mcmd, 1: it can't be written, 2: given up */
 u8 BANKED(mc_dsk)(u8 what) {
-  Pane *p = pn + act, *q = what ? p : pn + (act ^ 1); Sb b; char *in = q->path + q->zl, *t, *u, c = *in; u16 i; Fe *e; u8 r;
+  Pane *p = pn + act, *q = what ? p : pn + (act ^ 1); Sb b; char *in = q->path + q->zl, *t, *u, c = *in; u16 i; Fe *e; u8 r, h;
   if (what == 1 || (p->zl && !what)) return 1;
   *in = 0; r = extis(q->path, ".zip"); u = sdup(q->path); *in = c;
-  if (r) { xf(u); return 1; }
+  if (r && what == 3) { xf(u); return 1; }      /* (a ZIP has no empty directories) */
   if (c) in++;
-  sb_init(&b); sb_s(&b, what == 0 ? "dsk add -d " : what == 2 ? "dsk rm " : "dsk mkdir ");
-  if (!what) { qname(&b, in); sb_c(&b, ' '); }
+  sb_init(&b); sb_s(&b, r ? what ? "zip -dq " : *in ? "zip -p " : "zip " : what == 0 ? "dsk add -d " : what == 2 ? "dsk rm " : "dsk mkdir ");
+  if (!what && (!r || *in)) { qname(&b, in); sb_c(&b, ' '); }
   qname(&b, u); sb_c(&b, ' ');
   if (!what) { t = sdup("%s"); subst(&b, t); xf(t); }
   else {
-    t = xm(80); strcpy(t, in); if (*in) strcat(t, "/"); e = xm(ESZ); r = strlen(t);
-    if (what == 3) { char *x = sdup("Create a directory in the disk image"), *y = sdup("Name:"); t[r] = 0; if (mc_input(x, y, t + r, 12) && t[r]) qname(&b, t); else what = 9; xf(x); xf(y); }
-    else for (i = 0; i < p->n; i++) { get(p, i, e); if (p->tags ? e->tag : i == p->cur && e->e.name[0] != '.') { strcpy(t + r, e->e.name); qname(&b, t); sb_c(&b, ' '); } }
+    t = xm(80); strcpy(t, in); if (*in) strcat(t, "/"); e = xm(ESZ); h = strlen(t);
+    if (what == 3) { char *x = sdup("Create a directory in the disk image"), *y = sdup("Name:"); t[h] = 0; if (mc_input(x, y, t + h, 12) && t[h]) qname(&b, t); else what = 9; xf(x); xf(y); }
+    else for (i = 0; i < p->n; i++) { get(p, i, e); if (p->tags ? e->tag : i == p->cur && e->e.name[0] != '.') { strcpy(t + h, e->e.name); qname(&b, t); sb_c(&b, ' '); } }
     xf(t); xf(e);
   }
   if (what != 9 && what != 3) {
-    t = xm(60); strcpy(t, what ? "The files are deleted from the image" : "The files are copied into the disk image"); e = 0;
+    t = xm(60); strcpy(t, what ? "The files are deleted from the " : "The files are copied into the "); strcat(t, r ? "ZIP" : "disk image"); e = 0;
     in = sdup(what ? "Remove" : "Copy"); if (!mc_ask(in, t)) what = 9; xf(t); xf(in);
   }
   xf(u); t = sb_done(&b);

@@ -141,7 +141,7 @@ static char *want(char *t, char *m) {
   a = !memcmp(t, "RUNB", 4) ? 1 : !memcmp(t, "DBUG", 4) ? 2 : !memcmp(t, "EDIT", 4) ? 3 : 0;
   if (!a) return m;
   q = t; while ((q = strchr(q, BS)) != 0) *q = '/';
-  if (a == 1 && (extis(f, ".asm") || extis(f, ".z80") || extis(f, ".s"))) a = 0;
+  if (a == 1 && (extis(f, ".asm") || extis(f, ".z80") || extis(f, ".s") || extis(f, ".inc"))) a = 0;
   q = m;
   if (!memcmp(m, "asm -E '", 8)) {      /* this line would start EPVI, too */
     vi = m + 8; q = strchr(vi, '\''); if (q) *q++ = 0;
@@ -153,7 +153,7 @@ static char *want(char *t, char *m) {
   }
   sb_init(&b);
   if (a == 1) { sb_s(&b, "basic '"); sb_s(&b, f); sb_s(&b, "'\n#v '"); }
-  else if (!a) { sb_s(&b, "asm -er '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
+  else if (!a) { sb_s(&b, "asm -epr '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
   else if (a == 2) { sb_s(&b, "epz80 '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "' || ASMERR='"); sb_s(&b, f); sb_s(&b, "\t0\tEPZ80.COM is not found'\nasm -E '"); }
   else sb_c(&b, '\'');
   sb_s(&b, vi ? vi : "epvi"); sb_s(&b, "' '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "'\n");
