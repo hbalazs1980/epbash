@@ -43,7 +43,7 @@ A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jös
 ## Amit érdemes tudni
 
 - A `check` nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (`fsck.fat`).
-- 128 KB-os gépen a `diff` és az `mcdiff` kb. 700 soros fájlokig, az `asm` kb. 400 címkéig működik.
+- 128 KB-os gépen a `diff` és az `mcdiff` kb. 700 soros fájlokig, az `asm` kb. 350 címkéig működik.
 - Az `asm` kb. 20 sort fordít másodpercenként.
 - 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
 - A 32 MB-nál nagyobb partíción a `check` nem hasonlítja össze a FAT két példányát.

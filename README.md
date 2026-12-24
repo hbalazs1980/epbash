@@ -580,7 +580,7 @@ A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig sem
 - **A program** 0100h-n kezdődik, EXOS-fejléccel. Ha nem nyit saját csatornát, az `asm` a végére tesz egy rövid előkészítő részt (142 bájt), ezért kész géppel indul: az 1-es csatorna egy 40x24-es képernyő, a 2-es a billentyűzet, van verem, és a `RET` a program vége. Utána egy gombnyomással oda térsz vissza, ahonnan indítottad (minta: `demo/proba.asm`). Az `asm -n` ezt elhagyja.
 - **Saját csatornákkal** (`exos 1`) a program mindent maga intéz. Úgy lép ki, hogy visszajöjjön a shell: `exos 0` (C = 60h), majd a `BASIC` meghívása (`exos 26`). A minta, a `demo/hello.asm` ezt mutatja.
 - **Hiba esetén** a fájl, a sor száma és az ok látszik (legfeljebb 10), és nem készül program: `hello.asm:12: undefined label`.
-- **Sebesség:** kb. 20 sor másodpercenként. 128 KB-os gépen kb. 400 címke fér el, bővített gépen több ezer.
+- **Sebesség:** kb. 20 sor másodpercenként. 128 KB-os gépen kb. 350 címke fér el, bővített gépen több ezer.
 
 **Írás, fordítás, futtatás, hibakeresés egy helyen (EPVI 1.13)**
 

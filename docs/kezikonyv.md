@@ -702,7 +702,7 @@ A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 
 | `division by zero` | nullával osztás a kifejezésben |
 | `EQU needs a name` | hiányzik az állandó neve |
 | `extra text at the end` | a sor végén nem oda való szöveg van |
-| `too many labels for the memory` | 128 KB-os gépen kb. 400, bővített gépen több ezer címke fér el |
+| `too many labels for the memory` | 128 KB-os gépen kb. 350, bővített gépen több ezer címke fér el |
 | `the file cannot be read` | az `INCLUDE` vagy `INCBIN` fájlja nincs meg |
 | `INCLUDE is too deep` | ötnél több egymásba ágyazott forrás |
 | `ORG goes back` | az új cím kisebb, mint ahol a program tart |
