@@ -792,7 +792,7 @@ A `:debug` ugyanezt a programot az EPZ80 debuggerében nyitja meg, a kurzor ann�
 
 Ha a debuggerből **E** helyett ESC-pel lépsz ki, akkor is oda kerülsz vissza, ahonnan jöttél.
 
-> A teljes leírás az EPZ80 kézikönyvében van: 19 lecke az alapoktól, a debugger minden gombja és a saját `.COM` fájl készítése.
+> A teljes leírás az EPZ80 kézikönyvében van: 24 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
 
 # Programok, BASIC és az EPVI
 
