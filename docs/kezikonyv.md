@@ -56,7 +56,7 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 | Fájl | Mire való |
 |---|---|
 | `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő és az EPZ80 |
-| `kiadas/epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre; az EPZ80 erre nem fér rá |
+| `kiadas/epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre; az EPZ80 és a `hajo.pic` mintakép erre nem fér rá |
 | `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 ## SD-kártyára

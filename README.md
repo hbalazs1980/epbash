@@ -120,7 +120,7 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
 - A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban próbáltam, lemezről és SD-kártyáról: ha a gépeden nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi.
 
-A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is.
+A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `hajo.pic` mintakép és az EPZ80 csak az SD-csomagban van, a lemezképre nem férnek rá.
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 

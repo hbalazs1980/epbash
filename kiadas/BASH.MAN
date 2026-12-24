@@ -1,5 +1,5 @@
 alias unalias|13719|193|alias - rövid név egy parancsnak
-asm assembler z80|40128|1994|asm - Z80 assembler
+asm assembler z80|40452|2547|asm - Z80 assembler
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
 awk|13912|890|awk - táblázatos szövegek feldolgozása
 basename dirname|15172|218|basename, dirname - a név és a könyvtár egy útvonalból
@@ -19,7 +19,7 @@ comm|18815|209|comm - két rendezett fájl közös és eltérő sorai
 command builtin type which|19024|244|type, which, command - mi ez a parancs?
 cp|19268|229|cp - másolás
 cut|19497|235|cut - oszlopok kivágása
-dasm visszafejto|42122|1204|dasm - visszafejtő: programból assembly forrás
+dasm visszafejto|42999|1204|dasm - visszafejtő: programból assembly forrás
 date|19732|220|date - dátum és idő
 df du|19952|249|df, du - szabad hely és foglalt hely
 dsk lemezkep floppy|11299|707|dsk - lemezkép készítése, írása; floppy másolása
@@ -28,7 +28,7 @@ edit|10926|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
 env export set unset|20509|487|env, export, set, unset - a környezet
 epvi vi|10297|629|epvi - az EPVI szövegszerkesztő
-epz80 oktato|43929|264|epz80 - Z80 assembly oktató- és hibakereső program
+epz80 oktato|44806|264|epz80 - Z80 assembly oktató- és hibakereső program
 eval exec exit logout . source|20996|361|eval, exec, exit, source - futtatás másképp
 exos|21357|132|exos - EXOS-változó olvasása és írása
 expr|21489|335|expr - számolás és szövegek régi módra
@@ -43,7 +43,7 @@ getopts|24163|222|getopts - kapcsolók feldolgozása parancsfájlban
 grep egrep fgrep|24385|820|grep - sorok keresése szövegben
 gunzip zcat gzip gz|25205|205|gunzip, zcat - .gz fájl kibontása
 head tail|25410|357|head, tail - az első vagy az utolsó sorok
-hexedit|43326|603|hexedit - fájl bájtjainak átírása
+hexedit|44203|603|hexedit - fájl bájtjainak átírása
 history|25767|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
 join|26784|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
@@ -94,7 +94,7 @@ valtozok valtozo variables|1730|1082|valtozok - a shell változói
 wc|39307|100|wc - sorok, szavak, bájtok száma
 xargs|39407|247|xargs - a bemenet szavaiból paraméterek
 xxd hexa|39654|121|xxd - bájtok hexában
-zip|39775|353|zip - ZIP készítése
+zip|39775|677|zip - ZIP készítése és módosítása
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -362,7 +362,7 @@ mc - Midnight Commander, kétpaneles fájlkezelő
   CTRL+V  két fájl egymás mellett (man mcdiff)
   CTRL+Q  gyorsnézet: a másik panel mutatja, mi van a kurzor alatti fájlban
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. A lemezképbe írni is lehet: a másik panelről F5, benne F7 és F8 (ZIP-be nem). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
+ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Írni is lehet bele: a másik panelről F5, benne F8 töröl (lemezképben F7 is). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.
@@ -949,19 +949,24 @@ xxd - bájtok hexában
 Nagy fájlhoz jobb a less, ott a h a hexa nézet.
 #Példák
   $ xxd bash.com | head
-zip - ZIP készítése
-  zip [-fjq] fájl.zip név ...
+zip - ZIP készítése és módosítása
+  zip [-fjq] [-p könyvtár] fájl.zip név ...
+  zip -d [-q] fájl.zip név ...      törlés a ZIP-ből
   -j   könyvtárnevek nélkül     -q   csendben
-  -f   a meglévő ZIP-et kérdés nélkül lecseréli
-Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-onként egy pont. Az mc-ben: F2, 5. Kibontás: unzip.
+  -f   új ZIP-et kezd, a régi elvész
+  -p   a ZIP-en belül ebbe a könyvtárba teszi
+Ha a ZIP már megvan, hozzáadja a fájlokat, az azonos nevűeket kicseréli. A régi ZIP addig megmarad, amíg az új el nem készül (zip0.tmp).
+Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-onként egy pont. Az mc-ben: F2, 5; meglévő ZIP-be F5. Kibontás: unzip.
 #Példák
   $ zip mentes.zip *.txt
   $ zip b:/demo.zip /demo
+  $ zip -d mentes.zip '*.bak'
 asm - Z80 assembler
   asm [-r] [-o ki.com] [-l lista.lst] [-b] [-n] [-q] forrás.asm
   -r   fordítás után rögtön futtatja        -o   a kész program neve
   -l   fordítási lista címekkel, címkékkel  -b   fejléc nélkül (.bin)
   -q   siker esetén nem ír ki semmit        -n   képernyő nélkül
+  asm             (fájl nélkül) a projektet fordítja, asm -r futtatja
 A kész program a forrás mellé kerül, .com névvel. Hibánál a fájl, a sor száma és az ok látszik, és nem készül program.
 #Egy sor
   címke:  utasítás operandusok   ; megjegyzés
@@ -985,6 +990,13 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
 A .címke a makróban és a REPT minden körében külön él. A listában + jelzi a makróból lett sorokat.
 #A program
 Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
+#Több fájl: a projekt
+A forrásaid mellé tegyél egy project.prj szövegfájlt. Minden sora egy forrásfájl, a fordítás sorrendjében; a címkék közösek.
+  ; a jatek             megjegyzés
+  out=jatek.com         a kész program neve
+  main.asm
+  rajz.asm
+A :run és a :debug a projekt bármelyik fájljából az egészet fordítja. A project.prj a forrás könyvtárában vagy eggyel feljebb legyen. asm -p rajz.asm: ennek a fájlnak a projektje. Minta: demo/projekt.
 #Az EPVI-ben
   :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll,
             a hibák a forrás melletti errors.err fájlban is ott vannak
