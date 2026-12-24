@@ -1,4 +1,6 @@
-# Az EPBASH 1.12 újdonságai
+# Az EPBASH 1.12.1 újdonságai
+
+**Javítva az 1.12.1-ben:** az EPVI-ben a `:debug` utáni második `:debug` vagy `:run` hibaüzenettel a shellbe tért vissza, nem az EPVI-be.
 
 ## Új az 1.12-ben
 

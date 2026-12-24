@@ -113,7 +113,7 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   sim = ret_sm; ret_sm = 0;
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
-  r = ret_arm(bas, *t ? t : 0, vi || extis(path ? path : "", "epvi.com") ? path : 0, sim); xf(t);
+  r = ret_arm(bas, *t ? t : 0, extis(path ? path : "", "epvi.com") ? path : 0, sim); xf(t);
   if (r == 1) return 0;
   if (r == 2 && (path && (bas || vi))) { errs("bash", 0, "not enough memory, or no BASH.COM on the disk"); return status = 126; }
   hist_save(); con_flush();
@@ -148,7 +148,7 @@ static char *want(char *t, char *m) {
     if (q && (q = strchr(q, '\n')) != 0) q++; else q = vi + strlen(vi);
   } else {
     for (q = m; *q && !(q[0] == '#' && q[1] == 'e'); q++) ;
-    if (*q) { vi = q + 3; *q = 0; }
+    if (*q) { vi = q + 3; *q = 0; if ((q = strchr(vi, '\n')) != 0) *q = 0; }
     q = m;
   }
   sb_init(&b);
