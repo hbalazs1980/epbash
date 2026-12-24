@@ -221,7 +221,7 @@ u8 BANKED(fat_check)(cc *name, u8 drv, i16 h) {       /* the whole disk; 0: no d
   prog(0);
   if (w) { outs("  "); outn((u32)w << k->sh >> 10); outln(" KB is marked as damaged (nothing is written there)"); }
   if (lost) { outs("  "); outn(((lost << k->sh) + 1023) >> 10); outln(" KB belongs to no file (from an interrupted write, it does no harm)"); }
-  outs("  "); outn(k->files); outs(" files, "); outn(k->dirs); outs(" directories: ");
+  outs("  "); outn(k->files); outs(k->files == 1 ? " file, " : " files, "); outn(k->dirs); outs(k->dirs == 1 ? " directory: " : " directories: ");
   if (k->bad) { outn(k->bad); outln(k->bad == 1 ? " problem (nothing was changed)" : " problems (nothing was changed)"); } else { outln("no damage"); r = 0; }
 end:
   str_close(hs); xf(k); return r;

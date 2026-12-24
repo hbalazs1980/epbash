@@ -1,0 +1,983 @@
+# EPBASH
+
+Kézikönyv az Enterprise 128-hoz, @VER@
+
+Bash-szerű parancsértelmező beépített Midnight Commanderrel, játékindítóval, kép- és zenelejátszóval, több mint 130 paranccsal.
+
+![Midnight Commander](kepek/mc.png)
+
+Telepítés, indítás, használat és az összes parancs leírása, képernyőképekkel.
+---
+
+# Mi az EPBASH?
+
+Az EPBASH egy shell, vagyis parancsértelmező az Enterprise 128-ra. Beírsz egy parancsot, a gép végrehajtja, és várja a következőt. A nyelve ugyanaz, mint a Linuxon megszokott `bash` nyelve: változók, csövek, ciklusok, függvények, parancsfájlok. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez hasonlítva teszteltem.
+
+Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és a `games` játékindítóból mindent elérhet nyilakkal és ENTER-rel.
+
+## Mit tud?
+
+- **Fájlkezelés:** másolás, mozgatás, törlés, kuka, keresés, tömeges átnevezés, mentés, parancssorból és a kétpaneles `mc`-ből.
+- **SD-kártya:** az összes partíció külön meghajtóként, névvel és szabad hellyel; keresés az egész kártyán; a kártya ellenőrzése.
+- **Játékindító:** a kártya játékai címmel, évvel, kiadóval, képpel, kedvencekkel.
+- **Programok:** `.com` és BASIC-programok indítása, kilépés után a shell visszajön.
+- **Szöveg:** fájlnéző, szerkesztő, `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett.
+- **Képek, zene, hang:** EP128-as és Spectrum képek, Spectrum és Atari ST zenék színes nézettel, MP3-ból készített hangfelvételek.
+- **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
+- **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
+- **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
+- **Magyar kézikönyv a gépen is:** `man parancs`.
+
+## Mi kell hozzá?
+
+| | |
+|---|---|
+| Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
+| Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 512 KB-tól a legkényelmesebb |
+| Hely | kb. 950 KB a teljes csomagnak, a `BASH.COM` maga 460 KB |
+| Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
+
+Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
+
+## Jelölések ebben a könyvben
+
+A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` utáni rész magyarázat, azt nem kell. A `CTRL+L` azt jelenti: a CTRL-t nyomva tartva az L. A botkormány irányait nyilaknak vagy fel, le, balra, jobbra iránynak írom. A STOP billentyű mindenhol megszakítja a futó parancsot.
+
+A `#` jel az Enterprise képernyőjén font jelnek látszik.
+
+# Telepítés
+
+A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, fordítani nem kell.
+
+| Fájl | Mire való |
+|---|---|
+| `epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták és az EPVI szerkesztő |
+| `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
+| `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
+
+## SD-kártyára
+
+1. Dugd a kártyát a PC-be, és nyisd meg az **első** partícióját. Linuxon az `lsblk` mutatja meg, melyik az.
+2. Ha már van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
+3. Csomagold ki a ZIP-et a partíció gyökerébe:
+
+```
+unzip epbash_sdkartya.zip -d /a/kartya/partíciója
+```
+
+4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
+5. Kapcsold be a gépet, és az ENTERPRISE feliratnál nyomj meg egy billentyűt. A shell magától elindul.
+
+A kicsomagolás után ez van a kártyán:
+
+| Fájl vagy könyvtár | Mire való |
+|---|---|
+| `BASH.COM` | a shell |
+| `BASH.MAN` | a gépen olvasható kézikönyv (`man`) |
+| `GAMES.DAT` | 3900 játék címe, éve, kiadója (`games`) |
+| `EXDOS.INI` | az automatikus indítás |
+| `BASH.RC` | induláskor lefutó beállítások |
+| `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
+| `BIN` | programok, benne az EPVI |
+| `DEMO` | minta parancsfájlok, képek, zenék |
+| `PICS` | játékok képei a `games`-hez |
+
+## Hajlékonylemezre
+
+Az `epbash.img` egy 720 KB-os lemez képe. Valódi lemezre PC-n írhatod ki, vagy egy már működő EPBASH-ból:
+
+```
+dsk write epbash.img a:
+```
+
+Ez a floppy teljes tartalmát felülírja, ezért előtte rákérdez.
+
+## Emulátorban
+
+1. Tedd az `epbash.img` és az `epbash.sh` fájlt egy mappába, például ide: `~/ep128emu/games/epbash/`.
+2. Indítsd el: `bash epbash.sh`
+3. Várd meg a memóriatesztet, majd az ENTERPRISE feliratnál nyomj szóközt.
+
+```
+EP_RAM=1600 bash epbash.sh          # 1,6 MB memóriával (EP_RAM=128: 128 KB)
+EP_B=masik.img bash epbash.sh       # második lemez a B: meghajtóba
+bash epbash.sh JATEK.COM jatekok/   # fájlok és mappák a lemezre
+```
+
+A gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr), a RESET az F11.
+
+## Frissítés régebbi változatról
+
+Elég a `BASH.COM` és a `BASH.MAN` cseréje, 1.7-es vagy régebbi változatnál a `GAMES.DAT` is kell. A három fájl mindig ugyanabból a kiadásból legyen. A beállításaid, a játéklistád és a teendőid megmaradnak.
+
+## Automatikus indítás
+
+Az automatikus indításhoz az induló meghajtó gyökerében legyen egy `EXDOS.INI` nevű szövegfájl, benne egyetlen sorral:
+
+```
+LOAD BASH.COM
+```
+
+A shellből így készítheted el. **Ez felülírja a meglévő fájlt**, ha már van, `>` helyett `>>` jelet írj:
+
+```
+echo "LOAD BASH.COM" > /exdos.ini
+```
+
+- Ha a `BASH.COM` a `BIN` könyvtárban van: `LOAD \BIN\BASH.COM`.
+- Ha a shell másik meghajtón van, két sor kell, például `G:`, majd `LOAD BASH.COM`. Ilyenkor a sorok végén Windowsos sorvég (CR LF) legyen.
+- Kikapcsolás: töröld ezt a sort az `EXDOS.INI`-ből.
+
+## Fordítás forráskódból
+
+```
+git clone epbash.bundle epbash
+cd epbash
+./build.sh          # build/BASH.COM és build/BASH.MAN
+./mkdisk.sh         # build/epbash.img
+./docs.sh           # ez a kézikönyv: build/docs/EPBASH_kezikonyv.pdf
+```
+
+Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC legalább 4.2-es legyen.
+
+# Indítás, kilépés, első lépések
+
+## Indítás
+
+- **Magától:** ha az automatikus indítás be van állítva.
+- **BASIC-ből:** `load "bash.com"`, vagy EXDOS-parancsként `:load bash.com`.
+- **BASIC-ből, ha a shell már futott:** `:bash`.
+
+IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod a változatot, a build számát és a git azonosítót; hibajelentéshez ezt érdemes megadni.
+
+![A shell induláskor](kepek/shell.png)
+
+## Az első öt perc
+
+```
+ls                  # mi van ebben a könyvtárban
+cd demo             # belépés a demo könyvtárba
+cat hello.sh        # egy fájl kiírása
+less sales.txt      # lapozható nézet, q a vége
+cd ..               # vissza
+mc                  # fájlkezelő; F10 vagy exit a vége
+games               # játékindító; ESC a vége
+man ls              # egy parancs leírása
+help                # az összes parancs neve
+```
+
+Két dolog, amitől kényelmes lesz:
+
+- **TAB:** írd be egy név elejét, és nyomj TAB-ot. A gép befejezi. Ha több név is illik, listát mutat, és még egy TAB után a nyilakkal választhatsz.
+- **Fel nyíl:** visszahozza a korábbi parancsokat.
+
+## Kilépés és visszatérés
+
+| Hol vagy | Mit írj be | Hova jutsz |
+|---|---|---|
+| shell | `exit` | IS-BASIC, végleg kilépve |
+| shell | `basic` vagy `:basic` | IS-BASIC, visszatéréssel |
+| IS-BASIC | `:bash` | vissza a shellbe vagy az `mc`-be |
+| `mc` | `exit` beírva, vagy F10 | shell |
+| bármelyik program | a program saját kilépése, vagy egy RESET | vissza a shellbe |
+
+A `:bash` az `exit` után is visszahozza a shellt (192 KB memóriától), nem kell újra betölteni. A programokról és a BASIC-ről a 9. fejezet szól részletesen.
+
+# A parancssor
+
+## Billentyűk
+
+| Billentyű | Hatás |
+|---|---|
+| balra, jobbra | mozgás a sorban; CTRL-lal szavanként, SHIFT-tel a sor elejére, végére |
+| fel, le | a korábbi parancsok |
+| CTRL+R | keresés a korábbi parancsokban; még egyszer: a következő találat |
+| TAB | kiegészítés |
+| TAB kétszer | választás a listából: nyilak, ENTER beírja, ESC visszalép |
+| ERASE, DEL | törlés balra, jobbra |
+| CTRL+A, CTRL+E | a sor eleje, vége |
+| CTRL+U, CTRL+K, CTRL+W | törlés a sor elejéig, a végéig, egy szó balra |
+| CTRL+Y | az utoljára törölt rész vissza |
+| CTRL+T | két betű cseréje |
+| CTRL+L | képernyőtörlés |
+| ESC | a beírt sor törlése |
+| CTRL+D | üres sorban kilépés |
+| STOP, CTRL+C | a futó parancs megszakítása |
+| ALT + magánhangzó | ékezetes betű |
+
+## Kiegészítés TAB-bal
+
+![TAB: lehetőségek listája](kepek/tab.png)
+
+A TAB figyeli a parancsot, és csak azt ajánlja, ami illik hozzá:
+
+| Parancs | Mit ajánl |
+|---|---|
+| a sor első szava | parancsok, függvények, programok |
+| `cd`, `mkdir`, `rmdir`, `sync`, `games` | könyvtárak |
+| `cat`, `less`, `edit`, `epvi`, `grep`, `mcdiff` és társaik | szöveges fájlok |
+| `pic`, `play`, `unzip`, `tar`, `basic`, `dsk`, `check` | a saját fájltípusaik |
+| `man`, `help`, `type`, `which` | parancsok nevei |
+| `$` kezdetű szó | változók |
+
+Ha semmi nem illik, minden fájlt felsorol. Az aliasokkal is működik.
+
+## Ékezetes betűk
+
+ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, SHIFT-tel nagybetű:
+
+| | |
+|---|---|
+| ALT+a | á |
+| ALT+e, ALT+i | é, í |
+| ALT+o | ó, ö, ő |
+| ALT+u | ú, ü, ű |
+
+A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. A fájlnevekben és az EPVI-ben nincs ékezet.
+
+## Előzmények
+
+A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A `history` kilistázza őket. Ha nem kell mentés: `HISTFILE=` a `bash.rc`-ben.
+
+## Segítség
+
+```
+help                # az összes beépített parancs
+man grep            # részletes leírás példákkal
+man                 # minden téma
+man -k rendez       # keresés a leírásokban
+```
+
+![A kézikönyv a gépen](kepek/man.png)
+
+Rossz kapcsolónál a parancs kiírja a rövid használatát.
+
+# Meghajtók, könyvtárak, fájlok
+
+## Meghajtók és partíciók
+
+Az SD-kártya minden partíciója külön meghajtó. A `df` kiírja mindegyik nevét, méretét és szabad helyét.
+
+```
+df                  # az összes meghajtó
+df g:               # csak a G:
+g:                  # átváltás a G: meghajtóra
+cd f:/              # ugyanígy, könyvtárral
+```
+
+A nevek 8+3 karakteresek, a kis- és nagybetű mindegy, a könyvtárak közé `/` és `\` is írható.
+
+## Lista, másolás, mozgatás
+
+| Parancs | Mit csinál |
+|---|---|
+| `ls`, `ls -l`, `ls -t` | lista; méretekkel és dátummal; a legújabb elöl |
+| `cd dir`, `cd ..`, `cd -`, `pwd` | belépés, vissza, az előző könyvtár, hol vagyok |
+| `mkdir uj`, `rmdir uj` | könyvtár készítése, üres könyvtár törlése |
+| `cp a.txt b:/` | másolás; `cp -r` könyvtárral együtt, `-v` mutatja, hol tart |
+| `mv a.txt b.txt` | átnevezés vagy áthelyezés |
+| `rm a.txt`, `rm -r dir` | végleges törlés |
+| `touch`, `chmod +w` | új üres fájl, az írásvédelem levétele |
+| `file nev`, `du dir` | milyen fájl ez, mennyi helyet foglal |
+
+Az `ls` színei: könyvtár kék, program zöld, tömörített fájl sárga. A csillag bármennyi betűt, a kérdőjel egyet helyettesít: `cp *.txt b:/mentes`.
+
+## Kuka
+
+```
+trash regi.txt kepek     # a kukába, könyvtár is lehet
+trash -l                 # mi van benne, sorszámmal
+trash -r 2               # a 2. visszakerül a helyére
+trash -e                 # végleges ürítés, kérdez
+```
+
+Minden meghajtónak saját kukája van. Ha az `rm` is a kukába tegyen: `alias rm=trash` a `bash.rc`-be.
+
+## Keresés
+
+```
+locate dizzy             # az egész kártyán, listából, szinte azonnal
+locate "*.pt3"           # minta szerint
+locate -u                # a lista frissítése
+find . -name "*.bas"     # innen lefelé, a lemezen
+find . -size +50k -exec ls -l {} ;
+```
+
+Az első `locate` végigolvassa az összes partíciót, és a neveket a `locate.db` fájlba írja. Új fájlok felmásolása után frissítsd.
+
+![locate](kepek/locate.png)
+
+## Tömeges átnevezés
+
+```
+ren "nyar##.*" *.pic     # nyar01.pic, nyar02.pic, ...
+ren -s 10 "kep##.*" *.scr   # a sorszám 10-től indul
+ren "*.bak" *.txt        # más kiterjesztés
+ren "s/kep/foto/" kep*   # csere a névben
+ren -n "mai_*" *.txt     # csak megmutatja, mit tenne
+```
+
+A `*` a régi név, a `#` a sorszám egy jegye, a `?` a régi név ugyanott álló betűje. Előbb mindent ellenőriz, és ha valamelyik új név foglalt vagy nem fér el, semmit nem nevez át. A mintát tedd idézőjelbe.
+
+![Tömeges átnevezés](kepek/ren.png)
+
+## Biztonsági mentés
+
+```
+sync -n f:/ i:/mentes    # csak megmutatja, mit másolna
+sync f:/ i:/mentes       # az új és a megváltozott fájlok
+sync -d f:/ i:/mentes    # a másolatból törli, ami az eredetiben már nincs
+sync -t f:/ i:/mentes    # ugyanez, de a kukába teszi
+```
+
+A méretet és a dátumot nézi, `-c`-vel a tartalmat is. A második mentés már csak a változásokat másolja.
+
+## A kártya ellenőrzése
+
+```
+check                    # az aktuális meghajtó
+check -a -f              # a kártya összes partíciójának FAT-ja
+check -d g:/zene         # kétszer meglévő fájlok
+check -s                 # mi foglalja a helyet
+check -r                 # minden fájlt végigolvas
+check regi.dsk           # lemezkép
+```
+
+![check: a kártya állapota](kepek/check.png)
+
+- **FAT-hibák:** elveszett területek, több fájlhoz is tartozó részek, megszakadt vagy rossz hosszúságú fájlok, eltérés a két FAT között.
+- **Kétszer meglévő fájlok:** az azonos méretűek tartalmát is összehasonlítja, és kiírja, mennyi hely szabadulna fel.
+- **Helyfoglalás:** a legnagyobb könyvtárak és fájlok, és melyik fajtából mennyi van.
+
+> A `check` csak olvas, semmit nem ír és nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (Linuxon `fsck.fat`).
+
+## Lemezhibák
+
+| Üzenet | Mit jelent |
+|---|---|
+| `Disk full` | tele van a meghajtó |
+| `Not ready` | nincs lemez vagy kártya a meghajtóban |
+| `Read only file` | írásvédett fájl, `chmod +w nev` leveszi |
+| `No such file or directory` | nincs ilyen nevű fájl; nézd meg `ls`-sel |
+
+# Midnight Commander
+
+Az `mc` kétpaneles fájlkezelő. Az egyik panel az aktív, a műveletek innen a másikba dolgoznak. Alul parancssor van: ha gépelni kezdesz, oda írsz.
+
+![A két panel](kepek/mc.png) ![Másolás közben](kepek/mc_copy.png)
+
+## Billentyűk
+
+| Billentyű | Hatás |
+|---|---|
+| ENTER | könyvtárba, ZIP-be, lemezképbe belép; programot, BASIC-programot, parancsfájlt indít; képet, zenét megnyit; más fájlt megnéz |
+| TAB | a másik panel |
+| fel, le; balra, jobbra | mozgás; lapozás |
+| CTRL + fel, le | az első, az utolsó fájl |
+| INS, CTRL+T, szóköz | kijelölés; `+` és `-` mintával jelöl, `*` megfordít |
+| F1, F2 | súgó; menü |
+| F3, F4 | megnézés; szerkesztés |
+| F5, F6 | másolás; mozgatás vagy átnevezés |
+| F7, F8 | új könyvtár; törlés: `Trash` a kukába, `Delete` végleg |
+| SHIFT+F1 (F9) | rendezés név, kiterjesztés, méret vagy dátum szerint |
+| SHIFT+F2 (F10) | kilépés |
+| CTRL+S | gyorsugrás: gépeld a név elejét |
+| CTRL+F | fájlkeresés név és tartalom szerint, innen lefelé |
+| CTRL+W | keresés az egész kártyán |
+| CTRL+L | meghajtók listája |
+| CTRL+D | a két könyvtár összehasonlítása, a különbségek kijelölése |
+| CTRL+V | két fájl egymás mellett, az eltérések átvételével |
+| CTRL+R, CTRL+U, CTRL+E | újraolvasás; panelcsere; ugyanaz a könyvtár mindkét oldalon |
+| ALT+ENTER, CTRL+P | az aktuális fájl neve a parancssorba |
+| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű; ESC 5 = F5 |
+
+## Meghajtóváltás
+
+![CTRL+L: a partíciók névvel és szabad hellyel](kepek/drives.png)
+
+## Az F2 menü
+
+![Az F2 menü](kepek/mc_menu.png)
+
+| Betű | Mit csinál |
+|---|---|
+| 5 | ZIP készítése a kijelöltekből, a másik panelre |
+| 6 | játékindító |
+| 7 | a kuka tartalma |
+| 8 | mentés a másik panelre (`sync`) |
+| 9, 0 | keresés az egész kártyán; a lista frissítése |
+| i, o | floppyból képfájl; képfájl a floppyra |
+| d | két fájl egymás mellett |
+| k | a meghajtó ellenőrzése |
+
+Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (14. fejezet).
+
+## ZIP és lemezkép mint könyvtár
+
+![ZIP belül](kepek/mc_zip.png) ![Lemezkép belül](kepek/mc_img.png)
+
+Az ENTER belép, a `..` kilép. F3 megmutatja a fájlt, F5 kimásolja a kijelölteket a másik panelre. A lemezképbe (`.img`, `.dsk`, `.ima`) írni is lehet: a másik panelről F5 belemásol, belül az F7 új könyvtárat készít, az F8 véglegesen töröl. ZIP-be nem lehet így írni, csak újat készíteni (F2, 5). Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
+
+## Két fájl egymás mellett
+
+Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panelen van, és nyomj **CTRL+V**-t. Az eltérések színesek, és egyenként átvehetők. A billentyűk a 7. fejezetben vannak.
+
+![CTRL+V: az eltérések egymás mellett](kepek/mcdiff.png)
+
+## Két könyvtár egyeztetése
+
+1. Nyisd meg a két könyvtárat a két panelen, és nyomj **CTRL+D**-t. Kijelöli, ami a másikon hiányzik vagy eltér.
+2. Az F5 átmásolja a kijelölteket.
+3. Ha egész könyvtárfát akarsz frissíteni, F2 és `8`.
+
+# Szöveg: nézés, szerkesztés, keresés
+
+## Fájlnéző
+
+`less fajl`, `parancs | less`, vagy az `mc`-ben F3. Bármekkora fájlt megnyit, mert csak a látható részt olvassa be. A BASIC-programokat listaként mutatja, a bináris fájlokat hexában.
+
+![Szöveg](kepek/less.png) ![Hexa nézet (h)](kepek/hexa.png)
+
+| Billentyű | Hatás |
+|---|---|
+| SPACE vagy jobbra, `b` vagy balra | lapozás előre, hátra |
+| fel, le | egy sor |
+| `g`, `G` | az eleje, a vége |
+| `1` ... `9` | ugrás 10, ... 90 százalékhoz |
+| `/`, `n`, `N` | keresés, következő, előző találat; ékezet nélkül is talál |
+| `h` | szöveg és hexa nézet váltása |
+| `q`, ESC | kilépés |
+
+## A beépített szerkesztő: `edit`
+
+![edit](kepek/edit.png)
+
+Rövid parancsfájlokhoz és jegyzetekhez, kb. 7 KB-ig. CTRL+S mentés, CTRL+X vagy ESC kilépés, CTRL+F keresés, CTRL+G a következő találat, CTRL+K sor kivágása, CTRL+Y beillesztés, CTRL+D sor megkettőzése.
+
+## EPVI
+
+Az EPVI a vim billentyűit ismerő, nagy fájlokat is kezelő szerkesztő, külön program a `BIN` könyvtárban. Az `epvi fajl.txt` rögtön a fájllal nyílik meg, a `:q` után a shellben vagy az `mc`-ben vagy. Az `mc` F4 is ezt használja, ha megtalálja, és van legalább 192 KB memória. Saját leírása és gyorstalpalója van.
+
+![EPVI a megadott fájllal](kepek/epvi_fajl.png)
+
+## Keresés és átalakítás
+
+A csővel (`|`) az egyik parancs kimenete a másik bemenete lesz. A példákban a `nevek.txt` tartalma:
+
+```
+kati 12 szeged
+peti 7 pecs
+zoli 25 szeged
+anna 18 eger
+```
+
+| Parancs | Mit ad |
+|---|---|
+| `grep szeged nevek.txt` | a szegedi sorok |
+| `grep -n -i ANNA nevek.txt` | sorszámmal, a kis- és nagybetű mindegy |
+| `grep -c szeged nevek.txt` | 2, a találatok száma |
+| `sort -k2 -n nevek.txt` | a 2. oszlop szerint, számként rendezve |
+| `cut -d' ' -f3 nevek.txt \| sort \| uniq -c` | melyik városból hányan |
+| `sed 's/szeged/Szeged/' nevek.txt` | csere |
+| `head -n 2`, `tail -n 2` | az első, az utolsó két sor |
+| `wc nevek.txt` | sorok, szavak, betűk száma |
+
+A `grep` a BASIC-programok listájában is keres: `grep -n GOSUB *.bas`.
+
+## awk
+
+Az `awk` soronként olvas, és oszlopokra bontja a szöveget. Összegek városonként:
+
+```
+awk '{s[$3] += $2} END {for (v in s) print v, s[v]}' nevek.txt
+szeged 37
+pecs 7
+eger 18
+```
+
+Oszlopdiagramot is rajzol a `demo/chart.awk` minta. Részletek: `man awk` vagy az A függelék.
+
+![awk](kepek/awk_demo.png)
+
+## Összehasonlítás
+
+```
+diff regi.txt uj.txt        # az eltérő sorok
+diff -u regi.txt uj.txt     # egyesített alak, színesen
+diff -rq f:/ i:/mentes      # két könyvtár
+cmp a.com b.com             # bájtonként
+mcdiff regi.txt uj.txt      # egymás mellett, átvétellel
+```
+
+![diff -u](kepek/diff.png) ![mcdiff](kepek/mcdiff.png)
+
+Az `mcdiff` billentyűi:
+
+| Billentyű | Hatás |
+|---|---|
+| `n` vagy TAB, `p` | a következő, az előző eltérés |
+| `>` vagy F5 | a bal oldali szöveg átvétele a jobb oldalra |
+| `<` vagy F6 | a jobb oldali szöveg átvétele a bal oldalra |
+| `]`, `[` | mindegyik átvétele jobbra, balra |
+| `u` vagy F8, `U` | ennek a visszavonása, mindegyiké |
+| `s` vagy F2 | mentés |
+| nyilak, jobbra, balra | görgetés, a hosszú sorok többi része |
+| ESC, `q` | kilépés; mentetlen változásnál kérdez |
+
+# Játékindító
+
+A `games` összegyűjti a kártya játékait, és egy listából indítja őket. Az első alkalommal végignézi azokat a partíciókat, amelyeknek a neve `GAME`-mel kezdődik; ha nincs ilyen, az egész kártyát.
+
+![Csoportok kezdőbetű szerint](kepek/games.png) ![F4: a játék adatai](kepek/games_f4.png)
+
+| Billentyű | Hatás |
+|---|---|
+| betűk | keresés a cím vagy a fájlnév elejére |
+| jobbra, balra | csoport kinyitása, becsukása; F3: mind |
+| ENTER | indítás; kilépés után ugyanide jössz vissza |
+| F2 | indítás visszatérés nélkül, ha egy játék másképp nem megy |
+| F4 | cím, év, kiadó, irányítás, jegyzet; át is írhatod |
+| F6 vagy INS | kedvenc be, ki |
+| F7 | a játék képe |
+| F5 | új lista, ha játékokat másoltál fel |
+| ESC | kilépés |
+
+A címek a `GAMES.DAT` adatbázisból jönnek, a fájlnév alapján. Az adatok a Spectrum-eredetiről szólnak. A saját javításaid a `games.usr` fájlba kerülnek, frissítés után is megmaradnak.
+
+**Kép egy játékhoz:** tegyél a játék mellé vagy a `pics` könyvtárba egy ugyanolyan nevű `.pic` vagy `.scr` fájlt. A `dizzy.com` képe `dizzy.pic`.
+
+![F7: a játék képe](kepek/games_f7.png)
+
+Más helyről: `games g:/ h:/arcade`. Új lista: `games -r`.
+
+# Programok, BASIC és az EPVI
+
+## Programok indítása
+
+Írd be a program nevét, vagy az `mc`-ben nyomj rajta ENTER-t. A `.com` végződés elhagyható. A shell a `PATH` változó könyvtáraiban keres.
+
+Kilépés után a shell magától visszajön: megmarad a könyvtár, a változók, az előzmények és az `mc` két panelje. Ha a programból nem lehet kilépni, nyomd meg **egyszer** a RESET gombot.
+
+- `exec program`: indítás visszatérés nélkül.
+- `BASHRET=0`: a visszatérés kikapcsolása. A shell maradó része 16 KB memória.
+- 192 KB alatt alapból ki van kapcsolva, mert kellhet a hely a programnak. `BASHRET=1` bekapcsolja.
+
+## BASIC a shellből
+
+```
+basic                    # az IS-BASIC (:basic is jó)
+basic jatek.bas          # betölti és elindítja; jatek.bas is elég
+less jatek.bas           # a program listája, BASIC nélkül
+```
+
+A BASIC-ből a **`:bash`** hoz vissza oda, ahonnan indultál. A RESET itt a BASIC-et indítja újra, utána is jó a `:bash`.
+
+![BASIC-program a shellből](kepek/basic.png) ![Programlista](kepek/baslist.png)
+
+## BASIC-program írása és futtatása az EPVI-ben
+
+Az EPVI-ben írt programot közvetlenül futtathatod, nem kell a BASIC-et külön elindítani:
+
+1. A shellben: `epvi prog.bas`
+2. Írd meg a programot sorszámokkal, és add ki a **`:run`** parancsot. Az EPVI elmenti, és az IS-BASIC lefuttatja.
+3. A BASIC-ben az **`:epvi`** visszavisz a szövegbe, ugyanahhoz a sorhoz. Javíts, és újra `:run`.
+4. Ha kész vagy, a BASIC-ből a **`:bash`** visz a shellbe vagy az `mc`-be.
+
+![A program az EPVI-ben](kepek/epvi_run.png) ![:run után az IS-BASIC-ben](kepek/basic_run.png)
+
+> Ehhez az EPVI-t a shellből vagy az `mc`-ből kell indítani, és legalább 1.12-esnek kell lennie. A mellékelt EPVI ilyen.
+
+## EXDOS- és EXOS-parancsok
+
+Kettősponttal kezdve az EXDOS és a bővítők parancsai is elérhetők: `:dir`, `:format b:`, `:help`. Az `exos szám` egy EXOS-változót ír ki, `exos szám érték` beállít.
+
+# Képek, zene, hang
+
+## Képek
+
+```
+pic hajo.pic             # egy kép
+pic -t 5 kepek/*.pic     # vetítés, 5 másodpercenként
+```
+
+![Képnézegető](kepek/pic.png)
+
+Ismeri az IVIEW és a VLOAD képeit, 2, 4 és 16 színben, váltottsoros módban is, valamint a Spectrum `.scr` képernyőit. Bármelyik gomb a következő, a balra nyíl az előző kép, az ESC kilép. PC-s képből a `tools/kep.py` készít EP128-as képet (15. fejezet).
+
+## Zene
+
+```
+play demo/sail.pt3       # egy szám
+play -v zene/*.pt3       # több szám, színes nézettel
+play -l jo.m3u           # lista, ismételve; -z: véletlen sorrendben
+```
+
+SPACE szünet, jobbra és balra a következő és az előző szám, ESC vége. A **V** gomb nézetet vált:
+
+![Színes oszlopok, alattuk a tükörképük](kepek/play_savok.png) ![Vízből felszálló hangok](kepek/play_hangjegyek.png)
+
+| Fájl | Mi ez | Memória |
+|---|---|---|
+| `.pt3`, `.psg` | ProTracker 3; a hangchip felvett regiszterei | 128 KB |
+| `.ym`, `.vtx`, `.stc` | Atari ST és Spectrum zenék; Sound Tracker | 192 KB |
+| `.ay` | Spectrum játékok zenéi | 256 KB |
+| `.wav`, `.epa` | hangfelvétel; MP3-ból készített hang | 128 KB |
+| `.m3u` | lejátszási lista, soronként egy fájlnév | |
+
+A Spectrum hangchipje és a Dave nem egyforma, ezért néhány basszus másképp szól.
+
+## Hangfelvétel MP3-ból
+
+MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (15. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
+
+# Tömörítés és lemezképek
+
+## ZIP, TAR, GZ
+
+```
+unzip -l jatekok.zip     # mi van benne
+unzip jatekok.zip -d uj  # kibontás az uj könyvtárba
+zip mentes.zip *.txt kepek   # új ZIP, könyvtárral együtt
+tar tf csomag.tgz        # TAR tartalma; xf: kibontás, cf: készítés
+gunzip fajl.gz; zcat fajl.gz
+```
+
+A hosszú nevekből 8+3 karakteres lesz, az eredetit az `unzip -l` kiírja. Az itt készült ZIP PC-n is kibontható. Kb. 3 KB-ot bont ki és 2,5 KB-ot tömörít másodpercenként. Jelszavas ZIP-et nem kezel.
+
+## Lemezképek és floppyk
+
+```
+dsk new uj.dsk 720           # üres lemezkép: 360, 720 vagy 1440 KB
+dsk add uj.dsk hami.com kepek    # fájlok és könyvtárak bele
+dsk rm uj.dsk hami.com       # törlés; dsk mkdir: új könyvtár; dsk free: szabad hely
+unzip uj.dsk -d ki           # kibontás
+dsk read a: regi.dsk         # floppy mentése képfájlba
+dsk write regi.dsk a:        # képfájl a floppyra
+```
+
+![dsk](kepek/dsk.png)
+
+> A `dsk write` a floppy teljes tartalmát felülírja, ezért kérdez. A floppy legyen megformázva (`:format a:`) és ugyanakkora, mint a kép. Csak floppyra ír, a kártya partícióira nem. Emulátorban próbáltam ki, valódi floppyval még nem.
+
+# Számológép, naptár, teendők, óra
+
+## Számológép
+
+```
+echo $((12*34+5))                  # egész számok, a shellben
+echo "scale=10; 22/7" | bc         # 3.1428571428
+echo "2^200" | bc                  # minden jegy pontos
+bc -l                              # s(x), c(x), a(x), l(x), e(x); quit a vége
+```
+
+![bc](kepek/bc.png)
+
+A `bc`-ben saját függvényeket is írhatsz: `define f(n) { if (n<2) return 1; return n*f(n-1) }`
+
+## Naptár és óra
+
+```
+cal; cal -3; cal 12 2026; cal 2027
+date                               # dátum és idő
+date -s 2026-12-24                 # beállítás
+date -s 18:30
+```
+
+## Teendők
+
+```
+todo add 2026-12-31 mentés         # egyszeri
+todo add 12-24 ajándék             # minden évben
+todo add fri locate -u             # minden pénteken
+todo add tomorrow elemet venni     # today, tomorrow, +3 is jó
+todo; todo -t                      # a lista; csak a mai és a lejárt
+todo done 2; todo rm 1; todo clean # kész; törlés; az elkészültek ki
+```
+
+![todo](kepek/todo.png)
+
+Ha bekapcsoláskor látni szeretnéd a mai teendőket, írd a `bash.rc`-be: `todo -t`.
+
+## Képernyővédő és nagy óra
+
+```
+saver                              # véletlenül választott kép
+saver clock                        # nagy óra dátummal
+```
+
+![clock](kepek/saver.png) ![analog](kepek/saver_analog.png)
+![stars](kepek/saver_stars.png) ![snow](kepek/saver_snow.png)
+![lines](kepek/saver_lines.png) ![letters](kepek/saver_letters.png)
+
+Magától is elindul, ha 5 percig nem nyomsz meg semmit a parancssorban, az `mc`-ben, a nézőkben vagy a szerkesztőben. Bármelyik billentyűre visszajön az előző képernyő. Beállítás a `SAVER` változóval:
+
+| | |
+|---|---|
+| `SAVER=10` | 10 perc után, véletlen képpel |
+| `SAVER="5 snow"` | 5 perc után, mindig a hóesés |
+| `SAVER=0` | soha |
+
+192 KB memória alatt alapból ki van kapcsolva.
+
+# Parancsfájlok írása
+
+A parancsfájl olyan szövegfájl, amelyben egymás után parancsok állnak. Írd meg az `edit hello.sh` vagy az `epvi hello.sh` paranccsal, és futtasd a nevével: `hello`. Minták a `demo` könyvtárban vannak.
+
+## Változók és idézőjelek
+
+```
+nev=Anna                      # az = két oldalán nincs szóköz
+echo "Szia, $nev!"            # Szia, Anna!
+echo 'Szia, $nev!'            # Szia, $nev!   (itt nincs behelyettesítés)
+ma=$(date)                    # egy parancs kimenete
+echo $((7*6))                 # 42
+f=kep01.pic
+echo ${f%.pic}.bak ${#f} ${f^^}    # kep01.bak 9 KEP01.PIC
+```
+
+A szóközt tartalmazó értéket mindig idézőjelben használd: `rm "$f"`.
+
+| Kifejezés | Eredmény |
+|---|---|
+| `${v:-alap}` | alap, ha `v` üres |
+| `${v:2:3}` | a 3. betűtől három betű |
+| `${v#minta}`, `${v%minta}` | az eleje, a vége levágva |
+| `${v/mit/mire}`, `${v//mit/mire}` | az első, az összes cseréje |
+| `${v^^}`, `${v,,}` | nagybetűs, kisbetűs |
+| `$1` ... `$9`, `$#`, `$@` | a parancsfájl paraméterei, a számuk, mind |
+| `$?` | az utolsó parancs eredménye, 0 = sikerült |
+
+## Feltételek
+
+```
+if [ -f level.txt ]; then
+  echo "megvan"
+elif [ -d level ]; then
+  echo "az egy könyvtár"
+else
+  echo "nincs ilyen"
+fi
+
+[ "$1" = "" ] && echo "adj meg egy nevet"
+[[ $f == *.pic ]] && pic $f
+
+case $f in
+  *.pic|*.scr) echo "kép" ;;
+  *.pt3)       echo "zene" ;;
+  *)           echo "más" ;;
+esac
+```
+
+Fájlvizsgálatok: `-f` fájl, `-d` könyvtár, `-e` létezik, `-s` nem üres. Számok: `-eq -ne -lt -le -gt -ge`, vagy `(( a > b ))`. Szövegek: `=`, `!=`, `-z` üres, `-n` nem üres.
+
+## Ciklusok
+
+```
+for f in *.txt; do wc -l $f; done
+for i in {1..3}; do echo "$i. sor"; done
+for ((i=0; i<10; i++)); do echo $i; done
+
+n=5
+while ((n > 0)); do printf '%s ' $n; ((n--)); done    # 5 4 3 2 1
+
+while read -r nev kor varos; do
+  echo "$nev $varos városban lakik"
+done < nevek.txt
+```
+
+A `break` kilép a ciklusból, a `continue` a következő körre ugrik.
+
+## Függvények
+
+```
+koszon() {
+  local n=${1:-ismeretlen}
+  echo "Szia, $n!"
+}
+koszon Anna                   # Szia, Anna!
+koszon                        # Szia, ismeretlen!
+```
+
+## Tömbök
+
+```
+t=(alma körte szilva)
+echo ${t[1]} ${#t[@]}         # körte 3
+t+=(barack)
+
+declare -A ar                 # szöveges index
+ar[alma]=450; ar[korte]=620
+for k in "${!ar[@]}"; do echo "$k: ${ar[$k]} Ft"; done
+```
+
+![Tömbök](kepek/tomb.png) ![awk, select, trap](kepek/awk.png)
+
+## Átirányítás és csövek
+
+| Írásmód | Jelentés |
+|---|---|
+| `parancs > fajl` | a kimenet fájlba, felülírva |
+| `parancs >> fajl` | a fájl végére |
+| `parancs < fajl` | a bemenet fájlból |
+| `parancs 2> hiba.txt` | a hibaüzenetek fájlba |
+| `a \| b` | az `a` kimenete a `b` bemenete |
+| `cat << VEGE` | a szöveg a `VEGE` sorig |
+| `a && b`, `a \|\| b` | `b` csak siker, illetve csak hiba esetén |
+
+## Menü és billentyűk
+
+```
+select v in "Játékok" "Fájlok" "Kilépés"; do
+  case $REPLY in
+    1) games ;;
+    2) mc ;;
+    3) break ;;
+  esac
+done
+
+read -r -p "Név: " nev
+trap 'echo megszakítva; exit' INT      # a STOP kezelése
+```
+
+## Hibakeresés
+
+- `set -x` minden parancsot kiír, mielőtt végrehajtja; `set +x` kikapcsolja.
+- `set -e` az első hibánál leáll, `set -u` a be nem állított változót hibának veszi.
+- Hiba után a parancsfájl a következő sorral folytatódik, szintaktikai hibánál leáll.
+
+# Beállítások
+
+## bash.rc
+
+A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók:
+
+```
+alias l='ls -l'
+alias rm=trash
+EDITOR=edit              # az mc F4 mindig a beépített szerkesztőt nyissa meg
+SAVER="10 clock"         # képernyővédő 10 perc után
+todo -t                  # a mai teendők
+mc                       # rögtön az mc induljon
+```
+
+## Változók
+
+| Változó | Jelentés | Alapérték |
+|---|---|---|
+| `PATH` | hol keresi a programokat, `;` választja el | `.` és az induló meghajtó `/bin` könyvtára |
+| `PS1` | a prompt; `\w` a könyvtár, `\t` az idő | |
+| `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
+| `SAVER` | a képernyővédő percei és képe | `5`, 192 KB alatt `0` |
+| `BASHRET` | visszatérés a programokból, 0 vagy 1 | a memória szerint |
+| `HISTFILE` | az előzmények fájlja, üresen nincs mentés | `bash.his` |
+| `TODO` | a teendők fájlja | `todo.txt` a shell mellett |
+
+## Az mc saját menüje: mc.mnu
+
+A sor elején egy betű és a cím, alatta behúzva a parancsok:
+
+```
+w  Sorok, szavak száma
+	wc %s
+b  Másolat a másik panelre
+	cp -v %s %D
+```
+
+| Jel | Jelentés |
+|---|---|
+| `%f`, `%F` | az aktuális fájl itt, a másik panelen |
+| `%d`, `%D` | ez a könyvtár, a másik panelé |
+| `%s` | a kijelöltek, vagy ha nincs, az aktuális |
+| `%t` | csak a kijelöltek |
+| `%%` | egy `%` jel |
+
+## Melyik fájlt mi nyissa meg: mc.ext
+
+```
+txt doc : edit %f
+csv : sort %f | less
+F3 com ext sys rom : xxd %f | less
+```
+
+Az első két sor az ENTER-re, az `F3` kezdetű az F3 gombra szól. Ami itt áll, az erősebb a beépítettnél.
+
+## A shell saját fájljai
+
+| Fájl | Mi van benne |
+|---|---|
+| `bash.his` | előzmények |
+| `games.lst`, `games.usr`, `games.fav`, `games.rec` | a játéklista, a saját adataid, a kedvencek, az utoljára indítottak |
+| `locate.db` | a kártya fájljainak listája |
+| `todo.txt` | teendők |
+| `/trash` könyvtár | a kuka, meghajtónként |
+
+# Eszközök a PC-n
+
+A forrás `tools` mappájában vannak, Linuxon futnak, Python kell hozzájuk.
+
+## Képek: kep.py
+
+Manjaro: `sudo pacman -S python-pillow python-numpy`
+
+```
+tools/kep.py foto.jpg                  # 16 szín soronként, fotókhoz
+tools/kep.py -m 4 rajz.png             # 4 szín, kétszer finomabb, rajzhoz
+tools/kep.py -f -o /a/kartya/kepek *.jpg   # a képernyőt kitöltve
+```
+
+## Hang: hang.py
+
+Manjaro: `sudo pacman -S ffmpeg python`
+
+```
+tools/hang.py dal.mp3                  # dal.epa, percenként kb. 330 KB
+tools/hang.py -r 8000 dal.mp3          # kisebb és tompább
+tools/hang.py -s 60 -t 30 dal.mp3      # 30 másodperc, az első perc után
+tools/hang.py -w elo.wav dal.mp3       # előbb a PC-n meghallgatható
+```
+
+1,6 MB memóriával kb. 4 perc fér be egyszerre, a hosszabbat részletekben játssza, közte rövid szünettel.
+
+## Lemezkép készítése: mkdisk.sh
+
+```
+./mkdisk.sh JATEK.COM ~/jatekok/hami        # fájlok a /bin-be, mappák a gyökérbe
+SIZE=1440 ./mkdisk.sh JATEK.COM             # 1,44 MB-os lemez
+```
+
+Minden alkalommal új lemezképet készít.
+
+# Ha baj van
+
+| Jelenség | Mit tegyél |
+|---|---|
+| Bekapcsoláskor a BASIC jön, nem a shell | Az `EXDOS.INI` valószínűleg nem az induló meghajtón van. Az induló meghajtó az, amelyiket a BASIC-ben a `:dir` kilistázza. Addig: `load "bash.com"`. |
+| `command not found` | Elírás, vagy a program nincs a `PATH` könyvtáraiban. Próbáld `./nev` alakban. |
+| Egy játék nem indul el | A `games`-ben F2, vagy `exec jatek`: visszatérés nélkül több memória marad. |
+| Egy programból nem lehet kilépni | Egy RESET visszahoz a shellbe. Kétszer gyorsan: teljes újraindítás. |
+| `:bash` a BASIC-ben ismeretlen parancs | Kikapcsolás óta még nem futott a shell, vagy `BASHRET=0` van beállítva. `load "bash.com"`. |
+| `out of memory` | Egy sor vagy változó legfeljebb kb. 3 KB lehet. Nagy fájlt csővel dolgozz fel, ne változóban. |
+| `man` nem talál semmit | A `BASH.MAN` legyen a `BASH.COM` mellett, ugyanabból a kiadásból. |
+| Üres a játékok címe | A `GAMES.DAT` hiányzik a `BASH.COM` mellől, vagy a fájlnév nem ismerhető fel. F4-gyel beírhatod. |
+| A `locate` nem talál egy új fájlt | `locate -u` frissíti a listát. |
+| Rossz a dátum | `date -s 2026-12-24`, majd `date -s 18:30`. |
+| Zavar a képernyővédő | `SAVER=0` a `bash.rc`-ben. |
+| Furcsa fájlnevek, elveszett fájlok | `check` megmutatja a kártya hibáit. |
+
+## 128 KB-os gépen
+
+Minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A programokból alapból nem tér vissza, nagy fájlt nem tud rendezni, és néhány zenéhez, képhez nincs elég memória; erről üzenetet ír.
+
+## Eltérések a Linuxos bash-től
+
+- Nincs párhuzamos futás: a cső tagjai egymás után futnak, a `&` nem küld háttérbe, nincs `jobs` és `fg`.
+- A változók és függvények együtt kb. 10 KB-ban férnek el, a függvények legfeljebb 20 szint mélyen hívhatják egymást.
+- A számok 32 bitesek.
+- Nincs `<(parancs)`.
+- Sebesség: egy ciklus egy köre 4 MHz-en kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
+
+# A. függelék: minden parancs és téma
+
+Ugyanez olvasható a gépen a `man` paranccsal. Szögletes zárójelben az elhagyható részek állnak.
+
+@man

@@ -92,9 +92,9 @@ static void readall(char *f, u32 z) {
 }
 static u32 walk(char *dir, u8 deep) {
   Dir *d = xm(sizeof(Dir)); Ent *e = xm(sizeof(Ent)); Vec sub; u16 i; u32 z = 0; char *f;
-  prog(dir); vec_init(&sub); u->dirs++;
-  if (fs_opendir(d, dir)) { prog(0); errfs("check", dir); u->err++; }
-  else while (fs_readdir(d, e)) {
+  prog(dir); vec_init(&sub);
+  if (fs_opendir(d, dir)) { prog(0); if (deep || !(u->opt & O_F)) errfs("check", dir); u->err++; }       /* (the FAT told it already) */
+  else for (u->dirs++; fs_readdir(d, e); ) {
     con_brk(); chkint();
     if (e->name[0] == '.' && (!e->name[1] || e->name[1] == '.')) continue;
     if (e->attr & A_DIR) { if (deep < 10 && strlen(dir) + strlen(e->name) < 76) vec_add(&sub, sdup(e->name)); continue; }
@@ -236,25 +236,26 @@ static u8 fatdrv(u8 d) {
   return fat_check(b, d, -1);
 #endif
 }
-static u8 one(char *a) {                /* a drive, a directory or an image */
+static u8 one(char *a, u8 ps) {         /* a drive, a directory or an image; ps 0: the FAT, 1: the files (after all the FATs: at 128 KB there is one segment for both) */
   Ent *e; u8 r = 0, l = strlen(a), root = 0; i16 h; char *f;
   if (l == 2 && a[1] == ':') { char t[4]; t[0] = a[0]; t[1] = ':'; t[2] = '/'; t[3] = 0; f = fs_abs(t); } else f = fs_abs(a);
 #ifndef HOST
   root = f[1] == ':' && strlen(f) < 4;
 #endif
   e = xm(sizeof(Ent));
-  if (!root && fs_stat(f, e)) { errfs("check", a); r = 1; }
+  if (!root && fs_stat(f, e)) { if (!ps) { errfs("check", a); r = 1; } }
   else if (!root && !(e->attr & A_DIR)) {
-    if (!extis(f, ".dsk") && !extis(f, ".img") && !extis(f, ".ima")) { errs("check", a, "not a drive, a directory or a disk image"); r = 1; }
+    if (ps) ;
+    else if (!extis(f, ".dsk") && !extis(f, ".img") && !extis(f, ".ima")) { errs("check", a, "not a drive, a directory or a disk image"); r = 1; }
     else if ((h = fs_open(f, 0)) < 0) { errfs("check", a); r = 1; } else { r = fat_check(a, 0, h); fs_close((u8)h); }
   } else {
-    if (u->opt & O_F && (root || !(u->opt & (O_D | O_S)))) r = fatdrv(lo(f[0]) - 'a' + 1);
-    if (u->opt & (O_D | O_S | O_R)) { con_flush(); u->sum += walk(f, 0); }
+    if (!ps && u->opt & O_F && (root || !(u->opt & (O_D | O_S | O_R)))) r = fatdrv(lo(f[0]) - 'a' + 1);
+    if (ps && u->opt & (O_D | O_S | O_R)) { con_flush(); u->sum += walk(f, 0); }
   }
   xf(e); xf(f); return r;
 }
 i16 BANKED(c_check)(i16 n, char **v) {
-  i16 i; char *p; u8 r = 0, all_ = 0, o = 0; (void)all_;
+  i16 i; char *p; u8 r = 0, all_ = 0, o = 0, ps; (void)all_;
   for (i = 1; i < n && v[i][0] == '-'; i++) for (p = v[i] + 1; *p; p++) switch (*p) {
     case 'a': all_ = 1; break;
     case 'f': o |= O_F; break;
@@ -266,15 +267,18 @@ i16 BANKED(c_check)(i16 n, char **v) {
   if (!(o & (O_F | O_D | O_S))) o |= o & O_R ? O_F : O_F | O_D | O_S;
   u = xm(sizeof(Usg)); memset(u, 0, sizeof(Usg)); u->opt = o; u->bs = 8192; u->t = str_mem();
   { Str *t; segs(); t = hs; 
-  if (o & O_R) u->sg = getseg(1);
+  for (ps = 0; ps < 2; ps++) {
+    if (ps && o & O_R) u->sg = getseg(1);
+    all_ = all_ != 0;
 #ifndef HOST
   if (all_ || i == n) {
     char b[4]; u8 d; b[1] = ':'; b[2] = '/'; b[3] = 0;
-    if (all_) { drives(); xf(dn); for (d = 1; d < 27; d++) if (dk[d] == CARD) { b[0] = 'a' - 1 + d; r |= one(b); hs = t; all_ = 2; } }
-    if (all_ < 2 && i == n) { b[0] = 'a' - 1 + curd(); r = one(b); hs = t; }
+    if (all_) { drives(); xf(dn); for (d = 1; d < 27; d++) if (dk[d] == CARD) { b[0] = 'a' - 1 + d; r |= one(b, ps); hs = t; all_ = 2; } }
+    if (all_ < 2 && i == n) { b[0] = 'a' - 1 + curd(); r |= one(b, ps); hs = t; }
   }
 #endif
-  for (; i < n; i++) { r |= one(v[i]); hs = t; }
+    { i16 j; for (j = i; j < n; j++) { r |= one(v[j], ps); hs = t; } }
+  }
   prog(0);
   if (u->files) {
     if (o & O_D) dups();

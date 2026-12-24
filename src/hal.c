@@ -82,7 +82,7 @@ u16 seg_get(void) {                     /* some room is left for the code banks 
 u8 seg_force(void) {                    /* for the window of unzip: the segment of another code bank */
   u8 k, s;
   for (k = 1; k < NBK; k++) if ((s = bankseg[k]) != 0 && k != 10 && k != curbank) { bankseg[k] = 0; return s; }
-  return 0;
+  return segnew();                      /* (no bank to take: seg_get only kept the free ones for them) */
 }
 static void fatal(cc *s) {
   con_write(s, strlen(s));
