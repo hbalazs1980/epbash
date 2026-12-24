@@ -36,7 +36,7 @@ def cmd(s): k(s); k('\n'); k(' ')
 ops = {
  'down': lambda: hold('DOWN', R.randrange(4, 90)), 'up': lambda: hold('UP', R.randrange(4, 90)), 'pgdn': lambda: hold('RIGHT', R.randrange(4, 60)), 'pgup': lambda: hold('LEFT', R.randrange(4, 60)),
  'home': lambda: k('{C-UP}'), 'end': lambda: k('{C-DOWN}'), 'tab': lambda: k('{TAB}'), 'f2': lambda: (k('{F2}'), k('{ESC}')), 'f1': lambda: (k('{F1}'), k(' ')),
- 'f3': lambda: (k('{C-DOWN}'), k('{F3}'), k('{ESC}')), 'sort': lambda: (k('{ESC}'), k('t'), k('{DOWN}' * R.randrange(6)), k('\n')), 'echo': lambda: cmd('echo a'), 'new': lambda: cmd('echo x >uj%d.txt' % R.randrange(20)),
+ 'f3': lambda: (k('{C-DOWN}'), k('{F3}'), k('q')), 'sort': lambda: (k('{ESC}'), k('t'), k('{DOWN}' * R.randrange(6)), k('\n')), 'echo': lambda: cmd('echo a'), 'new': lambda: cmd('echo x >uj%d.txt' % R.randrange(20)),
  'rm': lambda: cmd('rm uj*.txt'), 'cd': lambda: cmd('cd /pr/' + R.choice(['', 'al', 'ures'])), 'enter': lambda: (k('{C-UP}'), k('{DOWN}'), k('\n'), k('{ESC}'), k('{ESC}')), 'swap': lambda: k('{C-u}'), 'same': lambda: k('{C-e}'),
  'qv': lambda: (k('{C-q}'), hold('DOWN', 20), k('{C-q}')), 'copy': lambda: (k('{C-UP}'), k('{DOWN}{DOWN}{DOWN}'), k('{INS}{INS}{INS}'), k('{F5}'), k('{ESC}'), k('*'), k('*'), k('-'), k('*\n')),
  'copy2': lambda: (k('{C-DOWN}'), k('{F5}'), k('\n'), k('y'), k('{ESC}'), k('{ESC}')), 'mkdir': lambda: (k('{F7}'), k('uj%d' % R.randrange(9)), k('\n'), k('{ESC}'), k('{ESC}')), 'f8': lambda: (k('{C-DOWN}'), k('{F8}'), k(R.choice('dnt')), k('{ESC}'), k('{ESC}')),

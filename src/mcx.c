@@ -5,7 +5,7 @@
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
 /* ---- colours. A line of the screen has a palette of its own in the line parameter table, so every file can have any colour: on the left panel it is the
    ink 3, on the right one the ink 7 of its line. mccol: three colours (file, directory, program), then 3 letters and a colour for each extension, 0 */
-static u8 *mccol; static u8 *lc;        /* lc: 2 * 18 colours, what the lines have now */
+static u8 *mccol; static u8 *lc;        /* lc: 2 * 24 colours, what the lines have now */
 #define LPB(y, k) (0x3910u + 8 + ((u16)(y) << 4) + ((k) ? 7 : 3))
 static cc std[] = "<file>:lightgray\n<dir>:white\n<exe>:brightgreen\nzip tar tgz gz img dsk ima lzh arj:brightmagenta\ntxt doc me man 1st htm md diz:brown\nasm z80 inc s c h pas awk py prj bat mnu ini cfg ext rc:cyan\n"
   "pt3 psg ym vtx stc ay wav epa m3u mp3:green\npic scr bmp gif png:brightcyan\ncsv dat db lst:brightred\ntmp bak org rej:gray\n";
@@ -38,7 +38,7 @@ static u8 green(u8 c) { return (c & 2) << 1 | (c >> 3 & 2) | c >> 7; }
 #define CMAX 100
 void BANKED(mc_cols)(void) {            /* reads the colours again (mc begins, another theme, the file was edited) */
   char *t, *l; Str *s; u8 n = 0, p, i, own; u16 b = 0;
-  xf(mccol); mccol = 0; if (!lc) lc = xkeep(xm(36)); memset(lc, 0, 36);
+  xf(mccol); mccol = 0; if (!lc) lc = xkeep(xm(48)); memset(lc, 0, 48);
   far_rd(0xFF, 0x3910, &p, 1); if (mcop & 16 || p != 0xF7) return;      /* (the table is not as we know it: no colours) */
   t = joinpath(sdir, "mc.col"); s = str_open(t, 0); xf(t); own = s != 0;
   if (!own) {                           /* our own colours only on a dark paper with a light grey text */
@@ -50,7 +50,7 @@ void BANKED(mc_cols)(void) {            /* reads the colours again (mc begins, a
   str_close(s); mccol[3 + ((u16)n << 2)] = 0; (void)b; xkeep(mccol);
 }
 static void setl(u8 y, u8 k, u8 c) { u8 *q = lc + (y << 1) + k; if (*q == c) return; *q = c; far_wr(0xFF, LPB(y, k), q, 1); }
-void BANKED(mc_lpal)(void) { u8 y, k; if (lc) for (y = 0; y < 18; y++) for (k = 0; k < 2; k++) if (lc[(y << 1) + k]) far_wr(0xFF, LPB(y, k), lc + (y << 1) + k, 1); }        /* all colours were set anew: the ones of the lines again */
+void BANKED(mc_lpal)(void) { u8 y, k; if (lc) for (y = 0; y < 24; y++) for (k = 0; k < 2; k++) if (lc[(y << 1) + k]) far_wr(0xFF, LPB(y, k), lc + (y << 1) + k, 1); }        /* all colours were set anew: the ones of the lines again */
 u8 BANKED(mc_lset)(u8 k, u8 r, u8 i) {  /* the line r of the list has on the panel k the colour i of the theme: the ink for it */
   if (!mccol) return i; setl(mcmb + 2 + r, k, mcpal[i]); return k ? 7 : 3;
 }

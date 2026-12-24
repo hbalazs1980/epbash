@@ -24,7 +24,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Játékindító:** a kártya játékai címmel, évvel, kiadóval, képpel, kedvencekkel.
 - **Programok:** `.com` és BASIC-programok indítása, kilépés után a shell visszajön.
 - **Szövegszerkesztő, mint a linuxos `mcedit`:** menük, blokkok, csere, visszavonás, színes forráskód, makrók.
-- **Szöveg:** fájlnéző, `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett.
+- **Táblázatkezelő:** `.csv` fájlok cellákkal, képletekkel, rendezéssel (`sheet`).
+- **Szöveg:** két fájlnéző (`mcview`, `less`), `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett, foltok (`diff`, `patch`).
 - **Képek, zene, hang:** EP128-as és Spectrum képek, Spectrum és Atari ST zenék színes nézettel, MP3-ból készített hangfelvételek.
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
@@ -40,8 +41,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 | | |
 |---|---|
 | Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
-| Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 256 KB-tól van `mcedit`; 512 KB-tól a legkényelmesebb |
-| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 680 KB |
+| Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 256 KB-tól van `mcedit` és `sheet`; 512 KB-tól a legkényelmesebb |
+| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 760 KB |
 | Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
 
 Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
@@ -400,13 +401,13 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 
 | Billentyű | Hatás |
 |---|---|
-| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét és hangfájlt lejátszik, más fájlt megnéz |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét és hangfájlt lejátszik, `.csv` fájlt a táblázatkezelőben nyit meg, más fájlt megnéz |
 | fel, le (CTRL+P, CTRL+N); balra, jobbra (ESC `v`, CTRL+V) | mozgás; lapozás |
 | CTRL + fel, le (ESC `<`, ESC `>`); ESC `g` `r` `j` | első, utolsó fájl; a képernyő teteje, közepe, alja |
 | TAB | váltás a két panel között |
 | INS, CTRL+T, szóköz, SHIFT + fel, le | kijelölés; `+` mintával jelöl, `-` vagy `\` megszüntet, `*` megfordít |
 | F1, F2 | súgó; **a saját menüd** és a külön funkciók |
-| F3, F4 | megnézés; szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
+| F3, F4 | megnézés (`mcview`, másik is választható, 7. fejezet); szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
 | F5, F6 | másolás; mozgatás vagy átnevezés, a célt átírhatod. SHIFT+F5, SHIFT+F6 ugyanabban a könyvtárban |
 | F7, F8 | új könyvtár; törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
 | **F9** (SHIFT+F1) | **legördülő menük**: Left, File, Command, Options, Right |
@@ -417,6 +418,7 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
 | ESC `c`, ESC `y` | ugrás beírt könyvtárba; vissza az előzőbe |
 | ESC `?` (CTRL+F), CTRL+W | fájlkeresés név és tartalom szerint; keresés az egész kártyán (`locate`) |
+| **CTRL+X `!`** | egy parancs által kiírt fájlok listája a panelben |
 | ESC `t`; ESC `.`; ESC `,` | rendezés (név, kiterjesztés, méret, dátum, rendezetlen, fordítva); rejtett fájlok; menüsor ki és be |
 | ESC `i` (CTRL+E); ESC `o` | a másik panel is ezt a könyvtárat mutatja; a kurzor alatti könyvtár nyílik ott |
 | CTRL+U, CTRL+R, CTRL+L, CTRL+K | panelcsere; újraolvasás; meghajtók; könyvtárfa |
@@ -440,8 +442,19 @@ A TAB vagy a nyilak lépnek a gombok között, az ENTER megnyomja, ESC elhagyja 
 
 ### Beállítások: F9, Options
 
-Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, és a színek (kilenc téma). Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
+Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, az F3 nézője (`F3 opens mcview, not less`), a fájlok színe, és a témák (kilenc van). Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
 A szűrő (F9, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
+
+## Találatok a panelben
+
+Néha több könyvtárban szétszórt fájlokkal kell ugyanazt csinálnod. Ilyenkor a panel nem egy könyvtárat mutat, hanem egy listát, és a fájlokat onnan együtt nézheted, másolhatod, mozgathatod vagy törölheted.
+
+- **Keresésből:** ESC `?`, írd be a nevet vagy a keresett szöveget, és a találatok listájában nyomj `p`-t.
+- **Parancsból:** **CTRL+X**, majd `!`, és egy parancs, amely fájlneveket ír ki, például `grep -l jatek *.txt` vagy `find . -name "*.bak"`.
+
+![A keresés találatai a bal panelben](kepek/mc_panelize.png)
+
+A fejlécben `List:` áll. A CTRL+R újra megnézi, megvannak-e még a fájlok; a `..` soron az ENTER visszavisz a könyvtárba. A listából törölt vagy elmozgatott fájl a listából is eltűnik.
 
 ## Meghajtóváltás
 
@@ -497,7 +510,22 @@ A **CTRL+K** az aktív panelen fa alakban mutatja a meghajtó könyvtárait. A j
 
 ## Színek
 
-F9, Options, Appearance: kilenc téma. A nyilakkal lépkedve a képernyő rögtön mutatja, az ENTER megtartja.
+A fájlok színe a típusukat mutatja: külön színe van a programoknak, a szövegeknek, a forrásoknak, a tömörített fájloknak, a zenéknek, a képeknek, a táblázatoknak és az ideiglenes fájloknak.
+
+![Fájltípusok színesen](kepek/mc_colours.png)
+
+A színeket az `mc.col` fájl írja le a `BASH.COM` mellett. F9, Options, `Edit the file colours` elkészíti és megnyitja:
+
+```
+<dir>:white
+<exe>:brightgreen
+txt doc me man:brown
+bas:#F80
+```
+
+A kettőspont előtt a kiterjesztések állnak, utána a szín neve vagy `#RGB` hexában. A nevek: `black gray lightgray white red brightred green brightgreen brown yellow blue brightblue magenta brightmagenta cyan brightcyan`. Aki nem kér belőle, F9, Options, `File colours` alatt kikapcsolja. Világos hátterű témában csak akkor látszanak, ha van `mc.col`.
+
+**Témák.** F9, Options, Appearance: kilenc téma. A nyilakkal lépkedve a képernyő rögtön mutatja, az ENTER megtartja.
 
 ![Színtémák](kepek/mc_theme.png)
 
@@ -525,9 +553,47 @@ Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panel
 
 # Szöveg: nézés, szerkesztés, keresés
 
-## Fájlnéző
+## Fájlnéző, mint a linuxos: `mcview`
 
-`less fajl`, `parancs | less`, vagy az `mc`-ben F3. Bármekkora fájlt megnyit, mert csak a látható részt olvassa be. A BASIC-programokat listaként mutatja, a bináris fájlokat hexában.
+Az `mc` F3 gombja ezt nyitja meg. A linuxos `mcview` mintájára készült, saját megvalósítás: a képernyője, a billentyűi és a működése azt követi. A parancssorból `mcview fajl`, egy sorra ugorva `mcview +120 fajl`, vagy `parancs | mcview`. A fájl mérete nincs korlátozva, 128 KB-os gépen is működik.
+
+![Szöveg, egy megtalált szóval](kepek/mcview.png) ![Hexa nézet (F4)](kepek/mcview_hex.png)
+
+| Billentyű | Hatás |
+|---|---|
+| fel, le (`k`, `j`) | egy sor |
+| SPACE, `f`, CTRL+V, CTRL + le; `b`, CTRL + fel | egy lap előre; vissza |
+| `d`, `u` | fél lap előre, vissza |
+| `g`, `G` (ESC `<`, ESC `>`) | az eleje, a vége |
+| F2 | a hosszú sorok törése ki, be. Törés nélkül a balra, jobbra nyíl oldalra görget, CTRL-lal nagyobbat |
+| **F4** | **szöveg és hexa nézet** |
+| F5 | ugrás: sorszám, százalék, vagy hely bájtban (tízes vagy hexa) |
+| **F7**, `/`; `?` | keresés előre; visszafelé. Egyszerű szöveg, reguláris kifejezés, hexa bájtok vagy `*` `?` minta |
+| `n`, `N`; CTRL+S, CTRL+R | a következő találat, a másik irányba; előre, vissza |
+| F8 | nyersen, vagy értelmezve (a BASIC-program listája) |
+| F9 | a `man` oldalak vastag és aláhúzott szövege |
+| számjegy, `m`; számjegy, `r` | könyvjelző (0 ... 9); vissza oda |
+| ESC `r` | vonalzó fent, lent, kikapcsolva |
+| CTRL+F, CTRL+B | a könyvtár következő, előző fájlja |
+| F1 | súgó |
+| F3, F10, `q`, ESC ESC | kilépés |
+
+**Szerkesztés hexában.** Hexa nézetben a nyilak a kurzort mozgatják, a TAB a szöveges oldalra visz át. F2 után a beírt jegyek átírják a bájtot, a megváltozott bájtok színesek, az F6 menti őket. Mentés nélkül kilépve kérdez.
+
+![Keresés (F7)](kepek/mcview_search.png)
+
+### Melyik nézőt nyissa meg az F3?
+
+Kettő van: a linuxos mintájú `mcview` és az EPBASH korábbi saját nézője, a `less`. Mindkettő a parancssorból is elindítható. Az `mc`-ben így választhatsz:
+
+- F9, Options, `F3 opens mcview, not less`: ki- és bekapcsolva megjegyzi.
+- A `bash.rc`-ben a `VIEWER` változó: `VIEWER=less`, `VIEWER=mcview`, vagy **bármilyen parancs**, például `VIEWER=epvi`. Induláskor ez erősebb a menüben beállítottnál. Külön programból kilépve az `mc` visszajön.
+
+A ZIP-ben és a lemezképben lévő fájlokat mindig a beépített nézők egyike mutatja. A `less` színezi a forráskódot, és a `d` gombra Z80 utasításként mutatja a bájtokat; ezt az `mcview` a linuxoshoz hasonlóan nem tudja.
+
+## Az EPBASH saját nézője: `less`
+
+`less fajl` vagy `parancs | less`. Bármekkora fájlt megnyit, mert csak a látható részt olvassa be. A BASIC-programokat listaként mutatja, a bináris fájlokat hexában.
 
 ![Szöveg](kepek/less.png) ![Hexa nézet (h)](kepek/hexa.png)
 
@@ -703,6 +769,33 @@ Az `mcdiff` billentyűi:
 Egy-egy fájl 16 000 soros lehet, 128 KB-os gépen kb. 700, a `diff`-nél is. Nagyobbnál üzenetet ír, hogy nem fér a memóriába. Két 3000 soros (100 KB-os) fájl összehasonlítása floppyról kb. 70 másodperc.
 
 > Az EPVI-ben is van kétpaneles összehasonlítás (`:diffsplit fájl`), ott közben szerkesztheted is a szöveget. Az `mcdiff` nagyobb fájlokkal is működik, és az eltéréseket egyenként veszi át.
+
+## Foltok: `patch`
+
+A `diff` kiírja, mi változott két fájl között. A `patch` ezt a leírást, a foltot, alkalmazza egy fájlra. Így egy nagy forrásból elég a változást átadni valakinek, vagy a saját változtatásodat átvinni egy újabb változatra.
+
+```
+diff -u regi.asm uj.asm >valt.dif    # a folt elkészítése
+patch regi.asm <valt.dif             # regi.asm most olyan, mint uj.asm
+patch -R regi.asm <valt.dif          # vissza az eredetire
+patch --dry-run regi.asm <valt.dif   # csak megmutatja, mi lenne
+```
+
+![patch](kepek/patch.png)
+
+| Kapcsoló | Hatás |
+|---|---|
+| `-R` | visszafelé alkalmazza |
+| `-N` | ami már benne van a fájlban, azt kihagyja |
+| `-b` | a régi fájl `.org` néven megmarad |
+| `-p0`, `-p1` | a foltban lévő útvonal teljesen, vagy az első könyvtár nélkül számít. Nélküle csak a fájl neve |
+| `-F 0` | csak pontosan egyező környezetben |
+| `-o fájl`, `-i folt` | máshová írja az eredményt; a folt fájlja |
+
+- A linuxos `diff` szokásos, `-u` és `-c` formájú foltjait is érti, egy foltban több fájl is lehet.
+- Akkor is megtalálja a helyet, ha a sorok közben elcsúsztak, és kiírja, mennyivel (`offset`).
+- Ami nem illeszkedik, az a fájl neve mellé `.rej` végződéssel kerül, és ilyenkor a régi fájl `.org` néven megmarad.
+- Az új szöveg előbb a `patch0.tmp` fájlba kerül. A régi fájl csak akkor cserélődik le, ha az teljesen elkészült, így betelt lemeznél sem veszik el semmi.
 
 ## Hexa szerkesztő: `hexedit`
 
@@ -1249,7 +1342,7 @@ dsk write regi.dsk a:        # képfájl a floppyra
 
 > A `dsk write` a floppy teljes tartalmát felülírja, ezért kérdez. A floppy legyen megformázva (`:format a:`) és ugyanakkora, mint a kép. Csak floppyra ír, a kártya partícióira nem. Emulátorban próbáltam ki, valódi floppyval még nem.
 
-# Számológép, naptár, teendők, óra
+# Számológép, táblázat, naptár, óra
 
 ## Számológép
 
@@ -1263,6 +1356,51 @@ bc -l                              # s(x), c(x), a(x), l(x), e(x); quit a vége
 ![bc](kepek/bc.png)
 
 A `bc`-ben saját függvényeket is írhatsz: `define f(n) { if (n<2) return 1; return n*f(n-1) }`
+
+## Táblázatkezelő: `sheet`
+
+A `.csv` egyszerű szöveges táblázat: soronként egy sor, a cellák között vessző, pontosvessző vagy tabulátor. A Linuxos és a windowsos táblázatkezelők is írják és olvassák. A `sheet` ilyen fájlt nyit meg, számol benne és menti. 256 KB memória kell hozzá.
+
+```
+sheet bolt.csv         # vagy az mc-ben ENTER a .csv fájlon
+sheet uj.csv           # új, üres táblázat
+sheet -v bolt.csv      # csak kiírja, a képletek eredményével
+```
+
+![A minta: DEMO/BOLT.CSV](kepek/sheet.png) ![Menü (F9)](kepek/sheet_menu.png)
+
+A bal felső sorban a cella neve és eredeti tartalma látszik, a táblázatban az értéke. A képletek eredménye más színű.
+
+| Billentyű | Hatás |
+|---|---|
+| nyilak; CTRL + nyilak; ALT + nyilak | mozgás; lapozás; a táblázat széléig |
+| gépelés | új tartalom a cellába; ENTER után lefelé, TAB után jobbra lép |
+| F4 | a cella javítása |
+| F8, DEL, ERASE | ürítés |
+| SHIFT + nyilak, vagy F3 | kijelölés |
+| F5, F6 | másolás; beillesztés. Ha a beillesztés helye ki van jelölve, az egészet kitölti |
+| F7 | keresés |
+| F2 | mentés |
+| **F9** | **menü**: rendezés növekvő és csökkenő sorrendbe, sor és oszlop beszúrása és törlése, oszlopszélesség, ugrás egy cellára, mentés más néven, csak az értékek mentése, elválasztójel |
+| F1, F10 | súgó; kilépés, mentetlen változásnál kérdez |
+
+**Képletek.** Ami `=` jellel kezdődik, azt kiszámolja, és minden változás után újraszámolja:
+
+| Példa | Jelentés |
+|---|---|
+| `=B2*C2`, `=(A1+3)/2^4`, `=B2*27%` | alapműveletek, hatvány, százalék |
+| `=SUM(D2:D9)` | összeg; ugyanígy `AVG` átlag, `MIN`, `MAX`, `COUNT` hány szám van |
+| `=IF(B2>100;"sok";"kevés")` | feltétel: `=` `<>` `<` `>` `<=` `>=` |
+| `=ROUND(D2;2)`, `=ABS(D2)`, `=INT(D2)` | kerekítés, előjel nélkül, egészrész |
+| `=A2&" Ft"` | szövegek összefűzése |
+| `=B2*$F$1` | a `$` miatt másoláskor ez a hivatkozás nem mozdul el |
+
+Másoláskor, beillesztéskor, valamint sor és oszlop beszúrásakor, törlésekor a hivatkozások vele változnak. A fájlba a képlet kerül, ezért a `=SUM(D2:D9)` a PC táblázatkezelőjében is képlet marad. Ha ott csak számokat szeretnél, F9, `save the Values only`.
+
+- Pontosvesszős fájlban a tizedesvessző is jó: `1,5`.
+- Ha egy szám szövegként kell, kezdd aposztróffal: `'0036`.
+- Hibák a cellában: `#DIV/0!` nullával osztás, `#VALUE!` szám helyett szöveg, `#CIRC!` a cella önmagától függ, `#REF!` a hivatkozott cellát törölték, `#SYNTAX!` nem érthető képlet.
+- Legfeljebb 64 oszlop, 1024 sor, 600 képlet, cellánként 250 karakter. Ha egy fájl nem fér be egészben, megnézni engedi, menteni nem, így nem vész el belőle semmi.
 
 ## Naptár és óra
 
@@ -1445,6 +1583,7 @@ A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvény
 alias l='ls -l'
 alias rm=trash
 EDITOR=mcedit            # az mc F4 az mcedit-et nyissa meg
+VIEWER=less              # az mc F3 a less-t nyissa meg
 SAVER="10 clock"         # képernyővédő 10 perc után
 todo -t                  # a mai teendők
 mc                       # rögtön az mc induljon
@@ -1457,6 +1596,7 @@ mc                       # rögtön az mc induljon
 | `PATH` | hol keresi a programokat, `;` választja el | `.` és az induló meghajtó `/bin` könyvtára |
 | `PS1` | a prompt; `\w` a könyvtár, `\t` az idő | |
 | `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
+| `VIEWER` | az `mc` F3 nézője: `mcview`, `less` vagy bármilyen parancs | `mcview` |
 | `SAVER` | a képernyővédő percei és képe | `5`, 192 KB alatt `0` |
 | `BASHRET` | visszatérés a programokból, 0 vagy 1 | a memória szerint |
 | `HISTFILE` | az előzmények fájlja, üresen nincs mentés | `bash.his` |
@@ -1485,7 +1625,7 @@ b  Másolat a másik panelre
 
 ```
 txt doc : edit %f
-csv : sort %f | less
+pas : epvi %f
 F3 com ext sys rom : xxd %f | less
 ```
 
@@ -1499,6 +1639,7 @@ Az első két sor az ENTER-re, az `F3` kezdetű az F3 gombra szól. Ami itt áll
 | `games.lst`, `games.usr`, `games.fav`, `games.rec` | a játéklista, a saját adataid, a kedvencek, az utoljára indítottak |
 | `locate.db` | a kártya fájljainak listája |
 | `mcedit.ini`, `mcedit.mac`, `mcedit.pos`, `mcedit.clp` | az `mcedit` beállításai, makrói, a kurzor helye a legutóbbi fájlokban, a vágólap |
+| `mc.ini`, `mc.hot`, `mc.col` | az `mc` beállításai, a gyorslista, a fájlok színei |
 | `todo.txt` | teendők |
 | `/trash` könyvtár | a kuka, meghajtónként |
 
@@ -1618,7 +1759,7 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 
 ## 128 KB-os gépen
 
-Minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A programokból alapból nem tér vissza, nagy fájlt nem tud rendezni, és néhány zenéhez, képhez nincs elég memória; erről üzenetet ír.
+A `mcedit` és a `sheet` kivételével minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A programokból alapból nem tér vissza, nagy fájlt nem tud rendezni, és néhány zenéhez, képhez nincs elég memória; erről üzenetet ír.
 
 ## Eltérések a Linuxos bash-től
 
@@ -1626,7 +1767,7 @@ Minden parancs működik, de a program részeit menet közben a lemezről tölti
 - A változók és függvények együtt kb. 10 KB-ban férnek el, a függvények legfeljebb 20 szint mélyen hívhatják egymást.
 - A számok 32 bitesek.
 - Nincs `<(parancs)`.
-- Sebesség: egy ciklus egy köre 4 MHz-en kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
+- Sebesség: egy ciklus egy köre 4 MHz-en kb. 0,04 másodperc, 2000 sor rendezése kb. egy perc.
 
 # A. függelék: minden parancs és téma
 

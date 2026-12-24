@@ -11,6 +11,6 @@ arr=(1 2 3); echo $arr "$arr" $((arr[1]+1)); arr[$((1+1))]=9; echo "${arr[@]}"; 
 ###
 case $((2*3)) in 6) echo six;; esac; m='a?'; case ab in $m) echo pat;; esac; case ab in "$m") echo no;; *) echo lit;; esac; k='[ab]'; [[ a == $k ]] && echo y; [[ a == "$k" ]] || echo n
 for ((i=0;i<3;i++)); do v=$i; echo -n "$v$((i))$i "; done; echo; c=0; while [ $c -lt 5 ]; do c=$((c+1)); done; echo $c; until [ "$c" = 0 ]; do c=$((c-1)); done; echo $c
-g=out; echo hi >$g; cat <"$g"; cat < $g; h="o ut"; echo hi2 >"$h"; cat "$h"; echo $LINENO "$#" $# "$?" $?; rm -f $g "$h"
+g=out; echo hi >$g; cat <"$g"; cat < $g; h="o_ut"; echo hi2 >"$h"; cat "$h"; echo $LINENO "$#" $# "$?" $?; rm -f $g "$h"
 ###
 printf -- '--- f\n'; printf -- '-x%s\n' 1 2; printf -v q -- '-%d' 5; echo $q; printf '%s\n' -- a

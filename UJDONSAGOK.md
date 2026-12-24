@@ -1,4 +1,17 @@
-# Az EPBASH 1.17 újdonságai
+# Az EPBASH 1.18 újdonságai
+
+- **Új fájlnéző: `mcview`.** A linuxos `mcview` mintájára készült, saját megvalósítás. Az `mc`-ben az F3 nyitja meg. F4 a hexa nézet, ahol F2 után át is írhatod a bájtokat; F7 keres (szöveg, reguláris kifejezés, hexa, `*` `?`), F5 ugrik, számmal és `m` betűvel könyvjelzőt tesz.
+- **Te választasz nézőt.** Az EPBASH korábbi nézője, a `less` megmaradt. F9, Options alatt válthatsz, vagy a `bash.rc`-ben: `VIEWER=less`, `VIEWER=epvi`, vagy bármilyen parancs.
+- **Táblázatkezelő: `sheet`.** `.csv` fájlok cellákkal, képletekkel (`=SUM(D2:D9)`, `IF`, `ROUND` és társaik), rendezéssel, kitöltéssel. Az `mc`-ben ENTER a fájlon. A PC táblázatkezelőivel közös formátum, a képletek is megmaradnak. Minta: `demo/bolt.csv`. 256 KB memória kell hozzá.
+- **Foltok: `patch`.** Amit a `diff -u` kiír, azt a `patch` alkalmazza egy másik példányra, `-R` pedig visszacsinálja.
+- **Színes fájlok az `mc`-ben.** Külön színe van a programoknak, szövegeknek, forrásoknak, zenéknek, képeknek, csomagoknak. Az `mc.col` fájlban átírhatod.
+- **Találatok a panelben.** A keresés listájában a `p` gomb, vagy CTRL+X `!` és egy parancs után a panel a talált fájlokat mutatja, akkor is, ha szétszórva vannak. Együtt másolhatod vagy törölheted őket.
+- **Gyorsabb parancsfájlok.** A ciklusok, függvényhívások és a `read` 16-21 százalékkal gyorsabbak.
+- **Javítás:** a `printf -- "..."` már nem írja ki a `--` jelet.
+
+A 720 KB-os lemezképre az `mcview`, a `patch` és a `sheet` nem fért rá.
+
+## Az 1.17 újdonságai
 
 - **Új szerkesztő: `mcedit`.** A linuxos `mcedit` mintájára készült, saját megvalósítás. Kék képernyő, állapotsor, F1 ... F10 gombsor, legördülő menük (F9), ugyanazok a billentyűk; az ALT helyett ESC, majd a betű.
 - **Blokkok:** F3 vagy SHIFT + nyilak kijelöl, F5 másol, F6 mozgat, F8 töröl. Oszlopos blokk is van (ESC, majd nyilak), és vágólap a fájlok között.

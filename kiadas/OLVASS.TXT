@@ -1,4 +1,4 @@
-EPBASH 1.17: bash-szerű shell Enterprise 128-ra
+EPBASH 1.18: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -24,6 +24,9 @@ Az első parancsok:
   man ls      egy parancs leírása
   mc          fájlkezelő, CTRL+L: partíciók
   mcedit f    szerkesztő, mint a linuxos (F9 menü)
+  mcview f    fájlnéző, mint a linuxos (mc: F3)
+  sheet demo/bolt.csv  táblázatkezelő
+  patch f <folt        a diff kimenetének alkalmazása
   games       játékok listája, ENTER indít
   paint kep.pic  rajzolás
   compose dal.pt3  zeneszerkesztés

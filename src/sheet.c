@@ -276,7 +276,7 @@ static void wout(Str *o, Sh *x) {        /* x->vals: what is seen, not the formu
   }
 }
 static void begin(Sh *x) {
-  banklk = 49; q = xm(sizeof(Rec)); rs = xm(8); memset(rs, 0, 8); ps = xm(16); wid = x->wid; memset(wid, 0, MC); fm = xm(FM * sizeof(Rc)); rb = xm(128); ac = xm(sizeof(Num)); np = 0; pu = 0; nf = rows = 0; cols = 0; gen = 1; full = sep = dc = dirty = 0;
+  banklk = 49; q = xm(sizeof(Rec)); rs = xm(8); memset(rs, 0, 8); ps = xm(16); wid = x->wid; memset(wid, 0, MC); fm = xm(FM * sizeof(Rc)); rb = xm(128); ac = xm(sizeof(Num)); np = 0; pu = 0; nf = rows = 0; cols = 0; gen = 1; full = sep = dc = 0; dirty = 1;
 }
 static void end_(void) { u8 i; for (i = 0; i < 8; i++) if (rs[i]) seg_put(rs[i]); for (i = 0; i < np; i++) seg_put(ps[i]); xf(q); xf(rs); xf(ps); xf(fm); xf(rb); xf(ac); banklk = 0; }
 /* ---- what the screen asks for */

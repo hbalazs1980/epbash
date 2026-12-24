@@ -19,12 +19,12 @@ def one(seed):
             for k in range(r.randrange(1, 6)):
                 c = r.randbytes(r.choice([0, 1, 300, 512, 1024, 5000, 9000, 20000])); orig.add(c); open(d + '/t/%s/%s%s%d.txt' % (q, r.choice(['', q + '1/']), q, k), 'wb').write(c)
             sh('mcopy', '-s', '-i', i, d + '/t/' + q, '::')
-        for k in range(3): c = r.randbytes(r.randrange(8000)); orig.add(c); open(d + '/t/r%d' % k, 'wb').write(c); sh('mcopy', '-i', i, d + '/t/r%d' % k, '::')
+        for k in range(r.choice([3, 25])): c = r.randbytes(r.randrange(8000 if k < 3 else 900)); orig.add(c); open(d + '/t/r%d' % k, 'wb').write(c); sh('mcopy', '-i', i, d + '/t/r%d' % k, '::')
     os.environ['EP_DISKB'] = B; e = Emu(d, RAM, disk=A, fio=False); e.boot('bash.com', wait=2500 if RAM < 200 else 3500, sym=sym); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
     rdy = lambda n=300: e.ready(sym['_ed_on'], n)
     e.type('mc a:/ b:/\n'); e.w(200); log = []
     K = [('{DOWN}', 14), ('{UP}', 4), ('{TAB}', 5), ('{INS}', 7), ('{ENTER}', 5), ('{F5}{ENTER}', 9), ('{F6}{ENTER}', 6), ('{F8}{ENTER}', 4), ('{F7}nd%d{ENTER}', 3), ('{F5}{ENTER}{STOP}', 2),
-         ('{F3}{ESC}', 2), ('{F2}5{ENTER}', 1), ('{C-r}', 1), ('{ESC}', 3), ('y', 3), ('rm -r nd1{ENTER}{ENTER}', 1), ('cp r0 nd1{ENTER}{ENTER}', 1), ('seq 900 > sq{ENTER}{ENTER}', 1), ('{F4}abc{F2}{ESC}', 1), ('{F8}{ENTER}{ENTER}', 1), ('{F8}d', 2), ('{S-DOWN}', 5), ('{S-F5}cp%d.x{ENTER}', 3), ('{S-F6}rn%d.x{ENTER}', 3), ('{C-x}cre', 1), ('a', 2), ('u', 1), ('o', 1), ('*', 1), ('{S-F1}{RIGHT}{DOWN}{ESC}', 1), ('{ESC}y', 1), ('{ESC}t{DOWN}{DOWN}{ENTER}', 1), ('{C-x}h', 1)]
+         ('{F3}{ESC}', 2), ('{F2}5{ENTER}', 1), ('{C-r}', 1), ('{ESC}', 3), ('y', 3), ('rm -r nd1{ENTER}{ENTER}', 1), ('cp r0 nd1{ENTER}{ENTER}', 1), ('seq 900 > sq{ENTER}{ENTER}', 1), ('{F4}abc{F2}{ESC}', 1), ('{F8}{ENTER}{ENTER}', 1), ('{F8}d', 2), ('{S-DOWN}', 5), ('{S-F5}cp%d.x{ENTER}', 3), ('{S-F6}rn%d.x{ENTER}', 3), ('{C-x}cre', 1), ('a', 2), ('u', 1), ('o', 1), ('*', 1), ('{S-F1}{RIGHT}{DOWN}{ESC}', 1), ('{ESC}y', 1), ('{ESC}t{DOWN}{DOWN}{ENTER}', 1), ('{C-x}h', 1), ('{C-x}!ls r*{ENTER}', 2), ('{C-x}!find .{ENTER}', 2)]
     for _ in range(r.randrange(30, 60)):
         k = r.choices([x[0] for x in K], [x[1] for x in K])[0]; k = k % r.randrange(4) if '%' in k else k; log.append(k)
         for t in re.findall(r'\{[^}]+\}|[^{]+', k): e.type(t, gap=14); e.w(r.choice([10, 20, 60, 300]) if t != '{ESC}' else 20)
