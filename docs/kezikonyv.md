@@ -496,7 +496,7 @@ Rövid parancsfájlokhoz és jegyzetekhez, kb. 7 KB-ig. CTRL+S mentés, CTRL+X v
 
 ## EPVI
 
-Az EPVI a vim billentyűit ismerő, nagy fájlokat is kezelő szerkesztő, külön program a `BIN` könyvtárban. Az `epvi fajl.txt` rögtön a fájllal nyílik meg, a `:q` után a shellben vagy az `mc`-ben vagy. Az `mc` F4 is ezt használja, ha megtalálja, és van legalább 192 KB memória. A BASIC- és assembly-forrásokban a kulcsszavakat vastagon, a megjegyzéseket kékkel mutatja (256 KB memóriától). Saját leírása és gyorstalpalója van.
+Az EPVI a vim billentyűit ismerő, nagy fájlokat is kezelő szerkesztő, külön program a `BIN` könyvtárban. Az `epvi fajl.txt` rögtön a fájllal nyílik meg, a `:q` után a shellben vagy az `mc`-ben vagy. Az `mc` F4 is ezt használja, ha megtalálja, és van legalább 192 KB memória. A BASIC- és assembly-forrásokban a kulcsszavakat vastagon, a megjegyzéseket kékkel mutatja (256 KB memóriától). A `:tree` parancsra bal oldalt megjelenik a könyvtár fájlfája: a `Ctrl-W Ctrl-W` lép át rá, az ENTER kinyitja a könyvtárat vagy a jobb ablakban megnyitja a fájlt, egy újabb `:tree` bezárja. Saját leírása és gyorstalpalója van.
 
 ![EPVI a megadott fájllal](kepek/epvi_fajl.png)
 
