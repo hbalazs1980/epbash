@@ -1,35 +1,35 @@
-# Az EPBASH 1.10 újdonságai
+# Az EPBASH 1.11 újdonságai
 
-## Új az 1.10-ben
+## Új az 1.11-ben
 
-- **Lemezképek írása.** Az `mc`-ben a megnyitott `.dsk` vagy `.img` fájlba F5-tel másolhatsz, F7 új könyvtárat készít, F8 töröl. Parancssorból: `dsk new jatek.dsk 720`, `dsk add jatek.dsk hami.com`.
-- **Floppyk mentése.** `dsk read a: regi.dsk` képfájlt készít a lemezről, `dsk write regi.dsk a:` visszaírja. Az `mc`-ben F2, majd `i` vagy `o`.
-- **Színes zenelejátszó.** A `play` közben a **V** gomb nézetet vált: színes oszlopok vagy felfelé futó hangok, mint a régi MIDI-lejátszókban. `play -v` rögtön így indul.
-- **Új zeneformátumok.** A `.pt3` és a `.psg` mellett `.ym`, `.vtx`, `.stc` és `.ay`.
-- **Hangfelvételek, MP3-ból is.** A `.wav` közvetlenül szól. MP3-ból Linuxon a `tools/hang.py dal.mp3` készít `.epa` fájlt, percenként kb. 330 KB.
-- **Tömeges átnevezés.** `ren "nyar##.*" *.pic`, vagy az `mc`-ben kijelölés, F6 és `nyar##.*`. Előbb mindent ellenőriz, meglévő fájlt nem ír felül.
-- **Fájltípusok az `mc`-ben.** Az `mc.ext` fájlban megadhatod, melyik kiterjesztést mi nyissa meg ENTER-re és F3-ra.
-- **Teendők.** `todo add fri mentés`, `todo`, `todo done 1`. A `todo -t` a `bash.rc`-ben bekapcsoláskor kiírja a mai dolgokat.
-- Három új oldal a kézikönyvben: `man dsk`, `man ren`, `man todo`.
+- **Két fájl egymás mellett.** Az `mc`-ben jelölj ki két fájlt, és nyomj **CTRL+V**-t, vagy a parancssorban `mcdiff regi.txt uj.txt`. Az eltérések színesek; F5 a bal oldalit veszi át jobbra, F6 a jobb oldalit balra, `u` visszavonja, F2 ment.
+- **Kártyaellenőrző.** A `check` megnézi a FAT hibáit, megkeresi a kétszer meglévő fájlokat, és megmutatja, mi foglalja a helyet. `check -a -f`: a kártya összes partíciója. Lemezképre is jó. Csak olvas, semmit nem ír. Az `mc`-ben F2, majd `k`.
+- **Képernyővédő.** Hat kép: nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk. 5 perc után magától indul, vagy `saver clock`. Beállítás: `SAVER=10`, `SAVER="5 snow"`, `SAVER=0`.
+- **Új kép a zenelejátszó alján.** A színes nézetekben a zongorabillentyűk helyett vízfelszín van: tükröződik benne a kép, és fodrozódik, ahol új hang szólal meg.
+- **BASIC-program futtatása az EPVI-ből.** Az EPVI-ben a `:run` elmenti és rögtön futtatja a szerkesztett programot. A BASIC-ből az `:epvi` visszavisz a szövegbe, ugyanahhoz a sorhoz.
+- **BASIC és shell oda-vissza.** A shellből `basic` vagy `:basic`, a BASIC-ből `:bash`. A `:bash` az `exit` után is visszahozza a shellt.
+- **Részletes kézikönyv PDF-ben**, képernyőképekkel: `EPBASH_kezikonyv.pdf`. A gépen három új oldal: `man mcdiff`, `man check`, `man saver`.
 
-## Az 1.7, az 1.8 és az 1.9 óta benne van
+## Az 1.7, 1.8, 1.9 és 1.10 óta benne van
 
 - `games` játékindító: csukható csoportok, cím, év, kiadó, kedvencek, a játék képe (F7).
-- Lemezképek megnyitása, BASIC programok listája (F3), `locate` keresés az egész kártyán, `bc`, `cal`, lejátszási listák.
-- `pic` képnézegető, `sync` mentés, `trash` kuka, `zip`, `diff -u -r`, `split`, `join`, `comm`, `fold`.
-- Partíciók listája névvel és szabad hellyel (`df`, az `mc`-ben CTRL+L), ékezetes betűk ALT + magánhangzóval.
+- Lemezképek megnyitása és írása, floppyk mentése képfájlba (`dsk`).
+- Zene: `.pt3 .psg .ym .vtx .stc .ay`, színes nézetekkel; hangfelvételek MP3-ból (`tools/hang.py`), lejátszási listák.
+- BASIC programok listája (F3), képnézegető (`pic`), `locate` keresés az egész kártyán.
+- Tömeges átnevezés (`ren`), teendők (`todo`), `bc`, `cal`, `sync` mentés, `trash` kuka, `zip`, `split`, `diff -u -r`.
+- Fájltípusok az `mc`-ben (`mc.ext`), partíciók listája (CTRL+L), ékezetes betűk ALT + magánhangzóval.
 
-Mindezt a bemutató videó (`epbash_1.10_bemutato.mp4`) együtt mutatja.
+Mindezt a bemutató videó (`epbash_1.11_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 
-A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. Az új minták a csomag `DEMO` könyvtárában vannak, az `MC.EXT` minta a gyökerében.
+A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` parancshoz a csomagban lévő EPVI 1.12 kell (`BIN/EPVI.COM`).
 
 ## Amit érdemes tudni
 
-- A `dsk write` a floppy teljes tartalmát felülírja, ezért előtte rákérdez. Valódi floppyval még nem próbáltam, csak emulátorban.
-- A `.ym`, `.vtx` és `.stc` legalább 192 KB, az `.ay` 256 KB memóriát kér.
-- Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
-- A zenéket saját készítésű fájlokkal próbáltam ki, letöltöttekkel nem.
+- A `check` nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (`fsck.fat`).
+- Az `mcdiff` és a `diff` kb. 700 soros fájlokig működik, 128 KB-os gépen kb. 500 sorig.
+- 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
+- Mindent emulátorban próbáltam ki, 128 KB, 512 KB és 1,6 MB memóriával. Valódi gépen még nem.
 
 A részletes lista a [README](README.md) 10. fejezetében van. A játékadatok forrása a [ZXDB](https://github.com/zxdb/ZXDB) (ODbL 1.0).

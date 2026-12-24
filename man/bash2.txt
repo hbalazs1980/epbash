@@ -415,7 +415,7 @@ mcdiff - két szövegfájl egymás mellett, átvétellel
   s  (F2)           mentés
   nyilak, jobbra, balra    görgetés, hosszú sorokban is
   ESC, q            kilépés, változásnál kérdez
-Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Csőbe vagy fájlba a diff kimenetét adja.
+Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Kb. 700 soros fájlokig, 128 KB-on kb. 500 sorig. Csőbe vagy fájlba a diff kimenetét adja.
 #Példák
   $ mcdiff regi.txt uj.txt
 

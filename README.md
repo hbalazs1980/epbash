@@ -529,7 +529,7 @@ Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat sz�
 | jobbra, balra | a hosszú sorok vége, eleje |
 | ESC, `q` | kilépés; ha van mentetlen változás, megkérdezi |
 
-A fájlok mérete nem korlátozott, csak az aktuális képernyőt olvassa be. Az `mc`-ben a CTRL+V a két kijelölt fájlt nyitja meg, kijelölés nélkül az aktuálisat a másik panel ugyanilyen nevű fájljával (ha nincs, az ott aktuálissal).
+Egy-egy fájl kb. 700 soros lehet, 128 KB-os gépen kb. 500 (a `diff`-nél is); a sorok bármilyen hosszúak lehetnek. Az `mc`-ben a CTRL+V a két kijelölt fájlt nyitja meg, kijelölés nélkül az aktuálisat a másik panel ugyanilyen nevű fájljával (ha nincs, az ott aktuálissal).
 Csőbe vagy fájlba írva a `diff` kimenetét adja.
 
 **Képernyővédő és nagy óra (`saver`)**

@@ -150,7 +150,7 @@ Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `
 
 IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod a változatot, a build számát és a git azonosítót; hibajelentéshez ezt érdemes megadni.
 
-![A shell induláskor](kepek/shell.png)
+![ls, df és cal az SD-kártyán](kepek/indulas.png) ![Parancsfájlok és csövek](kepek/shell.png)
 
 ## Az első öt perc
 
@@ -173,15 +173,16 @@ Két dolog, amitől kényelmes lesz:
 
 ## Kilépés és visszatérés
 
+Részletesen a 9. fejezetben.
+
 | Hol vagy | Mit írj be | Hova jutsz |
 |---|---|---|
-| shell | `exit` | IS-BASIC, végleg kilépve |
+| shell | `exit` | IS-BASIC; 192 KB-tól a `:bash` innen is visszahoz |
 | shell | `basic` vagy `:basic` | IS-BASIC, visszatéréssel |
 | IS-BASIC | `:bash` | vissza a shellbe vagy az `mc`-be |
 | `mc` | `exit` beírva, vagy F10 | shell |
 | bármelyik program | a program saját kilépése, vagy egy RESET | vissza a shellbe |
 
-A `:bash` az `exit` után is visszahozza a shellt (192 KB memóriától), nem kell újra betölteni. A programokról és a BASIC-ről a 9. fejezet szól részletesen.
 
 # A parancssor
 
@@ -300,7 +301,7 @@ locate dizzy             # az egész kártyán, listából, szinte azonnal
 locate "*.pt3"           # minta szerint
 locate -u                # a lista frissítése
 find . -name "*.bas"     # innen lefelé, a lemezen
-find . -size +50k -exec ls -l {} ;
+find . -size +50k -exec ls -l {} \;
 ```
 
 Az első `locate` végigolvassa az összes partíciót, és a neveket a `locate.db` fájlba írja. Új fájlok felmásolása után frissítsd.
@@ -524,6 +525,8 @@ Az `mcdiff` billentyűi:
 | nyilak, jobbra, balra | görgetés, a hosszú sorok többi része |
 | ESC, `q` | kilépés; mentetlen változásnál kérdez |
 
+Egy-egy fájl kb. 700 soros lehet, 128 KB-os gépen kb. 500, a `diff`-nél is. Nagyobbnál üzenetet ír, hogy nem fér a memóriába.
+
 # Játékindító
 
 A `games` összegyűjti a kártya játékait, és egy listából indítja őket. Az első alkalommal végignézi azokat a partíciókat, amelyeknek a neve `GAME`-mel kezdődik; ha nincs ilyen, az egész kártyát.
@@ -705,9 +708,9 @@ saver                              # véletlenül választott kép
 saver clock                        # nagy óra dátummal
 ```
 
-![clock](kepek/saver.png) ![analog](kepek/saver_analog.png)
-![stars](kepek/saver_stars.png) ![snow](kepek/saver_snow.png)
-![lines](kepek/saver_lines.png) ![letters](kepek/saver_letters.png)
+![clock: nagy óra](kepek/saver.png) ![analog: mutatós óra](kepek/saver_analog.png)
+![stars: csillagok](kepek/saver_stars.png) ![snow: hóesés, az idővel](kepek/saver_snow.png)
+![lines: vonalak](kepek/saver_lines.png) ![letters: hulló betűk](kepek/saver_letters.png)
 
 Magától is elindul, ha 5 percig nem nyomsz meg semmit a parancssorban, az `mc`-ben, a nézőkben vagy a szerkesztőben. Bármelyik billentyűre visszajön az előző képernyő. Beállítás a `SAVER` változóval:
 

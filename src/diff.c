@@ -30,6 +30,7 @@ static u8 rdall(Fl *f) {                /* counts and hashes the lines */
     while (m) { k = lfs(p, m); if (k == m) break; n++; k++; p += k; m -= k; }
   }
   f->nolf = e; n += e; f->n = n; f->at = 0;
+  if (n > 8000 || heap_free() < n * 4 + 900) { errs("diff", f->nm, "too many lines for the memory"); sh_abort(1); }
   f->h = xm(n * 2 + 2); f->g = xm(n + 1); f->chm = xm(n + 2); f->ch = f->chm + 1; memset(f->chm, 0, n + 2);
   again(s); i = 0; h = 0; g = 1; sp = 0;
   while ((m = sfill(s)) != 0) for (p = s->buf + s->pos, s->pos += m; m; m--) {
@@ -194,7 +195,7 @@ static void work(void) {                /* finds the differences of fa and fb */
 /* for mcdiff: the list of the differences, sorted; cr: a CR doesn't count. 0 = done, 1 / 2 = a / b can't be opened, 3 = binary */
 u8 BANKED(df_make)(cc *a, cc *b, u8 cr, Dh **o, u16 *no) {
   Fl *f = xm(2 * sizeof(Fl)); u8 bin, r = 0; u16 i, j, n; Dh *h; u8 *p, *q;
-  memset(f, 0, 2 * sizeof(Fl)); fa = f; fb = f + 1; di = dw = dbl = 0; dcr = cr; *o = 0; *no = 0;
+  memset(f, 0, 2 * sizeof(Fl)); fa = f; fb = f + 1; fa->nm = a; fb->nm = b; di = dw = dbl = 0; dcr = cr; *o = 0; *no = 0;
   fa->s = str_open(a, 0); if (!fa->s) { xf(f); return 1; }
   fb->s = str_open(b, 0); if (!fb->s) { str_close(fa->s); xf(f); return 2; }
   if (!same(fa->s, fb->s, &bin)) {

@@ -15,10 +15,15 @@ def inline(t):
 
 def cells(l): return [c.replace('\1', '|').strip() for c in l.strip().replace('\\|', '\1').strip('|').split('|')]
 
+def line(l):                            # a long line goes on under its second column
+    m = re.match(r'\S.*?\s{2,}(?=\S)', l); n = len(m[0]) if m and len(m[0]) < 25 else 2
+    return '<span style="padding-left:%dch;text-indent:-%dch">%s</span>' % (n, n, html.escape(l, False) or ' ')
+
 class Doc:
-    def __init__(s): s.out = []; s.toc = []; s.n = [0, 0]; s.app = 0
+    def __init__(s): s.out = []; s.toc = []; s.n = [0, 0]; s.app = s.cover = 0
     def head(s, lev, t):
         plain = re.sub(r'[`*]', '', t)
+        if s.cover: s.out.append('<h1>%s</h1>' % inline(t)); return
         if lev == 1:
             s.app = bool(re.match(r'[A-Z]\. függelék', t))
             if not s.app: s.n[0] += 1; t = '%d. %s' % (s.n[0], t); plain = '%d. %s' % (s.n[0], plain)
@@ -50,19 +55,19 @@ class Doc:
                 b = []
                 while L[i].startswith('|'): b.append(cells(L[i])); i += 1
                 hd = '<tr>%s</tr>' % ''.join('<th>%s</th>' % inline(c) for c in b[0]) if any(b[0]) else ''
-                s.out.append('<table class="c%d"><thead>%s</thead><tbody>%s</tbody></table>' % (len(b[0]), hd, ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % inline(c) for c in r) for r in b[2:]))); continue
+                s.out.append('<table class="c%d%s"><thead>%s</thead><tbody>%s</tbody></table>' % (len(b[0]), ' short' if len(b) < 13 else '', hd, ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % inline(c) for c in r) for r in b[2:]))); continue
             if l.startswith('> '):
                 b = []
                 while L[i].startswith('>'): b.append(L[i][1:].strip()); i += 1
                 s.out.append('<div class="box">%s</div>' % inline(' '.join(b))); continue
             m = re.match(r'(- |\d+\. )', l)
             if m:
-                tag = 'ul' if m[1] == '- ' else 'ol'; it = []
+                tag = 'ul' if m[1] == '- ' else 'ol'; it = []; st = '' if m[1] in ('- ', '1. ') else ' start="%d"' % int(m[1][:-2])
                 while re.match(r'(- |\d+\. |  +\S)', L[i]):
                     if L[i][0] == ' ': it[-1] += ' ' + L[i].strip()
                     else: it.append(re.sub(r'^(- |\d+\. )', '', L[i]))
                     i += 1
-                s.out.append('<%s>%s</%s>' % (tag, ''.join('<li>%s</li>' % inline(x) for x in it), tag)); continue
+                s.out.append('<%s%s>%s</%s>' % (tag, st, ''.join('<li>%s</li>' % inline(x) for x in it), tag)); continue
             b = []
             while L[i].strip() and not re.match(r'(#{1,3} |```|!\[|\||> |- |\d+\. |@man)', L[i]): b.append(L[i].strip()); i += 1
             s.out.append('<p>%s</p>' % inline(' '.join(b)))
@@ -77,7 +82,7 @@ class Doc:
                 if g != f: continue
                 a, _, d = L[0].partition(' - '); o = ['<h3>%s</h3><p class="what">%s</p>' % (html.escape(a), html.escape(d))]; b = []
                 def pre():
-                    if b: o.append('<pre>%s</pre>' % html.escape('\n'.join(x[2:] for x in b), False)); b.clear()
+                    if b: o.append('<pre>%s</pre>' % ''.join(line(x[2:]) for x in b)); b.clear()
                 for l in L[1:]:
                     if l.startswith('  '): b.append(l); continue
                     pre()
@@ -98,7 +103,7 @@ def main():
             for k in range(at, len(T)):
                 if t in T[k]: pg[i] = k + 1; at = k; break
     toc = ''.join('<a class="t%d" href="#%s"><span>%s</span><i></i><b>%s</b></a>' % (l, i, html.escape(t), pg.get(i, '')) for l, t, i in d.toc)
-    c = Doc(); c.md(cover.replace('@VER@', ver)); cv = ''.join(c.out)
+    c = Doc(); c.cover = 1; c.md(cover.replace('@VER@', ver)); cv = ''.join(c.out)
     css = open(H + '/docs/kezikonyv.css', encoding='utf8').read()
     open(sys.argv[1], 'w', encoding='utf8').write('<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>EPBASH %s kézikönyv</title><style>%s</style></head><body><div class="cover">%s</div><div class="toc"><h2 class="nonum">Tartalom</h2>%s</div>%s</body></html>' % (ver, css, cv, toc, '\n'.join(d.out)))
 main()
