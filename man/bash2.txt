@@ -105,7 +105,7 @@ check - kártya, lemez és lemezkép ellenőrzése
   -r   minden fájlt végig is olvas
   -a   az összes meghajtó, az SD-kártya minden partíciója
 Kapcsoló nélkül mindhármat nézi (-fds), név nélkül az aktuális meghajtót.
-Csak olvas, semmit nem ír és nem javít. Hibánál az eredmény ($?) 1. Javítani a PC-n lehet, mentés után, az fsck.fat paranccsal. Az mc-ben F2, k.
+Csak olvas, semmit nem ír és nem javít. 32 MB feletti (FAT16) partíción minden fájlt végigkövet, ez tele kártyán percekig tart; STOP leállítja. Hibánál az eredmény ($?) 1. Javítani a PC-n lehet, mentés után, az fsck.fat paranccsal. Az mc-ben F2, k.
 #Példák
   $ check
   $ check -a
@@ -363,6 +363,7 @@ less, more - szöveg lapozása
   g, G         az eleje, a vége           1 - 9     10 - 90 százalék
   /szó         keresés                    n, N      következő, előző
   h            hexa vagy szöveg           q         kilépés
+  e            hexa nézetben: a bájtok szerkesztése (man hexedit)
 A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz. Elmentett BASIC programnak a listáját mutatja.
 #Példák
   $ less readme.txt
@@ -417,7 +418,7 @@ mcdiff - két szövegfájl egymás mellett, átvétellel
   s  (F2)           mentés
   nyilak, jobbra, balra    görgetés, hosszú sorokban is
   ESC, q            kilépés, változásnál kérdez
-Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Kb. 700 soros fájlokig, 128 KB-on kb. 500 sorig. Csőbe vagy fájlba a diff kimenetét adja.
+Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Fájlonként 16 000 sorig jó; 128 KB-on kb. 700 sorig.
 #Példák
   $ mcdiff regi.txt uj.txt
 
@@ -726,3 +727,50 @@ Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-on
 #Példák
   $ zip mentes.zip *.txt
   $ zip b:/demo.zip /demo
+
+@ asm assembler z80
+asm - Z80 assembler
+  asm [-r] [-o ki.com] [-l lista.lst] [-b] [-q] forrás.asm
+  -r   fordítás után rögtön futtatja        -o   a kész program neve
+  -l   fordítási lista címekkel, címkékkel  -b   fejléc nélkül (.bin)
+  -q   siker esetén nem ír ki semmit
+A kész program a forrás mellé kerül, .com névvel. Hibánál a fájl, a sor száma és az ok látszik, és nem készül program.
+#Egy sor
+  címke:  utasítás operandusok   ; megjegyzés
+A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név címke a legutóbbi rendes címkéhez tartozik.
+#Számok és műveletek
+  10  0FFh  $FF  0xFF  %1010  1010b  'A'      $ = ez a cím
+  + - * / %  & | ^ ~  << >>  ( )
+#Utasítások a fordítónak
+  org 100h        a program helye (.com esetén 100h)
+  név equ 5       állandó (név = 5 is jó)
+  db 1,"szöveg"   bájtok     dw 1000   szavak
+  ds 10,0         hely       end       a forrás vége
+  include "a.asm"            incbin "kep.bin"
+  exos 5          EXOS-hívás (RST 30h és a száma)
+#Az EPVI-ben
+  :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll
+  :debug    megnyitja a Z80TAN oktató- és hibakereső programban
+#Példák
+  $ asm -r demo/hello.asm
+  $ asm -l hello.lst hello.asm
+
+@ hexedit hexa
+hexedit - fájl bájtjainak átírása
+  hexedit fájl        (az mc-ben F3, h, majd e)
+  nyilak       mozgás       SHIFT+fel, le   lapozás
+  0-9 a-f      új érték     TAB             hexa vagy szöveges oldal
+  F2           mentés       F8              visszavonás
+  F5           ugrás címre (hexában, =100 tízesben)
+  F7           keresés: 3E 05, vagy "szöveg      n   a következő
+  ESC          kilépés, változásnál kérdez
+A fájl hossza nem változik. Mentésig a lemezen minden a régi, és mentés előtt ellenőrzi, hogy a fájl még ugyanaz-e.
+#Példa
+  $ hexedit jatek.com
+
+@ z80tan oktato
+z80tan - Z80 assembly oktató- és hibakereső program
+  z80tan [forrás.asm]
+Külön program (Z80TAN.COM és Z80TAN.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
+#Lásd még
+  man asm

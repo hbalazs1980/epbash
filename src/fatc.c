@@ -18,7 +18,7 @@ extern u8 fseg, wdrv; void fldrv(u8 d); extern u8 dk[27]; extern char (*dn)[12];
 extern u8 fs_seg;
 #define FATW 8192                       /* the segment: 8 KB with a bit for every cluster, then 16 sectors of the FAT */
 typedef struct {
-  u8 seg, big, f16, spc, nf, spf, drv, st; u8 sh; u16 fat1, root, data, ents, max, win, cnt; i16 h;
+  u8 big, x_[3], seg, f16, spc, nf, spf, drv, st; u8 sh; u16 fat1, root, data, ents, max, win, cnt; i16 h;
   u8 b[512]; char path[104];
   u32 files, dirs, cl; u16 bad;
 } Fat;
