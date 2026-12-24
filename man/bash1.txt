@@ -56,6 +56,8 @@ valtozok - a shell változói
   RANDOM, SECONDS    véletlen szám, eltelt másodpercek
   PATH, HOME, PWD    keresési út, saját és aktuális könyvtár
   PS1                a prompt
+  SAVER              ennyi perc után képernyővédő, 0 = soha: man saver
+  EDITOR, BASHRET    az mc F4 szerkesztője; visszatérés a programokból
 #Példák
   $ nev=Hami; echo "Szia, $nev!"
   $ f=kep.pic; echo ${f%.pic}.bak
@@ -214,11 +216,12 @@ SHIFT-tel nagybetű. Működik a parancssorban, az mc parancssorában és az edi
 programok - programok és BASIC indítása
   név  vagy  név.com     program indítása (a PATH könyvtáraiban keresi)
   név.bas                BASIC-program
-  basic [fájl.bas]       az IS-BASIC
+  basic [fájl.bas]       az IS-BASIC (:basic is jó)
   exec név               indítás visszatérés nélkül
   games                  játékindító: a kártya játékai egy listában
   :parancs               EXOS- vagy EXDOS-parancs, pl. :dir, :format b:
-Kilépés után a program visszajön a shellbe. BASIC-ből a :bash hoz vissza. Ha a programból nem lehet kilépni, egy RESET is jó.
+Kilépés után a program visszajön a shellbe. BASIC-ből a :bash hoz vissza. Az EPVI :run parancsa a szerkesztett BASIC-programot futtatja, onnan az :epvi visz vissza a szövegbe, a :bash a shellbe. Az exit után is jó a :bash és az :epvi.
+Ha a programból nem lehet kilépni, egy RESET is jó.
 192 KB alatt a visszatérés ki van kapcsolva: BASHRET=1 bekapcsolja, BASHRET=0 mindenhol kikapcsolja.
 #Példák
   $ epvi level.txt
@@ -256,6 +259,7 @@ Külön program (/bin/epvi.com). A vi billentyűit ismeri.
   dd  yy  p    sor törlése, másolása, beillesztése
   /szó  n      keresés, következő
   u            visszavonás
+  :run         a szerkesztett BASIC-program futtatása (EPVI 1.12); a BASIC-ből :epvi hoz vissza
 Az mc F4 is ezt nyitja meg, ha a /bin könyvtárban van.
 A beépített szerkesztőhöz a bash.rc-be: EDITOR=edit
 #Példák
@@ -296,9 +300,10 @@ mc - Midnight Commander, kétpaneles fájlkezelő
   F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
   CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
   CTRL+W  keresés az egész kártyán (locate)
-  CTRL+D  összehasonlítás     CTRL+L  meghajtók listája
+  CTRL+D  könyvtárak összehasonlítása   CTRL+L  meghajtók listája
+  CTRL+V  két fájl egymás mellett (man mcdiff)
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. A lemezképbe írni is lehet: a másik panelről F5, benne F7 és F8 (ZIP-be nem). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o.
+ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. A lemezképbe írni is lehet: a másik panelről F5, benne F7 és F8 (ZIP-be nem). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k.
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.

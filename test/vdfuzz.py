@@ -1,5 +1,6 @@
 """mcdiff: random texts, random keys; the files it saves against a model made with the output of diff. vdfuzz.py seed ..."""
 import random,subprocess as S,sys,os,shutil,tempfile,re
+os.environ['MCDIFF']='1'      # (without it mcdiff is diff on the host)
 B=os.path.abspath(os.path.dirname(__file__)+'/../hostbash')
 def run(seed):
     r=random.Random(seed); w=tempfile.mkdtemp(); os.chdir(w)

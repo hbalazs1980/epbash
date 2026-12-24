@@ -1,6 +1,7 @@
 /* mcdiff: two texts beside each other, the differences in colours; a block can be taken over from either side */
 #include "sh.h"
 #ifdef HOST
+char *getenv(const char *);
 static char ob[120];
 #define scr_put(p, n)
 static u16 lfs(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') break; return i; }
@@ -222,7 +223,9 @@ static u8 taken(u8 st) { if (!w->nd) return 0; w->d[w->cur].st = st; mods(); ret
 i16 BANKED(c_mcdiff)(i16 n, char **v) {
   i16 c; u8 r; u16 i, t; char *a, *b; Ent *e;
   if (n != 3) { errs("usage", v[0], "file1 file2"); return 2; }
-#ifndef HOST
+#ifdef HOST
+  if (!getenv("MCDIFF")) return c_diff(n, v);     /* (the tests set it, and give the keys on the input) */
+#else
   if (!tty(1) || !tty(0)) return c_diff(n, v);
 #endif
   a = sdup(v[1]); b = sdup(v[2]); e = xm(sizeof(Ent));
@@ -264,10 +267,13 @@ i16 BANKED(c_mcdiff)(i16 n, char **v) {
       r = saveall(); if (r && w->d) goto same; { char m[70]; strcpy(m, w->msg); cls(); r = load(); strcpy(w->msg, m[0] ? m : "Saved"); }
       if (r) { r = 2; goto quit; }
       goto all;
+#ifdef HOST
+    case 4: goto quit;                  /* the end of the input */
+#endif
     case 'q': case 27: case 0xF3: case 0xFA:
       r = 0; if (!w->mod) goto quit;
       at(23, 0); ik(7); os(" Save the changes? (y/n) "); ik(1); oc(25); c = key();
-      if (c == 'n' || c == 'N') goto quit;
+      if (c == 'n' || c == 'N' || c == 4) goto quit;
       if (c == 'y' || c == 'Y' || c == 'i' || c == 'I' || c == 13) { if (saveall()) { if (w->d) goto same; r = 2; bar(); key(); } goto quit; }
       goto same;
     default: goto same;

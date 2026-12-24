@@ -60,7 +60,7 @@
 - play.c: state at a fixed address (BE00h of bank 19, limit 3E00h in link.py), interrupt counter `_icnt` through USR_ISR keeps the tempo when a frame takes too long; at 128 KB `slow()` moves the bank out of the video memory.
   Checked with an own tune only (tools/mktune.py).
 - sync must never delete after a read error of the source (fs_readdir: d->first = 3).
-- Emulator test disks are 1440 KB. Video of everything since 1.6: test/video/demo110.txt.
+- Emulator test disks are 1440 KB. Video of everything since 1.6: test/video/demo111.txt.
 - 1.9: banks 21 dsk + bas + loc, 22 bc + cal, 23 bcn (the numbers of bc) + gpic. NBK is 24 (hal.h, the three tables in crt.s), HEAP0 is C6C0h (sh.h, crt.s, tools/link.py): change them together.
 - SDCC 4.2 makes wrong code for `pointer + a - b` as an argument with 16-bit a, b (it loses the high byte): compute the offset in a u16 first. The host build does not show it: run test/bcep.py output on the emulator after changes in bcn.c.
 - dsk.c reads FAT12/16 images (a boot sector at the beginning, see dk_open for what else) and gives entries to zip.c (flag dk), so mc and unzip work with both.
@@ -78,3 +78,9 @@
 - .ay code runs natively in its own 64 KB (4 segments), OUT (C),r is patched to RST 8. A sound recording is played with interrupts off, in a loop of counted T states (wav.c); keyboard matrix = port B5h (B6h is the joystick).
 - tools/hang.py makes .epa (header of 64 bytes, 4-bit ADPCM); its STEPS/ADJ tables must be the same as in wav.c. hang/MALTA.EPA only goes into the SD card package (too big for the floppy). tools/mkym.py = demo/CSENDES.YM.
 - test/mkmus.py DIR makes tunes of every register format with the expected registers; `./hostbash -c 'play FILE'` prints the registers for each frame. Formats were only tested with own tunes.
+- 1.11: NBK is 32 (hal.h, the tables in crt.s, sh.h B28..B31, link.py), HEAP0 is C700h (sh.h, crt.s, link.py, test/heap.py), 53 bytes are left for statics, the core ends at 7DE0h. New banks: 28 check, 29 fatc (the FAT), 30 vdiff (mcdiff), 31 saver (its state is at BA00h behind the code, limit in link.py).
+- saver.c: while the video segment is in page 1 no core function (nor any helper of the compiler) may be called. con_key counts the idle minutes (SAVER). hal_time and far_rd must get a buffer on the stack or heap, never one inside a bank.
+- check only reads. FAT12 with up to 12 FAT sectors in memory; its work segments hang on a Str (hs->segs), so an abort frees them. Tests: test/checkfuzz.py seed..., mcdiff: test/vdfuzz.py seed...
+- mcdiff writes both results to mcdiff0.tmp/mcdiff1.tmp first and swaps them then.
+- EPVI 1.12 :run: EPVI asks the store of the extension (BASHR) and writes 0,"RUNB",name,0,"<line>G",0 at +4; ret.c (ret_back) keeps the way: `#e` = path of EPVI, `#v` = the line that :epvi runs. ret_exit() leaves the resident part so that :bash works after exit. ret.s answers :bash and :epvi.
+- The PDF manual: ./docs.sh (tools/mkdoc.py: docs/kezikonyv.md + the pages of man/ -> HTML -> Chrome). Update docs/kezikonyv.md and the pictures with every release.

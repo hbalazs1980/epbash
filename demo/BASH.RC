@@ -5,3 +5,5 @@ alias epvim=epvi
 # EDITOR=edit
 # today's and late items of the todo list
 # todo -t
+# the screen saver after so many minutes, 0 = never: man saver
+# SAVER="5 clock"

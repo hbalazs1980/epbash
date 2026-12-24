@@ -1,0 +1,9 @@
+mkdir d; seq 300 > d/n1; seq 300 > d/n2; seq 301 > d/n3; check -d d | grep -v /; echo $?; check nofile; echo $?; check a.txt; echo $?; check -x; echo $?
+###
+seq 9 > a1; seq 2 10 > a2; mcdiff a1 a2; echo $?; mcdiff a1 a1; echo $?; mcdiff a1; echo $?; mcdiff a1 nofile; echo $?
+###
+saver nothing; echo $?; saver a b c; echo $?; echo $SAVER | wc -l
+###
+dsk new n.dsk 720; dsk add n.dsk a.txt p.txt; check n.dsk; echo $?; rm n.dsk; mkdir -p e/f; check -s e | tail -1; check -rd e | tail -1
+###
+mkdir d; for i in 1 2 3; do cp a.txt d/a$i; cp p.txt d/p$i; done; check -d d | grep -v / | sort; check -r d | tail -2; check -s d | tail -2

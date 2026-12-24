@@ -46,8 +46,8 @@ basename, dirname - a név és a könyvtár egy útvonalból
 
 @ basic
 basic - az IS-BASIC indítása
-  basic [fájl.bas]
-A BASIC-ből a :bash parancs hoz vissza ide. Tömör és szöveges BASIC-programot is betölt.
+  basic [fájl.bas]       (:basic is jó)
+A BASIC-ből a :bash parancs hoz vissza ide. Ha az EPVI :run parancsával jutottál a BASIC-be, az :epvi a szövegbe visz vissza. Tömör és szöveges BASIC-programot is betölt.
 #Példák
   $ basic
   $ basic demo/jatek.bas
@@ -96,6 +96,22 @@ cd, pwd - az aktuális könyvtár
   $ cd ..
   $ cd b:/
 
+@ check ellenorzes
+check - kártya, lemez és lemezkép ellenőrzése
+  check [-afdsr] [meghajtó: | könyvtár | lemezkép] ...
+  -f   a FAT hibái: sérült, elveszett vagy közös területek
+  -d   kétszer meglévő fájlok (azonos tartalom)
+  -s   mi foglalja a helyet: a legnagyobb könyvtárak, fájlok, fajták
+  -r   minden fájlt végig is olvas
+  -a   az összes meghajtó, az SD-kártya minden partíciója
+Kapcsoló nélkül mindhármat nézi (-fds), név nélkül az aktuális meghajtót.
+Csak olvas, semmit nem ír és nem javít. Hibánál az eredmény ($?) 1. Javítani a PC-n lehet, mentés után, az fsck.fat paranccsal. Az mc-ben F2, k.
+#Példák
+  $ check
+  $ check -a
+  $ check -d g:/zene
+  $ check regi.dsk
+
 @ chmod attrib
 chmod - a fájl tulajdonságai
   chmod +-[whsa] fájl ...
@@ -117,7 +133,7 @@ cmp, diff - fájlok és könyvtárak összehasonlítása
   -N                 a hiányzó fájl üresnek számít
   -i -b -w           kis- és nagybetű, szóközök száma, minden szóköz mindegy
   -q                 csak azt írja ki, hogy eltérnek-e
-A képernyőn a törölt sor sárga, az új zöld. A - a bemenetet jelenti.
+Két fájl egymás mellett, átvétellel: man mcdiff. A képernyőn a törölt sor sárga, az új zöld. A - a bemenetet jelenti.
 #Példák
   $ cmp -s a.com b.com && echo egyforma
   $ diff -u regi.txt uj.txt > valtozas.dif
@@ -205,7 +221,7 @@ eval, exec, exit, source - futtatás másképp
   . fájl             lefut az aktuális shellben (source ugyanaz)
   eval szöveg        a szöveget parancsként hajtja végre
   exec program       elindítja, nem tér vissza
-  exit [n]           kilépés: a BASIC-be, illetve a parancsfájlból
+  exit [n]           kilépés: a BASIC-be (:bash visszahoz), illetve a parancsfájlból
 #Példák
   $ . /bash.rc
   $ p='ls -l'; eval $p
@@ -388,6 +404,21 @@ mapfile - sorok beolvasása tömbbe
 #Példák
   $ mapfile -t s < nevek.txt; echo ${#s[@]} sor, az első: ${s[0]}
 
+@ mcdiff osszehasonlitas
+mcdiff - két szövegfájl egymás mellett, átvétellel
+  mcdiff bal jobb           (az mc-ben CTRL+V)
+  n, p (TAB)        a következő, az előző eltérés
+  >  (F5)           a bal oldali rész átvétele a jobb oldalra
+  <  (F6)           a jobb oldali rész átvétele a bal oldalra
+  ]  [              mindegyik átvétele jobbra, balra
+  u  (F8)   U       vissza ez az egy, vissza mind
+  s  (F2)           mentés
+  nyilak, jobbra, balra    görgetés, hosszú sorokban is
+  ESC, q            kilépés, változásnál kérdez
+Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Csőbe vagy fájlba a diff kimenetét adja.
+#Példák
+  $ mcdiff regi.txt uj.txt
+
 @ mkdir rmdir
 mkdir, rmdir - könyvtár létrehozása és törlése
   mkdir [-p] könyvtár ...    -p: a hiányzó szülőket is
@@ -434,7 +465,7 @@ play - zene- és hanglejátszó
   .ay        Spectrumos zene a saját lejátszóprogramjával
   .wav .epa  hangfelvétel                    .m3u  lista, soronként egy fájlnév
   -l     ismétlés      -z   összekeverve      -v   rögtön a színes nézettel indul
-  V      nézetváltás: szöveg, színes oszlopok, felfelé futó hangok
+  V      nézetváltás: szöveg, színes oszlopok, vízből felszálló hangok
   SPACE  szünet      jobbra, balra  a következő, az előző      ESC  vége
 A Dave-nek nincs burkológenerátora, ezért néhány basszus másképp szól. A .ym .vtx .stc legalább 192 KB, az .ay 256 KB memóriát kér.
 Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek. Ami nem fér a memóriába, azt részletekben játssza, közte rövid szünettel. MP3-ból a tools/hang.py készít .epa fájlt Linuxon.
@@ -474,6 +505,20 @@ Amit így törölsz, az végleg elveszik. Visszahozhatóan: trash (alias rm=tras
 #Példák
   $ rm *.bak
   $ rm -r regi
+
+@ saver kepernyovedo ora
+saver - képernyővédő és nagy óra
+  saver [clock | stars | snow | lines | analog | letters]
+  clock óra   stars csillagok   snow hóesés   lines vonalak
+  analog mutatós óra   letters hulló betűk     név nélkül véletlenül választ
+Bármelyik billentyű megszünteti, az a billentyű nem számít beírt betűnek.
+Magától is elindul, ha 5 percig nem nyomsz semmit a parancssorban, az mc-ben vagy a nézőkben. A SAVER változó állítja, a bash.rc-be is írható:
+  SAVER=10          10 perc után         SAVER=0       soha
+  SAVER="5 snow"    mindig a hóesés
+192 KB memória alatt alapból ki van kapcsolva.
+#Példák
+  $ saver clock
+  $ echo 'SAVER="3 analog"' >> /bash.rc
 
 @ sed
 sed - szöveg átírása soronként

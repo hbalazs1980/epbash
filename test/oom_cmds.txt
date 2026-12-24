@@ -246,3 +246,7 @@ cp f a1; cp f a2; cp f a3; ren -s 2 'a#' a1 a2 a3; ls a*; rm -f a1 a2 a3 a4
 export TODO=t.txt; todo add x y; todo add 2026-12-24 karacsony; todo add fri pentek; todo add 12-24 evente; todo add +3 harom; todo; todo -t; todo -a; todo done 1 2; todo rm 1; todo clean; todo; rm -f t.txt
 export TODO=t.txt; todo add; todo add 2026-13-44 x; todo done 9; todo rm x; todo foo; todo -x; todo clean; printf 'szoveg\n\n[x] 2026-01-01 x\n' > t.txt; todo -a; todo done 1; todo; rm -f t.txt
 play nofile.ym; play f; cp f f.ym; play f.ym; cp f f.vtx; play f.vtx; cp f f.stc; play f.stc; rm -f f.ym f.vtx f.stc
+check .; check -d d; cp f d/f2; cp f d/f3; check -ds d; check -r d; check nofile; check f; check -x; rm -f d/f2 d/f3
+check i.dsk; check -f i.dsk i.dsk; cp f x.dsk; check x.dsk; rm -f x.dsk
+seq 40 > a1; seq 3 50 > a2; mcdiff a1 a2; mcdiff a1 a1; mcdiff a1 nofile; mcdiff a1; mcdiff; rm -f a1 a2
+saver x; saver a b c; saver clock; saver

@@ -280,8 +280,8 @@ i16 BANKED(c_check)(i16 n, char **v) {
     if (o & O_D) dups();
     if (o & O_S) room();
   }
-  if (o & (O_D | O_S | O_R)) {
-    outn(u->files); outs(" files in "); outn(u->dirs); outs(" directories, "); outn((u->sum + 1023) >> 10); outln(" KB");
+  if (o & (O_D | O_S | O_R) && u->dirs) {
+    outn(u->files); outs(u->files == 1 ? " file in " : " files in "); outn(u->dirs); outs(u->dirs == 1 ? " directory, " : " directories, "); outn((u->sum + 1023) >> 10); outln(" KB");
     if (o & O_R) { if (u->err) { outn(u->err); outln(" can't be read"); } else outln("Every file can be read"); }
   }
   for (n = 0; n < NTOP; n++) { xf(u->d[n].nm); xf(u->f[n].nm); }
