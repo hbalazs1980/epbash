@@ -836,6 +836,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Az `asm -e` (az EPVI `:run` parancsa) az összes kiírt hibát a forrás melletti `ERRORS.ERR` fájlba is leírja; sikeres fordítás törli.
 - A mellékelt EPZ80 1.1-es: játékírás öt leckében (a kész kígyó játék a `DEMO` könyvtárban: `KIGYO.ASM`), 24 feladvány, valódi sebességű futtatás.
 - Fordításhoz SDCC 4.6 kell; a régebbi 4.2-vel a program már nem fér el.
+- Védelem az EXDOS egy hibája ellen: floppynál néha lefagyhatott a gép, ha az EXDOS éppen a lemez figyelése közben állította le a motort. A shell lemezműveletei közben ez már nem történhet meg. SD-kártyán ilyen nem volt.
 
 **1.12.1** (2026-12-24)
 - Javítva: az EPVI-ben a `:debug` utáni második `:debug` vagy `:run` hibaüzenettel a shellbe tért vissza, nem az EPVI-be.

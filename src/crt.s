@@ -106,6 +106,11 @@ _fish::
 	ld	l, #0x0D
 3$:	ld	(5$+1), hl
 	ld	iy, (_fiy)
+	ld	a, -0x5F (iy)		; the ticks until EXDOS stops the motor. Its interrupt would spoil a check of the disk that
+	or	a			; is just running (EXDOS then writes over its own code): not now
+	jr	z, 6$
+	ld	-0x5F (iy), #0x6E
+6$:
 	in	a, (0xB0)
 	ld	-0x5D (iy), a
 	ld	-0x3A (iy), a		; disk errors come to erh, not to the user

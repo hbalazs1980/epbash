@@ -6,6 +6,7 @@
 - **Színes forráskód.** A `.bas`, `.asm` és `.sh` fájlokban a kulcsszavak vastagok, a megjegyzések kékek a `less`-ben, az F3-nál és a gyorsnézetben. Az `mcdiff`-ben a kulcsszavak vastagok.
 - **EPZ80 1.1 a csomagban.** Öt lecke egy kígyó játék megírásáról (a kész játék: `demo/kigyo.com` és `kigyo.asm`), 24 feladvány, futtatás valódi sebességgel.
 - Fordítási hibák fájlban is: a `:run` után a forrás melletti `ERRORS.ERR` az összes kiírt hibát tartalmazza.
+- Védelem az EXDOS egy hibája ellen, amelytől floppynál néha lefagyhatott a gép.
 
 ## Új volt az 1.12-ben
 
