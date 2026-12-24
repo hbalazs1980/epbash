@@ -353,7 +353,7 @@ check regi.dsk           # lemezkép
 - **Kétszer meglévő fájlok:** az azonos méretűek tartalmát is összehasonlítja, és kiírja, mennyi hely szabadulna fel.
 - **Helyfoglalás:** a legnagyobb könyvtárak és fájlok, és melyik fajtából mennyi van.
 
-> A `check` csak olvas, semmit nem ír és nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (Linuxon `fsck.fat`).
+> A `check` csak olvas, semmit nem ír és nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (Linuxon `fsck.fat`). A FAT-ot legfeljebb 32 MB-os partíción ellenőrzi; az EXDOS 3.0 nagyobb FAT16 partícióin csak a kétszer meglévő fájlokat és a helyfoglalást mutatja.
 
 ## Lemezhibák
 
@@ -968,6 +968,7 @@ Minden alkalommal új lemezképet készít.
 | A `locate` nem talál egy új fájlt | `locate -u` frissíti a listát. |
 | Rossz a dátum | `date -s 2026-12-24`, majd `date -s 18:30`. |
 | Zavar a képernyővédő | `SAVER=0` a `bash.rc`-ben. |
+| „The file is open” | A shell éppen írja ezt a fájlt (például `exec 3>fájl` után), vagy ez a futó `BASH.COM`, és kevés a memória. Zárd le (`exec 3>&-`), vagy cseréld a fájlt a PC-n. |
 | Furcsa fájlnevek, elveszett fájlok | `check` megmutatja a kártya hibáit. |
 
 ## 128 KB-os gépen

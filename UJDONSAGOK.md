@@ -1,4 +1,14 @@
-# Az EPBASH 1.11 újdonságai
+# Az EPBASH 1.11.1 újdonságai
+
+## Javítva az 1.11.1-ben
+
+Az 1.11.1 egy alapos tesztelés eredménye: új program nincs benne, de **a frissítés ajánlott**, mert a FAT-ot és a fájlokat védő javítások vannak benne.
+
+- **A FAT védelme.** Amit a shell éppen ír, azt nem lehet közben felülírni, törölni vagy átnevezni („The file is open”). Programindítás, `basic` és `exit` előtt minden nyitott fájl a lemezre kerül. A futó `BASH.COM` csak akkor írható felül, ha minden része befér a memóriába.
+- **128 KB-os gépen** két nagy cső egyszerre elronthatta a FAT-ot, a `zip` pedig megállíthatta az `mc`-t. Mindkettő jó.
+- **EXDOS 3.0 és FAT16:** az emulátorban 100 és 300 MB-os partícióval kipróbálva.
+- **Gyorsabb `sort`** (nagy fájlon kb. háromszor), új `sort -s`, `head -n -5`, `grep -f fájl`, több `grep -e`, `fgrep`, `declare -u` és `-l`.
+- Apróbb javítások a `sed`-ben, a tömböknél, a `mapfile`-ban és a `getopts`-ban. A teljes lista a README 10. fejezetében van.
 
 ## Új az 1.11-ben
 
@@ -23,13 +33,14 @@ Mindezt a bemutató videó (`epbash_1.11_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 
-A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` parancshoz a csomagban lévő EPVI 1.12 kell (`BIN/EPVI.COM`).
+A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` parancshoz a csomagban lévő EPVI (1.12 vagy újabb) kell (`BIN/EPVI.COM`).
 
 ## Amit érdemes tudni
 
 - A `check` nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (`fsck.fat`).
 - Az `mcdiff` és a `diff` kb. 700 soros fájlokig működik, 128 KB-os gépen kb. 500 sorig.
 - 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
+- A `check` a FAT-ot legfeljebb 32 MB-os partíción ellenőrzi. Nagyobb FAT16 partíción csak a kétszer meglévő fájlokat és a helyfoglalást mutatja.
 - Mindent emulátorban próbáltam ki, 128 KB, 512 KB és 1,6 MB memóriával. Valódi gépen még nem.
 
 A részletes lista a [README](README.md) 10. fejezetében van. A játékadatok forrása a [ZXDB](https://github.com/zxdb/ZXDB) (ODbL 1.0).

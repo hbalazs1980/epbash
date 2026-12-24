@@ -4,7 +4,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.11)
+## Mit tud? (1.11.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -25,6 +25,8 @@ hasonlítva teszteltem.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
+- **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
+- **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik (az emulátorban kipróbálva).
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Képernyővédő (`saver`):** nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk; magától is elindul.
@@ -59,7 +61,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.11_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.11.1_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -72,7 +74,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
 **Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `kiadas/` mappában is; a `./docs.sh` készíti el).
-Az 1.11 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.11_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az 1.11.1 javításai és az 1.11 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.11_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -338,6 +340,7 @@ Ha a gép órája nincs beállítva, magától a tartalmat hasonlítja. Az `mc`-
 
 A FAT-ban megtalálja az elveszett területeket, a több fájlhoz is tartozó részeket, a megszakadt vagy rossz hosszúságú fájlokat és a két FAT eltérését. **Csak olvas, semmit nem javít.** Ha hibát talál, a `$?` értéke 1;
 javítani a PC-n érdemes, mentés után (`fsck.fat`). A kétszer meglévő fájloknál a tartalmat is összehasonlítja. Az `mc`-ben F2, majd `k`.
+EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíció is lehet; ezek FAT-ját a `check` nem tudja megnézni, a többi része ott is működik.
 
 ![check](kepek/check.png)
 
@@ -737,6 +740,21 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.11.1** (2026-12-24): javítások egy alapos tesztelés után, új program nincs benne
+- **A FAT védelme.** Négy olyan helyzetet javítottam, amelyben a lemez FAT-ja vagy egy fájl megsérülhetett:
+  - 128 KB-on két nagy adat egyszerre csőben (például `sort nagy | tee x | wc`): a két ideiglenes fájl ugyanazt a nevet kapta.
+  - Egy éppen írt fájl felülírása, törlése, átnevezése ugyanabból a parancsból. Most „The file is open” a válasz. A `>>` egy már nyitott fájlhoz rendben hozzáír.
+  - A parancssorban `exec 3>fájl`-lal nyitva hagyott fájl: a következő sorban már hibás volt, programindításkor, `basic` vagy `exit` után pedig elveszett a tartalma.
+  - A futó `BASH.COM` felülírása vagy törlése. Ha minden része a memóriában van, vagy befér (1,6 MB-on igen), működik; ha nem fér be, a shell nem engedi.
+- `zip` 128 KB-on: rosszul tömöríthető nagy fájlnál a memóriába írt túl, és az `mc` megállt.
+- STOP vagy hiba után a már kiírt sorok a fájlban maradnak.
+- EXDOS 3.0 és FAT16 partíciók: kipróbálva az emulátorban, 100 és 300 MB-os partícióval. A `check` továbbra is legfeljebb 32 MB-os partíció FAT-ját ellenőrzi.
+- `sort`: kb. háromszor gyorsabb nagy fájlon, új `-s`, a `sort fájl -o fájl` is jó, a `-u -k` az első sort tartja meg.
+- `head -n -5` és `head -c -5`: az utolsó 5 nélkül.
+- `sed`: `2,$c`, és tartomány `N` után; `grep`: több `-e`, `-f fájl`, új `fgrep`.
+- `declare -u` és `-l` (nagybetűs, kisbetűs változó); `bash -c 'parancs' név paraméterek`; a `mapfile` utolsó, sorvég nélküli sora; üres elemek `IFS`-sel; `type if`, `unalias` hibakódja, `getopts` után az `OPTARG`.
+- A mellékelt EPVI 1.12.1-es.
 
 **1.11** (2026-12-24)
 - Új: `mcdiff`, két fájl egymás mellett, az eltérések egyenkénti átvételével, visszavonással (az `mc`-ben CTRL+V, vagy F2 és `d`).

@@ -1,4 +1,4 @@
-EPBASH 1.11: bash-szerű shell Enterprise 128-ra
+EPBASH 1.11.1: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
