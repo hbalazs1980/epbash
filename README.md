@@ -625,6 +625,8 @@ Tedd a forrásokat egy könyvtárba, és írj melléjük egy `PROJECT.PRJ` szöv
 - Az `asm fo.asm` most is csak azt az egy fájlt fordítja, akkor is, ha van mellette projekt.
 - Minta: a `DEMO/PROJEKT` könyvtár a csomagban.
 
+![A :cn átlépett a projekt egy másik fájljába](kepek/prj_hiba.png)
+
 **Visszafejtő (`dasm`)**
 
     dasm jatek.com | less             a program forrása a képernyőn

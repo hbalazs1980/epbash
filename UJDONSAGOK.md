@@ -76,6 +76,7 @@ A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jös
 - 128 KB-os gépen a `diff` és az `mcdiff` kb. 700 soros fájlokig, az `asm` kb. 350 címkéig működik.
 - Az `asm` kb. 100 sort fordít másodpercenként.
 - ZIP módosításához a lemezen a ZIP méretének megfelelő szabad hely kell. Az `mc`-ben a ZIP-en belül új könyvtár nem készíthető.
+- 128 KB-os gépen a `zip` sok alkönyvtárral kifuthat a memóriából. Ilyenkor üzenetet ír, a régi ZIP érintetlen marad.
 - A `dasm` egy 28 KB-os játékból kb. másfél perc alatt készít forrást. Amit csak ugrótáblából indít a program, az `DB` sor marad, amíg a címét meg nem adod (`-c`).
 - 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
 - A 32 MB-nál nagyobb partíción a `check` nem hasonlítja össze a FAT két példányát.

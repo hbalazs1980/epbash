@@ -446,7 +446,11 @@ Gyors mozgásnál nem kell megvárnod, amíg kirajzolja: a következő billenty�
 
 ![ZIP belül](kepek/mc_zip.png) ![Lemezkép belül](kepek/mc_img.png)
 
-Az ENTER belép, a `..` kilép. F3 megmutatja a fájlt, F5 kimásolja a kijelölteket a másik panelre. A lemezképbe (`.img`, `.dsk`, `.ima`) írni is lehet: a másik panelről F5 belemásol, belül az F7 új könyvtárat készít, az F8 véglegesen töröl. A ZIP ugyanígy bővíthető: F5 belemásolja a kijelölteket (az azonos nevűt kicseréli), belül az F8 töröl. Új ZIP készítése: F2, 5. Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
+Az ENTER belép, a `..` kilép. F3 megmutatja a fájlt, F5 kimásolja a kijelölteket a másik panelre. A lemezképbe (`.img`, `.dsk`, `.ima`) írni is lehet: a másik panelről F5 belemásol, belül az F7 új könyvtárat készít, az F8 véglegesen töröl. A ZIP ugyanígy bővíthető: F5 belemásolja a kijelölteket (az azonos nevűt kicseréli), belül az F8 töröl. Új ZIP készítése: F2, 5.
+
+![F5 a ZIP-be](kepek/mc_zipadd.png)
+
+Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
 
 ## Két fájl egymás mellett
 
@@ -792,6 +796,26 @@ asm uj.asm                       # vissza programmá
 **Az `asm` előkészítő része.** Ha a programot az `asm` készítette, a képernyőt megnyitó 142 bájtot a `dasm` felismeri és kihagyja, mert a fordítás újra hozzáteszi.
 
 Az `mc`-ben **F2, `a`** a kurzor alatti program forrását készíti el és nyitja meg. Ha már van mellette `.asm`, azt nyitja meg, nem írja felül. Egy 3 KB-os program néhány másodperc, egy 28 KB-os játék kb. másfél perc.
+
+## Projekt: több forrásfájl
+
+A csomag `DEMO/PROJEKT` könyvtárában egy mozgó labda programja van három forrásfájlban. A `PROJECT.PRJ` sorolja fel őket:
+
+![A projekt fájljai](kepek/prj_asm.png) ![asm -r: a kész program](kepek/prj_run.png)
+
+```
+cd demo/projekt
+asm                  # lefordítja a projektet: LABDA.COM
+asm -r               # le is futtatja
+asm -p labda.asm     # a labda.asm projektjét fordítja
+asm labda.asm        # csak ezt az egy fájlt
+```
+
+Az EPVI-ben a `:run` és a `:debug` bármelyik fájlból a teljes projektet fordítja. Ha hiba van, a hibás fájl nyílik meg, a `:cn` pedig a következő hibára ugrik, akkor is, ha az másik fájlban van:
+
+![A :cn átlépett a harmadik fájlba](kepek/prj_hiba.png)
+
+A `PROJECT.PRJ` sorainak leírása a következő fejezetben van.
 
 ## Hibaüzenetek
 
