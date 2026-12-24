@@ -187,11 +187,15 @@ static const struct { char n[4]; u8 c, o; } mn[] = {
   {"ORG", C_ORG, 0}, {"EQU", C_EQU, 0}, {"DB", C_DB, 0}, {"DEFB", C_DB, 0}, {"DM", C_DB, 0}, {"DEFM", C_DB, 0}, {"DW", C_DW, 0}, {"DEFW", C_DW, 0},
   {"DS", C_DS, 0}, {"DEFS", C_DS, 0}, {"END", C_END, 0} };
 #define NMN (sizeof mn / sizeof mn[0])
+static u8 fst[26], nxt[NMN], idx;       /* the instructions by their first letter (number + 1): looking at all of them was half of the time */
 static u8 find(void) {                  /* the word at p: its number, or 255. Not taken */
-  u8 i, k; char c;
-  for (i = 0; i < NMN; i++) {
-    for (k = 0; k < 4; k++) { c = mn[i].n[k]; if (!c || c != up(p[k])) break; }
-    if ((k == 4 || !mn[i].n[k]) && !idc(p[k])) return i;
+  const char *m; u8 i, k; char c;
+  if (!idx) for (idx = 1, i = NMN; i--; ) { k = mn[i].n[0] - 'A'; nxt[i] = fst[k]; fst[k] = i + 1; }
+  k = up(*p) - 'A'; if (k > 25) return 255;
+  for (i = fst[k]; i; i = nxt[i]) {
+    i--; m = mn[i].n;
+    for (k = 1; k < 4; k++) { c = m[k]; if (!c || c != up(p[k])) break; }
+    if ((k == 4 || !m[k]) && !idc(p[k])) return i;
   }
   return 255;
 }
