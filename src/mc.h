@@ -20,13 +20,14 @@ extern u8 ed_on; extern char *sdir;
 #define K_QS 19
 #define K_ZIP 26
 #define K_LOC 23                        /* Ctrl-W: find on the whole card */
+#define K_DIFF 22                       /* Ctrl-V: two files beside each other */
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
 extern Fe f1, f2;
 void mc_put(Pane *p, u16 k, Fe *e); void mc_drop(Pane *p); u8 mc_load(Pane *p, cc *at_);
 void mc_help(void); u8 mc_drv(void); char *mc_edit(cc *nm); void mc_zipcmd(char *nm); char *mc_zipnm(void); char *mc_tar(cc *nm, u8 f3); u8 mc_ren(char *pat);
-i16 mc_pick(cc *title, Vec *v, u8 hot); u8 mc_dsk(u8 what); u8 mc_ask(cc *title, cc *a); u8 mc_menu(void); extern char *mcmd;
+i16 mc_pick(cc *title, Vec *v, u8 hot); u8 mc_dsk(u8 what); u8 mc_ask(cc *title, cc *a); u8 mc_menu(void); u8 mc_diff(void); extern char *mcmd;
 char *mc_find(u8 whole); u8 mc_input(cc *title, cc *a, char *b, u8 max);
 u16 mc_cmp(u8 full);
 u8 gpic(cc *dir, cc *nm);                /* (gpic.c) */

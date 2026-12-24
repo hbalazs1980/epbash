@@ -11,7 +11,7 @@ u16 lfscan(cc *p, u16 n);
 typedef struct { Str *s; cc *nm; u16 n; u16 *h; u8 *g; u8 *chm, *ch; u16 at; u8 nolf; } Fl;    /* ch: 1 = the line is changed (ch[-1] and ch[n] are 0) */
 static Fl *fa, *fb;
 static i16 *fd_, *bd_; static u16 vmax;
-static u8 dq, du, dr, dN, di, dw, dbl; static u16 dcx;
+static u8 dq, du, dr, dN, di, dw, dbl, dcr; static u16 dcx;
 static void again(Str *s) {
   s->eof = 0; s->pos = 0;
   if (s->type == S_FILE) { fs_seek(s->h, 0); s->len = 0; }
@@ -36,6 +36,7 @@ static u8 rdall(Fl *f) {                /* counts and hashes the lines */
     c = *p++;
     if (c == '\n') { f->h[i] = h; f->g[i++] = g; h = 0; g = 1; sp = 0; continue; }
     if (dw | dbl) { if (isws(c) || c == '\r') { sp = 1; continue; } if (sp && dbl) { h = (h << 5) - h + 32; g += 32; } sp = 0; }
+    if (c == '\r' && dcr) continue;
     if (di) c = lo(c);
     h = (h << 5) - h + c; g = (u8)(g << 1 | g >> 7) ^ c;
   }
@@ -179,8 +180,45 @@ static u8 same(Str *a, Str *b, u8 *bin) {       /* 1: every byte is the same; th
   again(a); again(b);
   return r;
 }
+static void work(void) {                /* finds the differences of fa and fb */
+  u16 k;
+  rdall(fa); rdall(fb);
+  k = heap_free(); k = k < 1700 ? 50 : (k - 1500) / 4; if (k > heap_big() / 4) k = heap_big() / 4; vmax = fa->n + fb->n + 3; if (vmax > k) vmax = k;
+#ifdef VMX
+  vmax = VMX;
+#endif
+  fd_ = xm(vmax * 2 + 2); bd_ = xm(vmax * 2 + 2); vmax -= 3;
+  comp(0, fa->n, 0, fb->n); shift(fa, fb); shift(fb, fa);
+  xf(bd_); xf(fd_);
+}
+/* for mcdiff: the list of the differences, sorted; cr: a CR doesn't count. 0 = done, 1 / 2 = a / b can't be opened, 3 = binary */
+u8 BANKED(df_make)(cc *a, cc *b, u8 cr, Dh **o, u16 *no) {
+  Fl *f = xm(2 * sizeof(Fl)); u8 bin, r = 0; u16 i, j, n; Dh *h; u8 *p, *q;
+  memset(f, 0, 2 * sizeof(Fl)); fa = f; fb = f + 1; di = dw = dbl = 0; dcr = cr; *o = 0; *no = 0;
+  fa->s = str_open(a, 0); if (!fa->s) { xf(f); return 1; }
+  fb->s = str_open(b, 0); if (!fb->s) { str_close(fa->s); xf(f); return 2; }
+  if (!same(fa->s, fb->s, &bin)) {
+    if (bin) r = 3;
+    else {
+      work(); p = fa->ch; q = fb->ch;
+      for (h = 0; ; h = *o = xm((n + 1) * sizeof(Dh))) {     /* (first they are counted) */
+        for (i = j = n = 0; ; n++) {
+          while (i < fa->n && !p[i] && !q[j]) i++, j++;
+          if (i >= fa->n && j >= fb->n) break;
+          if (h) { h[n].x = i; h[n].y = j; h[n].st = 0; }
+          while (p[i]) i++;
+          while (q[j]) j++;
+          if (h) { h[n].nx = i - h[n].x; h[n].ny = j - h[n].y; }
+        }
+        if (h) break;
+      }
+      *no = n;
+    }
+  }
+  rdone(fa); rdone(fb); xf(f); return r;
+}
 static i16 files(cc *a, cc *b, u8 rec, u8 miss) {       /* miss: 1 / 2 = a / b does not exist, it counts as empty */
-  Fl *f; u8 bin, r; i16 st = 0; u16 k;
+  Fl *f; u8 bin, r; i16 st = 0;
   f = xm(2 * sizeof(Fl)); memset(f, 0, 2 * sizeof(Fl)); fa = f; fb = f + 1;
   fa->nm = a; fb->nm = b;
   fa->s = miss == 1 ? str_mem() : inp(a); if (!fa->s) { errfs("diff", a); xf(f); return 2; }
@@ -190,14 +228,7 @@ static i16 files(cc *a, cc *b, u8 rec, u8 miss) {       /* miss: 1 / 2 = a / b d
   r = same(fa->s, fb->s, &bin);
   if (r) goto out;
   if ((dq && !(di | dw | dbl)) || bin) { st = 1; outs(bin && !dq ? "Binary files " : "Files "); outs(a); outs(" and "); outs(b); outln(" differ"); goto out; }
-  rdall(fa); rdall(fb);
-  k = heap_free(); k = k < 1700 ? 50 : (k - 1500) / 4; if (k > heap_big() / 4) k = heap_big() / 4; vmax = fa->n + fb->n + 3; if (vmax > k) vmax = k;
-#ifdef VMX
-  vmax = VMX;
-#endif
-  fd_ = xm(vmax * 2 + 2); bd_ = xm(vmax * 2 + 2); vmax -= 3;
-  comp(0, fa->n, 0, fb->n); shift(fa, fb); shift(fb, fa);
-  xf(bd_); xf(fd_);
+  work();
   if (memchr(fa->ch, 1, fa->n) || memchr(fb->ch, 1, fb->n)) {
     st = 1;
     if (dq) { outs("Files "); outs(a); outs(" and "); outs(b); outln(" differ"); }
@@ -238,7 +269,7 @@ static i16 dirs(cc *a, cc *b) {
 }
 B(c_diff) {
   i16 i = 1, st; char *p, *t; u8 a, b, na, nb; Sb o;
-  dq = du = dr = dN = di = dw = dbl = 0; dcx = 3; sb_init(&o);
+  dq = du = dr = dN = di = dw = dbl = dcr = 0; dcx = 3; sb_init(&o);
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) {
     sb_c(&o, ' '); sb_s(&o, v[i]);
     for (p = v[i] + 1; *p; p++) switch (*p) {

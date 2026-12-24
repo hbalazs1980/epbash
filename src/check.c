@@ -22,7 +22,7 @@ extern u8 fs_seg;
 typedef struct { u32 sz; char *nm; } Top;
 typedef struct {
   Top d[NTOP], f[NTOP]; struct { char e[4]; u32 sz; u16 n; } x[NEXT]; u8 nx;
-  Str *t; u32 tn; u8 rs[NRS], nr; u16 n; u8 full;       /* the names; the records {size, place of the name} */
+  Str *t; u32 tn; u8 rs[NRS], nr; u16 n, bs, bo; u8 full;       /* the names; the records {size, place of the name} */
   u8 opt, sg; u32 files, dirs, sum; u16 err;
 } Usg;
 static Usg *u; static Str *hs;                         /* holds the segments, so that they are given back after an abort too */
@@ -44,9 +44,9 @@ static void prog(cc *a) {               /* what is looked at now; never into a p
 }
 static void onum(u32 v, i16 w) { char x[12]; ltoa10(v, x); outpad(x, w); }
 static void kb(u32 v, i16 w) { onum((v + 1023) >> 10, w); outs(" KB"); }
-static u8 getseg(u8 frc) {
+static u8 getseg(u8 frc) {              /* frc 1: it must be, 2: 0 = there is none */
   u8 s = (u8)seg_get(); if (!s && frc) s = seg_force();
-  if (s) hs->segs[hs->nseg++] = s; else if (frc) { errs("check", 0, "out of memory"); sh_abort(1); }
+  if (s) hs->segs[hs->nseg++] = s; else if (frc == 1) { errs("check", 0, "out of memory"); sh_abort(1); }
   return s;
 }
 static void segs(void) { hs = str_mem(); hs->segs = xm(NRS + 4); }
@@ -65,18 +65,22 @@ static void ext(char *n, u32 z) {
   if (i == u->nx) { if (u->nx < NEXT - 1) { strcpy(u->x[i].e, e); u->nx++; } else i = NEXT - 1; }
   u->x[i].sz += z; u->x[i].n++;
 }
+/* 128 KB: the records and the two buffers in one segment */
+static void share(u8 s) { u->rs[0] = u->sg = s; u->bo = 8192; u->bs = 4096; }
 static void rec(char *f, u32 z) {
   u32 x[2]; u8 s = (u8)(u->n >> 11);
   if (u->full || !z) return;
-  if (s >= u->nr) { if (s >= NRS || !(u->rs[s] = getseg(!s))) { u->full = 1; return; } u->nr++; }
+  if (s >= u->nr) { if (s >= NRS || !(u->rs[s] = getseg(s ? 0 : 2))) { if (s || !u->sg) { u->full = 1; return; } share(u->sg); } u->nr++; }
+  if (u->bo && u->n == 1024) { u->full = 1; return; }
   x[0] = z; x[1] = u->tn; far_wr(u->rs[s], (u->n & 2047) << 3, x, 8); u->n++;
   s = strlen(f) + 1; sputn(u->t, f, s); u->tn += s;
 }
-static i16 sread(i16 h, u16 off) {      /* 8 KB of a file to the segment */
+static i16 sread(i16 h, u16 off) {      /* 8 KB of a file (4 KB: see share) to the segment */
+  off += u->bo;
 #ifdef HOST
-  return fs_read((u8)h, host_seg(u->sg) + off, 8192);
+  return fs_read((u8)h, host_seg(u->sg) + off, u->bs);
 #else
-  i16 n; fs_seg = u->sg; n = fs_read((u8)h, (void *)(0x4000 | off), 8192); fs_seg = 0; return n;
+  i16 n; fs_seg = u->sg; n = fs_read((u8)h, (void *)(0x4000 | off), u->bs); fs_seg = 0; return n;
 #endif
 }
 static void readall(char *f, u32 z) {
@@ -139,7 +143,7 @@ typedef struct { u32 of[NG]; u16 h[NG]; u8 dn[NG]; u8 b[512]; char n1[106], n2[1
 static Grp *g;
 static u16 diffat(u16 n) {              /* the 8 KB blocks: 0 = the same */
   u8 *a, *b; u16 r = 0;
-  P1ON(u->sg); a = P; b = P + 8192;
+  P1ON(u->sg); a = P + u->bo; b = a + u->bs;
   while (n--) if (*a++ != *b++) { r = 1; break; }
   P1OFF;
   return r;
@@ -147,7 +151,7 @@ static u16 diffat(u16 n) {              /* the 8 KB blocks: 0 = the same */
 static u8 same(void) {                  /* the files n1 and n2 */
   i16 a = fs_open(g->n1, 0), b = fs_open(g->n2, 0), n, m; u8 r = 0;
   if (a >= 0 && b >= 0) for (;;) {
-    n = sread(a, 0); m = sread(b, 8192); con_brk();
+    n = sread(a, 0); m = sread(b, u->bs); con_brk();
     if (n != m || n < 0 || intr) break;
     if (!n) { r = 1; break; }
     if (diffat((u16)n)) break;
@@ -189,7 +193,7 @@ static void dups(void) {
     if (left < 2048) { x[0] = 0; far_wr(u->rs[i], left << 3, x, 8); }
     cu[i] = 0; far_rd(u->rs[i], 0, hz + i, 4);
   }
-  if (!u->sg) u->sg = getseg(1);
+  if (!u->sg && !(u->sg = getseg(u->nr == 1 && u->n < 1024 ? 2 : 1))) share(u->rs[0]);
   g = xm(sizeof(Grp)); waste = 0; ndup = 0;
   for (;;) {
     z = 0; for (i = 0; i < u->nr; i++) if (hz[i] > z) z = hz[i];
@@ -227,7 +231,7 @@ static u8 fatdrv(u8 d) {
 #ifdef HOST
   (void)d; return 0;
 #else
-  char b[3]; b[0] = 'A' - 1 + d; b[1] = ':'; b[2] = 0;
+  char b[4]; b[0] = 'a' - 1 + d; b[1] = ':'; b[2] = '/'; b[3] = 0;
   if (wdrv) fldrv(wdrv);
   return fat_check(b, d, -1);
 #endif
@@ -260,7 +264,7 @@ i16 BANKED(c_check)(i16 n, char **v) {
     default: errs("usage", v[0], "[-afdsr] [drive:|directory|image]..."); return 2;
   }
   if (!(o & (O_F | O_D | O_S))) o |= o & O_R ? O_F : O_F | O_D | O_S;
-  u = xm(sizeof(Usg)); memset(u, 0, sizeof(Usg)); u->opt = o; u->t = str_mem();
+  u = xm(sizeof(Usg)); memset(u, 0, sizeof(Usg)); u->opt = o; u->bs = 8192; u->t = str_mem();
   { Str *t; segs(); t = hs; 
   if (o & O_R) u->sg = getseg(1);
 #ifndef HOST
@@ -275,7 +279,9 @@ i16 BANKED(c_check)(i16 n, char **v) {
   if (u->files) {
     if (o & O_D) dups();
     if (o & O_S) room();
-    if (o & (O_D | O_S | O_R)) { outn(u->files); outs(" files in "); outn(u->dirs); outs(" directories, "); outn((u->sum + 1023) >> 10); outln(" KB"); }
+  }
+  if (o & (O_D | O_S | O_R)) {
+    outn(u->files); outs(" files in "); outn(u->dirs); outs(" directories, "); outn((u->sum + 1023) >> 10); outln(" KB");
     if (o & O_R) { if (u->err) { outn(u->err); outln(" can't be read"); } else outln("Every file can be read"); }
   }
   for (n = 0; n < NTOP; n++) { xf(u->d[n].nm); xf(u->f[n].nm); }

@@ -502,6 +502,7 @@ on:
         else if (c) { all_(); goto again; } else all_(); break;
     case K_FIND: case K_LOC: find_(c == K_LOC); break;
     case K_CMP: comp(); break;
+    case K_DIFF: if (mc_diff()) say("Compare", "No two files to compare"); else runq(mcmd); break;
     case K_ZIP: if (p->zl) rdo(); else if (p->n) zip_(); break;
     case K_DRV: drive(); break;
     case K_QS: if (p->n && (c = quick()) != 0) goto again; break;

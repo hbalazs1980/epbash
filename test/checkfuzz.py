@@ -7,7 +7,7 @@ class Fat:
     def __init__(s,f):
         s.f=f; b=s.b=bytearray(open(f,'rb').read()); g=lambda o:struct.unpack_from('<H',b,o)[0]
         s.spc=b[13]; s.res=g(14); s.nf=b[16]; s.ents=g(17); s.spf=g(22); tot=g(19) or struct.unpack_from('<I',b,32)[0]
-        s.root=s.res+s.nf*s.spf; s.data=s.root+(s.ents+15)//16; s.n=(tot-s.data)//s.spc; s.f16=s.n>=4085; s.max=s.n+2
+        s.root=s.res+s.nf*s.spf; s.data=s.root+(s.ents+15)//16; s.n=(tot-s.data)//s.spc; s.f16=s.n>=4085 or b[54:59]==b'FAT16'; s.max=s.n+2
     def get(s,c):
         o=s.res*512
         if s.f16: return struct.unpack_from('<H',s.b,o+2*c)[0]
@@ -77,7 +77,7 @@ def run(seed):
     m=re.search(r'The biggest directories:\n((?: .*\n)*)',o); l=[int(x.split()[0]) for x in m[1].splitlines()] if m else []
     if l!=[(x+1023)//1024 for x in sorted((x for x in dz.values() if x),reverse=True)[:10]]: return bad('DIRS',l,dz,o)
     # ---- disks
-    kb,opt=r.choice([(20000,['-F','16','-s','4']),(5000,['-F','16','-s','1']),(32000,['-F','16','-s','1']),(8000,['-F','12','-s','8']),(720,['-F','12','-s','2']),(1440,['-F','12','-s','1','-r','224']),(32000,['-F','16','-s','4'])])
+    kb,opt=r.choice([(20000,['-F','16','-s','4']),(5000,['-F','16','-s','1']),(32000,['-F','16','-s','1']),(8000,['-F','12','-s','8']),(720,['-F','12','-s','2']),(1440,['-F','12','-s','1','-r','224']),(32000,['-F','16','-s','4']),(32448,['-F','12','-s','16','-a'])])
     S.run(['truncate','-s','%dK'%kb,i]); sh('mkfs.fat',*opt,i); 
     for x in sorted(os.listdir('t')): sh('mcopy','-s','-i',i,'t/'+x,'::')
     o=ck('-f',i)

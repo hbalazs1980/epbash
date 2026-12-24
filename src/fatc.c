@@ -193,8 +193,8 @@ u8 BANKED(fat_check)(cc *name, u8 drv, i16 h) {       /* the whole disk; 0: no d
   k->root = k->fat1 + k->nf * k->spf; k->data = k->root + ((k->ents + 15) >> 4);
   for (k->sh = 9, i = k->spc; i > 1; i >>= 1) k->sh++;
   if (tot <= k->data) { errs("check", name, "not a disk with a FAT"); goto end; }
-  n = ((u16)tot - k->data) >> (k->sh - 9); k->max = n + 2; k->f16 = n >= 4085;
-  if ((u32)k->spf * 512 < (k->f16 ? (u32)k->max * 2 : (u32)k->max * 3 / 2) || (!k->f16 && k->spf > 12)) { errs("check", name, "not a disk with a FAT"); goto end; }
+  n = ((u16)tot - k->data) >> (k->sh - 9); k->max = n + 2; k->f16 = n >= 4085 || !memcmp(b + 54, "FAT16", 5);      /* (a small partition can be made with 16 bits, too) */
+  if ((u32)k->spf * 512 < (k->f16 ? (u32)k->max * 2 : (u32)k->max * 3 / 2)) { errs("check", name, "not a disk with a FAT"); goto end; }
   outs(name); outs(k->f16 ? "  FAT16, " : "  FAT12, "); outn((tot + 1) >> 1); outs(" KB, "); outn((u16)n); outs(" clusters of "); 
   if (k->sh > 9) { outn(1 << (k->sh - 10)); outln(" KB"); } else outln("512 bytes");
   prog("the FAT"); d = 0;
@@ -206,7 +206,7 @@ u8 BANKED(fat_check)(cc *name, u8 drv, i16 h) {       /* the whole disk; 0: no d
   if (d) { prog(0); outs("  the two copies of the FAT are different in "); outn(d); outln(d == 1 ? " sector" : " sectors"); k->bad++; }
   memset(b, 0, 512); for (n = 0; n < FATW; n += 512) far_wr(k->seg, n, b, 512);
   k->win = 0xFFFF;
-  if (!k->f16 && rdsec(k->fat1, (u8)k->spf, FATW)) { prog(0); errfs("check", name); goto end; }
+  if (!k->f16 && rdsec(k->fat1, k->spf > 12 ? 12 : (u8)k->spf, FATW)) { prog(0); errfs("check", name); goto end; }
   t = k->path; if (drv) { t[0] = 'a' - 1 + drv; t[1] = ':'; } t[drv ? 2 : 0] = '/'; t[drv ? 3 : 1] = 0;
   fdir(0, 1, strlen(t), 10);
   prog("the free room"); w = 0;         /* what belongs to nobody */
