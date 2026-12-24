@@ -60,7 +60,7 @@
 - play.c: state at a fixed address (BE00h of bank 19, limit 3E00h in link.py), interrupt counter `_icnt` through USR_ISR keeps the tempo when a frame takes too long; at 128 KB `slow()` moves the bank out of the video memory.
   Checked with an own tune only (tools/mktune.py).
 - sync must never delete after a read error of the source (fs_readdir: d->first = 3).
-- Emulator test disks are 1440 KB. Video of 1.7 + 1.8 + 1.9: test/video/demo19.txt.
+- Emulator test disks are 1440 KB. Video of everything since 1.6: test/video/demo110.txt.
 - 1.9: banks 21 dsk + bas + loc, 22 bc + cal, 23 bcn (the numbers of bc) + gpic. NBK is 24 (hal.h, the three tables in crt.s), HEAP0 is C6C0h (sh.h, crt.s, tools/link.py): change them together.
 - SDCC 4.2 makes wrong code for `pointer + a - b` as an argument with 16-bit a, b (it loses the high byte): compute the offset in a u16 first. The host build does not show it: run test/bcep.py output on the emulator after changes in bcn.c.
 - dsk.c reads FAT12/16 images (a boot sector at the beginning, see dk_open for what else) and gives entries to zip.c (flag dk), so mc and unzip work with both.
@@ -71,3 +71,10 @@
 - pics/ = pictures for games (F7), go into the SD card package. demo/SAIL.PT3 and HARBOUR.PT3: tools/mktune.py.
 - Size a big block by heap_big() (the longest free piece), not by heap_free(): after coming back from a program the free memory is in pieces.
 - heap_pack (pack.c) moves variables and aliases down after coming back from a program (ret_back). Only at a point where nothing else points to them. Host test: ./hostbash --pack 'line' 'line' ...; a map of the heap on the emulator: test/heap.py.
+- 1.10: NBK is 28 and all banks are used: 24 dskc (writing images, floppy <-> image) + loc, 25 mc3 (mc.ext, F6 with a pattern) + ren (ren, todo), 26 mus (.ym .vtx .stc -> registers of one frame), 27 ayz (.ay) + wav (.wav .epa).
+  State of the music banks is at fixed addresses behind the code (BC00h of 26, BE00h of 19, BF40h/BF80h of 27): the limits are in link.py. The data segment is full: no new statics, use the heap.
+- far_rd/far_wr map the far segment into page 2, over the bank: their buffer must be on the heap or in the core data, never `__at` in a bank.
+- play: viz.c (19) = the graphic views. While one is on nothing may be printed: viz_off() first. After mx_open or wav_play bank 19 may have been loaded again: viz_init().
+- .ay code runs natively in its own 64 KB (4 segments), OUT (C),r is patched to RST 8. A sound recording is played with interrupts off, in a loop of counted T states (wav.c); keyboard matrix = port B5h (B6h is the joystick).
+- tools/hang.py makes .epa (header of 64 bytes, 4-bit ADPCM); its STEPS/ADJ tables must be the same as in wav.c. hang/MALTA.EPA only goes into the SD card package (too big for the floppy). tools/mkym.py = demo/CSENDES.YM.
+- test/mkmus.py DIR makes tunes of every register format with the expected registers; `./hostbash -c 'play FILE'` prints the registers for each frame. Formats were only tested with own tunes.

@@ -427,17 +427,20 @@ Az mc-ben az ENTER és az F3 is ezt indítja; ha többet jelölsz ki, sorban meg
   $ pic hajo.pic
   $ pic -t 5 kepek/*.pic
 
-@ play zene
-play - zenelejátszó
-  play [-l] [-z] zene vagy lista ...
-  .pt3   ProTracker 3 és Vortex Tracker      .psg   az AY regiszterei
-  .m3u   lejátszási lista: soronként egy fájlnév (a # megjegyzés)
-  -l     ismétlés, amíg meg nem állítod      -z   összekeverve
+@ play zene hang mp3
+play - zene- és hanglejátszó
+  play [-l] [-v] [-z] fájl vagy lista ...
+  .pt3 .stc  ProTracker 3, Sound Tracker     .psg .ym .vtx  az AY regiszterei
+  .ay        Spectrumos zene a saját lejátszóprogramjával
+  .wav .epa  hangfelvétel                    .m3u  lista, soronként egy fájlnév
+  -l     ismétlés      -z   összekeverve      -v   rögtön a színes nézettel indul
+  V      nézetváltás: szöveg, színes oszlopok, felfelé futó hangok
   SPACE  szünet      jobbra, balra  a következő, az előző      ESC  vége
-A ZX Spectrum AY-zenéit a Dave hangján szólaltatja meg. A Dave-nek nincs burkológenerátora, ezért néhány basszus másképp szól. Az mc-ben az ENTER indítja.
+A Dave-nek nincs burkológenerátora, ezért néhány basszus másképp szól. A .ym .vtx .stc legalább 192 KB, az .ay 256 KB memóriát kér.
+Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek. Ami nem fér a memóriába, azt részletekben játssza, közte rövid szünettel. MP3-ból a tools/hang.py készít .epa fájlt Linuxon.
 #Példák
   $ play demo/sail.pt3
-  $ play -l zene/*.pt3
+  $ play -v zene/*.pt3
   $ ls zene/*.pt3 > kedvenc.m3u; play -z kedvenc.m3u
 
 @ read
@@ -448,6 +451,19 @@ read - egy sor beolvasása a billentyűzetről vagy fájlból
   $ read -p "Neved: " nev; echo "Szia $nev"
   $ read -n 1 -p "Mehet? " v
   $ while read a b; do echo $b; done < adat.txt
+
+@ ren atnevezes
+ren - több fájl átnevezése egy minta szerint
+  ren [-n] [-v] [-s első] minta fájl ...
+  *      a régi név (a pont után: a régi kiterjesztés)
+  ###    sorszám, ennyi jeggyel      ?   a régi név ugyanott álló betűje
+  s/mit/mire/    csere a névben (a végén g: mindenhol)
+  -n   csak megmutatja      -v   kiírja      -s 10   a sorszám 10-től indul
+Pont nélküli mintánál a kiterjesztés marad. Ha két fájl kapná ugyanazt a nevet, vagy már van ilyen fájl, semmit nem nevez át. A mintát tedd idézőjelbe. Az mc-ben: F6 a kijelölt fájlokon. (A # jel az EP képernyőjén font jelnek látszik.)
+#Példák
+  $ ren "nyar##.*" *.pic
+  $ ren "*.bak" *.txt
+  $ ren -n "s/kep/foto/" kep*.*
 
 @ rm
 rm - törlés
@@ -556,6 +572,18 @@ tee - a kimenet fájlba is és tovább is
 time - mennyi ideig fut egy parancs
 #Példák
   $ time sort nagy.txt > /dev/null
+
+@ todo teendok
+todo - teendők listája, dátummal is
+  todo              a lista       todo -t   csak a mai és a lejárt
+  todo add [dátum] szöveg         todo -a   az elkészültek is
+  todo done szám ...   kész       todo rm szám ...   törlés
+  todo clean        az elkészülteket kiveszi
+A dátum: 2026-12-24, 12-24 (minden évben), mon tue wed thu fri sat sun (minden héten), today, tomorrow, +3 (három nap múlva). A lista a todo.txt a BASH.COM mellett (vagy a TODO változóban megadott fájl), szerkeszteni is lehet. A mai teendők bekapcsoláskor: todo -t a bash.rc-be. A dátumhoz a gép órája legyen beállítva (date -s).
+#Példák
+  $ todo add 2026-12-31 mentés a kártyáról
+  $ todo add fri locate -u
+  $ todo done 2
 
 @ touch
 touch - új, üres fájl, vagy a mostani idő beállítása

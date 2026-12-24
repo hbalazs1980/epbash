@@ -16,7 +16,8 @@ static cc *kind(cc *c) {
   if (in("man help type which", c)) return "3";
   if (eq(c, "sync")) return "1";
   if (eq(c, "pic")) return "pic scr";
-  if (eq(c, "play")) return "pt3 psg m3u";
+  if (eq(c, "play")) return "pt3 psg ym vtx stc ay wav epa m3u";
+  if (eq(c, "dsk")) return "dsk img ima";
   if (eq(c, "unzip")) return "zip img dsk ima";
   if (eq(c, "tar")) return "tar tgz";
   if (in("gunzip zcat", c)) return "gz tgz";
@@ -54,7 +55,7 @@ again:
       t = strchr(e->name, '.'); p = t ? t + 1 : "";
       ok = 1;
       if (cmd) { if (nm == w) ok = in("com sh bas", p); }
-      else if (k) ok = *k == '1' ? 0 : *k == '2' ? !in("com ext img zip tgz tar gz sys pic scr pt3 psg mp3 dtf vsc trn prg", p) : in(k, p);
+      else if (k) ok = *k == '1' ? 0 : *k == '2' ? !in("com ext img zip tgz tar gz sys pic scr pt3 psg ym vtx stc ay wav epa mp3 dtf vsc trn prg", p) : in(k, p);
       if (!ok) continue;
     }
     add(v, e->name, n);

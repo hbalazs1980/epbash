@@ -272,6 +272,19 @@ Rövid szövegekhez és parancsfájlokhoz (kb. 7 KB-ig).
 #Példák
   $ edit bash.rc
 
+@ dsk lemezkep floppy
+dsk - lemezkép készítése, írása; floppy másolása
+  dsk new kép.dsk [720|1440|360]        új, üres lemezkép
+  dsk add [-d könyvtár] kép fájl ...    fájlok, könyvtárak a képbe
+  dsk rm kép név ...        törlés      dsk mkdir kép név ...   új könyvtár
+  dsk free kép              szabad hely
+  dsk read a: kép           a floppyról képfájl készül
+  dsk write [-y] kép a:     a képfájl a floppyra (kérdez, mert mindent felülír)
+Kibontani az unzip tudja, nézelődni benne az mc: ENTER a képfájlon, oda F5-tel lehet másolni. A floppy legyen megformázva (:format a:).
+#Példák
+  $ dsk new jatek.dsk 720; dsk add jatek.dsk hami.com hami.dat
+  $ dsk read a: regi.dsk
+
 @ mc commander
 mc - Midnight Commander, kétpaneles fájlkezelő
   mc [bal_könyvtár [jobb_könyvtár]]
@@ -285,8 +298,10 @@ mc - Midnight Commander, kétpaneles fájlkezelő
   CTRL+W  keresés az egész kártyán (locate)
   CTRL+D  összehasonlítás     CTRL+L  meghajtók listája
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Beleírni nem lehet. ZIP készítése a kijelöltekből: F2, 5.
-ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén (.pt3, .psg, .m3u) lejátssza. F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
+ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. A lemezképbe írni is lehet: a másik panelről F5, benne F7 és F8 (ZIP-be nem). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o.
+ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
+Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
+Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
 #Példák
   $ mc a:/ b:/

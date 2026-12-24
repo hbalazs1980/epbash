@@ -83,9 +83,10 @@ void BANKED(mc_help)(void) {
     " Ctrl-D compare the directories  Ctrl-U swap the panels  Ctrl-R read again\n"
     " Ctrl-E the same directory in both\n\n"
     " ENTER on a ZIP or a disk image (.img, .dsk) opens it like a directory: F5\n"
-    " copies files out, F3 shows them. F3 on a BASIC program lists it.\n"
-    " ENTER on a picture (.pic, .scr) shows it, on music (.pt3, .psg, .m3u) plays.\n"
-    " F2, 5 makes a ZIP. F2, 8 brings the other directory up to date (sync).\n"
+    " copies out, F3 shows, and into a disk image F5, F7, F8 write too. F3 lists BASIC.\n"
+    " ENTER on a picture shows it, on music plays it. mc.ext: what opens what.\n"
+    " F6 with a pattern renames the selected files: pic##.*  *_old  s/this/that/\n"
+    " F2: 5 makes a ZIP, 8 brings the other directory up to date, i o floppy image.\n"
     " F8, T puts the files into the trash (trash -l, trash -r).\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }

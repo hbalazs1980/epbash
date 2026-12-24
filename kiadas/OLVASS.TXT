@@ -1,4 +1,4 @@
-EPBASH 1.9: bash-szerű shell Enterprise 128-ra
+EPBASH 1.10: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -9,6 +9,7 @@ GAMES.DAT   a játékok címe, éve, kiadója (games)
 BASH.RC     induláskor lefutó beállítások
 EXDOS.INI   automatikus indítás bekapcsoláskor
 MC.MNU      az mc saját menüje (F2)
+MC.EXT      melyik fájlt mi nyissa meg az mc-ben
 BIN         ide jöhetnek a programok; EPVI szerkesztő
 DEMO        minták
 PICS        játékok képei a games-hez (F7)
@@ -20,11 +21,13 @@ Az első parancsok:
   man ls      egy parancs leírása
   mc          fájlkezelő, CTRL+L: partíciók
   games       játékok listája, ENTER indít
-  play demo/sail.pt3   zene
+  play demo/sail.pt3   zene, V: színes nézet
+  play demo/malta.epa  hangfelvétel
+  todo add fri mentés  teendők, dátummal
   locate név  fájl keresése az egész kártyán
   bc          számológép
   df          partíciók és szabad hely
   exit        vissza a BASIC-be
 
-Ha már van EXDOS.INI vagy BASH.RC fájlod a kártyán,
-előbb mentsd el, mert a csomag felülírja.
+Ha már van EXDOS.INI, BASH.RC, MC.MNU vagy MC.EXT fájlod
+a kártyán, előbb mentsd el, mert a csomag felülírja.

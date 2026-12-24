@@ -4,25 +4,29 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.9)
+## Mit tud? (1.10)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
-- **Több mint 110 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
-- **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**.
+- **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
+- **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, a lemezképbe **írni is lehet**.
+  Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
+- **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
+- **Tömeges átnevezés (`ren`, az `mc`-ben F6):** minta szerint, sorszámmal, cserével. Előre ellenőriz, meglévő fájlt nem ír felül.
 - **Játékindító (`games`):** összegyűjti a kártya játékait, kezdőbetű szerint lecsukható csoportokba; a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
   Kiírja a játékok **címét, évét, kiadóját és irányítását** egy 3900 játékot ismerő adatbázisból, elöl a **kedvencek** és az utoljára indítottak. F7-re **a játék képe** is megjelenik.
 - **Keresés az egész kártyán (`locate`):** listából, szinte azonnal, az összes partíción.
 - **BASIC programok listája:** az F3, a `less` és a `cat` az elmentett IS-BASIC programot olvasható listaként mutatja, a `grep` is keres benne.
 - **Képnézegető (`pic`):** EP128-as képek (IVIEW, VLOAD) és Spectrum képernyők, vetítés is. A `tools/kep.py` a PC-n fotóból készít EP128-as képet.
-- **Zenelejátszó (`play`):** ZX Spectrumos ProTracker 3 (`.pt3`) és `.psg` zenék a Dave hangján, lejátszási listával (`.m3u`) és véletlen sorrendben is.
-- **Számológép és naptár:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`.
+- **Zenelejátszó (`play`):** Spectrumos és Atari ST-s zenék (`.pt3 .stc .psg .ym .vtx .ay`) a Dave hangján, **színes oszlopokkal vagy felfelé futó hangokkal**, lejátszási listával (`.m3u`) és véletlen sorrendben is.
+- **Hangfájlok:** `.wav`, és a Linuxon futó `tools/hang.py`-vel **MP3-ból** készített `.epa`.
+- **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 87 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Magyar kézikönyv a gépen (`man`):** 90 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **Beépített szövegszerkesztő (`edit`)**.
@@ -53,7 +57,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 **SD-kártyára (első telepítés):**
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
-2. Ha van rajta `EXDOS.INI`, `BASH.RC` vagy `MC.MNU`, mentsd el, mert a csomag ezeket felülírja.
+2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
 3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
@@ -62,7 +66,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
-Az 1.9 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.9_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az 1.10 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.10_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -119,7 +123,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
   A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezkép 720 KB-os.
 - Második lemez a B: meghajtóba: `EP_B=masik.img bash epbash.sh`. A shellben `b:` vált át rá, az `mc`-ben a CTRL+L.
-- Új, üres lemezkép (1,44 MB): `dd if=/dev/zero of=masik.img bs=1024 count=1440 && mformat -i masik.img -f 1440 -c 4 ::`
+- Új, üres lemezkép (1,44 MB), a shellben `dsk new masik.img 1440`, Linuxon: `dd if=/dev/zero of=masik.img bs=1024 count=1440 && mformat -i masik.img -f 1440 -c 4 ::`
 - A neveket 8+3 karakteresre válaszd, a hosszabbakat az EXDOS lerövidítve mutatja.
 - A lemezre írt fájlok megmaradnak az `epbash.img`-ben. Új verzió letöltése előtt mentsd el a régi képet, ha kell belőle valami.
 - Az indító nélkül: File > Configuration > Load from ASCII file (`~/ep128emu/share/ep128emu/config/ep128uk/EP_128k_EXDOS.cfg`), Options > Disk > Configure (az A: meghajtóba az `epbash.img`), majd CTRL+F11.
@@ -232,6 +236,8 @@ exit expr logout false true getopts help man history let mapfile readarray print
 | `rm` | `-r -f -i -v`, végleges törlés |
 | `trash` | törlés a kukába, `-l` lista, `-r` vissza, `-e` ürítés; lásd lejjebb |
 | `games` | játékindító, lásd lejjebb |
+| `ren` | több fájl átnevezése minta szerint, lásd lejjebb |
+| `dsk` | lemezkép készítése és írása, floppy másolása, lásd lejjebb |
 | `sync` | mentés másik könyvtárba vagy partícióra, lásd lejjebb |
 | `split` | nagy fájl darabolása: `-b 700k`, `-l sorok`, `-d`, `-a`; összerakni a `cat` tudja |
 | `mkdir`, `rmdir`, `touch` | `mkdir -p` |
@@ -301,6 +307,31 @@ Minden meghajtónak saját kukája van (`trash -l g:`). Az `rm` és az `mc` F8 �
 Alapból semmit nem töröl. A `-d` a másolatból is törli, ami az eredetiben már nincs, a `-t` ugyanezt a kukába teszi. A méretet és a dátumot nézi, `-c`-vel a tartalmat is.
 Ha a gép órája nincs beállítva, magától a tartalmat hasonlítja. Az `mc`-ben F2, majd `8`: az aktuális panelről a másikra ment.
 
+**Tömeges átnevezés (`ren`)**
+
+    ren "nyar##.*" *.pic     nyar01.pic, nyar02.pic ... (-s 10: 10-től)
+    ren "*.bak" *.txt        más kiterjesztés
+    ren "s/kep/foto/" kep*   csere a névben
+    ren -n "mai_*" *.txt     csak megmutatja, mit tenne
+
+A `*` a régi név, a pont után a régi kiterjesztés, a `#` jelek a sorszám jegyei, a `?` a régi név ugyanott álló betűje. Előbb mindent ellenőriz: ha két fájl kapná ugyanazt a nevet, ha már van ilyen fájl,
+vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#` a gép képernyőjén font jelnek látszik. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
+
+![Átnevezés](kepek/ren.png)
+
+**Lemezképek és floppyk (`dsk`)**
+
+    dsk new jatek.dsk 720            új, üres lemezkép (360, 720 vagy 1440 KB)
+    dsk add jatek.dsk hami.com kepek fájlok és könyvtárak bele; -d jatekok: abba a könyvtárba
+    dsk rm jatek.dsk hami.com        törlés; dsk mkdir: új könyvtár; dsk free: szabad hely
+    dsk read a: regi.dsk             a floppyról képfájl
+    dsk write regi.dsk a:            a képfájl a floppyra
+
+A `dsk write` **a floppy teljes tartalmát felülírja**, ezért előtte kérdez (`-y`: nem kérdez). A floppy legyen megformázva (`:format a:`), és ugyanakkora, mint a kép. Csak floppyra ír, a kártya partícióira nem.
+Kibontani az `unzip lemez.dsk` tudja. A FAT12 és FAT16 képeket kezeli. Az emulátorban próbáltam ki, valódi floppyval még nem.
+
+![Lemezkép](kepek/dsk.png)
+
 **Keresés az egész kártyán (`locate`)**
 
     locate dizzy             minden, aminek a nevében benne van
@@ -335,6 +366,17 @@ A hosszú eredményt 69 karakterenként, sor végi `\` jellel töri, ahogy a GNU
 
 ![bc és cal](kepek/bc.png)
 
+**Teendők (`todo`)**
+
+    todo add 2026-12-31 mentés       egyszeri; 12-24: minden évben; fri: minden pénteken
+    todo add tomorrow elem a távirányítóba     today, tomorrow, +3 is jó
+    todo                             a lista; todo -t: csak a mai és a lejárt
+    todo done 2                      kész; todo rm 2: törlés; todo clean: az elkészültek ki
+
+A lista a `todo.txt`, a `BASH.COM` mellett. Ha bekapcsoláskor látni szeretnéd a mai teendőket, tegyél egy `todo -t` sort a `bash.rc`-be. A dátumhoz a gép órája legyen beállítva (`date -s`).
+
+![todo](kepek/todo.png)
+
 **Képek (`pic`)**
 
 ![Képnézegető](kepek/pic.png)
@@ -360,9 +402,32 @@ A `-f` kitölti a képernyőt (a széleket levághatja), a `-s 368x288` nagyobb 
     ls zene/*.pt3 > jo.m3u   lejátszási lista készítése
     play -z jo.m3u           a lista véletlen sorrendben
 
-A `.pt3` (ProTracker 3, Vortex Tracker) és a `.psg` fájlokat játssza le. SPACE szünet, jobbra és balra a következő és az előző szám, ESC vége. Az `mc`-ben az ENTER indítja.
+| Fájl | Mi ez | Memória |
+|---|---|---|
+| `.pt3`, `.psg` | ProTracker 3 és Vortex Tracker; a hangchip felvett regiszterei | 128 KB |
+| `.ym`, `.vtx`, `.stc` | Atari ST és Spectrum zenék; Sound Tracker | 192 KB |
+| `.ay` | Spectrum játékok zenéi, a saját lejátszóprogramjukkal; fájlonként az első dal | 256 KB |
+| `.wav` | hangfelvétel, 8 vagy 16 bites PCM, mono vagy sztereó | 128 KB |
+| `.epa` | MP3-ból készített hangfelvétel (lásd lejjebb) | 128 KB |
+
+SPACE szünet, jobbra és balra a következő és az előző szám, ESC vége. Az `mc`-ben az ENTER indítja.
+
+**Nézetek:** a **V** gomb lép a szöveges kijelzés, a **színes oszlopok** (hangmagasság szerint, mint a régi MIDI-lejátszókban) és a **felfelé futó hangok** között. A `play -v` rögtön a színes nézettel indul. Hangfelvételnél nincs nézet.
+
+![Színes oszlopok](kepek/play_savok.png)
+![Felfelé futó hangok](kepek/play_hangjegyek.png)
+
+**MP3 az Enterprise-on.** MP3-at a gép nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod (Manjaro: `sudo pacman -S ffmpeg python`):
+
+    tools/hang.py dal.mp3                 dal.epa, 11 kHz, percenként kb. 330 KB
+    tools/hang.py -r 8000 dal.mp3         kisebb és tompább, percenként 240 KB
+    tools/hang.py -s 60 -t 30 dal.mp3     30 másodperc, az első perc után
+    tools/hang.py -w elo.wav dal.mp3      meghallgatható a PC-n, mielőtt felmásolod
+
+A hang mono, kb. telefonnál valamivel jobb minőségű. 1,6 MB memóriával 4 perc fér be egyszerre; ami hosszabb, azt részletekben játssza, közte rövid szünettel. Az ffmpeg más formátumait (ogg, flac, m4a) is elfogadja.
+Hangfelvétel közben a gép csak a hanggal foglalkozik: ESC a vége, a nyilak léptetnek, szünet nincs. A gép órája ilyenkor késhet.
 A lista (`.m3u`) szövegfájl: soronként egy fájlnév, a lista könyvtárához képest; a `#` kezdetű sor megjegyzés.
-A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológenerátora, ezért a burkolóval játszott basszusok másképp szólnak.
+A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológenerátora, ezért a burkolóval játszott basszusok másképp szólnak. Mindent saját készítésű dalokkal próbáltam ki; ha egy letöltött zene rosszul szól, küldd el.
 
 **Tömörített fájlok**
 
@@ -452,7 +517,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 
 | Billentyű | Hatás |
 |---|---|
-| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét lejátszik, más fájlt megnéz (`.tar`, `.tgz`: a tartalomjegyzékét) |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét és hangfájlt lejátszik, más fájlt megnéz (`.tar`, `.tgz`: a tartalomjegyzékét) |
 | fel, le; balra, jobbra | mozgás; lapozás |
 | CTRL + fel, le | első, utolsó fájl |
 | TAB | váltás a két panel között |
@@ -465,7 +530,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 | CTRL+W | keresés az egész kártyán (`locate`), ENTER a fájlra ugrik |
 | CTRL+D | a két könyvtár összehasonlítása |
 | CTRL+L | meghajtóváltás: lista a partíciók nevével és szabad helyével |
-| F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is); másolás közben csík mutatja, hol tart |
+| F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is); másolás közben csík mutatja, hol tart. F6 és `kep##.*`: a kijelöltek átnevezése minta szerint |
 | F7 | új könyvtár |
 | F8 | törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
 | SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
@@ -484,6 +549,8 @@ a másik panelre. A ZIP-be írni, abból törölni vagy programot indítani nem 
 ![ZIP az mc-ben](kepek/mc_zip.png)
 
 **Lemezkép mint könyvtár.** Az `.img`, `.dsk` és `.ima` fájlokkal ugyanez működik: az emulátorhoz készült lemezképről így közvetlenül a kártyára másolhatsz.
+**A lemezképbe írni is lehet:** a másik panelről az F5 belemásolja a fájlokat és könyvtárakat, benne állva az F7 új könyvtárat készít, az F8 töröl (végleg, kuka nélkül). Programot belőle indítani és benne szerkeszteni nem lehet.
+Az F2 menüben az `i` egy floppyból készít képfájlt, az `o` a képfájlt írja a floppyra.
 
 ![Lemezkép az mc-ben](kepek/mc_img.png)
 
@@ -515,6 +582,14 @@ Utána az F5 átmásolja a kijelölteket. A könyvtárakat nem nézi.
 | `%%` | egy `%` jel |
 
 A nevek idézőjelben kerülnek a parancsba. A lemezképen van egy minta (`/mc.mnu`): EPVI, BASIC, hexa nézet, szövegkeresés, `.bak` másolat és méretösszeg.
+
+**Melyik fájlt mi nyissa meg (`mc.ext`).** Szövegfájl, először az aktuális könyvtárban keresi, aztán a `BASH.COM` mellett. Egy sor: kiterjesztések, kettőspont, parancs.
+
+    txt doc : edit %f
+    csv : sort %f | less
+    F3 com ext sys rom : xxd %f | less
+
+Az első két sor az ENTER-re szól, az `F3` kezdetű az F3 gombra. A `-` a kiterjesztés nélküli fájl. A `%` jelek ugyanazok, mint a saját menüben. Az itt megadott parancs erősebb a beépítettnél. Minta: `/mc.ext`.
 
 **Szerkesztő (F4).** Ha az EPVI rajta van a lemezen (`/bin/epvi.com`), az F4 abban nyitja meg a fájlt, kilépés után visszajön az `mc`. Különben, és 192 KB memória alatt, a beépített szerkesztő nyílik meg.
 Mást a `bash.rc`-ben állíthatsz be, például `EDITOR=edit`: mindig a beépített.
@@ -587,6 +662,14 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.10** (2026-12-24)
+- Új: `dsk` (lemezkép készítése, írása, floppy mentése és visszaírása); az `mc`-ben F5, F7, F8 a lemezképen belül is.
+- `play`: színes nézetek (V), új formátumok (`.ym .vtx .stc .ay .wav .epa`), Linuxon `tools/hang.py` MP3-átalakító.
+- Új: `ren` tömeges átnevezés (az `mc`-ben F6 mintával), `todo` teendőlista.
+- `mc.ext`: megadható, melyik kiterjesztést mi nyissa meg az `mc`-ben.
+- A THE DEEP képe az EP128-as játékból való. A `tools/kep.py -m 8` 8 színű módot is tud.
+- A kézikönyv 90 oldalas.
 
 **1.9** (2026-12-24)
 - Lemezképek (`.img`, `.dsk`, `.ima`) megnyitása az `mc`-ben, mint a ZIP; az `unzip` is kibontja őket.

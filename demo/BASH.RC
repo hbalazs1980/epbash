@@ -3,3 +3,5 @@ alias l='ls -l'
 alias epvim=epvi
 # F4 in mc opens EPVI if it is in /bin; this line chooses the built-in editor
 # EDITOR=edit
+# today's and late items of the todo list
+# todo -t
