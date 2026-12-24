@@ -1,10 +1,13 @@
-# Az EPBASH 1.12.1 újdonságai
+# Az EPBASH 1.13 újdonságai
 
-**Javítva az 1.12.1-ben:** az EPVI-ben a `:debug` utáni második `:debug` vagy `:run` hibaüzenettel a shellbe tért vissza, nem az EPVI-be.
+- **Visszafejtő: `dasm`.** Egy `.com` programból olvasható assembly forrást készít, címkékkel. Átírhatod, és az `asm` újra lefordítja; változtatás nélkül bájtra ugyanaz a program jön vissza. Az `mc`-ben F2, majd `a` elkészíti és megnyitja a kurzor alatti program forrását.
+- **Utasítások a nézőben.** A `less`-ben és az `mc` F3 nézőjében a `d` gomb a fájl bájtjait rögtön Z80 utasításként mutatja.
+- **Gyorsnézet az `mc`-ben: CTRL+Q.** A másik panel azt mutatja, ami a kurzor alatt van: a szöveg elejét, a ZIP vagy a lemezkép tartalmát, a játék címét, évét, kiadóját, a zene szerzőjét, a kép méretét.
+- **Színes forráskód.** A `.bas`, `.asm` és `.sh` fájlokban a kulcsszavak vastagok, a megjegyzések kékek a `less`-ben, az F3-nál és a gyorsnézetben. Az `mcdiff`-ben a kulcsszavak vastagok.
+- **EPZ80 1.1 a csomagban.** Öt lecke egy kígyó játék megírásáról (a kész játék: `demo/kigyo.com` és `kigyo.asm`), 24 feladvány, futtatás valódi sebességgel.
+- Fordítási hibák fájlban is: a `:run` után a forrás melletti `ERRORS.ERR` az összes kiírt hibát tartalmazza.
 
-**Szintaxiskiemelés:** a csomagban az EPVI 1.14 van. A `.bas` és `.asm` fájlokban a kulcsszavak vastagok, a megjegyzések kékek. 256 KB memóriától magától működik.
-
-## Új az 1.12-ben
+## Új volt az 1.12-ben
 
 - **Z80 assembler a gépen: `asm`.** A teljes Z80-készlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r hello.asm` lefordítja és rögtön futtatja a programot. Az egyszerű programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
 - **Írás, fordítás, futtatás, hibakeresés egy helyen.** Az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, és a végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul az okkal. A `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg, ahol lépésenként futtathatod.
@@ -13,6 +16,8 @@
 - **`diff` és `mcdiff` nagy fájlokra.** 16 000 sorig (eddig kb. 700), és gyorsabb.
 - **`check` nagy partíciókon.** Az EXDOS 3.0 32 MB-nál nagyobb FAT16 partícióin is megtalálja a sérült és a közös területre írt fájlokat.
 - Új minták: `demo/proba.asm`, `demo/hello.asm`. Új oldalak a gépen: `man asm`, `man hexedit`, `man epz80`.
+
+- **1.12.1:** az EPVI-ben többször egymás után is működik a `:debug` és a `:run`. Az EPVI-ben színes a BASIC- és az assembly-forrás.
 
 ## Az 1.11.1-ben
 
@@ -38,17 +43,18 @@
 - Tömeges átnevezés (`ren`), teendők (`todo`), `bc`, `cal`, `sync` mentés, `trash` kuka, `zip`, `split`, `diff -u -r`.
 - Fájltípusok az `mc`-ben (`mc.ext`), partíciók listája (CTRL+L), ékezetes betűk ALT + magánhangzóval.
 
-Mindezt a bemutató videó (`epbash_1.12.1_bemutato.mp4`) együtt mutatja.
+Mindezt a bemutató videó (`epbash_1.13_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 
-A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI 1.14-et (`BIN/EPVI.COM`) és az EPZ80-at (`BIN/EPZ80.COM`, `BIN/EPZ80.DAT`) használja.
+A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI-t (`BIN/EPVI.COM`) és az EPZ80-at használja. Az EPZ80 1.1-hez öt fájl kell a `BIN`-be: `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG`, `JATEK.INC`, `GAME.INC`.
 
 ## Amit érdemes tudni
 
 - A `check` nem javít. Ha hibát talál, előbb mentsd le a fájljaidat, aztán javíts a PC-n (`fsck.fat`).
 - 128 KB-os gépen a `diff` és az `mcdiff` kb. 700 soros fájlokig, az `asm` kb. 350 címkéig működik.
 - Az `asm` kb. 20 sort fordít másodpercenként.
+- A `dasm` egy 28 KB-os játékból kb. másfél perc alatt készít forrást. Amit csak ugrótáblából indít a program, az `DB` sor marad, amíg a címét meg nem adod (`-c`).
 - 192 KB memória alatt a képernyővédő és a programokból való visszatérés alapból ki van kapcsolva (`SAVER=5`, `BASHRET=1` bekapcsolja).
 - A 32 MB-nál nagyobb partíción a `check` nem hasonlítja össze a FAT két példányát.
 - Mindent emulátorban próbáltam ki, 128 KB, 512 KB és 1,6 MB memóriával. Ezt a kiadást valódi gépen még nem.

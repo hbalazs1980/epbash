@@ -415,6 +415,14 @@ static void form(void) {                /* ra */
   u = sb_done(&s); relist("usr", u, n, 2, 60000); xf(u); xf(fb_);
 }
 
+/* what games.dat knows about a program: t (110 bytes) = title, publisher, year, kind, control, a line each. 1: nothing */
+u8 BANKED(game_inf)(cc *nm, cc *dir, char *t) {
+  Dbr *d; char y[6];
+  if (dopen()) return 1;
+  d = dull(nm) ? 0 : dfind(nm); if (!d && *dir && !dull(dir)) d = dfind(dir);
+  if (d) { strcpy(t, d->ti); strcat(t, "\n"); strcat(t, d->pu); strcat(t, "\n"); yr(d->yr, y); strcat(t, y); strcat(t, "\n"); strcat(t, kinds[d->ki < NK ? d->ki : 0]); strcat(t, "\n"); strcat(t, ctls[d->ct < 3 ? d->ct : 0]); strcat(t, "\n"); }
+  xf(dix); xf(dbf); fs_close((u8)dh); return !d;
+}
 i16 BANKED(c_games)(i16 n, char **v) {  /* games [-r] [directory ...] */
   i16 i = 1, c; u8 re = 0, y, k = 0, dirty; char *dirs, *t; u16 top, o; char b[13]; Sb s;
   if (!tty(0) || !tty(1)) { errs(v[0], 0, "needs the screen"); return 1; }

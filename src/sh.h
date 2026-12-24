@@ -314,6 +314,7 @@ void ret_exit(void);                    /* (ret.c) */
 #define B31 31
 #define B32 32
 #define B33 33
+#define B34 34
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -333,6 +334,9 @@ u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to
 u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
 u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); u8 dk_del(char *path); u8 dk_free(u32 *n);
 u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas.c) */
+u8 dis_row(u8 *b, u16 pc, char *t);     /* (dasm.c) */
+u8 hlang(cc *f); u8 hline(char *q, u8 *in, u8 n, u8 k, u8 st);     /* (hl.c) */
+u8 game_inf(cc *nm, cc *dir, char *t);  /* (games.c) */
 u8 fat_check(cc *name, u8 drv, i16 h);     /* (fatc.c) */
 i16 asm_back(i16 n, char **v); void asm_stub(Str *o, u16 e, u16 a, char b);     /* (sync.c) */
 typedef struct { u16 x, nx, y, ny, r; u8 st; } Dh; u8 df_make(cc *a, cc *b, u8 cr, Dh **o, u16 *no); u8 df_same(Str *a, Str *b, u8 *bin);     /* (diff.c) nx lines from x are ny lines from y */

@@ -88,6 +88,7 @@ void BANKED(mc_help)(void) {
     " F6 with a pattern renames the selected files: pic##.*  *_old  s/this/that/\n"
     " F2: 5 makes a ZIP, 8 brings the other directory up to date, i o floppy image.\n"
     " F8, T puts the files into the trash (trash -l, trash -r).\n"
+    " Ctrl-Q quick view: the other panel shows what is in the file under the cursor.\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */

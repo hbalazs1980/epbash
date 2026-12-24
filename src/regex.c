@@ -109,7 +109,7 @@ static cc *mseq(At *a, cc *s, Cont *k) {
       if (!k) return s;
       g = k->grp->c;
       if (g < 10) { so = re_so[g]; eo = re_eo[g]; re_so[g] = k->st - subj; re_eo[g] = s - subj; }
-      if (s == k->st) r = k->cnt >= k->grp->min || 1 ? mseq(k->grp->next, s, k->up) : 0;   /* an empty round: go on */
+      if (s == k->st) r = mseq(k->grp->next, s, k->up);   /* an empty round: go on */
       else r = mgrp(k->grp, s, k->up, k->cnt);
       if (!r && g < 10) { re_so[g] = so; re_eo[g] = eo; }
       return r;

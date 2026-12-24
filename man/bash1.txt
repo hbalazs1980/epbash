@@ -303,8 +303,9 @@ mc - Midnight Commander, kétpaneles fájlkezelő
   CTRL+W  keresés az egész kártyán (locate)
   CTRL+D  könyvtárak összehasonlítása   CTRL+L  meghajtók listája
   CTRL+V  két fájl egymás mellett (man mcdiff)
+  CTRL+Q  gyorsnézet: a másik panel mutatja, mi van a kurzor alatti fájlban
   ALT+ENTER   az aktuális fájl neve a parancssorba
-ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. A lemezképbe írni is lehet: a másik panelről F5, benne F7 és F8 (ZIP-be nem). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k.
+ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. A lemezképbe írni is lehet: a másik panelről F5, benne F7 és F8 (ZIP-be nem). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.

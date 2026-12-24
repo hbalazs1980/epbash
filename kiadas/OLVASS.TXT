@@ -1,4 +1,4 @@
-EPBASH 1.12.1: bash-szerű shell Enterprise 128-ra
+EPBASH 1.13: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -32,6 +32,8 @@ Az első parancsok:
   mcdiff a b  két fájl egymás mellett (mc: CTRL+V)
   hexedit f   egy fájl bájtjainak átírása
   asm -r demo/proba.asm   Z80 program fordítása, futtatása
+  demo/kigyo.com          kígyó játék, a forrása kigyo.asm
+  dasm p.com | less       program visszafejtése
   saver       képernyővédő, magától 5 perc után
   basic       az IS-BASIC, onnan :bash hoz vissza
   df          partíciók és szabad hely

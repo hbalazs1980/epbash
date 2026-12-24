@@ -13,9 +13,16 @@ static cc *const decl[] = { "local", "export", "declare", "typeset", "readonly",
 /* An error ends the line (or the command), not the whole script: in the outermost script the next line goes on. */
 jmp_buf rj, lj; u8 ron, lon, rbk;      /* ron: rj is valid (a script runs); lon: lj is valid (sed, grep) */
 Sub *subs, *rsub, rsb; u8 rin;     /* the open subshells; the outermost one which the error leaves */
-void sh_die(i16 st) { status = st; ron = lon = 0; longjmp(top, 1); }
+#ifdef HOST
+#define UNLK
+#else
+extern u8 banklk;
+#define UNLK banklk = 0;
+#endif
+void sh_die(i16 st) { UNLK status = st; ron = lon = 0; longjmp(top, 1); }
 void sh_abort(i16 st) {
   Sub *q;
+  UNLK
   if (lon) { status = st; bank_set(rbk); longjmp(lj, 1); }
   if (!ron || tr_set) sh_die(st);
   status = st; rin = 0;

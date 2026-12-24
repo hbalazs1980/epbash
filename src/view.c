@@ -14,12 +14,14 @@ i16 BANKED(c_less)(i16 n, char **v) {   /* not on a screen: cat */
 u8 viewer(Str *s, u32 size, cc *title, u8 hex) { (void)size; (void)title; (void)hex; str_copy(s, fd[1]); return 0; }
 #else
 #include "mc.h"
+u8 b_hline(char *q, u8 *in, u8 n, u8 k, u8 st); u8 b_hlang(cc *f);
 #define ob mc_ob
 #define VB 512
 #define VH 23
-typedef struct { Str *s; u32 size, vo, rs[VH + 1], mo, me; char pat[31]; char cell[80]; u8 ink[80]; u8 b[VB]; } Vw;
+typedef struct { Str *s; u32 size, vo, rs[VH + 1], mo, me; char pat[31]; char cell[80]; u8 ink[80]; u8 b[VB]; u8 ib[4]; char it[40]; u8 lg, st; u16 ad; } Vw;     /* lg: the language (hl.c), st: what is open where the line behind the screen begins, ad: the address of the byte 0 */
+static u8 bsv;                          /* the next text is the list of a BASIC program */
 static Vw *w; u16 plain(cc *p, u16 max);
-static u8 on, li, hx, col;              /* col: the line has colours */
+static u8 on, li, hx, col, nlf;         /* hx: 0 text, 1 hex, 2 instructions; col: the line has colours; nlf: it ends with a line of the text */
  static u8 *bp; static u16 bl;       /* bp, bl: the next bytes of the block */
 static void of(void) { if (on) scr_put(ob, on); on = 0; }
 static void oc(char c) { if (on >= 118) of(); ob[on++] = c; }
@@ -65,7 +67,19 @@ static u32 pos_(void) { return bp ? w->vo + (bp - w->b) : w->size; }
 static const char hd[] = "0123456789abcdef";
 static u32 row(u32 o) {
   u8 x = 0, sx = 0, in = 1, k; i16 c; u32 so = 0; u8 hl; char *q = w->cell; u8 *iq = w->ink;
-  memset(q, ' ', 80); memset(iq, 1, 80); seekto(o); col = hx;
+  memset(q, ' ', 80); memset(iq, 1, 80); seekto(o); col = hx; nlf = 1;
+  if (hx == 2) {                        /* an instruction */
+    u16 a = (u16)o + w->ad;
+    for (k = 0; k < 4; k++) w->ib[k] = (u8)nx();
+    k = dis_row(w->ib, a, w->it); if (k > w->size - o) k = (u8)(w->size - o);
+    for (c = 0, x = 12; c < 4; c++, x -= 4) { q[c] = hd[(u8)(a >> x) & 15]; iq[c] = 3; }
+    for (x = 0, q += 6, iq += 6; x < k; x++, q += 3, iq += 3) {
+      sx = w->ib[x]; q[0] = hd[sx >> 4]; q[1] = hd[sx & 15]; if (o + x >= w->mo && o + x < w->me) iq[0] = iq[1] = 7;
+      w->cell[50 + x] = sx < 32 || sx > 126 ? '.' : (char)sx; w->ink[50 + x] = 5;
+    }
+    memcpy(w->cell + 20, w->it, strlen(w->it)); b_hline(w->cell + 20, w->ink + 20, 28, 2, 0);
+    return o + k;
+  }
   if (hx) {
     u8 r = 28;
     for (k = 0; k < 8; k++, r -= 4) { q[k] = hd[(u8)(o >> r) & 15]; iq[k] = 3; }
@@ -100,9 +114,10 @@ static u32 row(u32 o) {
       continue;
     }
     if (x == 80) {                      /* the line goes on below: from the last word */
+      nlf = 0;
       if (sx > 30 && c != ' ') { memset(q + sx, ' ', 80 - sx); return so; }
       while (c == ' ' || c == '\r') c = nx();
-      return c < 0 || c == '\n' ? pos_() : pos_() - 1;
+      if (c < 0 || c == '\n') { nlf = 1; return pos_(); } return pos_() - 1;
     }
     if (c == '\t') { x = (x + 8) & 0x78; sx = x; so = pos_(); continue; }
     if (c >= 0x80) c = utf((u8)c);
@@ -111,6 +126,11 @@ static u32 row(u32 o) {
     q[x++] = (char)c;
     if (c == ' ') { sx = x; so = pos_(); }
   }
+}
+static u32 rowc(u32 o) {                /* a line with the colours of the language */
+  o = row(o);
+  if (w->lg && !hx) { w->st = b_hline(w->cell, w->ink, 80, w->lg, w->st); if (nlf) w->st = 0; col = 1; }
+  return o;
 }
 static void paint(u8 y) {
   u8 i, n = 80;
@@ -121,7 +141,10 @@ static void paint(u8 y) {
   if (n < 80) oc(25);
   of();
 }
-static void draw(u32 top) { u8 y; for (y = 0; y < VH; y++) { w->rs[y] = top; if (top < w->size) top = row(top); else memset(w->cell, ' ', 80); paint(y); } w->rs[VH] = top; }
+static u32 lbeg(u32 o);
+static void draw(u32 top) { u8 y;
+  w->st = 0; if (w->lg && top && !hx) { u32 p; seekto(top - 1); if (*bp != '\n') for (p = lbeg(top); p < top; ) p = rowc(p); }
+  for (y = 0; y < VH; y++) { w->rs[y] = top; if (top < w->size) top = rowc(top); else memset(w->cell, ' ', 80); paint(y); } w->rs[VH] = top; }
 /* k lines up from the offset o */
 static u32 lbeg(u32 o) {                /* the beginning of the line of text before o */
   u16 k = 0; u32 p = o - 1; u8 *b; u16 i;
@@ -134,10 +157,11 @@ static u32 lbeg(u32 o) {                /* the beginning of the line of text bef
 }
 static u32 ups(u32 o, u8 k) {
   u32 a[32], p; u8 n, m;
-  if (hx) { p = (u32)k << 4; o = (o + 15) & ~15ul; return o > p ? o - p : 0; }
+  if (hx == 1) { p = (u32)k << 4; o = (o + 15) & ~15ul; return o > p ? o - p : 0; }
   while (k && o) {
     n = 0;
-    for (p = lbeg(o); p < o; ) { a[n & 31] = p; n++; p = row(p); }
+    if (hx) { m = k << 2; p = o > m ? o - m : 0; } else p = lbeg(o);
+    for (; p < o; ) { a[n & 31] = p; n++; p = row(p); }
     m = n > 32 ? 32 : n; if (m > k) m = k;
     k -= m; o = a[(n - m) & 31];
   }
@@ -151,7 +175,7 @@ static void bar(cc *title) {
   at(VH, 0); ik(5); oc(' '); { u8 i; for (i = 0; i < p; i++) oc(title[i]); for (; i < 13; i++) oc(' '); }
   ltoa10(e, t); oc(' '); os(t); oc('/'); ltoa10(w->size, t); os(t); oc(' ');
   p = w->size > 40000000 ? 0 : w->size ? (u8)(e * 100 / w->size) : 100; ltoa10(p, t); os(t); os("% ");
-  ik(1); os(hx ? " SPACE b  g G  / n N find  h " : " SPACE b page  g G ends  / n N find  h "); os(hx ? w->s->type == S_FILE ? "text  e edit" : "text" : "hex"); os("  q"); oc(25); of();
+  ik(1); os(hx ? " b g G  / n N  h " : " SPACE b page  g G ends  / n N find  h "); os(hx == 1 ? w->s->type == S_FILE ? "text  d code  e edit" : "text  d code" : "hex"); if (hx == 2) os("  d text"); os("  q"); oc(25); of();
 }
 static u8 ask(cc *p) {                  /* the text to look for */
   u8 n = 0; i16 c; char *b = w->pat; char old = b[0];
@@ -186,14 +210,15 @@ static u8 find(u32 o) {                 /* forward from o: mo, me */
 }
 static u32 show(void) {                 /* the line with the found text */
   u32 o, p;
-  if (hx) return w->mo & ~15ul;
+  if (hx) return hx == 2 ? w->mo : w->mo & ~15ul;
   for (o = lbeg(w->mo + 1); (p = row(o)) <= w->mo && p < w->size; o = p) ;
   return ups(o, 3);
 }
 u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
   u32 t; i16 c; u8 r;
-  w = xm(sizeof(Vw)); w->s = s; w->size = size; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
+  w = xm(sizeof(Vw)); w->s = s; w->size = size; w->lg = b_hlang(title); if (bsv) w->lg = 1; bsv = 0; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
   con_flush(); li = 0; os("\033o\033s"); ik(1); oc(26); of();
+  seekto(0); w->ad = size > 16 && !bp[0] && bp[1] == 5 ? 0xF0 : 0;
   t = 0;
   for (;;) {
     draw(t);
@@ -205,13 +230,14 @@ u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
       if (w->rs[VH] >= size) goto same;
       at(VH, 0); oc(25); os("\033S"); of(); { char l[2]; l[0] = ' '; l[1] = '\n'; scr_out(l, 2); } os("\033s");
       for (r = 0; r < VH; r++) w->rs[r] = w->rs[r + 1];
-      w->rs[VH] = row(w->rs[VH]); paint(VH - 1); goto same;
+      w->rs[VH] = rowc(w->rs[VH]); paint(VH - 1); goto same;
     case 0xB0: case 'k': if (!t) goto same; t = ups(t, 1); break;
     case ' ': case 'f': case 0xBC: case 0xB5: if (w->rs[VH] >= size) goto same; t = w->rs[VH]; break;
     case 'b': case 0xB8: case 0xB1: if (!t) goto same; t = ups(t, VH); break;
-    case 'g': case '<': case 0xB2: t = 0; break;
+    case 'g': case '<': case 0xB2: t = hx == 2 && w->ad ? 16 : 0; break;
     case 'G': case '>': case 0xB6: t = ups(size, VH); break;
-    case 'h': case 0xF4: hx ^= 1; t = hx ? t & ~15ul : t ? lbeg(t + 1) : 0; break;
+    case 'h': case 0xF4: hx = hx != 1; t = hx ? t & ~15ul : t ? lbeg(t + 1) : 0; break;
+    case 'd': case 'D': hx = hx == 2 ? 0 : 2; if (!hx) { t = t ? lbeg(t + 1) : 0; break; } if (w->ad && t < 16) t = 16; break;
     case 'e': case 'E': case 0xF2: if (s->type != S_FILE) goto same;    /* the bytes can be changed */
       if (hexed(title, w->me ? w->mo : t)) goto same;
       bp = 0; hx = 1; t &= ~15ul; w->mo = w->me = 0; li = 0; con_flush(); os("\033o\033s"); ik(1); oc(26); of(); break;
@@ -228,7 +254,7 @@ u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
       if (!be) { w->mo = lm; w->me = 0; goto nf; }
       w->mo = bo; w->me = be; t = show(); break; }
     case 'q': case 'Q': case 27: case 0xF3: case 0xFA: goto out;
-    default: if (c >= '1' && c <= '9') { t = size / 10 * (u8)(c - '0'); t = hx ? t & ~15ul : lbeg(t + 1); break; } goto same;
+    default: if (c >= '1' && c <= '9') { t = size / 10 * (u8)(c - '0'); t = hx == 2 ? t : hx ? t & ~15ul : lbeg(t + 1); break; } goto same;
     }
   }
 out:
@@ -240,7 +266,7 @@ u8 BANKED(viewf)(cc *f, u8 hex) {       /* a file; 0 = ok */
   Ent *e = xm(sizeof(Ent)); Str *s; u32 z; u8 r;
   r = fs_stat(f, e); z = e->size; xf(e);
   if (r || !(s = str_open(f, 0))) return 1;
-  if (!hex) { Str *t = s; s = bas_str(s); if (s != t) z = s->wp; }
+  if (!hex) { Str *t = s; s = bas_str(s); if (s != t) { z = s->wp; bsv = 1; } }
   viewer(s, z, f, hex); str_close(s);
   return 0;
 }

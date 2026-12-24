@@ -146,9 +146,9 @@ end:
 static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare the directories    Ctrl-D", "3  Change the drive           Ctrl-L", "4  Go to a name               Ctrl-S",
   "5  Pack into a ZIP file", "6  Games", "7  The trash", "8  Update the other directory from this one (sync)",
   "9  Find on the whole card     Ctrl-W", "0  Read the names on the card again (for 9)",
-  "d  Compare two files side by side   Ctrl-V", "k  Check the disk: damages, copies, sizes",
+  "d  Compare two files side by side   Ctrl-V", "q  Quick view on the other panel    Ctrl-Q", "a  Source of a program (dasm, EPVI)", "k  Check the disk: damages, copies, sizes",
   "i  Read the floppy A: into a disk image", "o  Write this disk image to the floppy A:" };
-static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, K_DIFF };
+static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, K_DIFF, K_QV };
 u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
   Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
   vec_init(&v);
@@ -157,7 +157,7 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     str_close(s);
   }
   u = v.n;
-  for (i = 0; i < 14; i++) vec_add(&v, sdup(own[i]));
+  for (i = 0; i < 16; i++) vec_add(&v, sdup(own[i]));
   l = sdup("Menu"); k = mc_pick(l, &v, 1); xf(l); vec_free(&v);
   if (k < 0) return 0;
   k -= u;
@@ -165,12 +165,15 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     sb_init(&b); subst(&b, "read -r -p \"Copy the new and changed files to %D? (y/n) \" a; [ \"$a\" = y ] && sync %d %D");
     mcmd = sb_done(&b); return K_RUN;
   }
-  if (k == 11) { mcmd = sdup("check | less"); return K_RUN; }
-  if (k > 11) {
-    sb_init(&b); subst(&b, k == 12 ? "read -r -p \"The name of the image: \" a; [ \"$a\" ] && dsk read a: \"$a\"" : "dsk write %f a:");
+  if (k == 13) { mcmd = sdup("check | less"); return K_RUN; }
+  if (k == 12) {                        /* a source text beside the program; an old one is kept */
+    sb_init(&b); subst(&b, "A=%f; if [ \"${A##*.}\" != com ]; then echo \"$A is not a .com program\"; false; else [ -e \"${A%.*}.asm\" ] || echo \"dasm $A ...\" && dasm -o \"${A%.*}.asm\" \"$A\" && ${EDITOR:-edit} \"${A%.*}.asm\"; fi"); mcmd = sb_done(&b); return K_RUN;
+  }
+  if (k > 13) {
+    sb_init(&b); subst(&b, k == 14 ? "read -r -p \"The name of the image: \" a; [ \"$a\" ] && dsk read a: \"$a\"" : "dsk write %f a:");
     mcmd = sb_done(&b); return K_RUN;
   }
-  if (k >= 5 && k != 8 && k != 10) { mcmd = sdup(k == 5 ? "games" : k == 9 ? "locate -u" : "trash -l"); return K_RUN; }
+  if (k >= 5 && k != 8 && k != 10 && k != 11) { mcmd = sdup(k == 5 ? "games" : k == 9 ? "locate -u" : "trash -l"); return K_RUN; }
   if (k >= 0) return okey[k];
   k += u;
   if (!(s = mnu())) return 0;

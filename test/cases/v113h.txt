@@ -1,0 +1,7 @@
+printf ' ld a,1\n foo\n include "i.asm"\n jr nz\n' > a.asm; printf ' bar\n ld hl,(ix)\n' > i.asm; asm -e a.asm 2>/dev/null; echo $?; cat errors.err; mkdir d; cp a.asm d; asm -e d/a.asm 2>/dev/null; cat d/errors.err; echo ' ret' > a.asm; asm -e a.asm; echo $?; ls errors.err; ls d; asm a.asm; asm -e nofile.asm; echo $?
+###
+printf ' org 100h\nst: ld b,5\nl1: djnz l1\n ld hl,st\n call sub\n jp st\nsub: ld (ix+3),7\n bit 3,(iy-2)\n ret\n db "Hello, world!",0\n ds 20\n dw st\n' > p.asm; asm -n p.asm; cp p.com q.com; dasm p.com; cat p.asm; asm p.asm; cmp p.com q.com; echo $?
+###
+printf ' ld a,2\n call 5\n ld b,65\n exos 7\n ret\n' > p.asm; asm p.asm; cp p.com q.com; dasm -o x.asm p.com; echo $?; cat x.asm; asm -b x.asm; ls -l x.* | wc -l; dasm; echo $?; dasm nofile; echo $?; dasm -l -a 8000 -o y.asm x.asm; head -5 y.asm; dasm -z p.com; echo $?
+###
+asm -r nofile; echo $?; : > e.com; dasm e.com; echo $?; printf 'x' > e.com; dasm e.com; echo $?; cat e.asm

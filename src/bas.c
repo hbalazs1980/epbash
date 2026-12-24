@@ -84,6 +84,7 @@ u8 BANKED(bas_list)(Str *s, Str *d) {
       left -= n;
       line(b, b + n - 1); while (o.n && o.p[o.n - 1] == ' ') o.n--;
       sb_c(&o, '\n'); q = o.p; sputn(d, q, o.n); xf(q);
+      if (d->eof && d->wp > 800) goto end;      /* (qv.c: only the beginning) */
     }
     if (!many) { if (left != 1) r = 1; break; }
     if (left) left--; while (left--) sgetc(s);

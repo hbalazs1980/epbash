@@ -27,6 +27,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
 - **Programírás:** Z80 assembler (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
+- **Visszafejtés:** kész programból újrafordítható assembly forrás (`dasm`), és a néző utasításként is mutatja a bájtokat.
+- **Gyorsnézet és színes forráskód:** az `mc` másik panelje mutatja, mi van a kurzor alatti fájlban; a `.bas`, `.asm` és `.sh` fájlok színesek.
 - **Hexa szerkesztő:** bármilyen fájl bájtjainak átírása (`hexedit`).
 - **Magyar kézikönyv a gépen is:** `man parancs`.
 
@@ -36,7 +38,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 |---|---|
 | Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
 | Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 512 KB-tól a legkényelmesebb |
-| Hely | kb. 1,4 MB a teljes csomagnak, a `BASH.COM` maga 490 KB |
+| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 500 KB |
 | Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
 
 Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
@@ -84,7 +86,7 @@ A kicsomagolás után ez van a kártyán:
 | `BASH.RC` | induláskor lefutó beállítások |
 | `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
 | `BIN` | programok, benne az EPVI szerkesztő és az EPZ80 Z80 oktató- és hibakereső program |
-| `DEMO` | minta parancsfájlok, assembly programok, képek, zenék |
+| `DEMO` | minta parancsfájlok, assembly programok, köztük egy kígyó játék (`KIGYO.ASM`), képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
 ## Hajlékonylemezre
@@ -143,7 +145,7 @@ cd epbash
 ./docs.sh           # ez a kézikönyv: build/docs/EPBASH_kezikonyv.pdf
 ```
 
-Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC legalább 4.2-es legyen.
+Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC 4.6-os legyen.
 
 # Indítás, kilépés, első lépések
 
@@ -395,6 +397,7 @@ Az `mc` kétpaneles fájlkezelő. Az egyik panel az aktív, a műveletek innen a
 | CTRL+L | meghajtók listája |
 | CTRL+D | a két könyvtár összehasonlítása, a különbségek kijelölése |
 | CTRL+V | két fájl egymás mellett, az eltérések átvételével |
+| CTRL+Q | gyorsnézet a másik panelen, ki és be |
 | CTRL+R, CTRL+U, CTRL+E | újraolvasás; panelcsere; ugyanaz a könyvtár mindkét oldalon |
 | ALT+ENTER, CTRL+P | az aktuális fájl neve a parancssorba |
 | ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű; ESC 5 = F5 |
@@ -416,9 +419,28 @@ Az `mc` kétpaneles fájlkezelő. Az egyik panel az aktív, a műveletek innen a
 | 9, 0 | keresés az egész kártyán; a lista frissítése |
 | i, o | floppyból képfájl; képfájl a floppyra |
 | d | két fájl egymás mellett |
+| q | gyorsnézet a másik panelen |
+| a | a kurzor alatti program assembly forrása (`dasm`), megnyitva az EPVI-ben |
 | k | a meghajtó ellenőrzése |
 
 Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (14. fejezet).
+
+## Gyorsnézet
+
+**CTRL+Q** (vagy F2, `q`) után a másik panel azt mutatja, amin a kurzor áll, és mozgás közben követi. Nem kell megnyitnod a fájlt ahhoz, hogy lásd, mi van benne.
+
+![CTRL+Q: jobbra a kurzor alatti forrás](kepek/mc_qv.png) ![Játék címe, éve, kiadója](kepek/mc_qv2.png)
+
+| A kurzor alatt | A másik panelen |
+|---|---|
+| szöveg, forráskód, BASIC-program | az első sorok, a forrás színesen |
+| könyvtár, ZIP, lemezkép | a benne lévő nevek, a számuk és az összes méret |
+| játék, program | cím, év, kiadó, műfaj a `GAMES.DAT`-ból, a program mérete és az első bájtok |
+| zene, hangfelvétel | cím, szerző; WAV-nál a hossz is |
+| kép | méret és színek |
+| más fájl | az első bájtok hexában |
+
+Gyors mozgásnál nem kell megvárnod, amíg kirajzolja: a következő billentyű félbeszakítja. A TAB a másik könyvtárra vált, az F5 most is oda másol. ZIP-en belül a fájlt az F3 mutatja meg.
 
 ## ZIP és lemezkép mint könyvtár
 
@@ -454,8 +476,13 @@ Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panel
 | `1` ... `9` | ugrás 10, ... 90 százalékhoz |
 | `/`, `n`, `N` | keresés, következő, előző találat; ékezet nélkül is talál |
 | `h` | szöveg és hexa nézet váltása |
+| `d` | a bájtok Z80 utasításként, és vissza |
 | `e` | hexa nézetben: a bájtok szerkesztése, lásd a hexa szerkesztőnél |
 | `q`, ESC | kilépés |
+
+**Színes forráskód.** A `.bas`, az `.asm` (`.z80`, `.s`, `.inc`) és az `.sh` fájlokban a kulcsszavak vastagok, a megjegyzések kékek. A BASIC-programok listája is ilyen. Az `mcdiff`-ben a kulcsszavak vastagok, mert ott a színek az eltéréseket jelölik.
+
+![Assembly forrás](kepek/less_asm.png) ![Ugyanaz lefordítva, a `d` gomb után](kepek/less_dasm.png)
 
 ## A beépített szerkesztő: `edit`
 
@@ -681,9 +708,38 @@ A `demo/proba.asm` ilyen. A kész `.com` a BASIC-ből is indítható.
 
 **Önálló program.** Ha a forrás maga nyitja a csatornáit, mindent maga intéz. A végén `EXOS 0` (C = 60h), majd a `BASIC` meghívása (`EXOS 26`) adja vissza a gépet; ha a shellből indult, a shell jön vissza. Minta: `demo/hello.asm`.
 
+## Visszafejtés: `dasm`
+
+A `dasm` az `asm` fordítottja: egy kész `.com` programból assembly forrást készít. Megnézheted, hogyan működik, átírhatod, és az `asm` újra lefordítja. Változtatás nélkül **bájtra ugyanazt a programot** kapod vissza.
+
+```
+dasm hello.com | less            # a képernyőre
+dasm -o uj.asm hello.com         # fájlba
+asm uj.asm                       # vissza programmá
+```
+
+![dasm: programból forrás](kepek/dasm.png)
+
+| Kapcsoló | Hatás |
+|---|---|
+| `-o fájl` | ide írja a forrást; meglévő fájlt nem ír felül |
+| `-f` | a meglévőt is felülírja |
+| `-l` | minden sor végére megjegyzésbe írja a címet és a bájtokat |
+| `-c 1200,15A0` | ezeken a címeken (hexában) is program van |
+| `-b` | a fájlnak nincs fejléce |
+| `-a C000` | a kezdőcím, például egy ROM-nál `-b -a C000` |
+
+**Hogyan dönti el, mi a program?** A 0100h címtől végigkövet minden ugrást és hívást. Amit így elér, abból utasítás lesz, a többi adat: szöveg, `DB` vagy hosszú nullasornál `DS`. Ha egy rutin csak táblázatból indul, `DB` marad; keresd meg a címét, és add meg a `-c` után.
+
+**Mit jelentenek a nevek?** Az `L0123` címke azt a helyet jelöli, ami az eredeti programban a 0123h címen volt. Ha a forrásba új sort írsz, minden más arrébb csúszik, de a címkék miatt a program jó marad. Kivétel, ha a program számként tárol egy címet: azt neked kell átírni.
+
+**Az `asm` előkészítő része.** Ha a programot az `asm` készítette, a képernyőt megnyitó 142 bájtot a `dasm` felismeri és kihagyja, mert a fordítás újra hozzáteszi.
+
+Az `mc`-ben **F2, `a`** a kurzor alatti program forrását készíti el és nyitja meg. Ha már van mellette `.asm`, azt nyitja meg, nem írja felül. Egy 3 KB-os program néhány másodperc, egy 28 KB-os játék kb. másfél perc.
+
 ## Hibaüzenetek
 
-A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 hibát ír ki.
+A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 hibát ír ki. Az EPVI `:run` parancsánál ugyanezek a forrás melletti `ERRORS.ERR` fájlba is bekerülnek; a következő sikeres fordítás törli.
 
 | Üzenet | Mit jelent |
 |---|---|

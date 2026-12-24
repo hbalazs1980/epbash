@@ -30,6 +30,8 @@ void mc_help(void); u8 mc_drv(void); char *mc_edit(cc *nm); void mc_zipcmd(char 
 i16 mc_pick(cc *title, Vec *v, u8 hot); u8 mc_dsk(u8 what); u8 mc_ask(cc *title, cc *a); u8 mc_menu(void); u8 mc_diff(void); extern char *mcmd;
 char *mc_find(u8 whole); u8 mc_input(cc *title, cc *a, char *b, u8 max);
 u16 mc_cmp(u8 full);
+void mc_qv(void); extern u8 qv;         /* the quick view (qv.c): 0 off, 1 it is right, 2 to be drawn */
+#define K_QV 17                         /* Ctrl-Q */
 u8 gpic(cc *dir, cc *nm);                /* (gpic.c) */
 extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);       /* (drv.c, for games.c) */
 #define CARD 3

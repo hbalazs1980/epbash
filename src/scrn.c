@@ -193,6 +193,43 @@ static void turn(void) __naked {
 	ret
   __endasm;
 }
+/* n characters at va become bold: every point gets a second one on its right (bits 6-1; 7 and 0 are the colour) */
+static void bold(u16 va, u16 n) __naked {
+  (void)va; (void)n;
+  __asm
+	ld	b, #9
+	ld	c, e
+	in	a, (0xB1)
+	push	af
+1$:	push	bc
+	push	hl
+	ld	a, h
+	rlca
+	rlca
+	or	#0xFC
+	out	(0xB1), a
+	res	7, h
+	set	6, h
+	ld	b, c
+2$:	ld	a, (hl)
+	ld	d, a
+	and	#0x7E
+	rrca
+	and	#0x7E
+	or	d
+	ld	(hl), a
+	inc	hl
+	djnz	2$
+	pop	hl
+	ld	de, #80
+	add	hl, de
+	pop	bc
+	djnz	1$
+	pop	af
+	out	(0xB1), a
+	ret
+  __endasm;
+}
 static void line(void) { far_rd(0xFF, LPT + ((u16)cy << 4), &la, 2); }
 static void c1(char c) { con_write(&c, 1); }
 static void ctl(char b, char c, char d) {       /* an escape sequence for EXOS */
@@ -200,7 +237,7 @@ static void ctl(char b, char c, char d) {       /* an escape sequence for EXOS *
   con_write(t, b == '=' ? 4 : b == 'I' ? 3 : 2);
 }
 static void go(u8 y, u8 x) { cy = y > 23 ? 23 : y; cx = x > 79 ? 79 : x; if (fast) line(); else ctl('=', cy + 33, cx + 33); }
-static void ink(u8 n) { ci = n; if (!fast) ctl('I', n, 0); }
+static void ink(u8 n) { ci = n; if (!fast) ctl('I', n & 7, 0); }     /* + 40h: bold */
 static void down(void) {
   if (cy < 23) { cy++; la = 0; line(); return; }
   if (noscr) return;
@@ -221,11 +258,11 @@ static void run(cc *s, u8 n) {          /* printable characters */
   u8 k, m; u16 a;
   if (!fast) { con_write(s, n); a = cx + n; while (a >= 80) { a -= 80; if (cy < 23) cy++; } cx = (u8)a; wrapped = !cx; return; }
   if (!fok) getfont();
-  m = ci >> 1; m = (m & 1) << 7 | m >> 1;
+  m = ci >> 1 & 3; m = (m & 1) << 7 | m >> 1;
   while (n) {
     k = 80 - cx; if (k > n) k = n;
     n -= k; a = la + cx; cx += k;
-    if ((a ^ (a + 640 + k)) & 0xC000) while (k--) draw(a++, s++, 1, m); else { draw(a, s, k, m); s += k; }
+    if ((a ^ (a + 640 + k)) & 0xC000) while (k--) { draw(a, s++, 1, m); if (ci & 0x40) bold(a, 1); a++; } else { draw(a, s, k, m); if (ci & 0x40) bold(a, k); s += k; }
     wrapped = 0;
     if (cx == 80) { cx = 0; wrapped = 1; down(); }
   }

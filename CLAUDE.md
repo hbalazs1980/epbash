@@ -88,10 +88,15 @@
 - heap_sweep() after every line of the prompt keeps the streams of `exec 3>file` (they are not PERM when they are made).
 - The FCB of EXDOS 3.0 has the number of the entry at 22h (1.x: 20h); compare names and the sector (1Dh) only. FISH 18 is refused on partitions over 32 MB (only sector 0), so check follows the files through EXDOS there (fatc.c, `bchain`: FISH 23h, cluster in the FCB).
 - FAT tests: test/fatcheck.py (strict checker), test/fatfuzz.py SEED N RAM [stop|full|sd|sd3], test/fatmc.py SEED N RAM (random keys in mc), test/fatscen.py RAM kiadas/EPVI.COM (open files and programs, BASIC, exit, STOP, dsk, trash, BASH.COM itself). sd3 needs a ROM with EXDOS 3.0 + SD card (EP_FLASH of the runner test/ephx.cpp; not in the repo).
-- More cases: test/cases/v112.txt (against bash), v112h.txt (REF=host). The core has 9 bytes left with SDCC 4.2 (2 KB with 4.6).
+- More cases: test/cases/v112.txt (against bash), v112h.txt (REF=host). The core has 9 bytes left with SDCC 4.2 (2 KB with 4.6; since 1.13 only 4.6 is supported).
 - 1.12: NBK is 34. 32 asm + z80asm (z80asm.c/.h is the common core with EPZ80: keep it the same there), 33 hexe (hexedit) + edit; sync is in 31. Bank 32 has its variables in the bank (`--dataseg` in link.py):
   `banklk` keeps it in memory while asm works, and nothing in it may be given to far_rd/far_wr or another bank. With banklk and the resident part at 128 KB even bank 10 may be dropped (bank_load).
 - asm: labels are in RAM segments. A program without EXOS 1 gets the start part (tools/stub.asm, bytes in sync.c): made with `asm -b tools/stub.asm`, 128 bytes at most, it runs at 0080h.
   `asm -e` sets ASMERR (file, line, message), `asm -E` goes back to the editor with it. EPVI/EPZ80 write "RUNB", "DBUG", "EDIT" into the store (want() in ret.c).
 - diff.c: a line = 4 bytes (hash) in RAM segments, linear-space Myers with a cost limit. Tests: test/asmtest.py [RAM], test/hexed.py [RAM], test/diffbig.py SEED N [hostbash] [big].
 - hexedit opens files with mode 4 (read and write, the length stays) and compares the old bytes before it writes.
+- 1.13: the compiler of the releases is SDCC 4.6.0 (4.2 has no room). NBK is 35: bank 34 = dasm + z80dis (variables in the bank, like asm); hl.c (colours of .bas/.asm/.sh, bank 14, word lists hlw.inc from tools/mkhl.py), qv.c (quick view of mc, bank 28, nearly full), bank 9 is full.
+- SDCC 4.6.0 may think that a `static` variable keeps its first value although a called function changes it, and drop the end of a loop ("unreachable code", warning 126, shown by link.py): make the variable volatile (dasm.c `low`). The host build does not show it: always compare the machine with the PC (test/dasmep.py).
+- dasm: z80dis.c comes from EPZ80 (exp.c). The first line `;dasm NAME` tells asm to add no start part; `; dasm` (with a space) = the start part of asm was left out. A label inside an instruction is `EQU $-n`.
+- `asm -e` also writes all shown errors to errors.err beside the source (for :cn/:cp of EPVI), a good translation deletes it.
+- Tests: test/distest.c (every instruction there and back), test/dasmfuzz.py HOSTBASH N [files], test/dasmep.py RAM file.com... (on the emulator), test/cases/v113h.txt (REF=host).

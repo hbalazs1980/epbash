@@ -4,7 +4,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.12.1)
+## Mit tud? (1.13)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -14,6 +14,9 @@ hasonlítva teszteltem.
 - **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+V):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
 - **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg.
+- **Visszafejtő (`dasm`):** egy `.com` programból olvasható assembly forrást készít címkékkel, amelyet átírhatsz, és az `asm` újra lefordít. A nézőben a `d` gomb azonnal utasításként mutatja a bájtokat.
+- **Gyorsnézet az `mc`-ben (CTRL+Q):** a másik panel mindig azt mutatja, amin a kurzor áll: szöveg eleje, ZIP tartalma, játék címe és éve, zene szerzője, kép mérete.
+- **Színes forráskód a nézőben:** a `.bas`, `.asm` és `.sh` fájlokban a kulcsszavak vastagok, a megjegyzések kékek (`less`, F3, gyorsnézet).
 - **Hexa szerkesztő (`hexedit`, az `mc` nézőjéből `e`):** bájtok átírása hexában vagy szövegként, keresés, visszavonás.
 - **Kártyaellenőrző (`check`):** megnézi a FAT hibáit, megkeresi a kétszer meglévő fájlokat, és megmutatja, mi foglalja a helyet. Partícióra, floppyra és lemezképre is jó.
 - **Tömeges átnevezés (`ren`, az `mc`-ben F6):** minta szerint, sorszámmal, cserével. Előre ellenőriz, meglévő fájlt nem ír felül.
@@ -64,7 +67,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.12.1_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.13_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -506,7 +509,7 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 | `diff` | `-u`, `-U n` egyesített alak, `-r` könyvtárak, `-N -q -i -b -w`; a képernyőn színes |
 | `mcdiff` | két fájl egymás mellett, átvétellel, lásd lejjebb |
 | `hexedit` | fájl bájtjainak átírása, lásd lejjebb |
-| `asm` | Z80 assembler, lásd lejjebb |
+| `asm`, `dasm` | Z80 assembler és visszafejtő, lásd lejjebb |
 | `comm`, `join` | két rendezett fájl közös sorai (`-1 -2 -3`), összekapcsolás közös mező szerint (`-t -1 -2 -a -v -i`) |
 | `fold` | hosszú sorok tördelése, `-w szélesség`, `-s` szóköznél |
 | `cmp`, `xxd`, `expr` | |
@@ -521,10 +524,14 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 | `1` ... `9` | ugrás a 10, ... 90 százalékhoz |
 | `/` (F7), `n`, `N` | keresés, következő, előző találat; a kis- és nagybetű mindegy, és ékezet nélkül is megtalálja (`memoria` = `memória`) |
 | `h` (F4) | váltás szöveg és hexa nézet között |
+| `d` | a bájtok Z80 utasításként, és vissza (lásd a `dasm`-nál) |
 | `e` (F2) | hexa nézetben: a bájtok szerkesztése (`hexedit`) |
 | `q`, ESC, F3 | kilépés |
 
 Fájlból csak azt olvassa be, ami a képernyőn látszik. A hosszú sorokat szóhatáron töri. A bináris fájlt az `mc` rögtön hexában mutatja, a BASIC programot listaként (`h`: hexa).
+A `.bas`, `.asm` (`.z80`, `.s`, `.inc`) és `.sh` fájlokban a kulcsszavak vastagok, a megjegyzések kékek; az `mcdiff`-ben a kulcsszavak vastagok.
+
+![Színes forráskód](kepek/less_asm.png)
 
 **Két fájl egymás mellett (`mcdiff bal jobb`, az `mc`-ben CTRL+V)**
 
@@ -581,6 +588,25 @@ A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig sem
 - **Saját csatornákkal** (`exos 1`) a program mindent maga intéz. Úgy lép ki, hogy visszajöjjön a shell: `exos 0` (C = 60h), majd a `BASIC` meghívása (`exos 26`). A minta, a `demo/hello.asm` ezt mutatja.
 - **Hiba esetén** a fájl, a sor száma és az ok látszik (legfeljebb 10), és nem készül program: `hello.asm:12: undefined label`.
 - **Sebesség:** kb. 20 sor másodpercenként. 128 KB-os gépen kb. 350 címke fér el, bővített gépen több ezer.
+
+**Visszafejtő (`dasm`)**
+
+    dasm jatek.com | less             a program forrása a képernyőn
+    dasm -o jatek.asm jatek.com       fájlba; a meglévőt csak -f-fel írja felül
+    dasm -l -o jatek.asm jatek.com    minden sor végén a cím és a bájtok
+    dasm -c 1200,15A0 jatek.com       ezek a címek (hexában) is utasítások
+    dasm -b -a C000 rom.bin           fejléc nélküli fájl, a C000h címre való
+
+![dasm](kepek/dasm.png)
+
+A 0100h címtől követi az ugrásokat és a hívásokat. Amit így nem ér el, az adat lesz: szöveg, `DB` vagy `DS`. A címkék neve az eredeti cím (`L0123`).
+**Az `asm` a forrásból bájtra pontosan ugyanazt a programot fordítja vissza**, ezért bátran átírható. Az `asm` előkészítő részét felismeri és kihagyja, mert azt a fordítás újra hozzáteszi.
+Ha egy programrész `DB` maradt, mert csak ugrótáblából indul, a címét a `-c` után add meg. Egy 28 KB-os játék kb. másfél perc.
+
+Az `mc`-ben **F2, majd `a`** elkészíti a kurzor alatti program forrását, és megnyitja a szerkesztőben (a már meglévő forrást nem írja felül).
+Gyors ránézéshez nem kell fájlt készíteni: a `less`-ben és az `mc` F3 nézőjében a **`d`** gomb azonnal utasításként mutatja a bájtokat.
+
+![A néző utasításként](kepek/less_dasm.png)
 
 **Írás, fordítás, futtatás, hibakeresés egy helyen (EPVI 1.13-tól)**
 
@@ -655,6 +681,7 @@ Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 | CTRL+W | keresés az egész kártyán (`locate`), ENTER a fájlra ugrik |
 | CTRL+D | a két könyvtár összehasonlítása |
 | **CTRL+V** | két fájl egymás mellett, az eltérések átvételével (`mcdiff`, 5. fejezet) |
+| **CTRL+Q** | gyorsnézet a másik panelen (lásd lejjebb) |
 | CTRL+L | meghajtóváltás: lista a partíciók nevével és szabad helyével |
 | F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is); másolás közben csík mutatja, hol tart. F6 és `kep##.*`: a kijelöltek átnevezése minta szerint |
 | F7 | új könyvtár |
@@ -669,6 +696,12 @@ A programot a saját könyvtárából indítja, így megtalálja az adatfájljai
 
 ![A menü](kepek/mc_menu.png)
 
+**Gyorsnézet (CTRL+Q).** A másik panel azt mutatja, ami a kurzor alatt van, és mozgás közben követi. Szövegnél és BASIC programnál az elejét, könyvtárnál, ZIP-nél és lemezképnél a tartalmát,
+programnál a játék címét, évét és kiadóját (ha a `GAMES.DAT` ismeri), zenénél a címet és a szerzőt, képnél a méretet és a színeket, minden másnál a bájtokat.
+A TAB átvált a másik könyvtárra, a CTRL+Q újra kikapcsolja. Az F5 közben is a másik panel könyvtárába másol.
+
+![Gyorsnézet](kepek/mc_qv.png)
+
 **ZIP mint könyvtár.** Az ENTER belép a ZIP-be, a `..` kilép belőle. Az F3 vagy ENTER megmutatja a fájlt, az F5 kimásolja az aktuális vagy a kijelölt fájlokat és könyvtárakat
 a másik panelre. A ZIP-be írni, abból törölni vagy programot indítani nem lehet: előbb másold ki. A parancssor ilyenkor abban a könyvtárban dolgozik, ahol a ZIP van.
 
@@ -681,7 +714,7 @@ Az F2 menüben az `i` egy floppyból készít képfájlt, az `o` a képfájlt í
 ![Lemezkép az mc-ben](kepek/mc_img.png)
 
 **ZIP készítése.** Jelöld ki a fájlokat vagy könyvtárakat, majd F2 és `5`. A ZIP a másik panel könyvtárába kerül, a nevét átírhatod.
-Ugyanebben a menüben van a játékindító (`6`), a kuka tartalma (`7`), a mentés a másik panelre (`8`, `sync`), a keresés az egész kártyán (`9`), a kereső lista frissítése (`0`), két fájl egymás mellett (`d`) és a meghajtó ellenőrzése (`k`, `check`).
+Ugyanebben a menüben van a játékindító (`6`), a kuka tartalma (`7`), a mentés a másik panelre (`8`, `sync`), a keresés az egész kártyán (`9`), a kereső lista frissítése (`0`), két fájl egymás mellett (`d`), a gyorsnézet (`q`), egy program assembly forrása (`a`, `dasm`) és a meghajtó ellenőrzése (`k`, `check`).
 
 ![Partíciók](kepek/drives.png)
 
@@ -750,7 +783,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
    - Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`
    - Debian/Ubuntu: `sudo apt install sdcc gcc python3 git mtools`
 
-   Az `sdcc` legalább 4.2-es legyen (4.2, 4.3, 4.4, 4.5 és 4.6 alatt is lefordul).
+   Az `sdcc` 4.6-os legyen (a régebbi, nagyobb kódot készítő változatokkal a program már nem fér el a helyén).
 2. A forrás kicsomagolása a git bundle-ből, majd fordítás:
 
        git clone epbash.bundle epbash
@@ -780,7 +813,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas && git commit -m "Kiadás"
 
-A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
+A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez) és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
 
 ### A PDF-kézikönyv
 
@@ -795,6 +828,14 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.13** (2026-12-24)
+- Új: `dasm`, visszafejtő. Kész programból assembly forrást készít, amelyet az `asm` bájtra pontosan visszafordít. A `less`-ben és az F3-nál a `d` gomb utasításként mutatja a bájtokat; az `mc`-ben F2, majd `a` a program forrását nyitja meg.
+- Új: gyorsnézet az `mc`-ben (CTRL+Q, vagy F2 és `q`): a másik panel mutatja, mi van a kurzor alatti fájlban.
+- Új: színes forráskód a `less`-ben, az F3-nál, a gyorsnézetben; az `mcdiff`-ben vastag kulcsszavak.
+- Az `asm -e` (az EPVI `:run` parancsa) az összes kiírt hibát a forrás melletti `ERRORS.ERR` fájlba is leírja; sikeres fordítás törli.
+- A mellékelt EPZ80 1.1-es: játékírás öt leckében (a kész kígyó játék a `DEMO` könyvtárban: `KIGYO.ASM`), 24 feladvány, valódi sebességű futtatás.
+- Fordításhoz SDCC 4.6 kell; a régebbi 4.2-vel a program már nem fér el.
 
 **1.12.1** (2026-12-24)
 - Javítva: az EPVI-ben a `:debug` utáni második `:debug` vagy `:run` hibaüzenettel a shellbe tért vissza, nem az EPVI-be.

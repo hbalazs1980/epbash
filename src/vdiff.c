@@ -17,7 +17,7 @@ u16 lfscan(cc *p, u16 n); u16 plain(cc *p, u16 max);
 #define HW 39                           /* the width of a side */
 #define RAW 420
 typedef struct { cc *nm; i16 h; u32 size, bo, lo; u32 *ix; u16 n, ll; u8 crlf; char b[512]; } Vf;     /* ix: where each 16th line begins; ll, lo: a line and its place; bo: the block in b */
-typedef struct { Vf f[2]; Dh *d; u16 nd, rows, top, cur; u8 hs, mod; char cell[80]; u8 ink[80]; char raw[2][RAW]; u8 rl[2]; char msg[70]; } Vd;
+typedef struct { u8 lg; Vf f[2]; Dh *d; u16 nd, rows, top, cur; u8 hs, mod; char cell[80]; u8 ink[80]; char raw[2][RAW]; u8 rl[2]; char msg[70]; } Vd;
 static Vd *w;
 static u8 on, li;
 static void of(void) { if (on) scr_put(ob, on); on = 0; }
@@ -113,7 +113,7 @@ static void show1(u16 r, u8 y) {        /* the row r of the comparison in the li
       }
     } else {
       p = h ? h->x + h->nx + d - m : r;
-      getl(0, p); put(0, 0, 1, 0, 0); memcpy(w->cell + 41, w->cell, HW);    /* (the same text) */
+      getl(0, p); put(0, 0, 1, 0, 0); if (w->lg && !w->hs) { hline(w->cell, w->ink, HW, w->lg, 0); for (i = 0; i < HW; i++) if (w->ink[i] == 5) w->ink[i] = 1; memcpy(w->ink + 41, w->ink, HW); } memcpy(w->cell + 41, w->cell, HW);    /* (the same text) */
     }
   }
   at(y, 0);
@@ -232,7 +232,7 @@ i16 BANKED(c_mcdiff)(i16 n, char **v) {
   if (!fs_stat(b, e) && e->attr & A_DIR) { char *q = joinpath(b, basen(a)); xf(b); b = q; }
   else if (!fs_stat(a, e) && e->attr & A_DIR) { char *q = joinpath(a, basen(b)); xf(a); a = q; }
   xf(e);
-  w = xm(sizeof(Vd)); memset(w, 0, sizeof(Vd)); w->f[0].nm = a; w->f[1].nm = b;
+  w = xm(sizeof(Vd)); memset(w, 0, sizeof(Vd)); w->f[0].nm = a; w->f[1].nm = b; w->lg = hlang(a); if (w->lg != hlang(b)) w->lg = 0;
   con_flush(); r = load();
   if (r) { if (r == 3) errs(v[0], a, "not a text file"); else errfs(v[0], r == 1 ? a : b); r = 2; goto end; }
   if (!w->nd) { outln("The files are the same"); goto end; }

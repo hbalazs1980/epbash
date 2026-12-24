@@ -363,7 +363,9 @@ less, more - szöveg lapozása
   g, G         az eleje, a vége           1 - 9     10 - 90 százalék
   /szó         keresés                    n, N      következő, előző
   h            hexa vagy szöveg           q         kilépés
+  d            Z80 utasításként mutatja a bájtokat, és vissza (man dasm)
   e            hexa nézetben: a bájtok szerkesztése (man hexedit)
+A .bas, .asm (.z80, .s, .inc) és .sh fájlokban a kulcsszavak vastagok, a megjegyzések kékek.
 A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz. Elmentett BASIC programnak a listáját mutatja.
 #Példák
   $ less readme.txt
@@ -751,12 +753,31 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
 #A program
 Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
 #Az EPVI-ben
-  :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll
+  :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll,
+            a hibák a forrás melletti errors.err fájlban is ott vannak
   :debug    megnyitja az EPZ80 oktató- és hibakereső programban
 #Példák
   $ asm -r demo/hello.asm
   $ asm -l hello.lst hello.asm
 
+@ dasm visszafejto
+dasm - visszafejtő: programból assembly forrás
+  dasm [-o ki.asm] [-f] [-l] [-c cím,cím] [-b] [-a cím] program.com
+  -o   ebbe a fájlba írja (nélküle a képernyőre); a meglévőt csak -f-fel írja felül
+  -l   minden sor végén ott a cím és a bájtok
+  -c   ezek is utasítások kezdetei (hexában, vesszővel)
+  -b   fejléc nélküli fájl    -a   erre a címre való (hexában)
+A 0100h címtől követi az ugrásokat és a hívásokat. Amit így nem ér el, az adat lesz: DB, szöveg vagy DS. A címkék neve az eredeti cím: L0123.
+Az asm a forrásból ugyanazokat a bájtokat adja vissza, ezért átírás előtt is kipróbálható.
+#Példák
+  $ dasm jatek.com | less
+  $ dasm -o jatek.asm jatek.com; epvi jatek.asm
+  $ dasm -l -c 1200,15A0 -o jatek.asm jatek.com
+  $ dasm -a C000 rom.bin | less
+#Tudnivalók
+Ha egy rész DB maradt, pedig utasítás (például ugrótáblából indul), add meg a címét a -c után. Az L0123 EQU $-1 sor azt jelzi, hogy a program egy utasítás belsejébe ír.
+Az mc-ben F2, majd a: elkészíti a forrást, és megnyitja a szerkesztőben. A less-ben és az F3-nál a d gomb azonnal utasításként mutatja a bájtokat.
+Lásd még: asm, hexedit, less
 @ hexedit
 hexedit - fájl bájtjainak átírása
   hexedit fájl        (az mc-ben F3, h, majd e)

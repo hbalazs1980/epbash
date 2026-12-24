@@ -22,7 +22,7 @@ static Str *hs;                         /* the segments hang on a stream: an abo
 #define tb hs->segs
 static u16 *hsh, stp, nsym, room; static char *tmem, *rec;
 static Str *o, *ls; static u32 fp, org0;
-static char *bn;                        /* the file which was asked for: only its errors go to the editor with their line */
+static char *el;                        /* asm -e: the lines of ERRORS.ERR (on the heap) */
 
 static cc *msg(u8 e) {
   switch (e) {
@@ -134,17 +134,18 @@ static void lsym(void) {
   if (k) sputc(ls, '\n');
 }
 static void err(u8 e, cc *t) {
-  char b[12]; Sb s; cc *m = msg(e); char *q; u16 l = in[lv].ln;
+  char b[12]; cc *m = msg(e); u16 l = in[lv].ln;
   if (nerr < 250) nerr++;
   if (nerr > 10) return;
-  sb_init(&s); if (lv) { sb_s(&s, in[lv].nm); sb_s(&s, ": "); }
-  sb_s(&s, m); q = sb_done(&s);
   ltoa10(l, b);
   if (nerr == 1 && eset) {              /* for the editor: the file, the line, the text */
     char *v = sdup("ASMERR"), *w; Sb x;
     sb_init(&x); sb_s(&x, in[lv].nm); sb_c(&x, '\t'); sb_s(&x, b); sb_c(&x, '\t'); sb_s(&x, m); w = sb_done(&x); var_set(v, w); xf(w); xf(v);
   }
-  xf(q);
+  if (eset) {                           /* the list for :cn, :cp of the editor: path:line: message */
+    Sb x; sb_init(&x); if (el) { sb_s(&x, el); xf(el); }
+    sb_s(&x, in[lv].nm); sb_c(&x, ':'); sb_s(&x, b); sb_s(&x, ": "); sb_s(&x, m); sb_c(&x, '\n'); el = sb_done(&x);
+  }
   con_flush();
   { Str *old = fd[1]; fd[1] = fd[2]; outs(in[lv].nm); outs(":"); outs(b); outs(": "); outs(m); nl(); if (t) { outs("    "); outln(t); } fd[1] = old; }
 }
@@ -166,6 +167,15 @@ static u8 incbin(void) {
   }
   str_close(s); xf(e); xf(q); return r;
 }
+static void elist(cc *f, u8 st) {       /* ERRORS.ERR beside the source: written after errors, an old one goes away after a good translation */
+  u16 n = (u16)(basen(f) - f); char *p; Str *s;
+  if (!el && st) return;
+  p = xm(n + 11); memcpy(p, f, n); strcpy(p + n, "errors.err");
+  if (!el) fs_unlink(p);
+  else if ((s = str_open(p, 1)) != 0) { sputn(s, el, strlen(el)); str_close(s); }
+  else errfs("asm", p);
+  xf(p); xf(el); el = 0;
+}
 static void close_(void) { str_close(in[lv].s); xf(in[lv].nm); }
 static u8 pass(cc *f) {                 /* 0: the file cannot be opened */
   char *t; u8 e; u16 k;
@@ -176,6 +186,7 @@ static u8 pass(cc *f) {                 /* 0: the file cannot be opened */
     t = sgets_(in[lv].s);
     if (!t) { close_(); if (!lv) return 1; lv--; continue; }
     in[lv].ln++; k = strlen(t); if (k && t[k - 1] == '\r') t[k - 1] = 0;
+    if (in[lv].ln == 1 && !lv && !memcmp(t, ";dasm", 5)) np = 1;   /* dasm: made of a whole program: it needs no start part */
     e = asm_line(t);
     if (!e) switch (as_kind) {
     case AS_CODE: case AS_DATA:
@@ -203,7 +214,7 @@ static u8 pass(cc *f) {                 /* 0: the file cannot be opened */
 }
 B(c_asm) {
   i16 i, st = 0; char *p, *f, *of = 0, *lf = 0, *t; u8 run = 0, q = 0, k; cc *e;
-  eset = raw = np = 0; o = ls = 0;
+  eset = raw = np = 0; o = ls = 0; el = 0;
   for (i = 1; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     if (*p == 'E') return asm_back(n, v);
     if (*p == 'r') run = 1; else if (*p == 'b') raw = 1; else if (*p == 'q') q = 1; else if (*p == 'e') eset = 1; else if (*p == 'n') np = 1;
@@ -251,6 +262,7 @@ B(c_asm) {
   if (!st && !q && !intr) { outs(of); outs(": "); outn(fp - org0); outs(" bytes, "); outn(nsym); outln(" labels"); }
   str_close(hs);
   xf(tmem); xf(rec); xf(hsh);
+  if (eset && !intr) elist(f, (u8)st);
 end:
 #ifndef HOST
   banklk = 0;

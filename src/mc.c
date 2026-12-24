@@ -9,6 +9,7 @@ extern u8 ret_st;
 #include "mc.h"
 Pane *pn; u8 act; Fe f1, f2;
 #define ob mc_ob
+u8 qv;
 char mc_ob[120]; static u8 on;      /* a piece of output */
 static char *cl; static u8 cn;          /* the command line */
 static u8 sg[2];                        /* the RAM segments of the lists (big machines) */
@@ -90,6 +91,7 @@ static void date(Fe *e) {
 }
 static void row(u8 k, u8 r) {           /* a line of the list */
   Pane *p = pn + k; u16 i = p->top + r; u8 c; char nm[14];
+  if (qv) { if (k != act) return; qv = 2; }
   at(2 + r, k ? 40 : 0); ik(1); oc(B_V);
   if (i >= p->n) { rep(' ', 13); oc(B_V); rep(' ', 9); oc(B_V); rep(' ', 14); oc(B_V); of(); return; }
   get(p, i, &f1);
@@ -104,6 +106,7 @@ static void row(u8 k, u8 r) {           /* a line of the list */
 }
 static void mini(u8 k) {                /* the line below the list */
   Pane *p = pn + k; char t[12];
+  if (qv && k != act) return;
   at(20, k ? 41 : 1);
   if (p->tags) { ik(3); ltoa10(p->tags, t); oc(' '); os(t); os(" files, "); { u8 b = strlen(t); ltoa10(p->tagsz, t); op(t, 38 - 9 - b); } }
   else if (p->n) { get(p, p->cur, &f1); ik(1); oc(' '); op(f1.e.name, 13); info(&f1); oc(' '); date(&f1); oc(f1.e.attr & A_RO ? 'R' : ' '); }
@@ -112,11 +115,13 @@ static void mini(u8 k) {                /* the line below the list */
 }
 static void title(u8 k) {
   Pane *p = pn + k; u8 x = k ? 40 : 0, n = strlen(p->path), a; cc *s = p->path;
+  if (qv && k != act) return;
   if (n > 30) { s += n - 30; n = 30; }
   at(0, x); ik(1); oc(B_TL); a = (36 - n) / 2; rep(B_H, a); ik(k == act ? 5 : 1); oc(' '); os(s); oc(' '); ik(1); rep(B_H, 36 - n - a); oc(B_TR); of();
 }
 static void frame(u8 k) {
   Pane *p = pn + k; u8 x = k ? 40 : 0;
+  if (qv && k != act) { qv = 2; return; }
   title(k);
   at(1, x); oc(B_V); ik(3); op(p->sort == 0 ? "'Name" : p->sort == 1 ? "'Name.ext" : " Name", 13); ik(1); oc(B_V); ik(3); op(p->sort == 2 ? " 'Size" : "  Size", 9); ik(1); oc(B_V); ik(3); op(p->sort == 3 ? "  'Date" : "   Date", 14); ik(1); oc(B_V);
   at(19, x); oc(B_L); rep(B_H, 38); oc(B_R);
@@ -359,7 +364,7 @@ static void move(i16 d) {
   }
   list(act);
 }
-static void other(void) { act ^= 1; godir(pn + act); title(0); title(1); row(0, pn[0].cur - pn[0].top); row(1, pn[1].cur - pn[1].top); cmdline(); }
+static void other(void) { act ^= 1; godir(pn + act); if (qv) { all_(); return; } title(0); title(1); row(0, pn[0].cur - pn[0].top); row(1, pn[1].cur - pn[1].top); cmdline(); }
 static void help(void) { keep = 1; leave(); mc_help(); back(1); }
 /* the cursor goes to the next name that begins with b */
 static u8 seek(cc *b, u16 from) {
@@ -467,6 +472,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
 on:
   for (;;) {
     p = pn + act;
+    if (qv > 1) { of(); con_brk(); if (!keysw) { mc_qv(); li = 0; } }
     c = key();
   again:
     p = pn + act;
@@ -500,6 +506,7 @@ on:
     case 0xF2: c = mc_menu(); li = 0;
         if (c == K_RUN) run_(mcmd);
         else if (c) { all_(); goto again; } else all_(); break;
+    case K_QV: qv = !qv; if (qv) qv = 2; else { frame(act ^ 1); list(act ^ 1); } break;
     case K_FIND: case K_LOC: find_(c == K_LOC); break;
     case K_CMP: comp(); break;
     case K_DIFF: if (mc_diff()) say("Compare", "No two files to compare"); else runq(mcmd); break;
