@@ -480,9 +480,32 @@ static void one(cc *w) {
   }
   word1(w);
 }
+/* the words that loops are full of, without the long way: $name, "$name", $((sum)). 0: it is something else (or an empty value) */
+static char *quick(cc *raw, u8 fl) {
+  cc *s = raw, *v; char nm[18], *t; u8 q = 0, i, d; Var *f;
+  if (*s == '"') { q = 1; s++; }
+  if (*s++ != '$') return 0;
+  if (*s == '(' && s[1] == '(' && !q) {
+    for (s += 2, v = s, d = 0; (i = (u8)*s) != 0; s++) {
+      if (i == '(') d++; else if (i == ')') { if (!d) break; d--; } else if (strchr("$`\"'\\{", i)) return 0;
+    }
+    if (*s != ')' || s[1] != ')' || s[2] || s == v) return 0;
+    i = 0; t = xm(s - v + 1); memcpy(t, v, s - v); t[s - v] = 0; ltoa10(arith(t), nm); xf(t); v = nm;
+  } else {
+    if (!isal((u8)*s)) return 0;
+    for (i = 0; isid((u8)*s); s++) { nm[i] = *s; if (++i == 17) return 0; }
+    if (q && *s++ != '"') return 0;
+    if (*s) return 0; nm[i] = 0; if (eq(nm, "PIPESTATUS") || !(v = (char *)var_get(nm))) return 0;
+    if (q) return sdup(v);
+    if (!*v || v[span(v, fl & X_SPLIT ? C_SP | C_RB | C_WS : C_SP | C_RB)]) return 0;
+  }
+  if (fl & X_SPLIT && (f = var_find("IFS")) != 0 && (!f->val || strcmp(f->val, " \t\n"))) return 0;
+  return sdup(v);
+}
 void BANKED(expand)(cc *raw, u8 fl, Vec *out) {
   Xs x; Var *v; u16 i = span(raw, C_SP | C_BR);
   if (!raw[i]) { if (i || !(fl & X_SPLIT)) vec_add(out, sdup(raw)); return; }     /* nothing to do in it */
+  if (!(fl & (X_PAT | X_HERE | X_RE))) { char *t = quick(raw, fl); if (t) { vec_add(out, t); return; } }
   xsave(&x);
   xo = out; sb_init(&cur); have = wild = 0; xfl = fl;
   v = var_find("IFS"); ifs = v ? (v->val ? v->val : "") : " \t\n";
@@ -498,6 +521,8 @@ void BANKED(expand)(cc *raw, u8 fl, Vec *out) {
 }
 char *BANKED(expand1)(cc *raw, u8 fl) {
   Vec v; char *r; u8 f = fl & ~(X_SPLIT | X_GLOB | X_BRACE);
+  if (!raw[span(raw, C_SP | C_BR)]) return sdup(raw);
+  if (!(f & (X_PAT | X_HERE | X_RE)) && (r = quick(raw, f)) != 0) return r;
   vec_init(&v);
   expand(raw, f, &v);
   r = v.v[0]; xf(v.v);
