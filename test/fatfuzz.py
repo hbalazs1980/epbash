@@ -78,7 +78,7 @@ def one(seed):
         os.environ['EP_DISKB'] = B; parts = [(A, 0), (B, 0)]; disk = A
     e = Emu(d, RAM, disk=disk, fio=False)
     if sd: e.w(1500); e.key(0x46); e.w(300)
-    else: e.boot('bash.com', wait=2500 if RAM < 200 else 3500)
+    else: e.boot('bash.com', wait=2500 if RAM < 200 else 3500, sym=sym)
     e.w(200); D = sym['_dseg']; e.dseg = e.peek(D)[0]; msg = ''
     if not e.ready(sym['_ed_on']): msg = 'no prompt'
     if sd: e.type('f:\n'); e.ready(sym['_ed_on'])

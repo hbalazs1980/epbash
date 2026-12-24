@@ -18,7 +18,7 @@ for i, c in cases:
     sh('mcopy', '-s', '-i', img, w, '::'); t = d + '/T%d.SH' % i; open(t, 'w').write(c + '\n'); sh('mcopy', '-i', img, t, '::')
     try: p = subprocess.run([H + '/hostbash', '../T%d.SH' % i] if os.environ.get('REF') == 'host' else ['bash', '-O', 'lastpipe', '../T%d.SH' % i], cwd=w, capture_output=True, timeout=20, env={'PATH': '/usr/bin:/bin', 'HOME': '/root', 'LC_ALL': 'C'}, stdin=subprocess.DEVNULL); want[i] = re.sub(rb'(?m)^bash: .*\n', b'', p.stdout) + b'rc=%d\n' % p.returncode
     except subprocess.TimeoutExpired: want[i] = b'timeout'
-e = Emu(d, ram, disk=img, fio=False); e.boot('bash.com', wait=2500 if ram < 200 else 3500); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]
+e = Emu(d, ram, disk=img, fio=False); e.boot('bash.com', wait=2500 if ram < 200 else 3500, sym=sym); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]
 assert e.ready(sym['_ed_on'])
 def cmd(l, n=3000):
     e.type(l + "\n")

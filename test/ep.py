@@ -19,7 +19,7 @@ class Emu:
         env = dict(os.environ, EP_RAM=str(ram))
         if disk: env['EP_DISK'] = disk
         if not fio: env['EP_NOFIO'] = '1'
-        s.wd = wd
+        s.wd = wd; s.args = (wd, ram, disk, fio)
         s.p = subprocess.Popen([EPHX, ROMS, wd, '-'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=wd, env=env)
     def c(s, *cmds):
         for x in cmds: s.p.stdin.write(x + '\n')
@@ -65,9 +65,19 @@ class Emu:
             s.w(10)
             if s.speek(s.dseg, addr & 0x3FFF, 1) == [1]: return True
         return False
-    def boot(s, prog, wait=700):
-        s.w(wait); s.key(special['SPACE']); s.w(150)
-        s.type('load "%s"\n' % prog)
+    def boot(s, prog, wait=700, sym=None):
+        """starts prog from BASIC. With sym (the symbols of BASH.COM) it waits for the prompt too, and tries again at another moment when that does
+        not come: the program loader of EXOS keeps its stack where the interrupt routine of EXOS has its own, so about one load of fifty crashes the machine,
+        always at the same frame, before a byte of our code has run"""
+        for k in range(4):
+            s.w(wait + 10 * k); s.key(special['SPACE']); s.w(150)
+            s.type('load "%s"\n' % prog)
+            if not sym: return True
+            for _ in range(500):
+                s.w(10); s.dseg = s.speek(0xF8, sym['_dseg'], 1)[0]
+                if s.dseg and s.speek(s.dseg, sym['_ed_on'] & 0x3FFF, 1) == [1]: return True
+            print('(start %d failed)' % (k + 1), flush=True); s.close(); s.__init__(*s.args)
+        return False
     def close(s):
         try: s.p.stdin.close(); s.p.wait(5)
         except Exception: s.p.kill()

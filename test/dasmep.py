@@ -14,7 +14,7 @@ for n,b,o in fs:
     subprocess.run([H+'/hostbash','-c','dasm %s -o %s.asm %s.com'%(o,n,n)],cwd=d,check=True,stdout=subprocess.DEVNULL)
 subprocess.run(['mcopy','-i',A,H+'/build/BASH.COM']+[d+'/%s.com'%n for n,_,_ in fs]+['::'],check=True)
 sym={m[2]:int(m[1],16) for m in re.finditer(r'^\s+([0-9A-F]{8})\s+(\S+)',open(H+'/build/bash.map').read(),re.M)}
-os.environ['EP_DISKB']=B; e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
+os.environ['EP_DISKB']=B; e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500, sym=sym); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
 def do(c):
     e.type(c+'\n'); n=0
     while not e.ready(sym['_ed_on'],1) and n<9000: n+=1

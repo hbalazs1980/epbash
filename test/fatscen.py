@@ -30,7 +30,7 @@ for name, (lines, want) in S.items():
     if ONLY and name not in ONLY: continue
     d = tempfile.mkdtemp(); A, B = d + '/a.img', d + '/b.img'
     sh('mformat', '-C', '-i', A, '-f', '1440', '::'); sh('mformat', '-C', '-i', B, '-f', '360', '::'); sh('mcopy', '-i', A, H + '/build/BASH.COM', VI, '::')
-    os.environ['EP_DISKB'] = B; e = Emu(d, RAM, disk=A, fio=False); e.boot('bash.com', wait=2500 if RAM < 200 else 3500); e.w(200)
+    os.environ['EP_DISKB'] = B; e = Emu(d, RAM, disk=A, fio=False); e.boot('bash.com', wait=2500 if RAM < 200 else 3500, sym=sym); e.w(200)
     def rdy(n=4000):
         for _ in range(n):
             e.dseg = e.peek(sym['_dseg'])[0]

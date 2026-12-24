@@ -6,7 +6,7 @@ random.seed(3); D=bytearray(random.randrange(256) for i in range(5000)); D[3000:
 open(d+'/x.bin','wb').write(D); open(d+'/n.bin','wb').write(b'')
 subprocess.run(['mformat','-C','-i',A,'-f','1440','::'],check=True); subprocess.run(['mcopy','-i',A,H+'/build/BASH.COM',d+'/x.bin',d+'/n.bin','::'],check=True)
 sym={m[2]:int(m[1],16) for m in re.finditer(r'^\s+([0-9A-F]{8})\s+(\S+)',open(H+'/build/bash.map').read(),re.M)}
-e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
+e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500, sym=sym); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
 def k(*a):
     for x in a:
         e.type(x,gap=14); e.w(25); e.ready(sym['_ed_on'],100)

@@ -20,7 +20,7 @@ def one(seed):
                 c = r.randbytes(r.choice([0, 1, 300, 512, 1024, 5000, 9000, 20000])); orig.add(c); open(d + '/t/%s/%s%s%d.txt' % (q, r.choice(['', q + '1/']), q, k), 'wb').write(c)
             sh('mcopy', '-s', '-i', i, d + '/t/' + q, '::')
         for k in range(3): c = r.randbytes(r.randrange(8000)); orig.add(c); open(d + '/t/r%d' % k, 'wb').write(c); sh('mcopy', '-i', i, d + '/t/r%d' % k, '::')
-    os.environ['EP_DISKB'] = B; e = Emu(d, RAM, disk=A, fio=False); e.boot('bash.com', wait=2500 if RAM < 200 else 3500); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
+    os.environ['EP_DISKB'] = B; e = Emu(d, RAM, disk=A, fio=False); e.boot('bash.com', wait=2500 if RAM < 200 else 3500, sym=sym); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
     rdy = lambda n=300: e.ready(sym['_ed_on'], n)
     e.type('mc a:/ b:/\n'); e.w(200); log = []
     K = [('{DOWN}', 14), ('{UP}', 4), ('{TAB}', 5), ('{INS}', 7), ('{ENTER}', 5), ('{F5}{ENTER}', 9), ('{F6}{ENTER}', 6), ('{F8}{ENTER}', 4), ('{F7}nd%d{ENTER}', 3), ('{F5}{ENTER}{STOP}', 2),

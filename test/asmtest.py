@@ -63,7 +63,7 @@ subprocess.run([H+'/hostbash','-c','asm -l t.lst t.asm; mv t.com h.com; mv t.lst
 A=d+'/a.img'; subprocess.run(['mformat','-C','-i',A,'-f','1440','::'],check=True)
 subprocess.run(['mcopy','-i',A,H+'/build/BASH.COM',d+'/t.asm',d+'/inc.asm','::'],check=True)
 sym={m[2]:int(m[1],16) for m in re.finditer(r'^\s+([0-9A-F]{8})\s+(\S+)',open(H+'/build/bash.map').read(),re.M)}
-e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
+e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500, sym=sym); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
 bad=0
 for c in ('asm t.asm','asm -l t.lst -o u.com t.asm','printf " ld a,300\\n" >v.asm; asm v.asm; echo $? >v.txt'):
     e.type(c+'\n'); n=0
