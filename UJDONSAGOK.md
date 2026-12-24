@@ -6,7 +6,7 @@
 - **Gyors `mc` kevesebb memóriával is.** 256 KB-os gépen egy parancs után 5,2 mp helyett 0,5 mp múlva használható, és bővített gépen sok különböző parancs után is gyors marad.
 - **Jobb memóriakezelés.** Hosszú, egysoros parancsoknál ritkábban fogy el a memória.
 - **EPVI 1.17 a csomagban.** `:tree` fájlfa panel a bal oldalon: egy ENTER kinyitja a könyvtárat vagy megnyitja a fájlt. 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` megnyitja a kurzor alatti fájlt, a `:cn` és a `:cp` a projekt többi fájljába is átlép.
-- **EPZ80 1.3 a csomagban.** Projektek és egymásba ágyazott `INCLUDE` a debuggerben is.
+- **EPZ80 1.3 a csomagban.** Projektek és egymásba ágyazott `INCLUDE` a debuggerben is. A szerkesztője színesen mutatja az utasításokat, regisztereket, számokat és megjegyzéseket.
 
 ## Az 1.14.1 újdonsága
 

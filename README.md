@@ -874,7 +874,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Az `mc`-ben a ZIP-be F5-tel lehet másolni, F8-cal belőle törölni.
 - Az `mc` 256 KB-os gépen is megtartja a paneleket: egy parancs után 5,2 mp helyett 0,5 mp múlva használható. Bővített gépen akkor is gyors marad, ha előtte sok különböző parancs futott.
 - Javítás: hosszú, egysoros parancsoknál a memória sok apró darabra esett szét, ezért a `zip` és más nagyobb parancsok „out of memory” hibával állhattak le.
-- A mellékelt EPVI 1.17-es: `:tree` fájlfa panel a bal oldalon, 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` a kurzor alatti fájl megnyitása, a fordítási hibák között fájlokon át is lépked. A mellékelt EPZ80 1.3-as: projektek, egymásba ágyazott `INCLUDE`.
+- A mellékelt EPVI 1.17-es: `:tree` fájlfa panel a bal oldalon, 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` a kurzor alatti fájl megnyitása, a fordítási hibák között fájlokon át is lépked. A mellékelt EPZ80 1.3-as: projektek, egymásba ágyazott `INCLUDE`, színes forrás a szerkesztőben.
 
 **1.14.1** (2026-12-24)
 - Az `mc` gyorsabb. SD-kártyán, 180 fájlos könyvtárral mérve: a megnyitás 4 mp helyett 2,4 mp, az `mc` indulása 8,4 mp helyett 3,6 mp, 200 KB másolása F5-tel 17 mp helyett 10 mp.
