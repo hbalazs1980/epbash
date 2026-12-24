@@ -2,6 +2,8 @@
 
 **Javítva az 1.12.1-ben:** az EPVI-ben a `:debug` utáni második `:debug` vagy `:run` hibaüzenettel a shellbe tért vissza, nem az EPVI-be.
 
+**Szintaxiskiemelés:** a csomagban az EPVI 1.14 van. A `.bas` és `.asm` fájlokban a kulcsszavak vastagok, a megjegyzések kékek. 256 KB memóriától magától működik.
+
 ## Új az 1.12-ben
 
 - **Z80 assembler a gépen: `asm`.** A teljes Z80-készlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r hello.asm` lefordítja és rögtön futtatja a programot. Az egyszerű programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
@@ -40,7 +42,7 @@ Mindezt a bemutató videó (`epbash_1.12_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 
-A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI 1.13-at (`BIN/EPVI.COM`) és az EPZ80-at (`BIN/EPZ80.COM`, `BIN/EPZ80.DAT`) használja.
+A `BASH.COM` és a `BASH.MAN` cseréje elég. Ha 1.7-ről vagy régebbiről jössz, a `GAMES.DAT` is kell melléjük. A `:run` és a `:debug` az assembly forrásokhoz a csomagban lévő EPVI 1.14-et (`BIN/EPVI.COM`) és az EPZ80-at (`BIN/EPZ80.COM`, `BIN/EPZ80.DAT`) használja.
 
 ## Amit érdemes tudni
 

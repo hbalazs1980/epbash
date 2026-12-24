@@ -190,7 +190,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
   | IS-BASIC | `:epvi` | vissza a szövegbe |
   | IS-BASIC | `:bash` | a shellbe vagy az `mc`-be |
 
-- **Assembly program írása és futtatása (EPVI 1.13):** ugyanez `.asm`, `.z80` és `.s` fájllal. Lásd az 5. fejezetben: Z80 assembler.
+- **Assembly program írása és futtatása (EPVI 1.13-tól):** ugyanez `.asm`, `.z80` és `.s` fájllal. Lásd az 5. fejezetben: Z80 assembler.
 
 - A `BASH.COM` maradjon a lemezen ott, ahonnan indítottad, vagy legyen a gyökérben vagy a `/bin` könyvtárban.
 
@@ -582,7 +582,7 @@ A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig sem
 - **Hiba esetén** a fájl, a sor száma és az ok látszik (legfeljebb 10), és nem készül program: `hello.asm:12: undefined label`.
 - **Sebesség:** kb. 20 sor másodpercenként. 128 KB-os gépen kb. 350 címke fér el, bővített gépen több ezer.
 
-**Írás, fordítás, futtatás, hibakeresés egy helyen (EPVI 1.13)**
+**Írás, fordítás, futtatás, hibakeresés egy helyen (EPVI 1.13-tól)**
 
 | Az EPVI-ben | Mi történik |
 |---|---|
@@ -798,6 +798,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.12.1** (2026-12-24)
 - Javítva: az EPVI-ben a `:debug` utáni második `:debug` vagy `:run` hibaüzenettel a shellbe tért vissza, nem az EPVI-be.
+- A mellékelt EPVI 1.14-es: a BASIC- és assembly-forrásokban a kulcsszavak vastagok, a megjegyzések kékek (256 KB memóriától).
 - A mellékelt EPZ80 1.0-s, 24 leckével.
 
 **1.12** (2026-12-24)
