@@ -399,7 +399,7 @@ static void run_(char *t) { leave(); run_string(t); xf(t); if (flow) flow = 0; c
 static void dsk_(u8 what) {              /* writes into a disk image; into a ZIP it can't */
   u8 r = mc_dsk(what);
   li = 0;
-  if (r == 1) rdo(); else if (r) all_(); else run_(mcmd);
+  if (r == 1) rdo(); else if (r) all_(); else runq(mcmd);
 }
 static void find_(u8 w) {               /* the file that was chosen gets under the cursor */
   Pane *p = pn + act; char *b = mc_find(w);
