@@ -7,6 +7,7 @@ Az 1.11.1 egy alapos tesztelés eredménye: új program nincs benne, de **a fris
 - **A FAT védelme.** Amit a shell éppen ír, azt nem lehet közben felülírni, törölni vagy átnevezni („The file is open”). Programindítás, `basic` és `exit` előtt minden nyitott fájl a lemezre kerül. A futó `BASH.COM` csak akkor írható felül, ha minden része befér a memóriába.
 - **128 KB-os gépen** két nagy cső egyszerre elronthatta a FAT-ot, a `zip` pedig megállíthatta az `mc`-t. Mindkettő jó.
 - **EXDOS 3.0 és FAT16:** az emulátorban 100 és 300 MB-os partícióval kipróbálva.
+- **Új BASIC-program az EPVI-ben:** a `:run` és a `basic fájl` az üresen kezdett, most írt programot is futtatja (eddig üres programot kapott a BASIC).
 - **Gyorsabb `sort`** (nagy fájlon kb. háromszor), új `sort -s`, `head -n -5`, `grep -f fájl`, több `grep -e`, `fgrep`, `declare -u` és `-l`.
 - Apróbb javítások a `sed`-ben, a tömböknél, a `mapfile`-ban és a `getopts`-ban. A teljes lista a README 10. fejezetében van.
 

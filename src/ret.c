@@ -78,9 +78,29 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp) {       /* vp: the path of EPVI */
   xf(sb_done(&b)); xf(p);
   return 0;
 }
+/* The BASIC reads a listing only with CR at the ends of the lines; edit, echo and EPVI (a new file) write LF alone: made CR LF first. */
+static void crlf(cc *p) {
+  Str *s = str_open(p, 0), *o; i16 c, l = 0; char *t;
+  if (!s) return;
+  c = sgetc(s);
+  if (c != ' ' && !isdg((u8)c)) { str_close(s); return; }     /* (a saved program) */
+  while ((c = sgetc(s)) >= 0 && c != '\n' && c != '\r') ;
+  str_close(s);
+  if (c != '\n') return;
+  t = xm(strlen(p) + 13); strcpy(t, p); strcpy((char *)basen(t), "basic.tmp");
+  s = str_open(p, 0); o = str_open(t, 1); werr = 0;
+  if (s && o) {
+    while ((c = sgetc(s)) >= 0) { if (c == '\n' && l != '\r') sputc(o, '\r'); sputc(o, l = c); }
+    if (l != '\n') sputn(o, "\r\n", 2);
+    str_close(o); o = 0; str_close(s); s = 0;
+    if (werr || fs_unlink(p)) fs_unlink(t); else fs_rename(t, basen(p));
+  }
+  str_close(s); str_close(o); xf(t);
+}
 /* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
 i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   Sb k, l; char *t; cc *p; u8 r, vi = 0;
+  if (bas && path) crlf(path);
   sb_init(&k);
   if (bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");

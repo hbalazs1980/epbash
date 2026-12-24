@@ -750,6 +750,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - `zip` 128 KB-on: rosszul tömöríthető nagy fájlnál a memóriába írt túl, és az `mc` megállt.
 - STOP vagy hiba után a már kiírt sorok a fájlban maradnak.
 - EXDOS 3.0 és FAT16 partíciók: kipróbálva az emulátorban, 100 és 300 MB-os partícióval. A `check` továbbra is legfeljebb 32 MB-os partíció FAT-ját ellenőrzi.
+- BASIC-program szövegként: az `edit`-tel, `echo`-val vagy új fájlként az EPVI-ben írt program üresen indult a BASIC-ben, mert az csak a CR-es sorvéget ismeri. A shell most indítás előtt átalakítja a sorvégeket.
 - `sort`: kb. háromszor gyorsabb nagy fájlon, új `-s`, a `sort fájl -o fájl` is jó, a `-u -k` az első sort tartja meg.
 - `head -n -5` és `head -c -5`: az utolsó 5 nélkül.
 - `sed`: `2,$c`, és tartomány `N` után; `grep`: több `-e`, `-f fájl`, új `fgrep`.
