@@ -5,7 +5,7 @@
 extern u8 fs_seg;
 #define pg(k) ((u8 *)((u16)(u8)(ztp + (k)) << 8))
 #else
-extern u8 *host_seg(u8 s);
+extern u8 *host_seg(u8 s); extern u8 seg_force(void);
 static u8 *hpg; static u8 *pg(u8 k) { return hpg + (k - 5) * 256; }
 #endif
 #define B(x) i16 BANKED(x)(i16 n, char **v)
@@ -387,7 +387,7 @@ static void pack(void) {                /* the new part zp ... ze */
   u16 p0, n; u8 l, *o0, b0, k0;
   while (zp < ze) {
     o0 = zo; b0 = zbuf; k0 = opn; p0 = zp;
-    n = zos ? 1024 : 512;               /* (9 bits a byte at worst, and without zos 511 bytes may still wait in obuf) */
+    n = 512;                            /* (9 bits a byte at worst; without zos 511 bytes may still wait in obuf) */
     zlim = ze - zp > n ? zp + n : ze;
     if (!opn) { bits(2, 3); opn = 1; }
     while ((l = zlz()) != 0) {
@@ -437,7 +437,7 @@ static void chunk(u8 half, u16 k, u16 m) {
   if (m) pack(); else { far_rd(zws, zp & 0x3FFF, zo, n); zo += n; }
 }
 static i16 zfile(cc *path, cc *nm, Ent *e) {
-  i16 h = 0, k; u32 off, cs, done = 0; u16 m; u8 *p; static u8 half;
+  i16 h = 0, k = 0; u32 off, cs, done = 0; u16 m; u8 *p; static u8 half;
   if (z->dry) { vec_add(&z->nm, sdup(nm)); return 0; }
   half = 0x40;
   if (e->attr & A_DIR) e->size = 0;
@@ -472,7 +472,7 @@ static i16 zfile(cc *path, cc *nm, Ent *e) {
 }
 static i16 zadd(char *path, u8 deep) {
   Ent *e = xm(sizeof(Ent)); Dir *d; Vec l; u16 i; i16 st = 0; char *t, *nm; cc *p;
-  if (fs_stat(path, e)) { errfs("zip", path); xf(e); return 1; }
+  if (fs_stat(path, e)) { if (!z->dry) errfs("zip", path); xf(e); return 1; }
   t = fs_abs(path); i = eq(t, z->self) || eq(t, z->tmp); xf(t); if (i) { xf(e); return 0; }     /* (not itself) */
   for (p = path; ; ) { if (p[0] && p[1] == ':') p += 2; else if (*p == '/') p++; else if (*p == '.' && p[1] == '/') p += 2; else if (*p == '.' && p[1] == '.' && p[2] == '/') p += 3; else break; }
   if (z->j) p = basen(p);
@@ -523,32 +523,32 @@ B(c_zip) {
     p = (char *)basen(z->tmp); g = p - z->tmp; p = xm(g + 9); memcpy(p, z->tmp, g); strcpy(p + g, "zip0.tmp"); xf(z->tmp); z->tmp = p;
     e = xm(sizeof(Ent)); while (!fs_stat(p, e) && p[g + 3] < '9') p[g + 3]++; xf(e);
     if (del) for (; i < n; i++) vec_add(&z->nm, sdup(v[i])); else { z->dry = 1; for (g = i; g < (u16)n; g++) zadd(v[g], 0); z->dry = 0; }
-    if (zo_open(f)) goto no;
+    z->cd = str_mem();                  /* (first the things which stay: no holes in the heap) */
+    if (zo_open(f)) { str_close(z->cd); goto no; }
   }
-  zhash = xm(HB * 2); obuf = xm(OB); zo = obuf;
-#ifdef HOST
-  hpg = xm(9 * 256); p = 0; zws = (u8)seg_get();
-#else
-  zos = (u8)seg_get();
-  p = xm((zos ? 4 : 9) * 256 + 255); ztp = (u8)(((u16)p + 255) >> 8) - 5;
+  else z->cd = str_mem();
+  p = 0; zhash = 0; obuf = 0;
   if (!zws) { g = seg_get(); zws = g ? (u8)g : seg_force(); }
-  if (!zws) { if (zos) seg_put(zos); zos = 0; errs(v[0], 0, "out of memory"); return 1; }
-#endif
-  zon = 0; crctab();
-#ifdef HOST
-  zos = (u8)seg_get(); tables();
-#else
-  if (zos) {                            /* the tables live behind the output in its segment */
-    char *w = (char *)zhash;            /* (made in the hash table, which is still free) */
-    ztb = (u8)(((u16)w + 255) >> 8);
-    tables(); far_wr(zos, 0x3B00, (char *)((u16)ztb << 8), 5 * 256); ztb = 0x7B; zts = zos;
-  } else { ztb = ztp + 9; zts = b1_now(); tables(); }
-#endif
+  if (!zws) { errs(v[0], 0, "out of memory"); st = 1; goto out; }
   zh = fs_open(z->tmp, 1);
   if (zh < 0) { errfs(v[0], z->tmp); st = 1; goto out; }
-  z->cd = str_mem();
-  if (old) st = keep(del ? 1 + z->q : 0);
+  if (old) { st = keep(del ? 1 + z->q : 0); zo_close(); }             /* (its buffers go before those of the packing come) */
   if (st == 12) errs(v[0], f, "no such name in it");
+  if (!zos) zos = (u8)seg_get();       /* (after an abort it may be still there) */
+  obuf = xm(zos ? 800 : OB); zo = obuf; zon = 0;
+  if (!del && st < 2) {
+    zhash = xm(HB * 2);
+#ifdef HOST
+    hpg = xm(9 * 256); crctab(); tables();
+#else
+    p = xm((zos ? 4 : 9) * 256 + 255); ztp = (u8)(((u16)p + 255) >> 8) - 5; crctab();
+    if (zos) {                          /* the tables live behind the output in its segment */
+      char *w = (char *)zhash;          /* (made in the hash table, which is still free) */
+      ztb = (u8)(((u16)w + 255) >> 8);
+      tables(); far_wr(zos, 0x3B00, (char *)((u16)ztb << 8), 5 * 256); ztb = 0x7B; zts = zos;
+    } else { ztb = ztp + 9; zts = b1_now(); tables(); }
+#endif
+  }
   for (; i < n && !del && !intr && !zwerr && st < 2; i++) st |= zadd(v[i], 0);
   if (!intr && !zwerr && st < 2) {
     drain(1); a = zpos; str_rewind(z->cd);
@@ -556,19 +556,19 @@ B(c_zip) {
     b = zpos + (zo - obuf) - a;
     w4(0x06054B50ul); w4(0); w2(z->cnt); w2(z->cnt); w4(b); w4(a); w2(0); drain(1); zflush(1);
   }
-  str_close(z->cd);
+  str_close(z->cd); z->cd = 0;
   if (fs_close((u8)zh)) zwerr = 1;
   if (zwerr) errs(v[0], f, "write error (is the disk full?)");
   if (intr || zwerr || st > 1) { fs_unlink(z->tmp); if (st < 12) st = 1; }
   else if (!z->cnt && !del) { fs_unlink(z->tmp); errs(v[0], 0, "nothing to do"); st = 12; }
   else if (old) {
-    zo_close(); fs_unlink(f);
+    fs_unlink(f);
     if (fs_rename(z->tmp, basen(f))) { errfs(v[0], z->tmp); st = 1; }      /* (everything is in the scratch file) */
   }
 out:
-  zo_close(); seg_put(zws); zws = 0; if (zos) seg_put(zos); zos = 0; xf(zhash); xf(obuf); xf(p); xf(z->self); xf(z->tmp); vec_free(&z->nm); xf(z); xf(f);
+  zo_close(); if (z->cd) str_close(z->cd); if (zws) seg_put(zws); zws = 0; if (zos) seg_put(zos); zos = 0; xf(zhash); xf(obuf); xf(p); xf(z->self); xf(z->tmp); vec_free(&z->nm); xf(z); xf(f);
 #ifdef HOST
-  xf(hpg);
+  xf(hpg); hpg = 0;
 #endif
   if (!mc_on) chkint();
   return st ? (st & 12 ? 12 : 1) : 0;

@@ -564,15 +564,14 @@ _xf::
 	dec	hl
 	res	0, (hl)
 	ld	e, (hl)
-	ex	de, hl
-	add	hl, de
-	ld	a, (_rov)
-	cp	l
+	ex	de, hl			; DE = the block
+	ld	hl, (_rov)
+	or	a
+	sbc	hl, de
+	ld	a, h
+	or	a
 	ret	nz
-	ld	a, (_rov+1)
-	cp	h
-	ret	nz
-	ld	(_rov), de		; (the last block is reused at once)
+	ld	(_rov), de		; it is less than 256 bytes before the place of the search: used at once (or the words of a long line leave holes)
 	ret
 ; void sb_c(Sb *b, char c)
 _sb_c::

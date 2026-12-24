@@ -54,6 +54,7 @@ void fs_errstr(u8 c, char *b) { strncpy(b, strerror(c), 64); }
 static char seg[200][16384]; static u8 su[200]; int maxseg = 100;
 u16 seg_get(void) { int i; for (i = 1; i < maxseg; i++) if (!su[i]) { su[i] = 1; return i; } return 0; }
 u16 seg_mc(void) { return seg_get(); }
+u8 seg_force(void) { return (u8)seg_get(); }
 u8 *host_seg(u8 s) { return (u8 *)seg[s]; }
 void seg_put(u8 s) { su[s] = 0; }
 void far_rd(u8 s, u16 o, void *b, u16 n) { memcpy(b, seg[s] + o, n); }

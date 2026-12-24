@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Random file operations on two drives of the emulated Enterprise; afterwards the disks go through fatcheck.py and the files are compared with
 what ./hostbash made of the same script.  fatfuzz.py seed count [ram] [mode]   mode: '' | stop (the STOP key comes at random moments) | full (small disks that run full)
-| sd (two partitions of an SD card) | sd3 (FAT16 partitions, EXDOS 3.0)     SHOW=1 prints the script, KEEP=n runs only the first n operations"""
-import subprocess, sys, os, re, random, shutil, tempfile
+| sd (two partitions of an SD card) | sd3 (FAT16 partitions, EXDOS 3.0)     SHOW=1 prints the script, KEEP=n runs only the first n operations
+ZIPS=1: a third of the operations work on ZIP files (add, replace, delete); every ZIP must be whole at the end"""
+import subprocess, sys, os, re, random, shutil, tempfile, zipfile, io
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + '/test')
 import ep, fatcheck
 from ep import Emu
@@ -18,7 +19,13 @@ def gen(r):
     n = lambda: r.choice([0, 1, 5, 90, 110, 400, 1300, 2500, 4000, 7000] if MODE != 'full' else [1, 90, 3000, 6000, 9000, 9000])
     big = lambda: 'seq %d' % n()
     L = ['mkdir -p $A/d1/e1/g1 $A/d1/e2 $A/d2/e3 $B/d1/e1/g1 $B/d1/e2 $B/d2/e3'] + ['%s > %s' % (big(), f()) for _ in range(6)]
+    ZIPS = os.environ.get('ZIPS')
     def op():
+        if ZIPS and r.randrange(3) == 0:
+            z = '$A/z%d.zip' % r.randrange(2); k = r.randrange(6)
+            if k < 3: return 'cd %s; zip -q %s%s %s' % (d(), r.choice(['', '', '-p k/l ', '-j ']), z, ' '.join(r.sample(F, r.randrange(1, 4))))
+            if k == 3: return 'cd $B; zip -q %s %s' % (z, r.choice(D))
+            return 'zip -dq %s %s' % (z, ' '.join(r.choice(F + ['k', "'d1/*'", "'*.c'", 'd2']) for _ in range(2)))
         k = r.randrange(34)
         if k < 5: return '%s > %s' % (big(), f())
         if k < 7: return '%s >> %s' % (big(), f())
@@ -47,6 +54,10 @@ def gen(r):
             x = f(); return 'exec 3> %s; seq 90 >&3; %s; seq 400 >&3; exec 3>&-' % (x, r.choice(['seq 9 > ' + x, 'seq 9 >> ' + x, 'rm ' + x, 'mv %s %s' % (x, f()), 'rm -r $A/d1 $B/d1', 'cp %s %s' % (f(), x), 'mv $A/d1 $A/m0', 'mv $B/d1 $B/d2']))
         return 'exec 3> %s; echo x >&3; %s > %s; seq 30 >&3; exec 3>&-' % (d() + '/ex.txt', big(), f())
     return L + ['cd $A; ' + op() for _ in range(r.randrange(14, 30))]
+def zipc(b):                                          # what is in a ZIP; None: it is broken
+    try:
+        z = zipfile.ZipFile(io.BytesIO(b)); return sorted((n.lower(), z.read(n)) for n in z.namelist())
+    except Exception: return None
 def tree(p):
     r = {}
     for b, ds, fs in os.walk(p):
@@ -97,11 +108,14 @@ def one(seed):
         p, fl, ds = fatcheck.check(im, off); nf += len(fl); bad += [side + ': ' + x for x in p]
         if side == 'a': o = fl.get('/o.txt', b'')
         if MODE == 'full' and fl.get('/fill') != keep[im]: bad.append(side + ': another file was damaged')
+        if os.environ.get('ZIPS'):
+            for k, v in fl.items():                             # (without the ZIP itself its new copy has to be whole)
+                if k.endswith('.zip') and zipc(v) is None or re.search(r'/zip\d\.tmp$', k) and (MODE != 'stop' or zipc(v) is None and not any(x.endswith('.zip') for x in fl)): bad.append('%s: %s: %d bytes, not a whole ZIP' % (side, k, len(v)))
         if MODE in ('stop', 'full') or msg: continue
         w = lambda z: {k[2:]: v for k, v in z.items() if k.startswith('/w/')}
         g, gd = w(fl), {k[2:] for k in ds if k.startswith('/w/')}; hf, hd = tree(h + '/' + side + '/w')
         for k in sorted(set(g) | set(hf)):
-            if k.endswith('.zip') and k in g and k in hf: continue            # (the times are different)
+            if k.endswith('.zip') and k in g and k in hf and zipc(g[k]) == zipc(hf[k]): continue            # (the times are different)
             if g.get(k) != hf.get(k): bad.append('%s: %s: %s bytes, should be %s' % (side, k, len(g[k]) if k in g else 'no file', len(hf[k]) if k in hf else 'no file'))
         for k in sorted(gd ^ hd): bad.append('%s: directory %s only %s' % (side, k, 'here' if k in gd else 'in the model'))
     full = b'full' in o or b'space' in o

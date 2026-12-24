@@ -1,0 +1,7 @@
+mkdir d; cp p.txt d; zip -q z.zip a.txt d; seq 300 > a.txt; seq 40 > n.txt; zip z.zip a.txt n.txt; echo $?; unzip -p z.zip a.txt | cmp - a.txt; echo $?; zip -q -p k/m z.zip n.txt; unzip -l z.zip | grep -c txt; zip -d z.zip 'd/*'; echo $?; unzip -tq z.zip; unzip -p z.zip k/m/n.txt | wc -l; zip -d z.zip nincs; echo $?; zip -qf z.zip n.txt; unzip -l z.zip | grep -c txt; ls zip*.tmp 2>/dev/null
+###
+cp t.zip u.zip; zip -q u.zip a.txt; unzip -p u.zip far.txt | cmp - far.txt 2>/dev/null; unzip -tq u.zip; unzip -p u.zip dir/seq.txt | tail -n 1; echo hello > b.zip; zip b.zip a.txt; echo $?; cat b.zip; ls zip*.tmp 2>/dev/null
+###
+mkdir j; mkdir j/s; printf '; jatek\nmain.asm\ns/k.asm\nout=j.com\n' > j/project.prj; printf ' org 100h\nstart: ld b,szin\n call rajz\n ret\n' > j/main.asm; printf 'szin equ 5\nrajz: ld a,b\n jp start\nm: ds 20\n dw rajz,m\n' > j/s/k.asm; asm -bq j/project.prj; echo $?; xxd j/j.com; rm j/j.com; cd j/s; asm -bq; echo $?; wc -c ../j.com; asm -bqp k.asm; echo $?; printf ' ld a,nincs\n' >> k.asm; asm -bqp k.asm 2>&1 | sed 's/^.*j.s.k/k/'
+###
+printf 'la: jp lb\n ld hl,(lc+2)\n jr z,ld\nl2: ld a,k7-2\n dw la,lb,lc,ld\nld: ds 300\nlb: ld (ix+k7),k7\nlc: djnz lc\n ret\nk7 equ 7\n' > x.asm; asm -bqo x1 x.asm; echo $?; xxd x1 | head -3; wc -c x1; asm -bqo x2 -l x.lst x.asm; cmp x1 x2; echo $?; printf ' jr far\n ds 200\nfar: ret\n' > y.asm; asm -bq y.asm; echo $?
