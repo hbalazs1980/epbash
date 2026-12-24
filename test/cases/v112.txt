@@ -16,7 +16,7 @@ readonly R=5; echo $R; (R=6) 2>/dev/null; echo $? $R; typeset -i n=3; n=n+4; ech
 ###
 echo 'echo in $1 $#; V=3; return 4' > s.sh; source ./s.sh a b; echo $? $V; . ./s.sh; echo $?; sh ./s.sh q 2>/dev/null; bash -c 'echo $0 $1' x y; echo 'exit 7' > t.sh; sh t.sh; echo $?; source nofile 2>/dev/null; echo $((  $? != 0 )); echo 'echo $0 $#' > u.sh; bash ./u.sh 1 2 3
 ###
-alias ll='echo LL' q=ls; alias ll; unalias q; alias q 2>/dev/null; echo $?; unalias nonex 2>/dev/null; echo $?; alias; unalias -a; alias | wc -l; builtin echo hi; true x; echo $?; type -t echo; type -t if; f() { :; }; type -t f; type -t nonex; echo $?; command -v echo; command -V nonex 2>/dev/null; echo $?
+unalias -a; alias ll='echo LL' q=ls; alias ll; unalias q; alias q 2>/dev/null; echo $?; unalias nonex 2>/dev/null; echo $?; alias; unalias -a; alias | wc -l; builtin echo hi; true x; echo $?; type -t echo; type -t if; f() { :; }; type -t f; type -t nonex; echo $?; command -v echo; command -V nonex 2>/dev/null; echo $?
 ###
 [ -f a.txt ]; echo $?; test -d .; echo $?; test -e nofile; echo $?; [ -s a.txt ] && echo s; : > z; [ -s z ] || echo z0; [ a = a -a b != c ]; echo $?; [ 1 -gt 2 -o 3 -le 3 ]; echo $?; [ ! -f z ]; echo $?; [ \( 1 -eq 1 \) -a x ]; echo $?; [ -z "" -a -n x ]; echo $?; [ a \< b ]; echo $?; [ b \> c ]; echo $?; [ x; echo $?; test; echo $?; [ "" ]; echo $?; [ -r a.txt -a -w a.txt ]; echo $?; sleep 0.1; mkdir dd; [ a.txt -ef a.txt ]; echo $?; [ -v HOME ]; echo $?; [[ -d dd && ! -f dd ]]; echo $?; [ 3 -eq x ] 2>/dev/null; echo $?
 ###

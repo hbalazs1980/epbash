@@ -250,3 +250,10 @@ check .; check -d d; cp f d/f2; cp f d/f3; check -ds d; check -r d; check nofile
 check i.dsk; check -f i.dsk i.dsk; cp f x.dsk; check x.dsk; rm -f x.dsk
 seq 40 > a1; seq 3 50 > a2; mcdiff a1 a2; mcdiff a1 a1; mcdiff a1 nofile; mcdiff a1; mcdiff; rm -f a1 a2
 saver x; saver a b c; saver clock; saver
+sort -s -k2,2 f; sort -u -k1,1 f; head -n -3 f; head -c -9 f; head -n -99 f; sort -s -k2,2nr f f | head -n -1
+grep -e a -e b f; printf 'a\nb\n' > pt; grep -f pt f; grep -c -v -f pt f; grep -f nofile f; fgrep -o . f; grep -wxe a -e b f; rm -f pt
+declare -u w=abc; w+=def; declare -l w; w=XYZ; declare -au aw=(a b); aw+=(c); unset w aw; read -r w <<< x; unset w
+bash -c 'echo $0 $1' x y; type if ls nofile; type -t if f; unalias nofile; mapfile k < f; mapfile -t; unset k MAPFILE; OPTIND=1; while getopts ab: k -a -b 3 q; do echo $k $OPTARG; done; unset k
+echo x | sed -n "//!l"; seq 9 | sed "1N;2,4s/$/!/"
+seq 5 | sed '5,$c Y'; seq 5 | sed -n '$!N;3,4p;//p'; echo x | sed '//d'
+IFS=,; echo ${v:+a,b c} ${zz:-a b,c}; ab=(1 "" 2); echo ${ab[*]} ${ab[@]}y; unset IFS ab

@@ -33,4 +33,6 @@ for i, c in cases:
     p = subprocess.run(['mtype', '-i', img, '::O%d' % i], capture_output=True).stdout
     if p != want[i]:
         bad += 1; print('=== #%d\n%s\n--- bash\n%s--- ours\n%s' % (i, c, want[i].decode('latin1')[:1500], p.decode('latin1')[:1500]))
+k = subprocess.run(['fsck.fat', '-n', img], capture_output=True, text=True).stdout        # the shell must not leave a broken disk behind
+if 'Reclaimed' in k or 'share' in k or 'chain' in k: bad += 1; print('=== DISK\n' + k)
 print('%d cases, %d differ (%s)' % (len(cases), bad, d))

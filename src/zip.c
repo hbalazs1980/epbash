@@ -440,7 +440,7 @@ static u8 zdata(u8 method, u32 csize, i16 h, Str *s) {
   u8 last, t; u16 n;
   zh = h; zs = s; zb = -1; zleft = csize; zpos = 0; zop = 0x4000; zi = 0; zws = zw[0]; zcrc = 0xFFFFFFFFul; zerr = 0;
 #ifndef HOST
-  if (zn < 2 && h < 0 && method) { char *f = sdup("bash1.tmp"); zb = fs_open(f, 3); xf(f); }  /* the old part of the window */
+  if (zn < 2 && h < 0 && method) { char *f = sdup("bash1.tmp"); do zb = fs_open(f, 3); while (zb < 0 && f[4]++ < '7'); xf(f); }  /* the old part of the window */
 #endif
   if (!method) {
     while (zleft && (n = sfill(zin)) != 0) { if (n > zleft) n = (u16)zleft; zput(zin->buf + zin->pos, n); zin->pos += n; zleft -= n; }

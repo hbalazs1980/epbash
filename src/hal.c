@@ -214,6 +214,8 @@ typedef struct { u8 k[48], m[48]; u8 mode; } Fh;
 Fh *fh[12];
 i16 fs_open(cc *p, u8 mode) {
   u8 i, r, h; Fh *f;
+  /* a scratch file (bash0.tmp ...) that is still open: EXDOS would create it again and free the clusters of the first one */
+  if (mode == 3 && !strncmp(p, "bash", 4) && p[5] == '.') for (h = 0; h < 12; h++) if (fh[h] && fh[h]->mode == 3 && fh[h]->m[12] == p[4]) return -1;
   for (h = 0; h < 12; h++) if (!fh[h]) break;
   if (h == 12) { fs_err = 0xAE; return -1; }
   if (setp(p, pb)) return -1;
