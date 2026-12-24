@@ -1,4 +1,10 @@
-# Az EPBASH 1.13 újdonságai
+# Az EPBASH 1.14 újdonságai
+
+- **Makrók az assemblerben.** Az `asm` ismeri a `MACRO`, `REPT`, `IF`, `ELSE`, `ENDIF`, `IFDEF`, `IFNDEF` és `DEFL` szavakat. A makrós program az EPVI-ből `:run`-nal és `:debug`-gal is működik. Hiba esetén a hívás sora, a makró neve és a benne lévő sor is látszik.
+- **EPZ80 1.2 a csomagban.** Memóriatérkép és keresés, beszúrható kész rutinok, makrók, és a léptetett program fájlt is olvashat. Új minta: `demo/rajz.asm`.
+- **EPVI 1.15 a csomagban.** Lépkedés a fordítási hibák között (`:cn`, `:cp`), ugrás a címkéhez (`gd`), BASIC-sorok átszámozása (`:renum`), automatikus sorszámozás, színes C- és shell-forrás.
+
+## Új volt az 1.13-ban
 
 - **Visszafejtő: `dasm`.** Egy `.com` programból olvasható assembly forrást készít, címkékkel. Átírhatod, és az `asm` újra lefordítja; változtatás nélkül bájtra ugyanaz a program jön vissza. Az `mc`-ben F2, majd `a` elkészíti és megnyitja a kurzor alatti program forrását.
 - **Utasítások a nézőben.** A `less`-ben és az `mc` F3 nézőjében a `d` gomb a fájl bájtjait rögtön Z80 utasításként mutatja.
@@ -44,7 +50,7 @@
 - Tömeges átnevezés (`ren`), teendők (`todo`), `bc`, `cal`, `sync` mentés, `trash` kuka, `zip`, `split`, `diff -u -r`.
 - Fájltípusok az `mc`-ben (`mc.ext`), partíciók listája (CTRL+L), ékezetes betűk ALT + magánhangzóval.
 
-Mindezt a bemutató videó (`epbash_1.13_bemutato.mp4`) együtt mutatja.
+Mindezt a bemutató videó (`epbash_1.14_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 

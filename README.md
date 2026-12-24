@@ -4,7 +4,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.13)
+## Mit tud? (1.14)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -67,7 +67,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.13_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.14_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -509,7 +509,7 @@ A Spectrum AY hangchipje és a Dave nem egyforma: a Dave-nek nincs burkológener
 | `diff` | `-u`, `-U n` egyesített alak, `-r` könyvtárak, `-N -q -i -b -w`; a képernyőn színes |
 | `mcdiff` | két fájl egymás mellett, átvétellel, lásd lejjebb |
 | `hexedit` | fájl bájtjainak átírása, lásd lejjebb |
-| `asm`, `dasm` | Z80 assembler és visszafejtő, lásd lejjebb |
+| `asm`, `dasm` | Z80 assembler makrókkal, és visszafejtő, lásd lejjebb |
 | `comm`, `join` | két rendezett fájl közös sorai (`-1 -2 -3`), összekapcsolás közös mező szerint (`-t -1 -2 -a -v -i`) |
 | `fold` | hosszú sorok tördelése, `-w szélesség`, `-s` szóköznél |
 | `cmp`, `xxd`, `expr` | |
@@ -584,6 +584,18 @@ A módosított bájtok sárgák. A fájl hossza nem változik, és mentésig sem
 - **Utasítások:** a teljes Z80-készlet Zilog-jelöléssel, a nem dokumentáltak közül az `IXH IXL IYH IYL`, az `SLL`, az `IN F,(C)` és az `OUT (C),0` is.
 - **Számok:** `10`, `0FFh`, `$FF`, `0xFF`, `#FF`, `%1010`, `1010b`, `'A'`; a `$` magában az aktuális cím. **Műveletek:** `+ - * / % & | ^ ~ << >>` és zárójel.
 - **A fordítónak szól:** `org`, `equ` (vagy `=`), `db`, `dw`, `ds`, `include "fájl"`, `incbin "fájl"`, `end`. Az `exos 5` egy EXOS-hívás (`RST 30h` és a szám).
+- **Makrók:** a `MACRO` és az `ENDM` közötti sorokat a makró nevével hívod, a paraméterek helyére a megadott értékek kerülnek. A `REPT n` és az `ENDM` közötti sorok n-szer fordulnak le (legfeljebb 4096-szor). A `.címke` minden hívásban és minden körben külön él. A paraméter neve ne legyen regiszteré (`a`, `hl`), mert a makró soraiban mindenhol kicserélődik. Legfeljebb 6 makró lehet egymásban, és makróban nincs `include`.
+
+      ADDK  MACRO rr,k          ; rr = rr + k
+            push de
+            ld   de,k
+            add  rr,de
+            pop  de
+            ENDM
+            ADDK hl,40          ; hívás
+
+- **Feltételes fordítás:** `IF kifejezés` (nem nulla: igaz), `ELSE`, `ENDIF`, `IFDEF név`, `IFNDEF név`. A `név DEFL érték` olyan állandó, amely később új értéket kaphat, például `REPT` közben számlálónak.
+- **Hiba makróban:** a hívás sora látszik, mellette a makró neve és a benne lévő sor: `hello.asm:6: does not fit in 8 bits (macro ADDK, line 2)`. Az első ilyen hibánál a fordítás megáll. A fordítási listában a makróból lett sorokat `+` jelzi.
 - **A program** 0100h-n kezdődik, EXOS-fejléccel. Ha nem nyit saját csatornát, az `asm` a végére tesz egy rövid előkészítő részt (142 bájt), ezért kész géppel indul: az 1-es csatorna egy 40x24-es képernyő, a 2-es a billentyűzet, van verem, és a `RET` a program vége. Utána egy gombnyomással oda térsz vissza, ahonnan indítottad (minta: `demo/proba.asm`). Az `asm -n` ezt elhagyja.
 - **Saját csatornákkal** (`exos 1`) a program mindent maga intéz. Úgy lép ki, hogy visszajöjjön a shell: `exos 0` (C = 60h), majd a `BASIC` meghívása (`exos 26`). A minta, a `demo/hello.asm` ezt mutatja.
 - **Hiba esetén** a fájl, a sor száma és az ok látszik (legfeljebb 10), és nem készül program: `hello.asm:12: undefined label`.
@@ -828,6 +840,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.14** (2026-12-24)
+- Az `asm` makrókat is ismer: `MACRO`, `REPT`, `IF`, `ELSE`, `ENDIF`, `IFDEF`, `IFNDEF`, `DEFL`. Ugyanazok, mint az EPZ80 1.2-ben, ezért a makrós program a `:run`-nal és a `:debug`-gal is működik.
+- A mellékelt EPZ80 1.2-es (memóriatérkép és keresés, rutinkönyvtár, makrók, fájlkezelés a debuggerben), új mintaprogramja a `demo/rajz.asm`.
+- A mellékelt EPVI 1.15-ös (256 KB-tól): a fordítási hibák között `:cn` és `:cp` lép, `gd` a címkéhez ugrik, a BASIC sorokat `:renum` számozza át.
 
 **1.13** (2026-12-24)
 - Új: `dasm`, visszafejtő. Kész programból assembly forrást készít, amelyet az `asm` bájtra pontosan visszafordít. A `less`-ben és az F3-nál a `d` gomb utasításként mutatja a bájtokat; az `mc`-ben F2, majd `a` a program forrását nyitja meg.

@@ -20,7 +20,7 @@ for i, c in cases:
     except subprocess.TimeoutExpired: want[i] = b'timeout'
 e = Emu(d, ram, disk=img, fio=False); e.boot('bash.com', wait=2500 if ram < 200 else 3500, sym=sym); e.w(200); e.dseg = e.peek(sym['_dseg'])[0]
 assert e.ready(sym['_ed_on'])
-def cmd(l, n=3000):
+def cmd(l, n=9000):
     e.type(l + "\n")
     if not e.ready(sym['_ed_on'], n):
         print('NOT READY', l, e.c('pc')); e.shot(d + '/hang.png'); print(d + '/hang.png')

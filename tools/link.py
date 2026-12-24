@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'hl'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['play', 'viz'], 20: ['diff'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc'], 25: ['mc3', 'ren'], 26: ['mus'], 27: ['ayz', 'wav'], 28: ['check', 'qv'], 29: ['fatc'], 30: ['vdiff'], 31: ['saver', 'sync'], 32: ['asm', 'z80asm'], 33: ['hexe', 'edit'], 34: ['dasm', 'z80dis']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'hl'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['play', 'viz'], 20: ['diff'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc'], 25: ['mc3', 'ren'], 26: ['mus'], 27: ['ayz', 'wav'], 28: ['check', 'qv'], 29: ['fatc'], 30: ['vdiff'], 31: ['saver', 'sync'], 32: ['asm', 'z80asm', 'z80mac'], 33: ['hexe', 'edit'], 34: ['dasm', 'z80dis'], 35: ['asmo']}
 # (126, unreachable code, is shown: SDCC 4.6.0 may be wrong about a static variable which a called function changes: make it volatile)
 W = [x for n in (84, 85, 110, 154, 185, 196, 346, 357, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
@@ -31,6 +31,9 @@ def cc(a):
     open(st, 'w').write(repr(seg + VER))
 jobs = [(f, 0) for f in CORE] + [(f, b) for b in BANK for f in BANK[b]]
 with ThreadPoolExecutor(os.cpu_count()) as ex: list(ex.map(cc, jobs))
+# SDCC 4.6.0 may spoil HL inside of a 16-bit subtraction from a variable (x->a = b - c;): not without a word
+for f, _ in jobs:
+    if re.search(r'ld\tl, a\n\tpush\thl\n\tinc\thl\n\tld\ta, [^\n]*\n\tsbc\ta, \(hl\)', open('build/%s.asm' % f, errors='replace').read()): sys.exit('src/%s.c: wrong code by the compiler (see tools/link.py), write that line in another way' % f)
 # the thunks: every banked function which is called by its plain name
 defs = {}
 for b in BANK:

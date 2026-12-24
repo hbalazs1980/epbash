@@ -750,6 +750,13 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
   ds 10,0         hely       end       a forrás vége
   include "a.asm"            incbin "kep.bin"
   exos 5          EXOS-hívás (RST 30h és a száma)
+#Makrók és feltételek
+  ADDK MACRO r,k  a makró neve és paraméterei, utána a sorai
+       ENDM       a vége. Hívása:  ADDK hl,5
+  REPT 8          a sorok az ENDM-ig, nyolcszor
+  IF x-3          ha nem nulla (ELSE, ENDIF is), IFDEF név, IFNDEF név
+  n DEFL n+1      állandó, amelynek új értéket is lehet adni
+A .címke a makróban és a REPT minden körében külön él. A listában + jelzi a makróból lett sorokat.
 #A program
 Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
 #Az EPVI-ben

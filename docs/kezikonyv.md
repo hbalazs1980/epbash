@@ -26,7 +26,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
-- **Programírás:** Z80 assembler (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
+- **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
 - **Visszafejtés:** kész programból újrafordítható assembly forrás (`dasm`), és a néző utasításként is mutatja a bájtokat.
 - **Gyorsnézet és színes forráskód:** az `mc` másik panelje mutatja, mi van a kurzor alatti fájlban; a `.bas`, `.asm` és `.sh` fájlok színesek.
 - **Hexa szerkesztő:** bármilyen fájl bájtjainak átírása (`hexedit`).
@@ -677,6 +677,60 @@ Címkét a meghatározása előtt is használhatsz, mert a fordító kétszer ol
 | `EXOS 7` | EXOS-hívás: `RST 30h` és a szám |
 | `END` | a forrás vége |
 
+## Makrók, ismétlés, feltételek
+
+A **makró** egy névvel ellátott sorozat. A nevével hívod, és a fordító a sorait teszi a helyére. A paraméterek helyére a hívásban megadott értékek kerülnek:
+
+```
+SZOVEG  MACRO cim,hossz     ; a makró neve és paraméterei
+        LD DE,cim
+        LD BC,hossz
+        LD A,1
+        EXOS 8
+        ENDM                ; a makró vége
+
+        SZOVEG hello,14     ; hívás
+        SZOVEG szia,6
+        RET
+hello:  DB "Hello, world!",13
+szia:   DB "Szia!",13
+```
+
+| Utasítás | Hatás |
+|---|---|
+| `név MACRO p1,p2` ... `ENDM` | makró meghatározása; a hívása `név 5,hl` |
+| `REPT 8` ... `ENDM` | a közbülső sorok nyolcszor fordulnak le (legfeljebb 4096-szor) |
+| `IF kifejezés` ... `ELSE` ... `ENDIF` | ha a kifejezés nem nulla, az első, különben a második rész fordul le |
+| `IFDEF név`, `IFNDEF név` | attól függ, hogy van-e már ilyen címke vagy állandó |
+| `név DEFL érték` | állandó, amelynek később új értéket is adhatsz |
+
+A ponttal kezdődő `.címke` minden hívásban és minden körben külön él, ezért egy makróban lehet ciklus, és többször is hívhatod. A `REPT` és a `DEFL` együtt táblázatot készít:
+
+```
+n       DEFL 0
+        REPT 16
+        DB n*n              ; a négyzetszámok 0-tól 15-ig
+n       DEFL n+1
+        ENDM
+```
+
+A feltételes fordítással egy forrásból több változat készülhet:
+
+```
+PROBA   EQU 1               ; 0: a végleges változat
+        IF PROBA
+        LD A,5
+        ELSE
+        LD A,99
+        ENDIF
+```
+
+A paraméter neve ne legyen regiszter vagy utasítás neve (`a`, `hl`), mert a fordító a makró soraiban mindenhol kicseréli. Legfeljebb 6 makró lehet egymásban, és makróban nem lehet `INCLUDE`. Ugyanezeket érti az EPZ80 1.2 is, ezért a makrós program a `:run`-nal és a `:debug`-gal is működik. A `demo/rajz.asm` egy nagyobb minta.
+
+**A fordítási listában** (`asm -l`) `+` jelzi a makróból lett sorokat. **Hiba esetén** a hívás sora látszik, mellette a makró neve és a benne lévő sor. Az első ilyen hibánál a fordítás megáll:
+
+![Hiba egy makróban, és a fordítási lista](kepek/asm_makro.png)
+
 ## A Z80 utasításai
 
 A fordító a teljes készletet ismeri a Zilog jelölésével:
@@ -762,6 +816,11 @@ A fájl neve, a sor száma és az ok látszik, utána maga a sor. Legfeljebb 10 
 | `the file cannot be read` | az `INCLUDE` vagy `INCBIN` fájlja nincs meg |
 | `INCLUDE is too deep` | ötnél több egymásba ágyazott forrás |
 | `ORG goes back` | az új cím kisebb, mint ahol a program tart |
+| `ENDM, ELSE or ENDIF without its beginning` | nincs előtte `MACRO`, `REPT` vagy `IF` |
+| `ENDM or ENDIF is missing` | a makró, az ismétlés vagy a feltétel nincs lezárva |
+| `the macros are too deep in each other` | hatnál több egymásba ágyazott makró, vagy egy makró önmagát hívja |
+| `no room for the macros` | elfogyott a makrók szövegének helye |
+| `no INCLUDE in a macro or REPT` | makróban nem lehet `INCLUDE` |
 | `a .com program begins at 0100h` | más címre a `-b` kapcsolóval fordíts |
 | `beyond 0FFFFh` | a program túlnyúlik a memórián |
 
@@ -848,7 +907,7 @@ A `:debug` ugyanezt a programot az EPZ80 debuggerében nyitja meg, a kurzor ann�
 
 Ha a debuggerből **E** helyett ESC-pel lépsz ki, akkor is oda kerülsz vissza, ahonnan jöttél.
 
-> A teljes leírás az EPZ80 kézikönyvében van: 24 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
+> A teljes leírás az EPZ80 kézikönyvében van: 29 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
 
 # Programok, BASIC és az EPVI
 

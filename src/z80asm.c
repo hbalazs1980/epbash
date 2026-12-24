@@ -15,8 +15,8 @@ static u8 fail(u8 e) { if (!err) { err = e; as_ep = p; } return 0; }
 static char up(char c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
 static void sp(void) { while (*p == ' ' || *p == '\t') p++; }
 static u8 eol(void) { sp(); return !*p || *p == ';' || *p == '\r' || *p == '\n'; }
-static u8 dig(char c) { c = up(c); if (c >= '0' && c <= '9') return c - '0'; if (c >= 'A' && c <= 'Z') return c - 55; return 99; }
-static u8 idc(char c) { return dig(c) < 36 || c == '_' || c == '.' || c == '?' || c == '@' || (u8)c > 127; }
+static u8 dig(char c) { u8 u = c; if (u < '0') return 99; u -= '0'; if (u < 10) return u; u &= 0xDF; return u < 17 || u > 42 ? 99 : u - 7; }       /* (these two are called for every character) */
+static u8 idc(char c) { u8 u = c; if (u >= 'a' && u <= 'z') return 1; if (u < '0') return u == '.'; if (u <= '9') return 1; if (u < '?') return 0; return u <= 'Z' || u == '_' || u > 127; }
 static void emit(u8 c) { if (as_n < AS_MAX) as_out[as_n++] = c; else fail(AE_LONG); }
 static void em16(u16 v) { emit((u8)v); emit((u8)(v >> 8)); }
 
@@ -199,6 +199,20 @@ static u8 find(void) {                  /* the word at p: its number, or 255. No
   }
   return 255;
 }
+/* the words that are not in the table above. p = one of them: its kind, then it is taken; k: IFDEF 1, IFNDEF 2 */
+static u8 dk;
+static const struct { char n[8]; u8 k, d; } dr[] = { {"INCLUDE", AS_INCLUDE, 0}, {"INCBIN", AS_INCBIN, 0}, {"IF", AS_IF, 0}, {"IFDEF", AS_IF, 1}, {"IFNDEF", AS_IF, 2},
+  {"ELSE", AS_ELSE, 0}, {"ENDIF", AS_ENDIF, 0}, {"MACRO", AS_MACRO, 0}, {"REPT", AS_REPT, 0}, {"ENDM", AS_ENDM, 0}, {"ENDR", AS_ENDM, 0}, {"DEFL", AS_DEFL, 0} };
+static u8 dir(void) {
+  u8 i; char c = up(*p);
+  if (c == 'I' || c == 'E' || c == 'M' || c == 'R' || c == 'D') for (i = 0; i < sizeof dr / sizeof dr[0]; i++) if (dr[i].n[0] == c && word(dr[i].n)) { dk = dr[i].d; return dr[i].k; }
+  return 0;
+}
+u8 as_dir(char *s) {
+  u8 k; p = s; sp(); k = dir();
+  if (!k && idc(*p)) { while (idc(*p)) p++; if (*p == ':') p++; sp(); k = dir(); }
+  return k;
+}
 static void alu(u8 k) {
   if (a.t == T_R) opr(&a, 0x80 | k << 3, 0);
   else if (a.t == T_IMM) { emit(0xC6 | k << 3); emit(is8(a.v)); }
@@ -368,14 +382,14 @@ static void instr(u8 i) {
   }
 }
 u8 asm_line(char *s) {
-  char *l = 0; u8 n = 0, i; char *q;
+  char *l = 0; u8 n = 0, i, k; char *q;
   p = s; err = undef = 0; as_n = 0; as_kind = AS_NONE; as_at = as_pc; as_val = 0; as_fill = 0; as_ep = s;
   if (eol()) return 0;
   i = p == s ? 255 : find();
   if (p == s) {                         /* first column: a label, unless it is an instruction without ":" */
     i = find();
     if (i != 255) { q = p; while (idc(*q)) q++; if (*q == ':') i = 255; else if (mn[i].c == C_EQU) { return fail(AE_NOLAB), err; } }
-    if (i == 255 && (word("INCLUDE") || word("INCBIN"))) { p = s; i = 254; }
+    if (i == 255) { q = p; k = dir(); if (*p == ':') k = 0; p = q; if (k) i = 254; }
   } else if (i == 255) { q = p; while (idc(*q)) q++; if (*q == ':' && q != p) i = 253; }
   if (i == 253 || (i == 255 && p == s)) {
     l = p; while (idc(*p)) { p++; n++; if (n > 60) return fail(AE_LABEL), err; }
@@ -383,15 +397,22 @@ u8 asm_line(char *s) {
     if (*p == ':') p++;
     if (*l != '.') as_scope++;
     if (!eol()) {
-      if (*p == '=') { p++; goto equ; }
+      if (*p == '=') { p++; k = AS_EQU; goto equ; }
       i = find();
+      if (i == 255) {
+        q = p; k = dir();
+        if (k == AS_DEFL) goto equ;
+        if (k == AS_MACRO) { if (*l != '.') as_scope--; as_file = l; as_filen = n; goto mac; }
+        p = q;
+      }
     } else i = 252;
   }
   if (i < NMN) {
     while (idc(*p)) p++;
     if (mn[i].c == C_EQU) {
       if (!l) return fail(AE_NOLAB), err;
-equ:  as_kind = AS_EQU; as_val = must();
+      k = AS_EQU;
+equ:  as_kind = k; as_val = must(); if (k == AS_DEFL && *l != '.') as_scope--;
       if (!err && !eol()) fail(AE_EXTRA);
       if (!err) { i = sym_set(l, n, as_val); if (i) { p = l; fail(i); } }
       return err;
@@ -400,7 +421,21 @@ equ:  as_kind = AS_EQU; as_val = must();
   if (l) { q = p; i = i < NMN ? i : i == 252 ? 252 : 255; n = sym_set(l, n, as_at); if (n) { p = l; fail(n); return err; } p = q; }
   if (i < NMN) instr(i);
   else if (i != 252) {
-    if (word("INCLUDE")) fname(AS_INCLUDE); else if (word("INCBIN")) fname(AS_INCBIN); else fail(AE_MNEM);
+    k = dir();
+    if (k == AS_INCLUDE || k == AS_INCBIN) fname(k);
+    else if (!k) { sp(); fail(AE_MNEM); }
+    else {
+      as_kind = k;
+      if (k == AS_DEFL) fail(AE_NOLAB);
+      else if (k == AS_REPT || (k == AS_IF && !dk)) as_val = must();
+      else if (k == AS_IF || k == AS_MACRO) {
+        sp(); q = as_file = p; as_filen = 0; while (idc(*p)) { p++; as_filen++; }
+        if (!as_filen || dig(*q) < 10 || as_filen > 60) { p = q; fail(AE_LABEL); return err; }
+        if (k == AS_IF) as_val = (dk == 1) == (sym_get(q, as_filen, &as_val) != 0);
+        else { sp(); if (*p == ',') p++;
+mac:      as_kind = AS_MACRO; as_ep = p; return 0; }
+      }
+    }
   }
   if (!err && !eol()) fail(AE_EXTRA);
   if (err) return err;

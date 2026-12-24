@@ -58,19 +58,48 @@ for i,e in enumerate(EX): src=src.replace(f'EXPR{i}'+('\n' if f'EXPR{i}\n' in sr
 
 d=tempfile.mkdtemp(); ram=int(sys.argv[1]) if len(sys.argv)>1 else 1600
 src=src.replace('dw EXPR','dw 1+0*').replace('main: nop','main: nop\n include "inc.asm"\n')
+if ram<200: src='\n'.join(src.split('\n')[:330])       # (more labels do not fit)
+src+="""
+ADDK MACRO rr,k
+ push de
+ ld de,k ; a comment
+ add rr,de
+.w djnz .w
+ pop de
+ ENDM
+q1: ADDK hl,5
+ ADDK ix , 6*2
+cnt DEFL 0
+ REPT 9
+ IF cnt-4
+ dw cnt*cnt,q1
+ ELSE
+ ADDK hl,cnt
+ ENDIF
+cnt DEFL cnt+1
+ ENDM
+ IFNDEF q1
+ nop
+ ENDIF
+ REPT 3
+ REPT 2
+ db "it's",1
+ ENDM
+ ENDM
+"""
 open(d+'/t.asm','w').write(src); open(d+'/inc.asm','w').write('inc1: ld hl,inc1\n.x djnz .x\n incbin "inc.asm"\n')
-subprocess.run([H+'/hostbash','-c','asm -l t.lst t.asm; mv t.com h.com; mv t.lst h.lst'],cwd=d,check=True)
+subprocess.run([H+'/hostbash','-c','asm -l t.lst t.asm >h.txt; mv t.com h.com; mv t.lst h.lst'],cwd=d,check=True)
 A=d+'/a.img'; subprocess.run(['mformat','-C','-i',A,'-f','1440','::'],check=True)
 subprocess.run(['mcopy','-i',A,H+'/build/BASH.COM',d+'/t.asm',d+'/inc.asm','::'],check=True)
 sym={m[2]:int(m[1],16) for m in re.finditer(r'^\s+([0-9A-F]{8})\s+(\S+)',open(H+'/build/bash.map').read(),re.M)}
 e=Emu(d,ram,disk=A,fio=False); e.boot('bash.com',wait=2500, sym=sym); e.w(200); e.dseg=e.peek(sym['_dseg'])[0]; e.ready(sym['_ed_on'])
 bad=0
-for c in ('asm t.asm','asm -l t.lst -o u.com t.asm','printf " ld a,300\\n" >v.asm; asm v.asm; echo $? >v.txt'):
+for c in ('asm t.asm >t.txt','asm -l t.lst -o u.com t.asm','printf " ld a,300\\n" >v.asm; asm v.asm; echo $? >v.txt'):
     e.type(c+'\n'); n=0
     while not e.ready(sym['_ed_on'],1) and n<9000: n+=1
     print(ram,c,'%.0f s'%(n/5),flush=True)
 e.shot(d+'/s.png'); e.close()
-for x,y in (('t.com','h.com'),('u.com','h.com'),('t.lst','h.lst')):
+for x,y in (('t.txt','h.txt'),('t.com','h.com'),('u.com','h.com'),('t.lst','h.lst')):
     subprocess.run(['mcopy','-n','-i',A,'::'+x,d+'/r_'+x]); p=d+'/r_'+x
     k=os.path.exists(p) and open(p,'rb').read().replace(b'\r',b'')==open(d+'/'+y,'rb').read().replace(b'\r',b''); print(x,'SAME' if k else 'DIFFERENT'); bad|=not k
 print(d,len(src.split('\n')),'lines'); sys.exit(bad)
