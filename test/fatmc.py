@@ -33,7 +33,7 @@ def one(seed):
     msg = ''
     for q in range(14):
         if not rdy(5): e.w(3000)                                    # (still copying)
-        if q & 1: e.type('{ESC}'); e.w(100)
+        if q & 1: e.type('{ESC}'); e.w(100); e.type('n'); e.w(100)       # (n: the hex editor asks if it should save)
         e.type('{ESC}'); e.w(60); e.type('{ESC}'); e.w(100); e.type('exit{ENTER}', gap=14); e.w(300)
         if '_mc_on' in sym and e.speek(e.dseg, sym['_mc_on'] & 0x3FFF, 1) == [0] and rdy(40): break
     else: msg = 'does not come out of mc'
