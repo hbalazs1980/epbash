@@ -151,7 +151,7 @@ static void bar(cc *title) {
   at(VH, 0); ik(5); oc(' '); { u8 i; for (i = 0; i < p; i++) oc(title[i]); for (; i < 13; i++) oc(' '); }
   ltoa10(e, t); oc(' '); os(t); oc('/'); ltoa10(w->size, t); os(t); oc(' ');
   p = w->size > 40000000 ? 0 : w->size ? (u8)(e * 100 / w->size) : 100; ltoa10(p, t); os(t); os("% ");
-  ik(1); os(" SPACE b page  g G ends  / n N find  h "); os(hx ? "text" : "hex"); os("  q"); oc(25); of();
+  ik(1); os(hx ? " SPACE b  g G  / n N find  h " : " SPACE b page  g G ends  / n N find  h "); os(hx ? w->s->type == S_FILE ? "text  e edit" : "text" : "hex"); os("  q"); oc(25); of();
 }
 static u8 ask(cc *p) {                  /* the text to look for */
   u8 n = 0; i16 c; char *b = w->pat; char old = b[0];
@@ -212,6 +212,9 @@ u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
     case 'g': case '<': case 0xB2: t = 0; break;
     case 'G': case '>': case 0xB6: t = ups(size, VH); break;
     case 'h': case 0xF4: hx ^= 1; t = hx ? t & ~15ul : t ? lbeg(t + 1) : 0; break;
+    case 'e': case 'E': case 0xF2: if (s->type != S_FILE) goto same;    /* the bytes can be changed */
+      if (hexed(title, w->me ? w->mo : t)) goto same;
+      bp = 0; hx = 1; t &= ~15ul; w->mo = w->me = 0; li = 0; con_flush(); os("\033o\033s"); ik(1); oc(26); of(); break;
     case '/': case 0xF7: if (!ask(" Find: ")) goto same; t--;   /* fall through */
     case 'n':
       if (!w->pat[0]) goto same;

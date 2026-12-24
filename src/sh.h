@@ -328,7 +328,7 @@ u8 loopend(void);
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
-u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex);      /* (view.c) */
+u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex); u8 hexed(cc *f, u32 o);      /* (view.c) */
 u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
 u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
 u8 dk_rw(cc *f); u8 dk_put(char *path, i16 h, Ent *e); u8 dk_mkdir(char *path); u8 dk_del(char *path); u8 dk_free(u32 *n);
