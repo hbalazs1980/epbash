@@ -1,4 +1,5 @@
 alias unalias|13591|193|alias - rövid név egy parancsnak
+asm assembler z80|39825|1484|asm - Z80 assembler
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
 awk|13784|890|awk - táblázatos szövegek feldolgozása
 basename dirname|15044|218|basename, dirname - a név és a könyvtár egy útvonalból
@@ -9,88 +10,90 @@ bc szamologep|15560|588|bc - számológép tetszőleges pontossággal
 cal naptar|16148|185|cal - naptár
 cat|16333|306|cat - fájlok kiírása egymás után
 cd pwd|16639|213|cd, pwd - az aktuális könyvtár
-check ellenorzes|16852|711|check - kártya, lemez és lemezkép ellenőrzése
-chmod attrib|17563|211|chmod - a fájl tulajdonságai
+check ellenorzes|16852|824|check - kártya, lemez és lemezkép ellenőrzése
+chmod attrib|17676|211|chmod - a fájl tulajdonságai
 ciklus for while until loop break continue|3872|441|ciklus - for, while, until
-clear|17774|64|clear - törli a képernyőt
-cmp diff|17838|736|cmp, diff - fájlok és könyvtárak összehasonlítása
-comm|18574|209|comm - két rendezett fájl közös és eltérő sorai
-command builtin type which|18783|244|type, which, command - mi ez a parancs?
-cp|19027|229|cp - másolás
-cut|19256|235|cut - oszlopok kivágása
-date|19491|220|date - dátum és idő
-df du|19711|249|df, du - szabad hely és foglalt hely
+clear|17887|64|clear - törli a képernyőt
+cmp diff|17951|736|cmp, diff - fájlok és könyvtárak összehasonlítása
+comm|18687|209|comm - két rendezett fájl közös és eltérő sorai
+command builtin type which|18896|244|type, which, command - mi ez a parancs?
+cp|19140|229|cp - másolás
+cut|19369|235|cut - oszlopok kivágása
+date|19604|220|date - dátum és idő
+df du|19824|249|df, du - szabad hely és foglalt hely
 dsk lemezkep floppy|11299|707|dsk - lemezkép készítése, írása; floppy másolása
-echo printf|19960|308|echo, printf - kiírás
+echo printf|20073|308|echo, printf - kiírás
 edit|10926|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
-env export set unset|20268|487|env, export, set, unset - a környezet
+env export set unset|20381|487|env, export, set, unset - a környezet
 epvi vi|10297|629|epvi - az EPVI szövegszerkesztő
-eval exec exit logout . source|20755|361|eval, exec, exit, source - futtatás másképp
-exos|21116|132|exos - EXOS-változó olvasása és írása
-expr|21248|335|expr - számolás és szövegek régi módra
-false true :|21583|161|true, false - mindig sikerül, soha nem sikerül
+epz80 oktato|41912|264|epz80 - Z80 assembly oktató- és hibakereső program
+eval exec exit logout . source|20868|361|eval, exec, exit, source - futtatás másképp
+exos|21229|132|exos - EXOS-változó olvasása és írása
+expr|21361|335|expr - számolás és szövegek régi módra
+false true :|21696|161|true, false - mindig sikerül, soha nem sikerül
 felteteles feltetel if case test [ [[|4313|651|felteteles - if, case, test
-file|21744|130|file - milyen fájl ez?
-find|21874|457|find - fájlok keresése könyvtárakban
-fold|23745|177|fold - hosszú sorok tördelése
+file|21857|130|file - milyen fájl ez?
+find|21987|457|find - fájlok keresése könyvtárakban
+fold|23858|177|fold - hosszú sorok tördelése
 fuggveny function return local|4964|339|fuggveny - saját függvények
-games jatekok|22331|1414|games - játékindító
-getopts|23922|222|getopts - kapcsolók feldolgozása parancsfájlban
-grep egrep fgrep|24144|820|grep - sorok keresése szövegben
-gunzip zcat gzip gz|24964|205|gunzip, zcat - .gz fájl kibontása
-head tail|25169|357|head, tail - az első vagy az utolsó sorok
-history|25526|211|history - a korábbi parancsok
+games jatekok|22444|1414|games - játékindító
+getopts|24035|222|getopts - kapcsolók feldolgozása parancsfájlban
+grep egrep fgrep|24257|820|grep - sorok keresése szövegben
+gunzip zcat gzip gz|25077|205|gunzip, zcat - .gz fájl kibontása
+head tail|25282|357|head, tail - az első vagy az utolsó sorok
+hexedit|41309|603|hexedit - fájl bájtjainak átírása
+history|25639|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
-join|26299|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
+join|26481|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
 lemez meghajto exdos|9448|482|lemez - meghajtók és könyvtárak
-less more|25737|562|less, more - szöveg lapozása
-locate keres|26618|602|locate - fájl keresése az egész kártyán, listából
-ls dir|27220|366|ls - a könyvtár tartalma
+less more|25850|631|less, more - szöveg lapozása
+locate keres|26800|602|locate - fájl keresése az egész kártyán, listából
+ls dir|27402|366|ls - a könyvtár tartalma
 man help kezikonyv sugo|0|771|man - a beépített kézikönyv
-mapfile readarray|27586|170|mapfile - sorok beolvasása tömbbe
+mapfile readarray|27768|170|mapfile - sorok beolvasása tömbbe
 mc commander|12006|1585|mc - Midnight Commander, kétpaneles fájlkezelő
-mcdiff osszehasonlitas|27756|802|mcdiff - két szövegfájl egymás mellett, átvétellel
+mcdiff osszehasonlitas|27938|808|mcdiff - két szövegfájl egymás mellett, átvétellel
 memoria memory ram free|9930|367|memoria - a memória használata
 mintak glob wildcard|6321|298|mintak - fájlnévminták
-mkdir rmdir|28558|277|mkdir, rmdir - könyvtár létrehozása és törlése
-mv|28835|167|mv - átnevezés és áthelyezés
-nl rev tac paste|29002|378|nl, rev, tac, paste - sorok átalakítása
-pic kep kepek|29380|484|pic - képek megnézése
-play zene hang mp3|29864|1025|play - zene- és hanglejátszó
+mkdir rmdir|28746|277|mkdir, rmdir - könyvtár létrehozása és törlése
+mv|29023|167|mv - átnevezés és áthelyezés
+nl rev tac paste|29190|378|nl, rev, tac, paste - sorok átalakítása
+pic kep kepek|29568|484|pic - képek megnézése
+play zene hang mp3|30052|1025|play - zene- és hanglejátszó
 programok program com bas|8561|887|programok - programok és BASIC indítása
-read|30889|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
+read|31077|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
 regkif regex regexp|6619|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
-ren atnevezes|31217|713|ren - több fájl átnevezése egy minta szerint
-rm|31930|269|rm - törlés
-saver kepernyovedo ora|32199|696|saver - képernyővédő és nagy óra
-sed|32895|477|sed - szöveg átírása soronként
-select|33372|229|select - egyszerű menü
-seq|33601|168|seq - számsor
-shift|33769|147|shift - a paraméterek léptetése
-sleep|33916|72|sleep - várakozás
+ren atnevezes|31405|713|ren - több fájl átnevezése egy minta szerint
+rm|32118|269|rm - törlés
+saver kepernyovedo ora|32387|696|saver - képernyővédő és nagy óra
+sed|33083|477|sed - szöveg átírása soronként
+select|33560|229|select - egyszerű menü
+seq|33789|168|seq - számsor
+shift|33957|147|shift - a paraméterek léptetése
+sleep|34104|72|sleep - várakozás
 sorszerkeszto billentyuk keys|7231|852|sorszerkeszto - billentyűk a parancssorban
-sort|33988|504|sort - sorok rendezése
-split|34492|320|split - egy nagy fájl darabolása
-sync mentes|34812|580|sync - egy könyvtár vagy partíció mentése
+sort|34176|504|sort - sorok rendezése
+split|34680|320|split - egy nagy fájl darabolása
+sync mentes|35000|580|sync - egy könyvtár vagy partíció mentése
 szamolas let arithmetic|5910|411|szamolas - számolás egész számokkal
-tar tgz|35392|520|tar - több fájl egy archívumban
-tee|35912|142|tee - a kimenet fájlba is és tovább is
-time|36054|81|time - mennyi ideig fut egy parancs
-todo teendok|36135|732|todo - teendők listája, dátummal is
+tar tgz|35580|520|tar - több fájl egy archívumban
+tee|36100|142|tee - a kimenet fájlba is és tovább is
+time|36242|81|time - mennyi ideig fut egy parancs
+todo teendok|36323|732|todo - teendők listája, dátummal is
 tomb array declare typeset readonly|5303|607|tomb - tömbök és a declare
-touch|36867|105|touch - új, üres fájl, vagy a mostani idő beállítása
-tr|36972|239|tr - betűk cseréje és törlése
-trap|37641|216|trap - teendő kilépéskor, STOP-ra vagy hibára
-trash kuka|37211|430|trash - törlés a kukába, ahonnan visszahozható
-uname|37857|60|uname - a rendszer neve és a shell változata
-uniq|37917|209|uniq - egymás utáni egyforma sorokból egy
-unzip|38126|690|unzip - ZIP és lemezkép kibontása
+touch|37055|105|touch - új, üres fájl, vagy a mostani idő beállítása
+tr|37160|239|tr - betűk cseréje és törlése
+trap|37829|216|trap - teendő kilépéskor, STOP-ra vagy hibára
+trash kuka|37399|430|trash - törlés a kukába, ahonnan visszahozható
+uname|38045|60|uname - a rendszer neve és a shell változata
+uniq|38105|209|uniq - egymás utáni egyforma sorokból egy
+unzip|38314|690|unzip - ZIP és lemezkép kibontása
 valtozok valtozo variables|1730|1082|valtozok - a shell változói
-wc|38816|100|wc - sorok, szavak, bájtok száma
-xargs|38916|247|xargs - a bemenet szavaiból paraméterek
-xxd hexa|39163|121|xxd - bájtok hexában
-zip|39284|353|zip - ZIP készítése
+wc|39004|100|wc - sorok, szavak, bájtok száma
+xargs|39104|247|xargs - a bemenet szavaiból paraméterek
+xxd hexa|39351|121|xxd - bájtok hexában
+zip|39472|353|zip - ZIP készítése
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -452,7 +455,7 @@ check - kártya, lemez és lemezkép ellenőrzése
   -r   minden fájlt végig is olvas
   -a   az összes meghajtó, az SD-kártya minden partíciója
 Kapcsoló nélkül mindhármat nézi (-fds), név nélkül az aktuális meghajtót.
-Csak olvas, semmit nem ír és nem javít. Hibánál az eredmény ($?) 1. Javítani a PC-n lehet, mentés után, az fsck.fat paranccsal. Az mc-ben F2, k.
+Csak olvas, semmit nem ír és nem javít. 32 MB feletti (FAT16) partíción minden fájlt végigkövet, ez tele kártyán percekig tart; STOP leállítja. Hibánál az eredmény ($?) 1. Javítani a PC-n lehet, mentés után, az fsck.fat paranccsal. Az mc-ben F2, k.
 #Példák
   $ check
   $ check -a
@@ -660,6 +663,7 @@ less, more - szöveg lapozása
   g, G         az eleje, a vége           1 - 9     10 - 90 százalék
   /szó         keresés                    n, N      következő, előző
   h            hexa vagy szöveg           q         kilépés
+  e            hexa nézetben: a bájtok szerkesztése (man hexedit)
 A fájlból csak a látható részt olvassa be, ezért nagy fájlhoz is jó. A more egyszerűbb: csak előre lapoz. Elmentett BASIC programnak a listáját mutatja.
 #Példák
   $ less readme.txt
@@ -704,7 +708,7 @@ mcdiff - két szövegfájl egymás mellett, átvétellel
   s  (F2)           mentés
   nyilak, jobbra, balra    görgetés, hosszú sorokban is
   ESC, q            kilépés, változásnál kérdez
-Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Kb. 700 soros fájlokig, 128 KB-on kb. 500 sorig. Csőbe vagy fájlba a diff kimenetét adja.
+Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Fájlonként 16 000 sorig jó; 128 KB-on kb. 700 sorig. Csőbe vagy fájlba a diff kimenetét adja.
 #Példák
   $ mcdiff regi.txt uj.txt
 mkdir, rmdir - könyvtár létrehozása és törlése
@@ -949,3 +953,46 @@ Könyvtárat mindennel együtt becsomagol. Kb. 2,5 KB másodpercenként, 8 KB-on
 #Példák
   $ zip mentes.zip *.txt
   $ zip b:/demo.zip /demo
+asm - Z80 assembler
+  asm [-r] [-o ki.com] [-l lista.lst] [-b] [-n] [-q] forrás.asm
+  -r   fordítás után rögtön futtatja        -o   a kész program neve
+  -l   fordítási lista címekkel, címkékkel  -b   fejléc nélkül (.bin)
+  -q   siker esetén nem ír ki semmit        -n   képernyő nélkül
+A kész program a forrás mellé kerül, .com névvel. Hibánál a fájl, a sor száma és az ok látszik, és nem készül program.
+#Egy sor
+  címke:  utasítás operandusok   ; megjegyzés
+A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név címke a legutóbbi rendes címkéhez tartozik.
+#Számok és műveletek
+  10  0FFh  $FF  0xFF  %1010  1010b  'A'      $ = ez a cím
+  + - * / %  & | ^ ~  << >>  ( )
+#Utasítások a fordítónak
+  org 100h        a program helye (.com esetén 100h)
+  név equ 5       állandó (név = 5 is jó)
+  db 1,"szöveg"   bájtok     dw 1000   szavak
+  ds 10,0         hely       end       a forrás vége
+  include "a.asm"            incbin "kep.bin"
+  exos 5          EXOS-hívás (RST 30h és a száma)
+#A program
+Ha nem nyit csatornát (exos 1), kész képernyőt (1-es csatorna) és billentyűzetet (2-es) kap, és RET-tel ér véget; egy gombnyomás után visszajössz. Az -n ezt elhagyja.
+#Az EPVI-ben
+  :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll
+  :debug    megnyitja az EPZ80 oktató- és hibakereső programban
+#Példák
+  $ asm -r demo/hello.asm
+  $ asm -l hello.lst hello.asm
+hexedit - fájl bájtjainak átírása
+  hexedit fájl        (az mc-ben F3, h, majd e)
+  nyilak       mozgás       SHIFT+fel, le   lapozás
+  0-9 a-f      új érték     TAB             hexa vagy szöveges oldal
+  F2           mentés       F8              visszavonás
+  F5           ugrás címre (hexában, =100 tízesben)
+  F7           keresés: 3E 05, vagy "szöveg      n   a következő
+  ESC          kilépés, változásnál kérdez
+A fájl hossza nem változik. Mentésig a lemezen minden a régi, és mentés előtt ellenőrzi, hogy a fájl még ugyanaz-e.
+#Példa
+  $ hexedit jatek.com
+epz80 - Z80 assembly oktató- és hibakereső program
+  epz80 [forrás.asm]
+Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
+#Lásd még
+  man asm

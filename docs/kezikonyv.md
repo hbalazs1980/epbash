@@ -36,7 +36,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 |---|---|
 | Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
 | Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 512 KB-tól a legkényelmesebb |
-| Hely | kb. 1 MB a teljes csomagnak, a `BASH.COM` maga 460 KB |
+| Hely | kb. 1,4 MB a teljes csomagnak, a `BASH.COM` maga 490 KB |
 | Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
 
 Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
