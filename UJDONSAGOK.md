@@ -54,7 +54,7 @@
 - Tömeges átnevezés (`ren`), teendők (`todo`), `bc`, `cal`, `sync` mentés, `trash` kuka, `zip`, `split`, `diff -u -r`.
 - Fájltípusok az `mc`-ben (`mc.ext`), partíciók listája (CTRL+L), ékezetes betűk ALT + magánhangzóval.
 
-Mindezt a bemutató videó (`epbash_1.14_bemutato.mp4`) együtt mutatja.
+Mindezt a bemutató videó (`epbash_1.14.1_bemutato.mp4`) együtt mutatja.
 
 ## Frissítés
 

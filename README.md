@@ -80,7 +80,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
 **Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `kiadas/` mappában is; a `./docs.sh` készíti el).
-Az 1.11.1 javításai és az 1.11 újdonságai használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.11_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.14.1_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -843,7 +843,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.14.1** (2026-12-24)
 - Az `mc` gyorsabb. SD-kártyán, 180 fájlos könyvtárral mérve: a megnyitás 4 mp helyett 2,4 mp, az `mc` indulása 8,4 mp helyett 3,6 mp, 200 KB másolása F5-tel 17 mp helyett 10 mp.
-- Egy parancs vagy az F3 után az `mc` csak akkor olvassa újra a paneleket, ha közben változott valami a lemezen (hajlékonylemeznél mindig, mert azt ki is cserélhették). Így 180 fájlnál 8 mp helyett 0,6 mp múlva használható. A CTRL+R most is mindent újraolvas.
+- Egy parancs vagy az F3 után az `mc` csak akkor olvassa újra a paneleket, ha közben változott valami a lemezen (hajlékonylemeznél mindig, mert azt ki is cserélhették). Így 180 fájlnál 8 mp helyett 0,6 mp múlva használható. A CTRL+R most is mindent újraolvas. 512 KB-os vagy kisebb gépen, ha előtte már sok különböző parancs futott, a képnek nem mindig jut memória, és ilyenkor a panelek a régi sebességgel jönnek vissza.
 - Az F2 menü és a kérdések ablaka azonnal eltűnik.
 - Lenyomva tartott nyílnál a lista nem gördül tovább másodpercekig az elengedés után.
 - A `cp` is gyorsabb a 4 KB-nál nagyobb fájloknál (256 KB memóriától).
