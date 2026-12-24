@@ -4,21 +4,30 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['play', 'viz'], 20: ['diff', 'sync'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc'], 25: ['mc3', 'ren'], 26: ['mus'], 27: ['ayz', 'wav'], 28: ['check'], 29: ['fatc'], 30: ['vdiff'], 31: ['saver'], 32: ['asm', 'z80asm'], 33: ['hexe', 'edit']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash', 'u5'], 19: ['play', 'viz'], 20: ['diff'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc'], 25: ['mc3', 'ren'], 26: ['mus'], 27: ['ayz', 'wav'], 28: ['check'], 29: ['fatc'], 30: ['vdiff'], 31: ['saver', 'sync'], 32: ['asm', 'z80asm'], 33: ['hexe', 'edit']}
 W = [x for n in (84, 85, 110, 126, 154, 185, 196, 346, 357, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
     r = subprocess.run(c, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **k)
     if r.returncode or 'error' in r.stdout.lower(): sys.exit(' '.join(c) + '\n' + r.stdout)
     return r.stdout
 def newer(o, *d): return os.path.exists(o) and all(os.path.getmtime(o) > os.path.getmtime(x) for x in d)
+def deps(p, seen=None):                  # the file and what it includes
+    seen = seen if seen is not None else set()
+    if p in seen or not os.path.exists(p): return seen
+    seen.add(p)
+    for m in re.findall(r'#include "([^"]+)"', open(p, encoding='utf-8', errors='replace').read()):
+        q = ('src/' if not m.endswith('.inc') else 'build/') + os.path.basename(m)
+        deps(q, seen)
+    return seen
+VER = [run(['sdcc', '--version']).split('\n')[0]]      # another compiler: everything again
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
-    if newer(st, 'src/%s.c' % f, 'src/sh.h', 'src/inp.h', 'src/hal.h', 'src/mc.h', 'src/zip.h', 'src/bc.h', 'src/crc.h', 'src/heap.h', 'src/awk.h', 'src/vid.h', 'src/mus.h', 'src/table.h', 'src/z80asm.h', 'tools/link.py', *(['build/version.inc'] if f == 'hal' else [])): return
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
     if b == 32: seg += ['--dataseg', 'BANK32', '-DAS_MAX=255']       # its variables are in the bank, too
+    if newer(st, *deps('src/%s.c' % f)) and open(st).read() == repr(seg + VER): return
     o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
     if o_.strip(): print(o_)
-    open(st, 'w').close()
+    open(st, 'w').write(repr(seg + VER))
 jobs = [(f, 0) for f in CORE] + [(f, b) for b in BANK for f in BANK[b]]
 with ThreadPoolExecutor(os.cpu_count()) as ex: list(ex.map(cc, jobs))
 # the thunks: every banked function which is called by its plain name
