@@ -3,6 +3,12 @@ import sys,os,re,subprocess,tempfile
 sys.path.insert(0,'/root/w/bash/test'); from ep import *
 H='/root/w/bash'
 sym={m[2]:int(m[1],16) for m in re.finditer(r'^\s+([0-9A-F]{8})\s+(\S+)',open(H+'/build/bash.map').read(),re.M)}
+DE=os.environ.get('DE')      # the German machine: what is where on its keyboard (needs EP_EXOS, EP_BRD, EP_EXDOS too)
+if DE:
+    old=dict(km); km.clear(); km[' ']=old[' ']
+    for i,c in enumerate("nbcvxzhgdfsauqyrtew716453289-0^jk;l:]m,.io@p["):
+        km["nbcvxyhgdfsauqzrtew716453289~0'jk|l{#m,.io}p+"[i]]=(old[c][0],False); km["NBCVXYHGDFSAUQZRTEW/!&$%@\"()?=`JK\\L[^M;:IO]P*"[i]]=(old[c][0],True)
+    km['>']=(1,False); km['<']=(1,True); km['-']=(0x43,False); km['_']=(0x43,True)
 class S:
     def __init__(s,files,ram=1600,extra=()):
         s.d=tempfile.mkdtemp(dir='/tmp/me/ep'); s.img=s.d+'/a.img'
@@ -10,7 +16,7 @@ class S:
         subprocess.run(['mcopy','-i',s.img,H+'/build/BASH.COM','::/'],check=True)
         for f,b in files.items():
             open(s.d+'/'+f,'wb').write(b); subprocess.run(['mcopy','-i',s.img,s.d+'/'+f,'::/'],check=True)
-        s.e=Emu(s.d,ram,disk=s.img,fio=False); s.e.boot('bash.com',wait=2500 if ram<200 else 3500,sym=sym); s.idle()
+        s.e=Emu(s.d,ram,disk=s.img,fio=False); s.e.boot('bash.com',wait=2500 if ram<200 else 4500 if DE else 3500,sym=sym); s.idle()
     def rd(s): 
         e=s.e; return e.speek(e.peek(sym['_dseg'])[0],sym['_ed_on']&0x3FFF,1)==[1]
     def idle(s,m=6000,q0=6):

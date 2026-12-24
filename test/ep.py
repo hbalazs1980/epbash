@@ -70,7 +70,7 @@ class Emu:
         not come: the program loader of EXOS keeps its stack where the interrupt routine of EXOS has its own, so about one load of fifty crashes the machine,
         always at the same frame, before a byte of our code has run"""
         for k in range(4):
-            s.w(wait + 10 * k); s.key(special['SPACE']); s.w(150)
+            s.w(wait + 10 * k); s.key(special['SPACE']); s.w(500 if os.environ.get('EP_BRD') else 150)
             s.type('load "%s"\n' % prog)
             if not sym: return True
             for _ in range(500):
