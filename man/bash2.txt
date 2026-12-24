@@ -418,7 +418,7 @@ mcdiff - két szövegfájl egymás mellett, átvétellel
   s  (F2)           mentés
   nyilak, jobbra, balra    görgetés, hosszú sorokban is
   ESC, q            kilépés, változásnál kérdez
-Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Fájlonként 16 000 sorig jó; 128 KB-on kb. 700 sorig.
+Az mc-ben a két kijelölt fájlt nézi, vagy az aktuálisat a másik panel ugyanilyen nevű (ha nincs, az ott aktuális) fájljával. Fájlonként 16 000 sorig jó; 128 KB-on kb. 700 sorig. Csőbe vagy fájlba a diff kimenetét adja.
 #Példák
   $ mcdiff regi.txt uj.txt
 
@@ -755,7 +755,7 @@ A címke az első oszlopban kezdődik, vagy kettőspont van utána. A .név cím
   $ asm -r demo/hello.asm
   $ asm -l hello.lst hello.asm
 
-@ hexedit hexa
+@ hexedit
 hexedit - fájl bájtjainak átírása
   hexedit fájl        (az mc-ben F3, h, majd e)
   nyilak       mozgás       SHIFT+fel, le   lapozás
