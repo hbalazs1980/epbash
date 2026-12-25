@@ -6,8 +6,10 @@
 - **Rajzprogram: `paint`.** 2, 4 vagy 16 színű képek, nagyítóval, alakzatokkal, kitöltéssel, szöveggel, kivágással és visszavonással.
 - **Zeneszerkesztő: `compose`.** Három szólam a Dave hangján, a billentyűzet a zongora. A kész `.pt3` zenét a `play` és más gépek is lejátsszák.
 - **Törölt fájl visszahozása: `undelete`.** Megmutatja, mi hozható még vissza, és kimenti. A törölt területet csak olvassa.
+- **Gyorsabb parancsok.** 95 KB-os szövegen: `grep` 152 mp helyett 13, `tr` 140 helyett 14, `sed` 172 helyett 26, `cmp` 52 helyett 8, `wc` 13 helyett 5,4 mp. A `tail` azonnal kész, a `sort -n`, az `ls` és az `awk` harmadával gyorsabb.
 - **Az `mc`-ben F4 egy képet a `paint`, egy `.pt3` zenét a `compose` programmal nyit meg.**
-- **Javítás:** hibával megálló parancsfájlban a `parancs > fájl 2>&1` sor fájlja üres maradhatott.
+- **Javítás:** hibával megálló parancsfájlban a `parancs > fájl 2>&1` sor fájlja üres maradhatott; betelt lemeznél ugyanez a sor lefagyaszthatta a gépet.
+- **1,44 MB-os lemezkép.** Az `epbash.img` nagyobb lett, valódi 720 KB-os hajlékonylemezre az `epbash720.img` való, EPVI nélkül.
 - **EPVI 1.18.1 a csomagban.**
 
 Megváltozott billentyűk az `mc`-ben: rendezés ESC `t` (F9 helyett), két fájl egymás mellett CTRL+X CTRL+D (CTRL+V helyett), a fájl neve a parancssorba ESC ENTER vagy ALT+ENTER (CTRL+P helyett), lapozás balra és jobbra (SHIFT + fel, le helyett, az most kijelöl).

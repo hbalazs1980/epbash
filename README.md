@@ -942,6 +942,24 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Új: `compose`, zeneszerkesztő.
 - Új: `undelete`, végleg törölt fájlok visszahozása.
 - Új az `mc`-ben: könyvtárfa (CTRL+K), kilenc színtéma, F4 a képen a `paint`-et, a `.pt3` zenén a `compose`-t nyitja meg.
+- **Gyorsabb parancsok.** 95 KB-os szövegfájlon, SD-kártyán mérve, az 1.15 és az 1.16 ideje:
+
+| Parancs | 1.15 | 1.16 |
+|---|---:|---:|
+| `grep szó` | 152 mp | 13 mp |
+| `grep` mintával (`a.*b.*c.*z$`) | 180 mp | 32 mp |
+| `sed s/ab/XY/g` | 172 mp | 26 mp |
+| `tr a-z A-Z` | 140 mp | 14 mp |
+| `cmp` (két egyforma fájl) | 52 mp | 8 mp |
+| `wc` | 13 mp | 5,4 mp |
+| `tail -5` | 11 mp | 0,2 mp |
+| `awk` (egy oszlop összege) | 67 mp | 46 mp |
+| `cat` a képernyőre | 52 mp | 42 mp |
+| `sort -n -k2` (800 sor) | 40 mp | 24 mp |
+| `ls` (180 fájl) | 5,3 mp | 3,7 mp |
+
+- A gyorsulás fő oka: a fájlokat 4 KB-os darabokban olvassa és írja (256 KB memóriától), a keresés átugorja azokat a helyeket, ahol a minta nem kezdődhet, a legtöbbet futó részek pedig assemblyben vannak. A parancsfájlok ciklusai csak pár százalékkal gyorsabbak.
+- Javítás: betelt lemeznél a `parancs > fájl 2>&1` lefagyaszthatta a gépet, mert a hibaüzenet is a tele lévő fájlba került volna. Most a képernyőre írja.
 - Javítás: ha egy parancsfájl `parancs > fájl 2>&1` alakú sora hibával állt meg, a fájl üres maradt, és a helye elveszett a lemezen.
 - A mellékelt EPVI 1.18.1-es.
 

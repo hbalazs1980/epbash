@@ -23,7 +23,7 @@
 - v16 cases in the emulator: at most 4 in one run (the archives fill the 720K disk).
 - Bank dropping (`bank_load`) needs up to two rounds over all banks; speed: crt.s has heap, Sb, Vec, var_find, span (chtab classes) in assembly, `expand` copies plain words at once.
 - Tests: `build_host.sh`, `python3 test/diff.py test/cases/*.txt`; emulator: `python3 test/epdiff.py 128|1600 test/cases/lang.txt 1 24` (also tools, awk, v14, v16; `awk` on the PC = mawk) (EPHX = runner built
-  from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: v17 #21 at 128 KB (memory), lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow).
+  from test/ephx.cpp against the ep128emu libraries, ROMS = its ROM directory). Expected differences: v17 #21 at 128 KB (memory), lang #51 (/etc), tools #22 (xxd), #24 (clock), #27 ($0 name), #28 (too slow before 1.16).
 - Coming back from programs: `src/ret.s` = relocatable EXOS system extension (module type 7) appended to BASH.COM by link.py (relocatable words
   are stored low byte first in the bit stream), `src/ret.c` (bank 8) installs, arms and fills it. The store holds: armed, back, EXDOS commands (CD, drive, LOAD),
   then shell text (declare -p, alias, cd, `mc -R ...`). Action code 2 "BASIC" / 1 = come back; code 8 (program start) sets RST_ADDR to a stub at 0x60 for RESET.
@@ -114,9 +114,14 @@
 - build.sh compares times: if the clock of the machine jumps back, touch the changed files (a build with old objects looks good).
 - 1.16: NBK is 40. 36 undel.c (undelete: only reads the FAT raw; the file is written by ordinary calls), 37 paint.c + 38 paint2.c (paint.h; the drawing and the keys / files, screen, colours, blocks; points go
   over 32 rows at a time with p_hls, because at 128 KB the two banks may push each other out), 39 comp.c (compose: patterns in one RAM segment, the PT3 in another, at 128 KB both in one; hears it through
-  ply_on/ply_tick/ply_off/ply_view of play.c, at 128 KB ply_run). tree.c (Ctrl-K, colours of mc: mc.ini, themes made by tools/themes.py) is in bank 27. HEAP0 is C740h (sh.h, crt.s, link.py, test/heap.py).
+  ply_on/ply_tick/ply_off/ply_view of play.c, at 128 KB ply_run). tree.c (Ctrl-K, colours of mc: mc.ini, themes made by tools/themes.py) is in bank 27. HEAP0 is C780h (sh.h, crt.s, link.py, test/heap.py).
 - paint: while a video segment is at 4000h (MAP ... UNMAP) no function of the core may be called, not even one of the compiler. In attribute mode every line of a bar takes new points but the same colours.
 - run_top puts the reference counts of the streams back after an error, else a file that was used by `2>&1` in the failed line was never closed (its end was lost).
 - Tests: test/fatundel.py SEED N RAM [sd], test/comptest.py SEED RAM (keys against a model, the PT3 is read by its own parser), test/paintest.py RAM.
 - SDCC 4.6.0 makes wrong code of `a - (17 - b) + 1` (constants folded with the wrong sign, without a warning): never write a macro like that. ROWS of mc is the variable mcro.
 - mc since 1.16: bank 40 = mcw.c (dialogs `dlg` with buttons, F5/F6/F8 = mc_each, pull-down menus mc_pull, ESC and Ctrl-X keys mc_pfx, the editing of the command line mc_led, the other functions mc_do). They return A_* and mc.c (bank 9) does it; mc.c keeps the drawing, the key loop and the saved pictures (sg[2] below a dialog, sg[3] what the commands wrote, for C-o). Options: mcop in mc.ini ("options N"), hotlist mc.hot, both beside BASH.COM. The information panel is mc_inf (text) + qv.c. Any dialog changes the ink: li = 0 after it. An ESC lives for 3 seconds.
+- Speed since 1.16: Str has a second buffer. From the third 256-byte block a file is read or written 4 KB at a time through a RAM segment (`sg, rk, rb, re`, big() in stream.c; without a free segment it stays 256 bytes). Never move the file pointer of an open Str yourself: str_seek(s, o). str_abort drops, str_flush clears `pos` before it reports an error, and a write error goes to the console when stderr is that very file (else endless recursion).
+- sgetc, sputc, outc are assembly in crt.s (C only for HOST; sputc_ is the console part), as are ent (hal.c), wcb (u1.c), xlat (u4.c), schar (regex.c). regex.c: `fs` is the set of characters a match can begin with; a pattern that can be empty has none. `bm` keeps the bitmaps of the sets.
+- Measuring: EPHX=... IMG=card.img python3 test/bench.py RAM [name...]; test/prof.py RAM FRAMES 'command' gives the time by function; test/cmp.py SEED N compares random grep, sed, tr, ... calls with GNU on the PC. About 25% of the time is the EXOS interrupt itself: left alone, the keyboard and the clock need it.
+- test/cases/v116.txt: sizes around the block borders, read and append mixed. Files of a few thousand lines do not fit in the memory of tac.
+- mkdisk.sh: 1.44 MB with EPVI, SIZE=720 without; release.sh makes both.

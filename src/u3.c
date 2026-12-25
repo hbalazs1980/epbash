@@ -49,7 +49,7 @@ B(c_cmp) {
   }
   str_close(a); str_close(b);
   if (x == y) return 0;
-  if (!s) { if (x < 0 || y < 0) errs("cmp", "EOF on", x < 0 ? v[i] : v[i + 1]); else { outs(v[i]); outc(' '); outs(v[i + 1]); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
+  if (!s) { if (x < 0 || y < 0) errs("cmp", x < 0 ? v[i] : v[i + 1], "EOF"); else { outs(v[i]); outc(' '); outs(v[i + 1]); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
   return 1;
 }
 B(c_date) {
