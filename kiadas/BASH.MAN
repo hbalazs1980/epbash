@@ -1,100 +1,103 @@
-alias unalias|13719|193|alias - rövid név egy parancsnak
-asm assembler z80|40452|2547|asm - Z80 assembler
+alias unalias|15236|193|alias - rövid név egy parancsnak
+asm assembler z80|45605|2547|asm - Z80 assembler
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
-awk|13912|890|awk - táblázatos szövegek feldolgozása
-basename dirname|15172|218|basename, dirname - a név és a könyvtár egy útvonalból
+awk|15429|890|awk - táblázatos szövegek feldolgozása
+basename dirname|16689|218|basename, dirname - a név és a könyvtár egy útvonalból
 bash sh shell|771|959|bash - a shell, vagyis a parancsértelmező
-basic|15390|298|basic - az IS-BASIC indítása
-baslist|14802|370|baslist - BASIC program listája
-bc szamologep|15688|588|bc - számológép tetszőleges pontossággal
-cal naptar|16276|185|cal - naptár
-cat|16461|306|cat - fájlok kiírása egymás után
-cd pwd|16767|213|cd, pwd - az aktuális könyvtár
-check ellenorzes|16980|824|check - kártya, lemez és lemezkép ellenőrzése
-chmod attrib|17804|211|chmod - a fájl tulajdonságai
+basic|16907|298|basic - az IS-BASIC indítása
+baslist|16319|370|baslist - BASIC program listája
+bc szamologep|17205|588|bc - számológép tetszőleges pontossággal
+cal naptar|17793|185|cal - naptár
+cat|17978|306|cat - fájlok kiírása egymás után
+cd pwd|18284|213|cd, pwd - az aktuális könyvtár
+check ellenorzes|18497|824|check - kártya, lemez és lemezkép ellenőrzése
+chmod attrib|19321|211|chmod - a fájl tulajdonságai
 ciklus for while until loop break continue|3872|441|ciklus - for, while, until
-clear|18015|64|clear - törli a képernyőt
-cmp diff|18079|736|cmp, diff - fájlok és könyvtárak összehasonlítása
-comm|18815|209|comm - két rendezett fájl közös és eltérő sorai
-command builtin type which|19024|244|type, which, command - mi ez a parancs?
-cp|19268|229|cp - másolás
-cut|19497|235|cut - oszlopok kivágása
-dasm visszafejto|42999|1204|dasm - visszafejtő: programból assembly forrás
-date|19732|220|date - dátum és idő
-df du|19952|249|df, du - szabad hely és foglalt hely
+clear|19532|64|clear - törli a képernyőt
+cmp diff|19596|736|cmp, diff - fájlok és könyvtárak összehasonlítása
+comm|20332|209|comm - két rendezett fájl közös és eltérő sorai
+command builtin type which|20541|244|type, which, command - mi ez a parancs?
+compose zeneszerkeszto|20785|1236|compose - zeneszerkesztő a Dave három hangjára
+cp|22021|229|cp - másolás
+cut|22250|235|cut - oszlopok kivágása
+dasm visszafejto|48152|1204|dasm - visszafejtő: programból assembly forrás
+date|22485|220|date - dátum és idő
+df du|22705|249|df, du - szabad hely és foglalt hely
 dsk lemezkep floppy|11299|707|dsk - lemezkép készítése, írása; floppy másolása
-echo printf|20201|308|echo, printf - kiírás
+echo printf|22954|308|echo, printf - kiírás
 edit|10926|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
-env export set unset|20509|487|env, export, set, unset - a környezet
+env export set unset|23262|487|env, export, set, unset - a környezet
 epvi vi|10297|629|epvi - az EPVI szövegszerkesztő
-epz80 oktato|44806|264|epz80 - Z80 assembly oktató- és hibakereső program
-eval exec exit logout . source|20996|361|eval, exec, exit, source - futtatás másképp
-exos|21357|132|exos - EXOS-változó olvasása és írása
-expr|21489|335|expr - számolás és szövegek régi módra
-false true :|21824|161|true, false - mindig sikerül, soha nem sikerül
+epz80 oktato|49959|264|epz80 - Z80 assembly oktató- és hibakereső program
+eval exec exit logout . source|23749|361|eval, exec, exit, source - futtatás másképp
+exos|24110|132|exos - EXOS-változó olvasása és írása
+expr|24242|335|expr - számolás és szövegek régi módra
+false true :|24577|161|true, false - mindig sikerül, soha nem sikerül
 felteteles feltetel if case test [ [[|4313|651|felteteles - if, case, test
-file|21985|130|file - milyen fájl ez?
-find|22115|457|find - fájlok keresése könyvtárakban
-fold|23986|177|fold - hosszú sorok tördelése
+file|24738|130|file - milyen fájl ez?
+find|24868|457|find - fájlok keresése könyvtárakban
+fold|26739|177|fold - hosszú sorok tördelése
 fuggveny function return local|4964|339|fuggveny - saját függvények
-games jatekok|22572|1414|games - játékindító
-getopts|24163|222|getopts - kapcsolók feldolgozása parancsfájlban
-grep egrep fgrep|24385|820|grep - sorok keresése szövegben
-gunzip zcat gzip gz|25205|205|gunzip, zcat - .gz fájl kibontása
-head tail|25410|357|head, tail - az első vagy az utolsó sorok
-hexedit|44203|603|hexedit - fájl bájtjainak átírása
-history|25767|211|history - a korábbi parancsok
+games jatekok|25325|1414|games - játékindító
+getopts|26916|222|getopts - kapcsolók feldolgozása parancsfájlban
+grep egrep fgrep|27138|820|grep - sorok keresése szövegben
+gunzip zcat gzip gz|27958|205|gunzip, zcat - .gz fájl kibontása
+head tail|28163|357|head, tail - az első vagy az utolsó sorok
+hexedit|49356|603|hexedit - fájl bájtjainak átírása
+history|28520|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
-join|26784|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
+join|29537|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
 lemez meghajto exdos|9448|482|lemez - meghajtók és könyvtárak
-less more|25978|806|less, more - szöveg lapozása
-locate keres|27103|602|locate - fájl keresése az egész kártyán, listából
-ls dir|27705|366|ls - a könyvtár tartalma
+less more|28731|806|less, more - szöveg lapozása
+locate keres|29856|602|locate - fájl keresése az egész kártyán, listából
+ls dir|30458|366|ls - a könyvtár tartalma
 man help kezikonyv sugo|0|771|man - a beépített kézikönyv
-mapfile readarray|28071|170|mapfile - sorok beolvasása tömbbe
-mc commander|12006|1713|mc - Midnight Commander, kétpaneles fájlkezelő
-mcdiff osszehasonlitas|28241|808|mcdiff - két szövegfájl egymás mellett, átvétellel
+mapfile readarray|30824|170|mapfile - sorok beolvasása tömbbe
+mc commander|12006|3230|mc - Midnight Commander, kétpaneles fájlkezelő
+mcdiff osszehasonlitas|30994|815|mcdiff - két szövegfájl egymás mellett, átvétellel
 memoria memory ram free|9930|367|memoria - a memória használata
 mintak glob wildcard|6321|298|mintak - fájlnévminták
-mkdir rmdir|29049|277|mkdir, rmdir - könyvtár létrehozása és törlése
-mv|29326|167|mv - átnevezés és áthelyezés
-nl rev tac paste|29493|378|nl, rev, tac, paste - sorok átalakítása
-pic kep kepek|29871|484|pic - képek megnézése
-play zene hang mp3|30355|1025|play - zene- és hanglejátszó
+mkdir rmdir|31809|277|mkdir, rmdir - könyvtár létrehozása és törlése
+mv|32086|167|mv - átnevezés és áthelyezés
+nl rev tac paste|32253|378|nl, rev, tac, paste - sorok átalakítása
+paint rajzolo|32631|1225|paint - rajzprogram, .pic képek készítése és javítása
+pic kep kepek|33856|484|pic - képek megnézése
+play zene hang mp3|34340|1025|play - zene- és hanglejátszó
 programok program com bas|8561|887|programok - programok és BASIC indítása
-read|31380|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
+read|35365|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
 regkif regex regexp|6619|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
-ren atnevezes|31708|713|ren - több fájl átnevezése egy minta szerint
-rm|32421|269|rm - törlés
-saver kepernyovedo ora|32690|696|saver - képernyővédő és nagy óra
-sed|33386|477|sed - szöveg átírása soronként
-select|33863|229|select - egyszerű menü
-seq|34092|168|seq - számsor
-shift|34260|147|shift - a paraméterek léptetése
-sleep|34407|72|sleep - várakozás
+ren atnevezes|35693|713|ren - több fájl átnevezése egy minta szerint
+rm|36406|269|rm - törlés
+saver kepernyovedo ora|36675|696|saver - képernyővédő és nagy óra
+sed|37371|477|sed - szöveg átírása soronként
+select|37848|229|select - egyszerű menü
+seq|38077|168|seq - számsor
+shift|38245|147|shift - a paraméterek léptetése
+sleep|38392|72|sleep - várakozás
 sorszerkeszto billentyuk keys|7231|852|sorszerkeszto - billentyűk a parancssorban
-sort|34479|504|sort - sorok rendezése
-split|34983|320|split - egy nagy fájl darabolása
-sync mentes|35303|580|sync - egy könyvtár vagy partíció mentése
+sort|38464|504|sort - sorok rendezése
+split|38968|320|split - egy nagy fájl darabolása
+sync mentes|39288|580|sync - egy könyvtár vagy partíció mentése
 szamolas let arithmetic|5910|411|szamolas - számolás egész számokkal
-tar tgz|35883|520|tar - több fájl egy archívumban
-tee|36403|142|tee - a kimenet fájlba is és tovább is
-time|36545|81|time - mennyi ideig fut egy parancs
-todo teendok|36626|732|todo - teendők listája, dátummal is
+tar tgz|39868|520|tar - több fájl egy archívumban
+tee|40388|142|tee - a kimenet fájlba is és tovább is
+time|40530|81|time - mennyi ideig fut egy parancs
+todo teendok|40611|732|todo - teendők listája, dátummal is
 tomb array declare typeset readonly|5303|607|tomb - tömbök és a declare
-touch|37358|105|touch - új, üres fájl, vagy a mostani idő beállítása
-tr|37463|239|tr - betűk cseréje és törlése
-trap|38132|216|trap - teendő kilépéskor, STOP-ra vagy hibára
-trash kuka|37702|430|trash - törlés a kukába, ahonnan visszahozható
-uname|38348|60|uname - a rendszer neve és a shell változata
-uniq|38408|209|uniq - egymás utáni egyforma sorokból egy
-unzip|38617|690|unzip - ZIP és lemezkép kibontása
+touch|41343|105|touch - új, üres fájl, vagy a mostani idő beállítása
+tr|41448|239|tr - betűk cseréje és törlése
+trap|42117|216|trap - teendő kilépéskor, STOP-ra vagy hibára
+trash kuka|41687|430|trash - törlés a kukába, ahonnan visszahozható
+uname|42333|60|uname - a rendszer neve és a shell változata
+undelete visszahozas|42393|1168|undelete - végleg törölt fájl visszahozása
+uniq|43561|209|uniq - egymás utáni egyforma sorokból egy
+unzip|43770|690|unzip - ZIP és lemezkép kibontása
 valtozok valtozo variables|1730|1082|valtozok - a shell változói
-wc|39307|100|wc - sorok, szavak, bájtok száma
-xargs|39407|247|xargs - a bemenet szavaiból paraméterek
-xxd hexa|39654|121|xxd - bájtok hexában
-zip|39775|677|zip - ZIP készítése és módosítása
+wc|44460|100|wc - sorok, szavak, bájtok száma
+xargs|44560|247|xargs - a bemenet szavaiból paraméterek
+xxd hexa|44807|121|xxd - bájtok hexában
+zip|44928|677|zip - ZIP készítése és módosítása
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -350,20 +353,34 @@ Kibontani az unzip tudja, nézelődni benne az mc: ENTER a képfájlon, oda F5-t
   $ dsk read a: regi.dsk
 mc - Midnight Commander, kétpaneles fájlkezelő
   mc [bal_könyvtár [jobb_könyvtár]]
+A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = ESC, aztán h).
   ENTER     könyvtárba, ZIP-be, lemezképbe belép, programot indít
-  TAB       a másik panel
-  INS       kijelölés    + - *  kijelölés mintával
+  TAB       a másik panel         balra, jobbra  lapozás
+  INS, CTRL+T, SHIFT+fel, le      kijelölés    + - *  mintával, megfordít
   F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
   F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés vagy kuka
-  F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
-  CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
+  F9 (SHIFT+F1) legördülő menük   F10 (SHIFT+F2) kilépés   ESC 1 ... ESC 0 = F1 ... F10
+  SHIFT+F4 új fájl    SHIFT+F5, SHIFT+F6 másolat, átnevezés ugyanitt
+  CTRL+S  gyorsugrás névre      ESC ?, CTRL+F  fájlkeresés
   CTRL+W  keresés az egész kártyán (locate)
-  CTRL+D  könyvtárak összehasonlítása   CTRL+L  meghajtók listája
-  CTRL+V  két fájl egymás mellett (man mcdiff)
-  CTRL+Q  gyorsnézet: a másik panel mutatja, mi van a kurzor alatti fájlban
-  ALT+ENTER   az aktuális fájl neve a parancssorba
+  CTRL+O  a parancsok képernyője, egy gomb visszahoz
+  CTRL+U  panelcsere    CTRL+R  újraolvasás    CTRL+L  meghajtók listája
+  CTRL+K  könyvtárfa: ENTER nyit és csuk, TAB odaviszi a panelt
+  CTRL+\  könyvtárak gyorslistája   CTRL+X h  ezt is felveszi
+  ESC c   gyors cd      ESC y  az előző könyvtár     ESC t  rendezés
+  ESC h   a korábbi parancsok     ESC p, ESC n  az előző, a következő
+  ESC .   rejtett fájlok      ESC ,  menüsor ki, be
+  ESC i   ugyanaz a könyvtár a másik panelen   ESC o  a kurzor alatti nyílik ott
+  ESC ENTER, ALT+ENTER   a fájl neve a parancssorba    ESC a  az útvonal
+  CTRL+X d   könyvtárak összehasonlítása   CTRL+X CTRL+D  két fájl egymás mellett
+  CTRL+X q   gyorsnézet (CTRL+Q is)        CTRL+X i  adatok a fájlról, meghajtóról
+  CTRL+X c   attribútumok      CTRL+X t  a kijelölt nevek a parancssorba
+A parancssorban balra, jobbra, CTRL+A és CTRL+E mozog, CTRL+K a végéig töröl, CTRL+W egy szót, ESC ESC az egészet.
+Az ablakokban TAB vagy a nyilak választanak gombot, ENTER megnyomja; a gomb nagybetűje is jó. Meglévő fájlnál: Yes, No, All (mind), Update (csak az újabb), nOne (egyik sem), aBort.
 ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Írni is lehet bele: a másik panelről F5, benne F8 töröl (lemezképben F7 is). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
+F4 egy képet a paint, egy .pt3 zenét a compose programmal nyit meg. F2, u: végleg törölt fájl visszahozása (man undelete).
+A színek: F9, Options, Appearance (vagy F2, m). Kilenc színtéma közül választhatsz, a képernyő rögtön mutatja. A választás a BASH.COM mellé, az mc.ini fájlba kerül.
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
@@ -496,6 +513,26 @@ type, which, command - mi ez a parancs?
 #Példák
   $ type ls
   $ which epvi
+compose - zeneszerkesztő a Dave három hangjára
+  compose [zene.pt3]
+  z x c v b n m    egy oktáv hangjai, a félhangok: s d  g h j
+  q w e r t y u    a következő oktáv, a félhangok: 2 3  5 6 7
+  a  csend    DEL  üres hely    , .  oktáv
+  i o k      hangszer, akkord, hangerő (SHIFT-tel visszafelé)
+  SPACE      ezt a mintát játssza innen    ENTER  a zenét játssza
+  V          zene közben: színes nézet
+  < >        másik hely a sorrendben    p  más minta ide
+  f          új hely új mintával    SHIFT+F  kiveszi    F6  innen ismétel
+  8 9 0      minta másolása, lerakása, törlése    + -  a szólam feljebb, lejjebb
+  4          hány sort lép egy hang után
+  F1 súgó  F2 mentés  F3 F4 lassabb, gyorsabb  F5 sorok száma  F7 cím
+  F8 visszavonás  F9 új zene  ESC vége
+A zene mintákból áll, egy mintában 16-64 sor és három szólam van. A lista a jobb oldalon mondja meg, milyen sorrendben szóljanak a minták.
+Szabványos ProTracker 3 fájl készül, a play és más gépek lejátszói is ismerik. Visszatölteni csak azt lehet, ami ezzel készült.
+128 KB memóriánál 10 minta fér el (különben 24), és zene közben a képernyő áll.
+#Példák
+  $ compose dal.pt3
+  $ play -v dal.pt3
 cp - másolás
   cp [-riv] forrás ... cél
   -r   könyvtárat is     -i   felülírás előtt kérdez     -v   kiírja, és nagy fájlnál mutatja, hol tart
@@ -703,7 +740,7 @@ mapfile - sorok beolvasása tömbbe
 #Példák
   $ mapfile -t s < nevek.txt; echo ${#s[@]} sor, az első: ${s[0]}
 mcdiff - két szövegfájl egymás mellett, átvétellel
-  mcdiff bal jobb           (az mc-ben CTRL+V)
+  mcdiff bal jobb           (az mc-ben CTRL+X CTRL+D)
   n, p (TAB)        a következő, az előző eltérés
   >  (F5)           a bal oldali rész átvétele a jobb oldalra
   <  (F6)           a jobb oldali rész átvétele a bal oldalra
@@ -736,6 +773,25 @@ nl, rev, tac, paste - sorok átalakítása
 #Példák
   $ tac naplo.txt | head -5
   $ paste -d: nevek.txt pontok.txt
+paint - rajzprogram, .pic képek készítése és javítása
+  paint [-2|-4|-8|-16] [-s SZÉLESxMAGAS] [kép.pic]
+  -16  160x200, 16 szín (ez az alap)    -4  320x200, 4 szín
+  -2   320x200, 2 szín                  -8  320x200, 16 szín, de 8 pontban csak kettő
+  nyilak    mozgás, SHIFT-tel nyolcasával (nyomva tartva gyorsul)
+  SPACE     rajzol; vonalnál, téglalapnál, körnél a két végpontot jelöli ki
+  d rajz   l vonal   r téglalap   c kör (SHIFT+R, SHIFT+C: teli)
+  f kitöltés   s festékszóró   t szöveg (4-es ecsettől kétszeres)
+  1-8 ecset   , .  szín   i  a kurzor alatti szín
+  k  a szín keverése   SHIFT+K  csak ebben a sorban
+  g  kivágás (két sarok), utána SPACE lerakja   v  megint azt
+  x y  tükrözi a kivágottat   o  a 0-s színe átlátszó
+  u  visszavonás, még egyszer: mégis   n  mindent töröl
+  F1 súgó   F2 mentés   F3 mentés más néven   ESC vége
+Alul nagyító és a színek. Az Enterprise 128 minden képsorban más nyolc színt tud, ezért lehet egy színt egyetlen sorban is átkeverni.
+Megnyitja a pic parancs .pic képeit (IVIEW, tömörítetlen, legfeljebb 256 sor). A visszavonáshoz 256 KB kell.
+#Példák
+  $ paint hajo.pic
+  $ paint -4 terkep.pic
 pic - képek megnézése
   pic [-t másodperc] kép ...
   .pic   az IVIEW (epimgconv, tömörítetlen) és a VLOAD képei
@@ -915,6 +971,24 @@ trap - teendő kilépéskor, STOP-ra vagy hibára
   $ trap 'rm -f ideigl.tmp' EXIT
 uname - a rendszer neve és a shell változata
   uname [-a]
+undelete - végleg törölt fájl visszahozása
+  undelete [-a] [meghajtó:|könyvtár|lemezkép]        mi hozható vissza
+  undelete -i [könyvtár]                             kérdez, és kihozza
+  undelete [-k szám] [-o hova] [könyvtár] név        kihozza
+  -a   azokat is mutatja, amik felett már más van
+  -k   a lista hányadik sora     -o   melyik könyvtárba, milyen néven
+Törléskor az EXDOS csak a név első betűjét írja át és felszabadítja a helyet. Amíg oda más nem kerül, a tartalom megvan.
+A lista utolsó oszlopa:
+  good         a helye szabad, jó eséllyel ép
+  doubtful     a helye szabad, de a fájl darabokban lehetett: nézd meg
+  overwritten  más van a helyén, nem hozható vissza
+Az első betű helyén ? áll, ha már nem tudható: a nevet a jó betűvel írd be.
+Ne írj a kártyára, amíg vissza nem hoztad, és ha lehet, másik meghajtóra hozd ki. Az undelete a törölt helyhez sosem nyúl, csak olvas, és közönséges új fájlt ír. Meglévő fájlt nem ír felül.
+Amit a kukába tettél, azt a trash -r hozza vissza (man trash).
+#Példák
+  $ undelete
+  $ undelete -o e: level.txt
+  $ undelete -i mentes.img
 uniq - egymás utáni egyforma sorokból egy
   uniq [-cdui] [fájl]
   -c   hányszor volt     -d   csak az ismétlődők     -u   csak az egyediek
