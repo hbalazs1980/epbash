@@ -7,7 +7,7 @@ i16 c_comp(i16 n, char **v) { (void)n; (void)v; return 0; }
 #include "hal.h"
 #include "mc.h"
 extern u8 fs_seg, banklk; void hal_wait(void); void hal_meminfo(u8 *b);
-u8 ply_on(u8 sg, u16 size); void ply_tick(u8 *lev); void ply_off(void); u8 ply_view(char *t); void ply_run(u8 sg, u16 size);     /* (play.c) */
+u8 ply_on(u8 sg, u16 size); void ply_tick(u8 *lev); void ply_off(void); u8 ply_view(char *t); void ply_run(u8 sg, u16 size); void ply_pre(void);     /* (play.c) */
 #define ob mc_ob
 #define NP 24                           /* patterns; two more places: the last change, the copy */
 #define PSZ 576                         /* 64 rows, 3 voices, 3 bytes: note (0 nothing, 1-96, 97 silence), instrument << 4 | volume, chord */
@@ -60,7 +60,7 @@ static void cpp(u8 to, u8 from) { u8 r; for (r = 0; r < 64; r++) { if (!(r & 7))
 static u8 pat(void) { return g->ord[g->pos]; }
 /* ---- the tune -> PT3 in the segment eg */
 static void fl(void) { far_wr(g->eg, g->ba, g->b, g->bn); g->ba += g->bn; g->bn = 0; }
-static void pb_(u8 v) { if (g->ba + g->bn > g->lim) return; g->b[g->bn++] = v; if (g->bn == 64) fl(); }
+static void pb_(u8 v) { if (g->ba + g->bn > g->lim) return; g->b[g->bn++] = v; if (g->bn == 64) { fl(); con_brk(); } }
 static u16 here(void) { return g->ba + g->bn; }
 static void pw(u16 a, u16 v) { fl(); far_wr(g->eg, a, &v, 2); }
 static void voice(u8 p, u8 ch, u8 r0) { /* a voice of a pattern from the row r0 on */
@@ -291,7 +291,7 @@ i16 BANKED(c_comp)(i16 n, char **v) {   /* compose [tune.pt3] */
     if (strlen(v[1]) > 60) i = 2; else { strcpy(g->file, v[1]); if (!strchr(basen(g->file), '.')) strcat(g->file, ".pt3"); i = load(); }
     if (i == 2) { errs(v[0], v[1], g->sb ? "it was not made with compose, or it is too long for 128 KB" : "this tune was not made with compose (play plays it)"); str_close(hs); xf(g); return 1; }
   }
-  mc_scr(1); all_(); msg(n == 2 && i ? "A new tune. F1: help" : "F1: help");
+  mc_scr(1); all_(); if (!g->sb) ply_pre(); msg(n == 2 && i ? "A new tune. F1: help" : "F1: help");
   for (;;) {
     if (g->view) { con_brk(); if (!keysw) grid(); }
     c = key(); con_brk();

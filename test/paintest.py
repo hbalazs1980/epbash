@@ -14,7 +14,7 @@ def idle(n=4000):
         e.w(3); i += 3; q = q + 1 if v8('_ed_on') == 1 and not v8('_keysw') else 0
         if q >= 3: return
     e.shot('/tmp/paintest.png'); sys.exit('seed %d: it hangs, /tmp/paintest.png' % seed)
-W = 150 if ram > 200 else 700       # (128 KB: the banks come from the floppy)
+W = 150 if ram > 200 else 1500      # (128 KB: the banks come from the floppy)
 class Pic:
     def __init__(s, m, w, h): s.m, s.w, s.h = m, w, h; s.p = [[0] * w for _ in range(h)]; s.at = m == 8; s.a = [[(1, 0)] * (w // 8) for _ in range(h)]; s.b = [[0] * w for _ in range(h)]
     def get(s, x, y): return s.p[y][x] if not s.at else s.a[y][x // 8][0 if s.b[y][x] else 1]
@@ -90,7 +90,7 @@ for m in (16, 4, 2, 8):
         else: T('.'); col = (col + 1) % nc
         go(r.randrange(-10, 11), r.randrange(-8, 9))
     e.shot('/tmp/paintest%d_%d.png' % (seed, m)); e.type('{F2}'); e.w(W); e.type('{ESC}'); e.w(30); idle(); todo.append((m, w, h, P, log))
-    e.type('paint p%d.pic\n' % m); e.w(W); e.type('{F3}q%d\n' % m, gap=8); e.w(W); e.type('{ESC}'); e.w(30); idle()
+    e.type('paint p%d.pic\n' % m); e.w(W); e.type('{F3}'); e.w(20 if ram > 200 else 600); e.type('q%d\n' % m, gap=8); e.w(W); e.type('{ESC}'); e.w(30); idle()
 e.w(300); e.close()
 for m, w, h, P, log in todo:
     f = got('p%d.pic' % m); g = got('q%d.pic' % m)

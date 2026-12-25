@@ -305,10 +305,11 @@ static u8 load(cc *f, u32 size) {
 static void drop(void) { while (M->nseg) seg_put(M->seg[--M->nseg]); }
 /* for compose (comp.c): a tune that is ready in the segment sg. 1: it is none */
 u8 ply_on(u8 sg, u16 size); void ply_tick(u8 *lev); void ply_off(void);
+void BANKED(ply_pre)(void) { }           /* (the bank comes into the memory before the first note) */
 u8 BANKED(ply_on)(u8 sg, u16 size) {
   viz_init(); cb = xm(110); memset(M, 0, sizeof(mu)); M->nseg = 1; M->seg[0] = sg; M->size = size;
   if (start()) { xf(cb); return 1; }
-  M->psg = 0; usr((u16)isr); return 0;
+  M->psg = 0; usr((u16)isr); con_brk(); return 0;
 }
 void BANKED(ply_tick)(u8 *lev) {        /* a 50th of a second */
   frame(); ports(M->dv); tick3(); dave(); memcpy(lev, M->lev, 3);
