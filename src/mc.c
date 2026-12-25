@@ -97,7 +97,7 @@ static void mini(u8 k) {                /* the lines below the list: what is sel
   else if (p->more) { rep(B_H, 10); ik(3); os(" more files... "); ik(1); rep(B_H, 13); }
   else rep(B_H, 38);
   oc(B_R); at(20, k ? 41 : 1);
-  if (p->n) { get(p, p->cur, &f1); oc(' '); op(f1.e.name, 14); info(&f1); oc(' '); date(&f1); oc(' '); oc(f1.e.attr & A_RO ? 'R' : ' '); }
+  if (p->n) { get(p, p->cur, &f1); oc(' '); op(f1.e.name, 13); info(&f1); oc(' '); date(&f1); oc(' '); oc(f1.e.attr & A_RO ? 'R' : ' '); }
   else rep(' ', 38);
   of();
 }

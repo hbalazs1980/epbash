@@ -340,7 +340,7 @@ u8 BANKED(mc_do)(u8 c) {
   case MK_FILT: b = xm(18); strcpy(b, p->flt); if (!dlg("Filter", "Only these files are shown, e.g. *.txt (empty: all of them)", 0, okc, b, 15)) { if (eq(b, "*") || eq(b, "*.*")) *b = 0; for (t = b; *t; t++) *t = lo((u8)*t); strcpy(p->flt, b); r = A_LOADP; } xf(b); return r;
   case MK_CD: b = xm(72); *b = 0; if (!dlg("Quick cd", "Directory (or a drive, e.g. g:/)", 0, okc, b, 68) && *b) { mcmd = eq(b, "-") ? sdup(p->back) : sdup(b); r = A_CD; } xf(b); return r;
   case MK_DSIZE: if (p->zl || !p->n) return A_NONE; sizes(); return A_LIST;
-  case MK_CHMOD: get(p, p->cur, &f1); if (p->zl || !p->n || (!p->tags && f1.e.name[0] == '.')) return A_NONE; chm(); return A_LOADP;
+  case MK_CHMOD: get(p, p->cur, &f1); if (p->zl || !p->n || (!p->tags && f1.e.name[0] == '.')) return A_NONE; chm(); return eq(p->path, pn[act ^ 1].path) ? A_LOAD : A_LOADP;
   case MK_NEWF: if (p->zl) return A_NONE; b = xm(72); *b = 0; if (!dlg("Edit a new file", "Name:", 0, okc, b, 68) && *b) { mcmd = sdup(b); r = A_EDIT; } xf(b); return r;
   case MK_EXT: mcmd = cfile("mc.ext"); return A_EDIT;
   case MK_MNU: mcmd = cfile("mc.mnu"); return A_EDIT;

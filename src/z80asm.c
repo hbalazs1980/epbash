@@ -527,12 +527,14 @@ u8 asm_line(char *s) {
   if (eol()) return 0;
   i = p == s ? 255 : find();
   if (p == s) {                         /* first column: a label, unless it is an instruction without ":" */
-    i = find();
-    if (i != 255) { q = p; while (idc(*q)) q++; if (*q == ':') i = 255; else if (mn[i].c == C_EQU) { return fail(AE_NOLAB), err; } }
-    if (i == 255) { q = p; k = dir(); if (*p == ':') k = 0; p = q; if (k) i = 254; }
+    if (p[wlen()] == ':') i = 255;
+    else {
+      i = find(); if (i != 255 && mn[i].c == C_EQU) return fail(AE_NOLAB), err;
+      if (i == 255) { q = p; k = dir(); p = q; if (k) i = 254; }
+    }
   } else if (i == 255) { q = p; while (idc(*q)) q++; if (*q == ':' && q != p) i = 253; }
   if (i == 253 || (i == 255 && p == s)) {
-    l = p; while (idc(*p)) { p++; n++; if (n > 60) return fail(AE_LABEL), err; }
+    l = p; n = wlen(); if (n > 60) { p += 61; return fail(AE_LABEL), err; } p += n;
     if (!n || dig(*l) < 10) { p = l; return fail(n ? AE_LABEL : AE_SYNTAX), err; }
     if (*p == ':') p++;
     if (*l != '.') as_scope++;
