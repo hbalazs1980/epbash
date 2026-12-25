@@ -52,7 +52,7 @@ B(c_man) {
   }
   if (!m) { str_close(s); if (scr) str_close(o); errs(v[0], w ? w : k, "no such page (man: all of them, man -k word: search)"); return 1; }
   if (w) {
-    fs_seek(s->h, base + off); s->pos = s->len = 0; s->eof = 0;
+    str_seek(s, base + off);
     while (len > 0 && (l = sgets_(s)) != 0) {
       len -= strlen(l) + 1; i = strlen(l);
       if (*l == '#') { sputc(o, '\n'); if (scr) col(o, '3'); line(o, l + 1); }

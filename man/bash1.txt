@@ -293,23 +293,34 @@ Kibontani az unzip tudja, nézelődni benne az mc: ENTER a képfájlon, oda F5-t
 @ mc commander
 mc - Midnight Commander, kétpaneles fájlkezelő
   mc [bal_könyvtár [jobb_könyvtár]]
+A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = ESC, aztán h).
   ENTER     könyvtárba, ZIP-be, lemezképbe belép, programot indít
-  TAB       a másik panel
-  INS       kijelölés    + - *  kijelölés mintával
+  TAB       a másik panel         balra, jobbra  lapozás
+  INS, CTRL+T, SHIFT+fel, le      kijelölés    + - *  mintával, megfordít
   F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
   F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés vagy kuka
-  F9 (SHIFT+F1) rendezés      F10 (SHIFT+F2) kilépés
-  CTRL+S  gyorsugrás névre    CTRL+F  fájlkeresés
+  F9 (SHIFT+F1) legördülő menük   F10 (SHIFT+F2) kilépés   ESC 1 ... ESC 0 = F1 ... F10
+  SHIFT+F4 új fájl    SHIFT+F5, SHIFT+F6 másolat, átnevezés ugyanitt
+  CTRL+S  gyorsugrás névre      ESC ?, CTRL+F  fájlkeresés
   CTRL+W  keresés az egész kártyán (locate)
-  CTRL+D  könyvtárak összehasonlítása   CTRL+L  meghajtók listája
-  CTRL+V  két fájl egymás mellett (man mcdiff)
-  CTRL+Q  gyorsnézet: a másik panel mutatja, mi van a kurzor alatti fájlban
-  CTRL+K  a meghajtó könyvtárfája: nyilak járnak benne, ENTER nyit és csuk, TAB odaviszi a panelt
-  ALT+ENTER   az aktuális fájl neve a parancssorba
+  CTRL+O  a parancsok képernyője, egy gomb visszahoz
+  CTRL+U  panelcsere    CTRL+R  újraolvasás    CTRL+L  meghajtók listája
+  CTRL+K  könyvtárfa: ENTER nyit és csuk, TAB odaviszi a panelt
+  CTRL+\  könyvtárak gyorslistája   CTRL+X h  ezt is felveszi
+  ESC c   gyors cd      ESC y  az előző könyvtár     ESC t  rendezés
+  ESC h   a korábbi parancsok     ESC p, ESC n  az előző, a következő
+  ESC .   rejtett fájlok      ESC ,  menüsor ki, be
+  ESC i   ugyanaz a könyvtár a másik panelen   ESC o  a kurzor alatti nyílik ott
+  ESC ENTER, ALT+ENTER   a fájl neve a parancssorba    ESC a  az útvonal
+  CTRL+X d   könyvtárak összehasonlítása   CTRL+X CTRL+D  két fájl egymás mellett
+  CTRL+X q   gyorsnézet (CTRL+Q is)        CTRL+X i  adatok a fájlról, meghajtóról
+  CTRL+X c   attribútumok      CTRL+X t  a kijelölt nevek a parancssorba
+A parancssorban balra, jobbra, CTRL+A és CTRL+E mozog, CTRL+K a végéig töröl, CTRL+W egy szót, ESC ESC az egészet.
+Az ablakokban TAB vagy a nyilak választanak gombot, ENTER megnyomja; a gomb nagybetűje is jó. Meglévő fájlnál: Yes, No, All (mind), Update (csak az újabb), nOne (egyik sem), aBort.
 ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Írni is lehet bele: a másik panelről F5, benne F8 töröl (lemezképben F7 is). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 F4 egy képet a paint, egy .pt3 zenét a compose programmal nyit meg. F2, u: végleg törölt fájl visszahozása (man undelete).
-A színek: F2, m. Kilenc színtéma közül választhatsz, a képernyő rögtön mutatja. A választás a BASH.COM mellé, az mc.ini fájlba kerül.
+A színek: F9, Options, Appearance (vagy F2, m). Kilenc színtéma közül választhatsz, a képernyő rögtön mutatja. A választás a BASH.COM mellé, az mc.ini fájlba kerül.
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).

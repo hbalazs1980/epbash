@@ -433,7 +433,7 @@ mapfile - sorok beolvasása tömbbe
 
 @ mcdiff osszehasonlitas
 mcdiff - két szövegfájl egymás mellett, átvétellel
-  mcdiff bal jobb           (az mc-ben CTRL+V)
+  mcdiff bal jobb           (az mc-ben CTRL+X CTRL+D)
   n, p (TAB)        a következő, az előző eltérés
   >  (F5)           a bal oldali rész átvétele a jobb oldalra
   <  (F6)           a jobb oldali rész átvétele a bal oldalra

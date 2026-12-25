@@ -4,7 +4,6 @@
 #ifdef HOST
 static u16 lfs(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') break; return i; }
 #else
-u16 lfscan(cc *p, u16 n);
 #define lfs lfscan
 #endif
 /* a file: a record of 4 bytes for every line, 24 bits of it are a hash; the lines are read again when they are printed. The records are in
@@ -237,7 +236,7 @@ __endasm;
 static u8 dq, du, dr, dN, di, dw, dbl, dcr; static u16 dcx;
 static void again(Str *s) {
   s->eof = 0; s->pos = 0;
-  if (s->type == S_FILE) { fs_seek(s->h, 0); s->len = 0; }
+  if (s->type == S_FILE) str_seek(s, 0);
   else if (s->type == S_MEM && (s->nseg || s->spill >= 0)) { s->rp = 0; s->len = 0; }
 }
 static Str *inp(cc *f) {

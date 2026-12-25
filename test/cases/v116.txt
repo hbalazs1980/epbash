@@ -1,0 +1,49 @@
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 3000 | head -c 4609 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; seq 3000 >c; { read x; read y; head -n 47; read z; echo "$x $y"; } <c | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1510 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 3000 | head -c 768 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; printf "%768s\n" q >n; cat n n | wc -l; head -c 587 n | ck; seq 3000 >c; { read x; read y; head -n 27; read z; echo "$x $y"; } <c | ck
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 3000 | head -c 4609 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; seq 1800 >i; sed -n "1137,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1016 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1203 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 1800 >i; sed -n "1669,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2; seq 4000 | head -c 4608 >a; seq 5000 7000 | head -c 8193 >>a; wc -c <a; ck a; printf "%4608s\n" q >n; cat n n | wc -l; head -c 3066 n | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; exec 3>e; seq 900 >&3; echo kozep >&3; seq 2456 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?; seq 3000 | head -c 255 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; seq 4000 | head -c 255 >a; seq 5000 7000 | head -c 4608 >>a; wc -c <a; ck a
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 1800 >i; sed -n "735,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2; seq 3000 >c; { read x; read y; head -n 19; read z; echo "$x $y"; } <c | ck; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 4000 | head -c 256 >a; seq 5000 7000 | head -c 4608 >>a; wc -c <a; ck a; seq 3000 >c; { read x; read y; head -n 25; read z; echo "$x $y"; } <c | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; seq 4000 | head -c 769 >a; seq 5000 7000 | head -c 256 >>a; wc -c <a; ck a; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 1800 >i; sed -n "1127,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 3000 | head -c 4608 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1590 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 3000 >c; { read x; read y; head -n 19; read z; echo "$x $y"; } <c | ck
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; printf "%8193s\n" q >n; cat n n | wc -l; head -c 7229 n | ck; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1800 >i; sed -n "1582,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 3000 | head -c 767 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; printf "%767s\n" q >n; cat n n | wc -l; head -c 293 n | ck; seq 4000 | head -c 767 >a; seq 5000 7000 | head -c 513 >>a; wc -c <a; ck a; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; exec 3>e; seq 900 >&3; echo kozep >&3; seq 2494 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 3000 | head -c 512 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 3000 >c; { read x; read y; head -n 18; read z; echo "$x $y"; } <c | ck; seq 4000 | head -c 4352 >a; seq 5000 7000 | head -c 4609 >>a; wc -c <a; ck a; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 3000 | head -c 4608 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1800 >i; sed -n "1669,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1096 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 3000 >c; { read x; read y; head -n 26; read z; echo "$x $y"; } <c | ck; seq 3000 | head -c 4609 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; printf "%4864s\n" q >n; cat n n | wc -l; head -c 3459 n | ck; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 4000 | head -c 513 >a; seq 5000 7000 | head -c 8193 >>a; wc -c <a; ck a
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1510 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e; seq 4000 | head -c 12800 >a; seq 5000 7000 | head -c 769 >>a; wc -c <a; ck a
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 1500 | tee g h | wc -c; cmp g h; echo $?; echo x >>h; cmp g h; echo $?; seq 3000 | head -c 257 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; seq 1800 >i; sed -n "19,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 3000 >c; { read x; read y; head -n 23; read z; echo "$x $y"; } <c | ck; printf "%4352s\n" q >n; cat n n | wc -l; head -c 3937 n | ck; exec 3>e; seq 900 >&3; echo kozep >&3; seq 1016 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e; seq 1800 >i; sed -n "949,+2p;\$p" i; grep -c 7 i; sort -rn i | head -n 2
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; printf "%769s\n" q >n; cat n n | wc -l; head -c 19 n | ck; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 1400 >j; cat j j >k; cp k l; cat l >>k; wc -c <k; ck k; ck l; exec 3>e; seq 900 >&3; echo kozep >&3; seq 2169 >&3; exec 3>&-; ck e; tail -n 3 e; tail -c 20 e
+###
+ck() { awk '{s=(s*3+$1+length($0))%65521} END{print NR,s}' $1; }; seq 2000 >f; exec 4<f; read -r x <&4; read -r y <&4; echo mas | cat - f | ck; read -r z <&4; echo $x $y $z; exec 4<&-; printf "%4864s\n" q >n; cat n n | wc -l; head -c 1259 n | ck; seq 700 >m; for i in 1 2 3; do seq $i 500 >>m; done; ck m; tac m | ck; seq 3000 | head -c 4609 >b; i=0; while read x y; do i=$((i+1)); done <b; echo $i "$x"
+###
+{ for i in {1..700}; do echo "x=$((x+$i))"; done; echo "echo \$x"; } >s.sh; wc -c <s.sh; . ./s.sh; bash s.sh 2>/dev/null || sh s.sh

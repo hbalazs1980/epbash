@@ -10,7 +10,7 @@ static u8 ed_on; u8 keysw;
 #else
 #include "mc.h"
 #define ob mc_ob
-u16 lfscan(cc *p, u16 n); u16 plain(cc *p, u16 max);
+u16 plain(cc *p, u16 max);
 #define lfs lfscan
 #endif
 #define VH 22                           /* rows of text */

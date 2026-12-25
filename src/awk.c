@@ -105,11 +105,12 @@ static void addf(char *p, u16 n) {      /* the next field, or element of sparr *
   fld[nf++] = t;
 }
 static void clrf(void) { while (nf) xf(fld[--nf]); }
+#define WS(c) ((c) == ' ' || (u8)((c) - 9) < 2 || (c) == '\r')
 void BANKED(ak_pieces)(char *s, cc *fs, Arr *a) {
   char *q; u16 at;
   sparr = a; ak_spn = 0;
   if (fs[0] == ' ' && !fs[1]) {
-    for (;;) { while (isws((u8)*s)) s++; if (!*s) return; for (q = s; *q && !isws((u8)*q); q++) ; addf(s, q - s); s = q; }
+    for (;;) { while (WS(*s)) s++; if (!*s) return; for (q = s; *q && !WS(*q); q++) ; addf(s, q - s); s = q; }
   }
   if (!*s) return;
   if (!*fs) { for (; *s; s++) addf(s, 1); return; }
@@ -120,13 +121,29 @@ void BANKED(ak_pieces)(char *s, cc *fs, Arr *a) {
   }
   addf(s, strlen(s));
 }
-static void fsplit(void) {
-  if (split_) return;
-  split_ = 1; clrf();
+/* the first n fields at least. split_: 0 not yet, 1 all of them, 2 as many as were asked for (most programs need one or two); srest: the rest of rec, sfs: FS */
+static char *srest; static char sfs;
+static void fsplit_(u16 n) {
+  char *s, *q;
+  if (split_ == 1) return;
+  if (!split_) {
+    clrf(); srest = rec; s = symstr(s_fs); sfs = *s; split_ = 1;
+    if (sfs && !s[1] && (sfs == ' ' || *symstr(s_rs))) split_ = *rec ? 2 : 1;
+  }
+  if (split_ == 2) {
+    sparr = 0;
+    for (s = srest; nf < n; s = q) {
+      if (sfs == ' ') { while (WS(*s)) s++; if (!*s) { split_ = 1; return; } for (q = s; *q && !WS(*q); q++) ; addf(s, q - s); }
+      else { for (q = s; *q && *q != sfs; q++) ; addf(s, q - s); if (!*q) { split_ = 1; return; } q++; }
+    }
+    srest = s; return;
+  }
+  if (!*rec) return;
   { char *fs = symstr(s_fs); u8 rs = !*symstr(s_rs) && !(fs[0] == ' ' && !fs[1]);
     if (rs) { char *t = xm(strlen(fs) + 6); strcpy(t, "\n|"); if (!fs[1] && !plainre(fs)) strcat(t, "\\"); strcat(t, fs); pieces(rec, t, 0); xf(t); }
     else pieces(rec, fs, 0); }
 }
+static void fsplit(void) { fsplit_(0xFFFF); }
 static void setrec(char *s) { xf(rec); rec = s; split_ = dirty = 0; }   /* takes s */
 void BANKED(ak_join)(void) {
   Sb b; u16 i; char *o;
@@ -288,7 +305,7 @@ static void ecat(N *n, Val *r) {
 static void efld(N *n, Val *r) {
   i32 k = evi(n->a); char *s;
   if (k < 0) aerr("bad field number", 0);
-  if (!k) { join(); s = rec; } else { fsplit(); if (k > (i32)nf) { r->t = T_UN; return; } s = fld[(u16)k - 1]; }
+  if (!k) { join(); s = rec; } else { fsplit_(k > 0xFFFF ? 0xFFFF : (u16)k); if (k > (i32)nf) { r->t = T_UN; return; } s = fld[(u16)k - 1]; }
   r->t = T_IN; r->s = sdup(s);
 }
 static void eget(N *n, Val *r) {

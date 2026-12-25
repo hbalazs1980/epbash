@@ -296,7 +296,7 @@ i16 BANKED(c_check)(i16 n, char **v) {
 /* ---- for diff.c */
 static void again(Str *s) {
   s->eof = 0; s->pos = 0;
-  if (s->type == S_FILE) { fs_seek(s->h, 0); s->len = 0; }
+  if (s->type == S_FILE) str_seek(s, 0);
   else if (s->type == S_MEM && (s->nseg || s->spill >= 0)) { s->rp = 0; s->len = 0; }
 }
 u8 BANKED(df_same)(Str *a, Str *b, u8 *bin) {       /* 1: every byte is the same; the streams go back to the beginning */

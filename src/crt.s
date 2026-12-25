@@ -573,6 +573,123 @@ _xf::
 	ret	nz
 	ld	(_rov), de		; it is less than 256 bytes before the place of the search: used at once (or the words of a long line leave holes)
 	ret
+; i16 sgetc(Str *s): the next byte of a stream, -1 at the end. Str: type +2, wr +4, buf +7, pos +9, len +11
+	.globl	_sfill, _sfull, _sputc_, _fd
+_sgetc::
+	push	hl
+	ld	de, #9
+	add	hl, de
+	ld	c, (hl)
+	inc	hl
+	ld	b, (hl)
+	inc	hl
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	a, c
+	sub	e
+	ld	a, b
+	sbc	a, d
+	jr	nc, 2$
+	dec	hl
+	dec	hl
+	inc	bc
+	ld	(hl), b
+	dec	hl
+	ld	(hl), c
+	dec	bc
+	dec	hl
+	ld	d, (hl)
+	dec	hl
+	ld	e, (hl)
+	ex	de, hl
+	add	hl, bc
+	ld	e, (hl)
+	ld	d, #0
+	pop	hl
+	ret
+2$:	pop	hl
+	push	hl
+	call	_sfill
+	pop	hl
+	ld	a, d
+	or	e
+	jr	nz, _sgetc
+	dec	de
+	ret
+; void outc(char c), void sputc(Str *s, char c): a file or a pipe gets the byte here (the 256 bytes of the buffer are never full between two calls)
+_outc::
+	ld	hl, (_fd+2)
+	ld	b, a
+	ld	a, h
+	or	l
+	ret	z
+	jr	sput1
+_sputc::
+	pop	de
+	dec	sp
+	pop	bc			; B = c
+	push	de
+sput1:	inc	hl
+	inc	hl
+	ld	a, (hl)
+	cp	#2
+	jr	c, 1$
+	cp	#4
+	ret	nc
+	inc	hl
+	inc	hl
+	ld	a, (hl)
+	or	a
+	ret	z
+	inc	hl
+	inc	hl
+	inc	hl
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	inc	hl
+	ld	c, (hl)
+	inc	(hl)
+	ld	a, b
+	ld	b, #0
+	ex	de, hl
+	add	hl, bc			; (Z stays)
+	ld	(hl), a
+	ret	nz
+	ex	de, hl
+	inc	hl
+	ld	(hl), #1
+	ld	de, #-10
+	add	hl, de
+	jp	_sfull
+1$:	dec	hl
+	dec	hl
+	push	bc
+	inc	sp
+	call	_sputc_
+	ret
+; u16 eqlen(cc *a, cc *b, u16 n): how many bytes are the same
+_eqlen::
+	pop	af
+	pop	bc
+	push	af
+	push	hl
+1$:	ld	a, b
+	or	c
+	jr	z, 2$
+	ld	a, (de)
+	cp	(hl)
+	jr	nz, 2$
+	inc	de
+	inc	hl
+	dec	bc
+	jr	1$
+2$:	pop	de
+	or	a
+	sbc	hl, de
+	ex	de, hl
+	ret
 ; void sb_c(Sb *b, char c)
 _sb_c::
 	pop	de

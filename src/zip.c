@@ -475,7 +475,7 @@ typedef struct { u8 dk; Str *s, *d; u16 left; u16 flags, method, time, date; u32
 static u16 g2(Str *s) { u16 a = (u8)sgetc(s); return a | (u16)(u8)sgetc(s) << 8; }
 static u32 g4(Str *s) { u16 a = g2(s); return a | (u32)g2(s) << 16; }
 static void skip(Str *s, u16 n) { while (n) { u16 k = sfill(s); if (!k) return; if (k > n) k = n; s->pos += k; n -= k; } }
-static void sseek(Str *s, u32 o) { fs_seek(s->h, o); s->pos = s->len = 0; s->eof = 0; }
+#define sseek str_seek
 static Zip *zopen(cc *f) {              /* 0: no such file or no ZIP (fs_err = 0) */
   Ent *e = xm(sizeof(Ent)); Zip *z; Str *s; u32 sz, o, b; u16 n, i; char *t;
   if (!dk_open(f)) { xf(e); z = xm(sizeof(Zip)); memset(z, 0, sizeof(Zip)); z->dk = 1; return z; }      /* a disk image */

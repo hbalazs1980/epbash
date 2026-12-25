@@ -133,11 +133,14 @@ cc *basen(cc *p);
 #define S_NUL 4
 #define BUFSZ 256
 typedef struct Str { struct Str *next; u8 type, refs, wr, eof; u8 h; char *buf; u16 pos, len;
-  u32 rp, wp; u8 *segs; u8 nseg; i16 spill; } Str;
+  u32 rp, wp; u8 *segs; u8 nseg; i16 spill; u8 sg, rk; u16 rb, re; } Str;    /* sg: a segment for longer files (rk: used from the 3rd block on), rb, re: what is in it */
 extern Str *fd[10];
 extern Str *con;
 extern u8 werr;
 void str_init(void);
+void str_seek(Str *s, u32 o);           /* a file that is read: from there */
+u16 lfscan(cc *p, u16 n);               /* the characters before the LF (n: none) */
+u16 eqlen(cc *a, cc *b, u16 n);         /* how many bytes are the same */
 Str *str_open(cc *path, u8 mode);       /* 0 = error (fs_err) */
 Str *str_mem(void);
 Str *str_text(cc *s);

@@ -39,7 +39,7 @@ u8 tty(u8 f) { return 0; }
 u8 tty(u8 f) { return fd[f] && fd[f]->type == S_CON; }
 #endif
 #ifndef HOST
-extern u8 busyh;
+extern u8 busyh, fs_seg;
 #endif
 Str *str_open(cc *path, u8 mode) {
   Str *s; i16 h;
@@ -81,14 +81,33 @@ static void mem_io(Str *s, u32 off, u8 wr) {
     else fs_read((u8)s->spill, s->buf, BUFSZ);
   }
 }
-void str_flush(Str *s) {
-  if (s->type == S_CON) { con_flush(); return; }
-  if (!s->wr || !s->pos) return;
-  if (s->type == S_FILE) {
-    if (s->eof || fs_write(s->h, s->buf, s->pos) != (i16)s->pos) { if (!s->eof) errfs("write error", 0); s->eof = 1; werr = 1; }     /* (once; the rest is thrown away) */
-    s->pos = 0;
+/* a call of EXDOS takes 10-15 ms even for 256 bytes: from the third block on a file is read and written by 4 KB, through a segment */
+#define RA 4096
+#ifndef HOST
+static u8 big(Str *s) { if (s->rk < 3 && ++s->rk == 3) s->sg = (u8)seg_get(); return s->sg; }
+#endif
+static void wout(Str *s, u8 sg, u16 n) {
+  Str *e; i16 k;
+  if (s->eof) { werr = 1; return; }     /* (reported once; the rest is thrown away) */
+#ifdef HOST
+  k = fs_write(s->h, s->buf, n); (void)sg;
+#else
+  fs_seg = sg; k = fs_write(s->h, sg ? (char *)0x4000 : s->buf, n); fs_seg = 0;
+#endif
+  if (k != (i16)n) {
+    s->eof = 1; werr = 1; e = fd[2];
+    if (e == s) fd[2] = con;            /* (2>&1: the message cannot go to the file that is full) */
+    errfs("write error", 0); fd[2] = e;
   }
 }
+void str_flush(Str *s) {
+  u16 n;
+  if (s->type == S_CON) { con_flush(); return; }
+  if (!s->wr || s->type != S_FILE) return;
+  if ((n = s->re) != 0) { s->re = 0; wout(s, s->sg, n); }
+  if ((n = s->pos) != 0) { s->pos = 0; wout(s, 0, n); }
+}
+void str_seek(Str *s, u32 o) { fs_seek(s->h, o); s->pos = s->len = 0; s->eof = 0; s->rb = s->re = 0; }
 void str_rewind(Str *s) {
   if (s->type != S_MEM) return;
   if (s->nseg || s->spill >= 0) { if (s->pos) mem_io(s, s->wp, 1); s->wp += s->pos; s->pos = s->len = 0; }
@@ -100,6 +119,7 @@ static void sfree(Str *s) {
   for (q = &strs; *q; q = &(*q)->next) if (*q == s) { *q = s->next; break; }
   while (s->nseg) seg_put(s->segs[--s->nseg]);
   if (s->spill >= 0) fs_close((u8)s->spill);
+  if (s->sg) seg_put(s->sg);
   xf(s->segs); xf(s->buf); xf(s);
 }
 void str_close(Str *s) {
@@ -119,8 +139,7 @@ void str_drop(Str *m) {                 /* closes what was opened since the mark
   for (s = strs; s && s != m; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) { str_flush(s); fs_close(s->h); } sfree(s); } }
 }
 void str_abort(void) {
-  Str *s, *n; u8 i;
-  for (s = strs; s; s = n) { n = s->next; if (s != con) { if (s->type == S_FILE) { str_flush(s); fs_close(s->h); } sfree(s); } }
+  u8 i; str_drop(0);
   for (i = 0; i < 10; i++) fd[i] = i < 3 ? con : 0;
 #ifndef HOST
   csi = 0;
@@ -128,7 +147,8 @@ void str_abort(void) {
   cbn = 0;
 }
 #ifdef HOST
-static u16 lfscan(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') break; return i; }
+u16 eqlen(cc *a, cc *b, u16 n) { u16 i; for (i = 0; i < n && a[i] == b[i]; i++) ; return i; }
+u16 lfscan(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') break; return i; }
 #else
 u16 lfscan(cc *p, u16 n);
 #endif
@@ -149,6 +169,13 @@ u16 sfill(Str *s) {
   chkint();
   if (tr_pend && !(src && src->st == s)) return 0;      /* Ctrl-C with a trap: the command ends */
   if (s->type == S_FILE) {
+#ifndef HOST
+    if (big(s)) {
+      if (s->rb >= s->re) { fs_seg = s->sg; n = fs_read(s->h, (char *)0x4000, RA); fs_seg = 0; s->rb = 0; s->re = n > 0 ? n : 0; }
+      n = s->re - s->rb; if (n > BUFSZ) n = BUFSZ;
+      if (n) { far_rd(s->sg, s->rb, s->buf, n); s->rb += n; }
+    } else
+#endif
     n = fs_read(s->h, s->buf, BUFSZ);
     if (n <= 0) { s->eof = 1; s->pos = s->len = 0; return 0; }
     s->len = n;
@@ -161,24 +188,35 @@ u16 sfill(Str *s) {
   s->pos = 0;
   return s->len;
 }
+#ifdef HOST                             /* (crt.s has these three) */
 i16 sgetc(Str *s) {
   if (s->pos >= s->len && !sfill(s)) return -1;
   return (u8)s->buf[s->pos++];
 }
-static void full(Str *s) {
-  chkint();
-  if (s->type == S_FILE) str_flush(s);
-  else { mem_io(s, s->wp, 1); s->wp += BUFSZ; s->pos = 0; }
-}
-void sputc(Str *s, char c) {
-#ifdef HOST
-  if (s->type == S_CON) { conn(&c, 1); return; }
+#else
+#define full sfull
 #endif
-  if (s->type == S_CON) { if (cbn < 79 && c != '\n') cb[cbn++] = c; else conn(&c, 1); return; }
+void full(Str *s) {
+  chkint();
+  if (s->type == S_FILE) {
+#ifndef HOST
+    if (big(s)) { far_wr(s->sg, s->re, s->buf, BUFSZ); s->re += BUFSZ; s->pos = 0; if (s->re < RA) return; }
+#endif
+    str_flush(s);
+  } else { mem_io(s, s->wp, 1); s->wp += BUFSZ; s->pos = 0; }
+}
+#ifdef HOST
+void sputc(Str *s, char c) {
+  if (s->type == S_CON) { conn(&c, 1); return; }
   if (s->type == S_NUL || !s->wr) return;
   s->buf[s->pos++] = c;
   if (s->pos >= BUFSZ) full(s);
 }
+#else
+void sputc_(Str *s, char c) {           /* what sputc does not do: the console, the pipes to nowhere */
+  if (s->type == S_CON) { if (cbn < 79 && c != '\n') cb[cbn++] = c; else conn(&c, 1); }
+}
+#endif
 void sputn(Str *s, cc *p, u16 n) {
   u16 k;
   if (s->type == S_CON) {
@@ -198,6 +236,12 @@ char *sgets_(Str *s) {
   lastnl = 0;
   n = sfill(s);
   if (!n) return 0;
+  k = lfscan(s->buf + s->pos, n);
+  if (k < n) {                          /* most lines are in the buffer as a whole */
+    char *p; cc *q = s->buf + s->pos; s->pos += k + 1; lastnl = 1;
+    if (k && q[k - 1] == '\r') k--;
+    p = xm(k + 1); memcpy(p, q, k); p[k] = 0; return p;
+  }
   sb_init(&b);
   do {
     k = lfscan(s->buf + s->pos, n);
@@ -207,7 +251,9 @@ char *sgets_(Str *s) {
   } while ((n = sfill(s)) != 0);
   return sb_done(&b);
 }
+#ifdef HOST
 void outc(char c) { if (fd[1]) sputc(fd[1], c); }
+#endif
 void outs(cc *s) { if (fd[1]) sputn(fd[1], s, strlen(s)); }
 void nl(void) { outc('\n'); }
 void outln(cc *s) { outs(s); outc('\n'); }

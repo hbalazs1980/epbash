@@ -389,7 +389,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   for (i = 2; i < 4; i++) if (sg[i - 1] && !sg[i]) sg[i] = (u8)(i == 2 ? seg_mc() : seg_get());
   hal_time((u8 *)nt); today = (u16)(u8)nt[5] << 9;
   if (n == 9 && eq(v[1], "-R")) {
-    for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] - '0'; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
+    for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] & 15; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
     act = v[2][0] - '0';
     scr(1);
     for (i = 0; i < 2; i++) { godir(pn + i); mc_load(pn + i, v[5 + i]); }
@@ -431,7 +431,7 @@ on:
     case '-': case '\\': group(0); break;
     case '*': group(2); break;
     case 18: reload(); all_(); break;
-    case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; i = pn[0].zl; pn[0].zl = pn[1].zl; pn[1].zl = i; act ^= 1; reload(); all_(); } break;
+    case 21: { char *b = xm(70); strcpy(b, pn[0].path); strcpy(pn[0].path, pn[1].path); strcpy(pn[1].path, b); strcpy(b, pn[0].flt); strcpy(pn[0].flt, pn[1].flt); strcpy(pn[1].flt, b); xf(b); i = pn[0].sort; pn[0].sort = pn[1].sort; pn[1].sort = i; i = pn[0].zl; pn[0].zl = pn[1].zl; pn[1].zl = i; act ^= 1; reload(); all_(); } break;
     case 5: case MK_SAME: strcpy(pn[act ^ 1].path, p->path); pn[act ^ 1].zl = p->zl; reload(); all_(); break;
     case 0xF1: help(); break;
     case 0xF2: save(); c = mc_menu(); li = 0;

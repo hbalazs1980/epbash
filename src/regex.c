@@ -4,9 +4,10 @@ u8 re_on;                               /* there is a compiled program */
 u16 re_so[10], re_eo[10];
 /* nodes: 3-byte records in a heap block */
 enum { O_CHR = 1, O_ANY, O_SET, O_BOL, O_EOL, O_GRP, O_END, O_REF, O_WB, O_NWB };
-typedef struct At { u8 op; u8 c; u8 min, max; struct Alt *alt; cc *set; struct At *next; } At;  /* max 255 = no limit */
+typedef struct At { u8 op; u8 c; u8 min, max; struct Alt *alt; cc *set; u8 *bm; struct At *next; } At;  /* max 255 = no limit */
 typedef struct Alt { struct Alt *next; At *first; } Alt;
 static cc *rp, *subj; static u8 ere, ic, ng, nbol; static u16 steps;
+static u8 fs[10], fn;                    /* the characters a match can begin with; fn: how many (0 = not known, 255 = only at the beginning) */
 static Alt *ralt(u8 d);
 static u8 spec(char c) {                /* the special character at rp, \( style normalized; 0 = none */
   if (ere) { if (*rp == c) { rp++; return 1; } return 0; }
@@ -17,7 +18,7 @@ static u8 isspec(char c) { cc *s = rp; u8 r = spec(c); rp = s; return r; }
 static void rerr(void) { errs("regex", 0, "invalid pattern"); sh_abort(2); }
 static At *ratom(At *prev) {
   At *a = xm(sizeof(At)); char c;
-  a->min = a->max = 1; a->next = 0; a->alt = 0; a->set = 0; a->c = 0;
+  a->min = a->max = 1; a->next = 0; a->alt = 0; a->set = 0; a->bm = 0; a->c = 0;
   if (spec('(')) {
     a->op = O_GRP; a->c = ++ng; a->alt = ralt(1);
     if (!spec(')')) rerr();
@@ -72,17 +73,22 @@ static Alt *ralt(u8 d) {
 }
 static void afree(Alt *a) {
   Alt *n; At *t, *m;
-  for (; a; a = n) { n = a->next; for (t = a->first; t; t = m) { m = t->next; if (t->alt) afree(t->alt); xf(t); } xf(a); }
+  for (; a; a = n) { n = a->next; for (t = a->first; t; t = m) { m = t->next; if (t->alt) afree(t->alt); xf(t->bm); xf(t); } xf(a); }
 }
 typedef struct Cont { struct Cont *up; At *grp; u8 cnt; cc *st; u16 oso; } Cont;
 static cc *mseq(At *a, cc *s, Cont *k);
+static const u8 bits[] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 static u8 one(At *a, cc *s) {
-  cc *e; u8 r;
+  cc *e; u8 r, c, m, *p;
   if (!*s) return 0;
   switch (a->op) {
   case O_CHR: return *s == (char)a->c || (ic && lo(*s) == lo(a->c));
   case O_ANY: return 1;
-  case O_SET: nocase = 2 | ic; r = setmatch(a->set, *s, &e); nocase = 0; return r;
+  case O_SET:                           /* what is known about a character is kept: 32 bytes of known ones, 32 bytes of answers */
+    if (!a->bm) { a->bm = xm(64); memset(a->bm, 0, 64); }
+    c = (u8)*s; p = a->bm + (c >> 3); m = bits[c & 7];
+    if (*p & m) return p[32] & m;
+    *p |= m; nocase = 2 | ic; r = setmatch(a->set, *s, &e); nocase = 0; if (r) p[32] |= m; return r;
   }
   return 0;
 }
@@ -103,6 +109,7 @@ static cc *mgrp(At *a, cc *s, Cont *k, u8 cnt) {
 static cc *mseq(At *a, cc *s, Cont *k) {
   cc *r, *p; u16 n, so, eo; u8 g;
   for (;; a = a->next) {
+    if (a->op == O_CHR && a->max == 1 && a->min && !ic) { if (*s != (char)a->c) return 0; s++; continue; }     /* (most of the time) */
     if (!(++steps & 255)) chkint();
     switch (a->op) {
     case O_END:
@@ -126,7 +133,8 @@ static cc *mseq(At *a, cc *s, Cont *k) {
       s += n; continue;
     }
     if (a->min == 1 && a->max == 1) { if (!one(a, s)) return 0; s++; continue; }
-    for (p = s, n = 0; (a->max == 255 || n < a->max) && one(a, p); p++) n++;
+    if (a->op == O_ANY && a->max == 255) { n = strlen(s); p = s + n; }
+    else for (p = s, n = 0; (a->max == 255 || n < a->max) && one(a, p); p++) n++;
     for (;; p--, n--) {
       if (n < a->min) return 0;
       if (a->next->op != O_CHR || *p == (char)a->next->c || ic || a->next->min == 0)
@@ -135,6 +143,42 @@ static cc *mseq(At *a, cc *s, Cont *k) {
     }
   }
 }
+/* fs, fn: a line without these characters is not looked at any more */
+static void fone(u8 c) { u8 i; for (i = 0; i < fn; i++) if (fs[i] == c) return; fs[fn++] = c; }
+static u8 fadd(Alt *l) {                /* 0: anything can be the first */
+  At *a;
+  for (; l; l = l->next) {
+    a = l->first;
+    if (!a->min || fn > 8) return 0;
+    if (a->op == O_GRP) { if (!fadd(a->alt)) return 0; }
+    else if (a->op != O_CHR) return 0;
+    else if (ic) { fone(up(a->c)); fone(lo(a->c)); }
+    else fone(a->c);
+  }
+  return 1;
+}
+#ifdef HOST
+static cc *schar(cc *s, u8 c) { while (*s && (u8)*s != c) s++; return s; }
+#else
+static cc *schar(cc *s, u8 c) __naked { /* the next c, or the end */
+  (void)s; (void)c;
+  __asm
+	pop	de
+	dec	sp
+	pop	bc			; (b: c)
+	push	de
+1$:	ld	a, (hl)
+	or	a
+	jr	z, 2$
+	cp	b
+	jr	z, 2$
+	inc	hl
+	jr	1$
+2$:	ex	de, hl
+	ret
+  __endasm;
+}
+#endif
 static Alt *cprog; static char *cpat; static u8 cfl;
 /* re_so[0], re_eo[0] = the match; the last pattern is kept compiled */
 u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
@@ -146,15 +190,22 @@ u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
     rp = cpat; ere = fl & 1; ng = 0;
     cprog = ralt(0); re_on = 1;
     if (*rp) rerr();
+    ic = (fl >> 1) & 1; fn = 0; if (!fadd(cprog)) fn = 0;
+    for (a = cprog; a && a->first->op == O_BOL; a = a->next) ;
+    if (!a) fn = 255;
   }
   ere = fl & 1; ic = (fl >> 1) & 1; nbol = fl >> 2 & 1; subj = s;
+  if (fn == 255 && (from || nbol)) return 0;
+  memset(re_so, 255, sizeof re_so); memset(re_eo, 255, sizeof re_eo);
   for (p = s + from; ; p++) {
-    for (i = 0; i < 10; i++) re_so[i] = re_eo[i] = 0xFFFF;
+    if (fn == 1) { p = schar(p, fs[0]); if (!*p) return 0; }
+    else if (fn && fn != 255) { for (; *p; p++) { for (i = 0; i < fn && fs[i] != (u8)*p; i++) ; if (i < fn) break; } if (!*p) return 0; }
+    if (ng && p != s + from) { memset(re_so, 255, sizeof re_so); memset(re_eo, 255, sizeof re_eo); }
     for (a = cprog; a; a = a->next) {
       r = mseq(a->first, p, 0);
       if (r) { re_so[0] = p - s; re_eo[0] = r - s; return 1; }
     }
-    if (!*p) return 0;
+    if (!*p || fn == 255) return 0;
   }
 }
 void BANKED(re_done)(u8 lost) {         /* free the program (lost: the heap was swept) */
@@ -173,7 +224,7 @@ static char *opnd(u8 fl) {
 }
 static u8 is(cc *s) { return ti < tn && eq(tv[ti], s); }
 static cc *const bops[] = { "=", "==", "!=", "=~", "<", ">", "-eq", "-ne", "-lt", "-le", "-gt", "-ge", "-nt", "-ot", "-ef", 0 };
-static u8 bop(i16 i) { u8 k; if (i < tn) for (k = 0; bops[k]; k++) if (eq(bops[k], tv[i])) return k + 1; return 0; }
+static u8 bop(i16 i) { u8 k, c; if (i >= tn) return 0; c = tv[i][0]; if (c == '=' || c == '!' || c == '-' || c == '<' || c == '>') for (k = 0; bops[k]; k++) if (*bops[k] == c && eq(bops[k], tv[i])) return k + 1; return 0; }
 static i32 tnum(char *s) {
   cc *p = s;
   if (dbl) return arith(s);
@@ -268,6 +319,7 @@ static i16 run(char **v, i16 n, u8 d) {
   char **ov = tv; i16 on = tn, oi = ti, r; u8 od = dbl;
   tv = v; tn = n; ti = 0; dbl = d; status = 0;
   if (!n) r = 1;
+  else if (n == 3 && !d && (r = bop(1)) != 0) { r = !binary((u8)r, tv[0], tv[2]); if (status == 2) r = 2; }     /* the most common one, without copies */
   else {
     r = !tor();
     if (status != 2 && ti < tn) { errs(d ? "[[" : "test", 0, "too many arguments"); status = 2; }

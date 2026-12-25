@@ -16,10 +16,18 @@ static i16 lcmp(Le *a, Le *b) {
   return lr ? -r : r;
 }
 static void lins(Le **l, Ent *e, cc *nm) {
-  Le *x = xm(sizeof(Le)), **q;
+  Le *x = xm(sizeof(Le));
   memcpy(&x->e, e, sizeof(Ent)); x->nm = sdup(nm);
-  for (q = l; *q && lcmp(*q, x) < 0; q = &(*q)->next) ;
-  x->next = *q; *q = x;
+  x->next = *l; *l = x;
+}
+static Le *lsort(Le *l) {               /* halves, merged */
+  Le *a, *b = l, *h, **q = &h;
+  if (!l || !l->next) return l;
+  for (a = l->next; a && a->next; a = a->next->next) b = b->next;
+  a = b->next; b->next = 0; b = lsort(a); a = lsort(l);
+  while (a && b) if (lcmp(a, b) < 0) { *q = a; q = &a->next; a = *q; } else { *q = b; q = &b->next; b = *q; }
+  *q = a ? a : b;
+  return h;
 }
 static void human(u32 s, char *t) {
   if (!lh || s < 1024) { ltoa10(s, t); return; }
@@ -63,7 +71,7 @@ static u8 ldir(cc *path, u8 head, u8 *first) {
   if (head) { if (!*first) nl(); outs(*path ? path : "."); outln(":"); }
   *first = 0;
   xf(d); xf(e);
-  lshow(l);
+  l = lsort(l); lshow(l);
   if (lR) for (x = l; x; x = x->next) if (x->e.attr & A_DIR) { char *p = joinpath(*path ? path : ".", x->nm); ldir(p, 1, first); xf(p); }
   lfree(l);
   return 0;
@@ -86,7 +94,7 @@ B(c_ls) {
     else vec_add(&s, v[k]);
   }
   xf(e);
-  if (f) { lshow(f); lfree(f); first = 0; }
+  if (f) { f = lsort(f); lshow(f); lfree(f); first = 0; }
   vec_sort(&s, 0);
   for (k = 0; k < (i16)s.n; k++) if (ldir(s.v[k], n - i > 1 || lR, &first)) st = 2;
   xf(s.v);

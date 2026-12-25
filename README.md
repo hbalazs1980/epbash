@@ -4,14 +4,14 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
 hasonlítva teszteltem.
 
-## Mit tud? (1.15)
+## Mit tud? (1.16)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
-- **Midnight Commander (`mc`):** két panel, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
+- **Midnight Commander (`mc`), a linuxos `mc` kezelésével:** két panel, menüsor legördülő menükkel (F9), gombos ablakok, az ismert ESC és CTRL+X billentyűk, gyorslista, CTRL+O, szűrő, rendezés, könyvtárfa, kilenc színtéma, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
   Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
-- **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+V):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
+- **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+X CTRL+D):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
 - **Több fájlból álló program (projekt):** a `PROJECT.PRJ` felsorolja a forrásokat; az `asm`, a `:run` és a `:debug` bármelyik fájlból a teljes programot fordítja, hiba esetén a hibás fájl nyílik meg.
 - **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg.
@@ -25,6 +25,8 @@ hasonlítva teszteltem.
   Kiírja a játékok **címét, évét, kiadóját és irányítását** egy 3900 játékot ismerő adatbázisból, elöl a **kedvencek** és az utoljára indítottak. F7-re **a játék képe** is megjelenik.
 - **Keresés az egész kártyán (`locate`):** listából, szinte azonnal, az összes partíción.
 - **BASIC programok listája:** az F3, a `less` és a `cat` az elmentett IS-BASIC programot olvasható listaként mutatja, a `grep` is keres benne.
+- **Rajzprogram (`paint`):** `.pic` képek készítése és javítása 2, 4 és 16 színben, nagyítóval, alakzatokkal, kitöltéssel, szöveggel, kivágással, soronként átkeverhető színekkel.
+- **Zeneszerkesztő (`compose`):** háromszólamú zene a Dave hangjára, a billentyűzet a zongora; szabványos ProTracker 3 (`.pt3`) fájlt ment.
 - **Képnézegető (`pic`):** EP128-as képek (IVIEW, VLOAD) és Spectrum képernyők, vetítés is. A `tools/kep.py` a PC-n fotóból készít EP128-as képet.
 - **Zenelejátszó (`play`):** Spectrumos és Atari ST-s zenék (`.pt3 .stc .psg .ym .vtx .ay`) a Dave hangján, **színes oszlopokkal vagy vízből felszálló, tükröződő hangokkal**, lejátszási listával (`.m3u`) és véletlen sorrendben is.
 - **Hangfájlok:** `.wav`, és a Linuxon futó `tools/hang.py`-vel **MP3-ból** készített `.epa`.
@@ -34,11 +36,12 @@ hasonlítva teszteltem.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
 - **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik, a `check` ezeket is ellenőrzi (az emulátorban kipróbálva).
+- **Végleg törölt fájl visszahozása (`undelete`):** megmutatja, mi hozható még vissza, és kimenti. A törölt helyhez nem nyúl, csak olvas.
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Képernyővédő (`saver`):** nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk; magától is elindul.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 96 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Magyar kézikönyv a gépen (`man`):** 100 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **BASIC, oda és vissza:** a `basic` az IS-BASIC-be visz, a `:bash` a shellbe. Az EPVI-ben a `:run` futtatja a szerkesztett BASIC-programot, onnan az `:epvi` a szövegbe visz vissza.
@@ -61,7 +64,8 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 | Fájl | Mire való |
 |---|---|
 | `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI és az EPZ80 egyben |
-| `epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre |
+| `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI nélkül |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
@@ -120,7 +124,7 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
 - A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban próbáltam, lemezről és SD-kártyáról: ha a gépeden nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi.
 
-A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `csendes.ym` karácsonyi ének, a `zene.m3u` lista és az EPZ80 csak az SD-csomagban van, a lemezképre nem férnek rá.
+A mellékelt lemezképen (`epbash.img`, 1,44 MB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `csendes.ym` karácsonyi ének, a `zene.m3u` lista és az EPZ80 csak az SD-csomagban van. A shell az 1.16-ban már akkora, hogy 720 KB-ba az EPVI nem fér mellé, ezért lett nagyobb a lemezkép; valódi lemezre az `epbash720.img` való, azon az EPVI nincs rajta.
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
@@ -136,7 +140,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja, ennek híján a `kiadas/epbash.img`-et.
 - 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
 - Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
-  A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezkép 720 KB-os.
+  A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezképen kb. 650 KB szabad.
 - Második lemez a B: meghajtóba: `EP_B=masik.img bash epbash.sh`. A shellben `b:` vált át rá, az `mc`-ben a CTRL+L.
 - Új, üres lemezkép (1,44 MB), a shellben `dsk new masik.img 1440`, Linuxon: `dd if=/dev/zero of=masik.img bs=1024 count=1440 && mformat -i masik.img -f 1440 -c 4 ::`
 - A neveket 8+3 karakteresre válaszd, a hosszabbakat az EXDOS lerövidítve mutatja.
@@ -329,6 +333,17 @@ Más helyről: `games g:/ h:/arcade`. A játékot a saját könyvtárából ind�
 
 Minden meghajtónak saját kukája van (`trash -l g:`). Az `rm` és az `mc` F8 „Delete” gombja végleg töröl. Ha mindig a kukát szeretnéd: `alias rm=trash` a `bash.rc`-be.
 
+**Végleg törölt fájl visszahozása (`undelete`)**
+
+| Parancs | Hatás |
+|---|---|
+| `undelete` | mi hozható még vissza ebben a könyvtárban (`-a`: azt is mutatja, ami már nem) |
+| `undelete -i` | kérdez, és kihozza a kiválasztottat (az `mc`-ben F9, Command, Undelete files) |
+| `undelete -o e: level.txt` | másik meghajtóra hozza ki; ez a biztosabb |
+
+Törléskor az EXDOS csak a név első betűjét írja át, a tartalom addig marad meg, amíg más nem kerül a helyére. A lista megmondja: `good` jó eséllyel ép, `doubtful` darabokban lehetett (nézd meg), `overwritten` elveszett.
+Az `undelete` a törölt helyet csak olvassa, és közönséges új fájlt ír. Amíg nem végeztél vele, ne írj arra a partícióra. Lemezképen is működik.
+
 **Mentés (`sync`)**
 
     sync -n f:/ i:/mentes    csak megmutatja, mit másolna
@@ -442,6 +457,34 @@ PC-s képből (jpg, png, gif) Linuxon készíthetsz EP128-as képet (Manjaro: `s
 
 A `-f` kitölti a képernyőt (a széleket levághatja), a `-s 368x288` nagyobb képet kér, a `-p` egy PC-n is megnézhető előnézetet is készít.
 
+**Rajzolás (`paint`)**
+
+![paint](kepek/paint.png)
+
+`paint kep.pic` megnyitja vagy elkezdi a képet. Üzemmódok: `-16` 160×200, 16 szín (ez az alap), `-4` 320×200, 4 szín, `-2` 320×200, 2 szín, `-8` 320×200, 16 szín, de 8 pontonként csak kettő. Méret: `-s 80x64`.
+
+| Billentyű | Hatás |
+|---|---|
+| nyilak, SHIFT+nyilak | mozgás, nyolcasával; nyomva tartva gyorsul |
+| SPACE | rajzol; alakzatnál a két végpont |
+| `d` `l` `r` `c` | rajz, vonal, téglalap, kör; SHIFT+R, SHIFT+C teli |
+| `f` `s` `t` | kitöltés, festékszóró, szöveg |
+| `1`–`8`; `,` `.`; `i` | ecset; szín; a kurzor alatti szín felvétele |
+| `k`, SHIFT+K | a szín keverése az egész képen, vagy csak attól a sortól, ahol a kurzor áll |
+| `g`, SPACE, `v`; `x` `y` | kivágás, lerakás, újra; tükrözés |
+| `u`, `n` | visszavonás; teljes törlés |
+| F1, F2, F3, ESC | súgó, mentés, mentés más néven, kilépés |
+
+A kész képet a `pic` is megmutatja. A visszavonáshoz 256 KB kell. Az `mc`-ben F4 egy `.pic` fájlon ezt nyitja meg.
+
+**Zeneszerkesztés (`compose`)**
+
+![compose](kepek/compose.png)
+
+`compose dal.pt3`. A `z x c v b n m` sor egy oktáv, felette a félhangok; a `q w e r t y u` sor a következő oktáv. `i` hangszer, `o` akkord, `k` hangerő, `,` és `.` oktáv, `a` csend, DEL törlés.
+SPACE a mintát, ENTER a zenét játssza, közben a `V` a `play` színes nézete. A zene mintákból áll (16–64 sor); `f` új hely új mintával, `p` másik minta ide, `8`, `9` másolás és lerakás, `+`, `-` hangolás, F8 visszavonás.
+Szabványos ProTracker 3 fájl készül. Visszatölteni csak az ezzel készült zenét lehet. 128 KB-nál 10 minta fér el, különben 24.
+
 **Zene (`play`)**
 
     play demo/sail.pt3       lejátszás
@@ -536,7 +579,7 @@ A `.bas`, `.asm` (`.z80`, `.s`, `.inc`) és `.sh` fájlokban a kulcsszavak vasta
 
 ![Színes forráskód](kepek/less_asm.png)
 
-**Két fájl egymás mellett (`mcdiff bal jobb`, az `mc`-ben CTRL+V)**
+**Két fájl egymás mellett (`mcdiff bal jobb`, az `mc`-ben CTRL+X CTRL+D)**
 
 ![mcdiff](kepek/mcdiff.png)
 
@@ -552,7 +595,7 @@ A `.bas`, `.asm` (`.z80`, `.s`, `.inc`) és `.sh` fájlokban a kulcsszavak vasta
 | jobbra, balra | a hosszú sorok vége, eleje |
 | ESC, `q` | kilépés; ha van mentetlen változás, megkérdezi |
 
-Egy-egy fájl 16 000 soros lehet, 128 KB-os gépen kb. 700 (a `diff`-nél is); a sorok bármilyen hosszúak lehetnek. Két 3000 soros (100 KB-os) fájl összehasonlítása floppyról kb. 70 másodperc. Az `mc`-ben a CTRL+V a két kijelölt fájlt nyitja meg, kijelölés nélkül az aktuálisat a másik panel ugyanilyen nevű fájljával (ha nincs, az ott aktuálissal).
+Egy-egy fájl 16 000 soros lehet, 128 KB-os gépen kb. 700 (a `diff`-nél is); a sorok bármilyen hosszúak lehetnek. Két 3000 soros (100 KB-os) fájl összehasonlítása floppyról kb. 70 másodperc. Az `mc`-ben a CTRL+X CTRL+D a két kijelölt fájlt nyitja meg, kijelölés nélkül az aktuálisat a másik panel ugyanilyen nevű fájljával (ha nincs, az ott aktuálissal).
 Csőbe vagy fájlba írva a `diff` kimenetét adja.
 
 **Hexa szerkesztő (`hexedit fájl`, az `mc`-ben F3, `h`, majd `e`)**
@@ -704,41 +747,65 @@ A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid haszn�
 
 Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 
+A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: előbb az ESC, aztán a betű. A táblázatban az `ESC h` ezt jelenti. A CTRL+X után is külön jön a következő billentyű.
+
 | Billentyű | Hatás |
 |---|---|
-| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét és hangfájlt lejátszik, más fájlt megnéz (`.tar`, `.tgz`: a tartalomjegyzékét) |
-| fel, le; balra, jobbra | mozgás; lapozás |
-| CTRL + fel, le | első, utolsó fájl |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét és hangfájlt lejátszik, más fájlt megnéz |
+| fel, le (CTRL+P, CTRL+N); balra, jobbra (ESC `v`, CTRL+V) | mozgás; lapozás |
+| CTRL + fel, le (ESC `<`, ESC `>`); ESC `g` `r` `j` | első, utolsó fájl; a képernyő teteje, közepe, alja |
 | TAB | váltás a két panel között |
-| INS, CTRL+T, szóköz | kijelölés; `+` és `-` mintával jelöl és szüntet meg, `*` megfordít |
-| F1 | súgó |
-| **F2** | **menü**: a saját parancsaid és az új funkciók (lásd lejjebb) |
-| F3, F4 | megnézés (bináris fájlt hexában, BASIC programot listaként), szerkesztés |
+| INS, CTRL+T, szóköz, SHIFT + fel, le | kijelölés; `+` mintával jelöl, `-` vagy `\` megszüntet, `*` megfordít |
+| F1, F2 | súgó; **a saját menüd** és a külön funkciók |
+| F3, F4 | megnézés; szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
+| F5, F6 | másolás; mozgatás vagy átnevezés, a célt átírhatod. SHIFT+F5, SHIFT+F6 ugyanabban a könyvtárban |
+| F7, F8 | új könyvtár; törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
+| **F9** (SHIFT+F1) | **legördülő menük**: Left, File, Command, Options, Right |
+| F10 (SHIFT+F2) | kilépés a shellbe (ugyanez az `exit` beírva) |
+| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `0` = F10) |
 | CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
-| CTRL+F | fájlkeresés név és tartalom szerint |
-| CTRL+W | keresés az egész kártyán (`locate`), ENTER a fájlra ugrik |
-| CTRL+D | a két könyvtár összehasonlítása |
-| **CTRL+V** | két fájl egymás mellett, az eltérések átvételével (`mcdiff`, 5. fejezet) |
-| **CTRL+Q** | gyorsnézet a másik panelen (lásd lejjebb) |
-| CTRL+L | meghajtóváltás: lista a partíciók nevével és szabad helyével |
-| F5, F6 | másolás, átnevezés vagy áthelyezés (kijelölt fájlokra és könyvtárakra is); másolás közben csík mutatja, hol tart. F6 és `kep##.*`: a kijelöltek átnevezése minta szerint |
-| F7 | új könyvtár |
-| F8 | törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
-| SHIFT+F1 (F9) | rendezés: név, kiterjesztés, méret, dátum |
-| SHIFT+F2 (F10) | kilépés a shellbe (ugyanez az `exit` beírva) |
-| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC 5 = F5, ESC 0 = F10) |
-| betűk, ENTER | parancssor: a beírt parancs lefut; **ALT+ENTER** (vagy CTRL+ENTER, CTRL+P) beírja az aktuális fájl nevét. Az emulátorban az ALT a jobb oldali Alt (AltGr) |
-| CTRL+R, CTRL+U, CTRL+E | újraolvasás, panelcsere, ugyanaz a könyvtár mindkét oldalon |
+| **CTRL+O** | a parancsok képernyője a panelek helyett; egy gomb visszahozza a paneleket |
+| **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
+| ESC `c`, ESC `y` | ugrás beírt könyvtárba; vissza az előzőbe |
+| ESC `?` (CTRL+F), CTRL+W | fájlkeresés név és tartalom szerint; keresés az egész kártyán (`locate`) |
+| ESC `t`; ESC `.`; ESC `,` | rendezés (név, kiterjesztés, méret, dátum, rendezetlen, fordítva); rejtett fájlok; menüsor ki és be |
+| ESC `i` (CTRL+E); ESC `o` | a másik panel is ezt a könyvtárat mutatja; a kurzor alatti könyvtár nyílik ott |
+| CTRL+U, CTRL+R, CTRL+L, CTRL+K | panelcsere; újraolvasás; meghajtók; könyvtárfa |
+| CTRL+X `d` | a két könyvtár összehasonlítása (üres parancssornál CTRL+D is) |
+| **CTRL+X CTRL+D** | két fájl egymás mellett, az eltérések átvételével (`mcdiff`, 5. fejezet) |
+| **CTRL+X `q`** (CTRL+Q); CTRL+X `i` | gyorsnézet; adatok a fájlról és a meghajtóról a másik panelen |
+| CTRL+X `c`; ESC szóköz | attribútumok; a könyvtárak mérete |
+| betűk, ENTER | parancssor: a beírt parancs lefut |
+| ESC ENTER, **ALT+ENTER**, CTRL+ENTER | a fájl neve a parancssorba; CTRL+X `t` az összes kijelölté, ESC `a` az útvonal |
+| ESC `p`, ESC `n`, ESC `h` | az előző, a következő parancs; a korábbi parancsok listája |
+| CTRL+A, CTRL+E, CTRL+K, CTRL+W, ESC ESC | a parancssorban: eleje, vége, törlés a végéig, egy szó törlése, az egész törlése |
+
+![Legördülő menü](kepek/mc_pull.png)
+![Másolás](kepek/mc_copy.png)
+
+**Ablakok.** A TAB vagy a nyilak lépnek a gombok között, az ENTER megnyomja, ESC elhagyja az ablakot; a gomb nagybetűje is jó. Ha a célnál már van ilyen nevű fájl, látod mindkettő méretét és dátumát, és választhatsz:
+`Yes`, `No`, `All` (mindet), `Update` (csak amelyik újabb), `nOne` (egyiket sem), `aBort` (megáll). Nem üres könyvtár törlésénél külön is rákérdez.
+
+**Beállítások (F9, Options).** Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, és a színek (kilenc téma). Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
+A szűrő (F9, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
 
 A programot a saját könyvtárából indítja, így megtalálja az adatfájljait.
 
 ![A menü](kepek/mc_menu.png)
 
-**Gyorsnézet (CTRL+Q).** A másik panel azt mutatja, ami a kurzor alatt van, és mozgás közben követi. Szövegnél és BASIC programnál az elejét, könyvtárnál, ZIP-nél és lemezképnél a tartalmát,
+**Gyorsnézet (CTRL+Q vagy CTRL+X `q`).** A másik panel azt mutatja, ami a kurzor alatt van, és mozgás közben követi. Szövegnél és BASIC programnál az elejét, könyvtárnál, ZIP-nél és lemezképnél a tartalmát,
 programnál a játék címét, évét és kiadóját (ha a `GAMES.DAT` ismeri), zenénél a címet és a szerzőt, képnél a méretet és a színeket, minden másnál a bájtokat.
 A TAB átvált a másik könyvtárra, a CTRL+Q újra kikapcsolja. Az F5 közben is a másik panel könyvtárába másol.
 
 ![Gyorsnézet](kepek/mc_qv.png)
+
+A **CTRL+X `i`** ugyanide a fájl adatait írja (méret, dátum, attribútumok), alatta a meghajtó méretét és szabad helyét.
+
+![Adatok](kepek/mc_info.png)
+
+**Könyvtárfa (CTRL+K).** Az aktív panelen a meghajtó könyvtárai látszanak fa alakban. A jobbra nyíl kinyitja, a balra nyíl becsukja az ágat, az ENTER vált, a TAB odaviszi a panelt. Az F3–F8 a fában is működik.
+
+![Könyvtárfa](kepek/mc_tree.png)
 
 **ZIP mint könyvtár.** Az ENTER belép a ZIP-be, a `..` kilép belőle. Az F3 vagy ENTER megmutatja a fájlt, az F5 kimásolja az aktuális vagy a kijelölt fájlokat és könyvtárakat
 a másik panelre. **A ZIP-be írni is lehet:** a másik panelről az F5 belemásolja a kijelölt fájlokat és könyvtárakat (az azonos nevűeket kicseréli), belül az F8 törli őket. Új könyvtárat csinálni és programot indítani benne nem lehet: a programot előbb másold ki. A parancssor ilyenkor abban a könyvtárban dolgozik, ahol a ZIP van.
@@ -760,7 +827,7 @@ Ugyanebben a menüben van a játékindító (`6`), a kuka tartalma (`7`), a ment
 amelynek benne kell lennie (üresen hagyva bármi jó; a kis- és nagybetű mindegy, a `.com` programokban nem keres). A találati listában az ENTER a fájlra ugrik. A STOP megállítja, és az addigi
 találatokat mutatja. Legfeljebb 200 találat és 8 szint mély könyvtár.
 
-**Összehasonlítás (CTRL+D).** Kijelöli mindkét panelen azokat a fájlokat, amelyek a másikon hiányoznak vagy eltérnek. Kérésre a tartalmukat is összeveti, különben csak a méretet nézi.
+**Összehasonlítás (CTRL+X `d`).** Kijelöli mindkét panelen azokat a fájlokat, amelyek a másikon hiányoznak vagy eltérnek. Kérésre a tartalmukat is összeveti, különben csak a méretet nézi.
 Utána az F5 átmásolja a kijelölteket. A könyvtárakat nem nézi.
 
 **Saját menü (F2).** A menü az `mc.mnu` fájl: először az aktuális könyvtárban keresi, aztán ott, ahonnan a shellt indítottad. A formátum a linuxos `mc`-é: a sor elején egy betű és a cím, alatta behúzva a parancsok.
@@ -796,7 +863,7 @@ Mást a `bash.rc`-ben állíthatsz be, például `EDITOR=edit`: mindig a beépí
 ![edit](kepek/edit.png)
 
 Rövid parancsfájlokhoz és jegyzetekhez való (kb. 7 KB-ig, 250 karakteres sorokig). Nagyobb fájlhoz az EPVI ajánlott.
-CTRL+S (F2) mentés, CTRL+X (ESC) kilépés, CTRL+F keresés, CTRL+G a következő találat, CTRL+K sor kivágása, CTRL+Y beillesztés,
+CTRL+S (F2) mentés, CTRL+X (ESC) kilépés, CTRL+F (F7) keresés, CTRL+G a következő találat, CTRL+K (F8) sor kivágása, CTRL+Y beillesztés,
 CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje, vége.
 
 ## 8. Eltérések az igazi bash-től
@@ -834,9 +901,9 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
        ./mkdisk.sh ~/letoltes/EPVI.COM ~/ep128emu/games/hami ~/ep128emu/games/thedeep
 
-   Ha 720 KB-ba nem fér bele, készíts 1,44 MB-os lemezt:
+   A lemezkép 1,44 MB-os. Valódi hajlékonylemezhez 720 KB-os készül így (`build/epbash720.img`):
 
-       SIZE=1440 ./mkdisk.sh ~/letoltes/EPVI.COM ~/ep128emu/games/hami ~/ep128emu/games/thedeep
+       SIZE=720 ./mkdisk.sh
 
 4. Futtatás emulátorban, ugyanebből a mappából: `./epbash.sh` (részletek az 1. fejezetben).
 
@@ -866,6 +933,17 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.16** (2026-12-25)
+- A lemezkép (`epbash.img`) 1,44 MB-os lett, mert a shell és az EPVI együtt már nem fér el 720 KB-on. Valódi hajlékonylemezre az új `epbash720.img` való, EPVI nélkül.
+- **Az `mc` kezelése a linuxos `mc`-ét követi.** Menüsor és legördülő menük (F9), gombos ablakok, az ESC-es (ALT helyett) és a CTRL+X-es billentyűk, CTRL+O, gyorslista (CTRL+\), gyors cd, szűrő, hatféle rendezés, rejtett fájlok, attribútumok, könyvtárméretek, adatpanel, szerkeszthető parancssor előzményekkel, `Dec 25 17:00` alakú dátum, a kijelöltek összege.
+- **Változás a billentyűkben:** az F9 a menüt nyitja (a rendezés: ESC `t`), a CTRL+V lapoz (két fájl egymás mellett: CTRL+X CTRL+D), a CTRL+P fel lép (a fájl neve a parancssorba: ESC ENTER vagy ALT+ENTER), a SHIFT + fel, le kijelöl (lapozás: balra, jobbra).
+- Új: `paint`, rajzprogram.
+- Új: `compose`, zeneszerkesztő.
+- Új: `undelete`, végleg törölt fájlok visszahozása.
+- Új az `mc`-ben: könyvtárfa (CTRL+K), kilenc színtéma, F4 a képen a `paint`-et, a `.pt3` zenén a `compose`-t nyitja meg.
+- Javítás: ha egy parancsfájl `parancs > fájl 2>&1` alakú sora hibával állt meg, a fájl üres maradt, és a helye elveszett a lemezen.
+- A mellékelt EPVI 1.18.1-es.
 
 **1.15** (2026-12-24)
 - Új: több fájlból álló programok. A `PROJECT.PRJ` felsorolja a forrásokat, az `asm` fájlnév nélkül az egészet fordítja; az EPVI-ben a `:run` és a `:debug` a projekt bármelyik fájljából működik.
@@ -909,7 +987,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - `check`: a 32 MB feletti FAT16 partíciókat is ellenőrzi (EXDOS 3.0).
 - `epz80 prog.asm`: a program rögtön a fájllal indul. Az `mc`-ben ENTER egy `.asm` fájlon.
 - Új minta: `demo/hello.asm`. A gépen olvasható kézikönyv 96 oldalas.
-- A mellékelt EPVI 1.13-as. Az EPZ80 az SD-csomag `BIN` könyvtárában van; a 720 KB-os lemezképre nem fér rá.
+- A mellékelt EPVI 1.18.1-es. Az EPZ80 az SD-csomag `BIN` könyvtárában van, a lemezképeken nincs rajta.
 - Az egyszerű assembly programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
 
 **1.11.1** (2026-12-24): javítások egy alapos tesztelés után, új program nincs benne

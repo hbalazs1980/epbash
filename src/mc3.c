@@ -27,7 +27,7 @@ char *BANKED(mc_state)(void) {
     if (p->zl) { for (k = p->zl; p->path[k - 1] != '/'; k--) ; p->path[k > 3 ? k - 1 : k] = 0; p->zl = 0; }     /* (the directory of the ZIP) */
     else if (i == act) fs_getcwd(p->path);
   sb_init(&b); if (g) sb_s(&b, t); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
-  for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '0' + pn[i].sort); }
+  for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '@' + pn[i].sort); }
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].at); }
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].path); }
   sb_c(&b, '\n');
@@ -146,7 +146,7 @@ end:
 static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare the directories    Ctrl-D", "3  Change the drive           Ctrl-L", "4  Go to a name               Ctrl-S",
   "5  Pack into a ZIP file", "6  Games", "7  The trash", "8  Update the other directory from this one (sync)",
   "9  Find on the whole card     Ctrl-W", "0  Read the names on the card again (for 9)",
-  "d  Compare two files side by side   Ctrl-V", "q  Quick view on the other panel    Ctrl-Q", "a  Source of a program (dasm, EPVI)", "k  Check the disk: damages, copies, sizes",
+  "d  Compare two files side by side   C-x C-d", "q  Quick view on the other panel    Ctrl-Q", "a  Source of a program (dasm, EPVI)", "k  Check the disk: damages, copies, sizes",
   "i  Read the floppy A: into a disk image", "o  Write this disk image to the floppy A:",
   "t  The tree of the drive     Ctrl-K", "m  Colours", "u  Bring back deleted files (undelete)" };
 static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, MK_DIFF, K_QV, 0, 0, 0, 0, K_TREE };

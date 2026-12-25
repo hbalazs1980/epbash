@@ -1,4 +1,18 @@
-# Az EPBASH 1.15 újdonságai
+# Az EPBASH 1.16 újdonságai
+
+- **Az `mc` olyan, mint Linuxon.** Menüsor és legördülő menük (F9), gombos ablakok, és az ismert billentyűk: ESC (ALT helyett) és CTRL+X után egy betű. CTRL+O megmutatja a parancsok képernyőjét, CTRL+\ a kedvenc könyvtáraidat, ESC `h` a korábbi parancsokat. Szűrő, hatféle rendezés, rejtett fájlok, attribútumok, könyvtárméretek.
+- **Másolásnál több választás.** Ha már van ilyen nevű fájl, látod mindkettő méretét és dátumát, és dönthetsz: mind, csak az újabb, egyik sem, vagy megáll.
+- **Könyvtárfa és színek.** CTRL+K fa alakban mutatja a meghajtót, F9, Options, Appearance kilenc színtémát ad.
+- **Rajzprogram: `paint`.** 2, 4 vagy 16 színű képek, nagyítóval, alakzatokkal, kitöltéssel, szöveggel, kivágással és visszavonással.
+- **Zeneszerkesztő: `compose`.** Három szólam a Dave hangján, a billentyűzet a zongora. A kész `.pt3` zenét a `play` és más gépek is lejátsszák.
+- **Törölt fájl visszahozása: `undelete`.** Megmutatja, mi hozható még vissza, és kimenti. A törölt területet csak olvassa.
+- **Az `mc`-ben F4 egy képet a `paint`, egy `.pt3` zenét a `compose` programmal nyit meg.**
+- **Javítás:** hibával megálló parancsfájlban a `parancs > fájl 2>&1` sor fájlja üres maradhatott.
+- **EPVI 1.18.1 a csomagban.**
+
+Megváltozott billentyűk az `mc`-ben: rendezés ESC `t` (F9 helyett), két fájl egymás mellett CTRL+X CTRL+D (CTRL+V helyett), a fájl neve a parancssorba ESC ENTER vagy ALT+ENTER (CTRL+P helyett), lapozás balra és jobbra (SHIFT + fel, le helyett, az most kijelöl).
+
+## Az 1.15 újdonságai
 
 - **Több fájlból álló programok.** Írj a források mellé egy `PROJECT.PRJ` fájlt, amely felsorolja őket. Az `asm` a teljes programot fordítja, az EPVI-ben a `:run` és a `:debug` a projekt bármelyik fájljából működik, és hibánál a hibás fájl nyílik meg. Minta: `DEMO/PROJEKT`.
 - **Gyorsabb assembler.** Egy 685 soros program 16,4 mp helyett 7,2 mp alatt fordul le.

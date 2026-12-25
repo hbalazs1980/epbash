@@ -1,4 +1,4 @@
-EPBASH 1.15: bash-szerű shell Enterprise 128-ra
+EPBASH 1.16: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -23,13 +23,16 @@ Az első parancsok:
   man ls      egy parancs leírása
   mc          fájlkezelő, CTRL+L: partíciók
   games       játékok listája, ENTER indít
+  paint kep.pic  rajzolás
+  compose dal.pt3  zeneszerkesztés
+  undelete    törölt fájl visszahozása
   play demo/sail.pt3   zene, V: színes nézet
   play demo/malta.epa  hangfelvétel
   todo add fri mentés  teendők, dátummal
   locate név  fájl keresése az egész kártyán
   bc          számológép
   check -a    a kártya ellenőrzése
-  mcdiff a b  két fájl egymás mellett (mc: CTRL+V)
+  mcdiff a b  két fájl egymás mellett (mc: CTRL+X CTRL+D)
   hexedit f   egy fájl bájtjainak átírása
   asm -r demo/proba.asm   Z80 program fordítása, futtatása
   demo/kigyo.com          kígyó játék, a forrása kigyo.asm

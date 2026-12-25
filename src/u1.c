@@ -38,13 +38,17 @@ B(c_head) {
       else { while ((l = sgets_(s)) != 0) { if (q[w]) { outln(q[w]); xf(q[w]); } q[w] = l; if (++w == m) w = 0; } for (w = 0; w < m; w++) xf(q[w]); }
       xf(q);
     }
-    else for (j = less ? 0x7FFFFFFF : k; j > 0 && (c = sgetc(s)) >= 0; ) { outc((char)c); if (bytes || c == '\n') j--; }
+    else for (j = less ? 0x7FFFFFFF : k; j > 0 && (m = sfill(s)) != 0; ) {
+      if (bytes) { w = m > j ? (u16)j : m; j -= w; } else { w = lfscan(s->buf + s->pos, m); if (w < m) { w++; j--; } }
+      if (fd[1]) sputn(fd[1], s->buf + s->pos, w);
+      s->pos += w;
+    }
     str_close(s);
   }
   return fst;
 }
 B(c_tail) {
-  i16 i = 1; u8 once = 0, from = 0, many, first = 1; u16 k = 10, j, c; Str *s; char **r, *l; char *a; u8 lnl, by = 0;
+  i16 i = 1; u8 once = 0, from = 0, many, first = 1; u16 k = 10, j, c; u32 sz, bk; Ent *e; Str *s; char **r, *l; char *a; u8 lnl, by = 0;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) {
     by = v[i][1] == 'c'; a = by || v[i][1] == 'n' ? optarg_(v, n, &i, v[i] + 1) : v[i] + 1;
@@ -55,6 +59,10 @@ B(c_tail) {
   many = n - i > 1;
   while ((s = nextin(n, v, &i, &once)) != 0) {
     if (many) { if (!first) nl(); first = 0; outs("==> "); outs(fname); outln(" <=="); }
+    sz = 0; bk = by ? k : (u32)k * 48 + 256;           /* a file is read from near its end only */
+    if (!from && s->type == S_FILE && !s->len) { e = xm(sizeof(Ent)); if (!fs_stat(fname, e)) sz = e->size; xf(e); }
+again:
+    if (sz) { str_seek(s, sz > bk ? sz - bk : 0); if (sz <= bk) sz = 0; }
     if (by && from) { i16 x; for (j = 1; (x = sgetc(s)) >= 0; ) if (j >= k) outc((char)x); else j++; }
     else if (by) {                      /* the last bytes: a ring */
       i16 x; a = xm(k + 1); j = c = 0;
@@ -66,7 +74,9 @@ B(c_tail) {
     else if (from) { for (j = 1; (l = sgets_(s)) != 0; j++) { if (j >= k) { outs(l); if (lastnl) nl(); } xf(l); if (j == 65000u) j--; } }
     else {
       r = xm((k + 1) * sizeof(char *)); memset(r, 0, (k + 1) * sizeof(char *)); j = c = 0; lnl = 1;
+      if (sz) xf(sgets_(s));            /* (the rest of a line) */
       while ((l = sgets_(s)) != 0) { lnl = lastnl; if (!k) { xf(l); continue; } xf(r[j]); r[j] = l; if (++j >= k) j = 0; if (c < k) c++; }
+      if (c < k && sz) { for (j = 0; j < c; j++) xf(r[j]); xf(r); bk <<= 2; goto again; }     /* long lines: from farther back */
       if (c < k) j = 0;
       for (; c; c--) { outs(r[j]); if (c > 1 || lnl) nl(); xf(r[j]); r[j] = 0; if (++j >= k) j = 0; }
       xf(r);
@@ -81,17 +91,63 @@ static void wcl(u8 f, i32 l, i32 w, i32 c, cc *nm, u8 pad) {
   if (nm) { outc(' '); outs(nm); }
   nl();
 }
+static u16 nl_, nw; static u8 in_;      /* lines, words of a block; in_: inside a word */
+#ifdef HOST
+static void wcb(cc *q, u16 k) { u8 ch; do { ch = *q++; if (ch == '\n') nl_++; if (ch == ' ' || (ch < 14 && ch > 8)) in_ = 0; else if (!in_) { in_ = 1; nw++; } } while (--k); }
+#else
+static void wcb(cc *q, u16 k) __naked {
+  (void)q; (void)k;
+  __asm
+	ld	a, (_in_)
+	ld	c, a
+1$:	ld	a, (hl)
+	inc	hl
+	cp	#33
+	jr	nc, 3$
+	cp	#32
+	jr	z, 2$
+	cp	#14
+	jr	nc, 3$
+	cp	#9
+	jr	c, 3$
+	cp	#10
+	jr	nz, 2$
+	push	hl
+	ld	hl, (_nl_)
+	inc	hl
+	ld	(_nl_), hl
+	pop	hl
+2$:	ld	c, #0
+	jr	4$
+3$:	inc	c
+	dec	c
+	jr	nz, 4$
+	inc	c
+	push	hl
+	ld	hl, (_nw)
+	inc	hl
+	ld	(_nw), hl
+	pop	hl
+4$:	dec	de
+	ld	a, d
+	or	e
+	jr	nz, 1$
+	ld	a, c
+	ld	(_in_), a
+	ret
+  __endasm;
+}
+#endif
 B(c_wc) {
-  i16 i = 1; u16 k, nl_, nw; u8 f = 0, once = 0, in, many, st, ch; char *p, *q; Str *s; i32 l, w, b, tl = 0, tw = 0, tb = 0;
+  i16 i = 1; u16 k; u8 f = 0, once = 0, many, st; char *p; Str *s; i32 l, w, b, tl = 0, tw = 0, tb = 0;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) f |= *p == 'l' ? 1 : *p == 'w' ? 2 : 4;
   if (!f) f = 7;
   many = n - i > 1; st = i >= n;
   while ((s = nextin(n, v, &i, &once)) != 0) {
-    l = w = b = 0; in = 0;
+    l = w = b = 0; in_ = 0;
     while ((k = sfill(s)) != 0) {
-      b += k; q = s->buf + s->pos; s->pos += k; nl_ = nw = 0;
-      do { ch = *q++; if (ch == '\n') nl_++; if (ch == ' ' || (ch < 14 && ch > 8)) in = 0; else if (!in) { in = 1; nw++; } } while (--k);
+      b += k; nl_ = nw = 0; wcb(s->buf + s->pos, k); s->pos += k;
       l += nl_; w += nw;
     }
     str_close(s);
@@ -104,17 +160,19 @@ B(c_wc) {
 /* ---- sort: runs in the heap, merged when there are more ----------- */
 static u8 suniq; static u8 skey; static char ssep;
 static u8 skend;
+#define DG(c) ((u8)((c) - '0') < 10)
+#define WS(c) ((c) == ' ' || (c) == '\t' || (c) == '\r')
 static cc *skp(cc *s, u8 k) {
   if (!k) return s;
   while (--k) {
     if (ssep) { while (*s && *s != ssep) s++; if (*s) s++; }
-    else { while (isws((u8)*s)) s++; while (*s && !isws((u8)*s)) s++; }
+    else { while (WS(*s)) s++; while (*s && !WS(*s)) s++; }
   }
   return s;
 }
 /* numbers of any length, compared as text (no multiplications: that is slow here) */
 static cc *nskip(cc *s, u8 *neg) {
-  while (isws((u8)*s)) s++;
+  while (WS(*s)) s++;
   *neg = *s == '-'; if (*neg) s++;
   while (*s == '0') s++;
   return s;
@@ -124,7 +182,7 @@ static i16 ncmp(cc *a, cc *b) {
   u8 na, nb, x, y; i16 d = 0;
   a = nskip(a, &na); b = nskip(b, &nb);
   if (na != nb) { if (nzero(a) && nzero(b)) return 0; return na ? -1 : 1; }
-  while (isdg((u8)*a) && isdg((u8)*b)) { if (!d) d = (i16)(u8)*a - (i16)(u8)*b; a++; b++; }
+  while (DG(*a) && DG(*b)) { if (!d && *a != *b) d = (u8)*a < (u8)*b ? -1 : 1; a++; b++; }
   if (isdg((u8)*a)) d = 1; else if (isdg((u8)*b)) d = -1;
   if (!d) {                             /* the decimals */
     a = *a == '.' ? a + 1 : ""; b = *b == '.' ? b + 1 : "";
@@ -138,9 +196,21 @@ static i16 ncmp(cc *a, cc *b) {
 /* up to 4 keys; one without letters of its own takes the general ones */
 enum { SN = 1, SR = 2, SF = 4, SB = 8 };
 static u8 nkey, kb[4], ke[4], kf[4], gfl, sst;
+static u8 k1, k1f;                      /* one key up to the end of the line (or the whole line) with these letters: its place is kept beside the line */
+static cc *kx(cc *a) { a = skp(a, nkey ? kb[0] : 0); if (k1f & SB) while (WS(*a)) a++; return a; }
+static i16 kcmp(cc *a, cc *x, cc *b, cc *y) {
+  i16 r;
+  if (k1f & SN) r = ncmp(x, y);
+  else if (!(k1f & SF)) r = strcmp(x, y);
+  else { while (*x && (*x == *y || up(*x) == up(*y))) x++, y++; r = (i16)up(*x) - (i16)up(*y); }
+  if (r) return k1f & SR ? -r : r;
+  if (suniq | sst) return 0;
+  r = strcmp(a, b); return gfl & SR ? -r : r;
+}
 static i16 scmp(cc *a, cc *b) {
   i16 r = 0; cc *x, *y, *xe, *ye; u8 k = 0, f;
   if (!nkey && !(gfl & ~SR)) { r = strcmp(a, b); return gfl ? -r : r; }
+  if (k1) return kcmp(a, kx(a), b, kx(b));
   do {
     f = nkey && kf[k] ? kf[k] : gfl; skey = nkey ? kb[k] : 0; skend = nkey ? ke[k] : 0;
     x = skp(a, skey); y = skp(b, skey); xe = a + strlen(a); ye = b + strlen(b);
@@ -160,7 +230,7 @@ static i16 scmp(cc *a, cc *b) {
 }
 static u8 sflag(char c) { return c == 'n' || c == 'g' ? SN : c == 'r' ? SR : c == 'f' ? SF : c == 'b' ? SB : 0; }
 static void ssort(Vec *l) {             /* shell sort */
-  u16 i, j, g, n = l->n, e; char *t, **a = l->v, **q; u8 plain_ = !nkey && !(gfl & ~SR);
+  u16 i, j, g, n = l->n, e; char *t, **a = l->v, **q; cc **kv = 0, **w, *kt; u8 plain_ = !nkey && !(gfl & ~SR);
   if (!plain_ && suniq | sst && n > 1) {        /* equal ones keep their order: merging */
     q = xm(n * sizeof(char *));
     for (g = 1; g < n; g <<= 1) for (i = 0; i + g < n; i = e) {
@@ -170,16 +240,20 @@ static void ssort(Vec *l) {             /* shell sort */
     }
     xf(q); return;
   }
+  if (k1 && n > 1) { kv = xm(n * sizeof(cc *)); for (i = 0; i < n; i++) kv[i] = kx(a[i]); }
   for (g = 1; g < n / 3; g = g * 3 + 1) ;
   for (; g; g /= 3) {
     chkint();
     for (i = g; i < n; i++) {
       t = a[i]; j = i; q = a + i;
+      if (kv) { kt = kv[i]; w = kv + i; while (j >= g && kcmp(q[-(i16)g], w[-(i16)g], t, kt) > 0) { *q = q[-(i16)g]; q -= g; *w = w[-(i16)g]; w -= g; j -= g; } *w = kt; }
+      else
       if (plain_) while (j >= g && strcmp(q[-(i16)g], t) > 0) { *q = q[-(i16)g]; q -= g; j -= g; }
       else while (j >= g && scmp(q[-(i16)g], t) > 0) { *q = q[-(i16)g]; q -= g; j -= g; }
       *q = t;
     }
   }
+  if (kv) xf(kv);
   if (plain_ && gfl) for (i = 0, j = n - 1; n && i < j; i++, j--) { t = a[i]; a[i] = a[j]; a[j] = t; }
 }
 static void wrrun(Vec *l, Str *o) {
@@ -194,12 +268,12 @@ static void wrrun(Vec *l, Str *o) {
 }
 /* merge n runs (they are closed); the result goes to o */
 static void merge(Str **run, u8 n, Str *o) {
-  char *top_[8], *l, *last = 0; u8 k, b;
-  for (k = 0; k < n; k++) top_[k] = sgets_(run[k]);
+  char *top_[8], *l, *last = 0; cc *kt[8]; u8 k, b;
+  for (k = 0; k < n; k++) { top_[k] = l = sgets_(run[k]); if (k1 && l) kt[k] = kx(l); }
   for (;;) {
-    for (b = 255, k = 0; k < n; k++) if (top_[k] && (b == 255 || scmp(top_[b], top_[k]) > 0)) b = k;
+    for (b = 255, k = 0; k < n; k++) if (top_[k] && (b == 255 || (k1 ? kcmp(top_[b], kt[b], top_[k], kt[k]) : scmp(top_[b], top_[k])) > 0)) b = k;
     if (b == 255) break;
-    l = top_[b]; top_[b] = sgets_(run[b]);
+    l = top_[b]; if ((top_[b] = sgets_(run[b])) != 0 && k1) kt[b] = kx(top_[b]);
     if (!suniq || !last || scmp(last, l)) { sputn(o, l, strlen(l)); sputc(o, '\n'); }
     xf(last); last = l;
   }
@@ -222,7 +296,7 @@ B(c_sort) {
     else return usage(v, "[-rnfubs] [-k from[,to][nrfb]]... [-t sep] [-o file] [file ...]");
   }
   for (chk = i; (i16)chk + 1 < n; chk++) if (eq(v[chk], "-o")) { of = v[chk + 1]; for (n -= 2; (i16)chk < n; chk++) v[chk] = v[chk + 2]; }       /* sort file -o file */
-  chk = 0; vec_init(&x);
+  chk = 0; vec_init(&x); k1f = nkey && kf[0] ? kf[0] : gfl; k1 = nkey < 2 && !(nkey && ke[0]) && (nkey || gfl & ~SR);
   while ((s = nextin(n, v, &i, &once)) != 0) {
     while ((l = sgets_(s)) != 0) {
       vec_add(&x, l);

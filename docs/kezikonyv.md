@@ -19,6 +19,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 
 - **Fájlkezelés:** másolás, mozgatás, törlés, kuka, keresés, tömeges átnevezés, mentés, parancssorból és a kétpaneles `mc`-ből.
 - **SD-kártya:** az összes partíció külön meghajtóként, névvel és szabad hellyel; keresés az egész kártyán; a kártya ellenőrzése.
+- **Rajzolás és zeneszerzés:** `paint` a képekhez, `compose` a háromszólamú zenéhez.
+- **Törölt fájlok visszahozása:** `undelete`.
 - **Játékindító:** a kártya játékai címmel, évvel, kiadóval, képpel, kedvencekkel.
 - **Programok:** `.com` és BASIC-programok indítása, kilépés után a shell visszajön.
 - **Szöveg:** fájlnéző, szerkesztő, `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett.
@@ -38,7 +40,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 |---|---|
 | Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
 | Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 512 KB-tól a legkényelmesebb |
-| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 500 KB |
+| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 600 KB |
 | Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
 
 Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
@@ -56,7 +58,8 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 | Fájl | Mire való |
 |---|---|
 | `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő és az EPZ80 |
-| `kiadas/epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre; az EPZ80 és a `csendes.ym` karácsonyi ének erre nem fér rá |
+| `kiadas/epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz, az EPZ80 nélkül |
+| `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI és az EPZ80 nélkül |
 | `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 ## SD-kártyára
@@ -91,10 +94,10 @@ A kicsomagolás után ez van a kártyán:
 
 ## Hajlékonylemezre
 
-Az `epbash.img` egy 720 KB-os lemez képe. Valódi lemezre PC-n írhatod ki, vagy egy már működő EPBASH-ból:
+Az `epbash720.img` egy 720 KB-os lemez képe. Az EPVI erre már nem fér rá, a beépített szerkesztő (`edit`) viszont a shell része. Valódi lemezre PC-n írhatod ki, vagy egy már működő EPBASH-ból:
 
 ```
-dsk write epbash.img a:
+dsk write epbash720.img a:
 ```
 
 Ez a floppy teljes tartalmát felülírja, ezért előtte rákérdez.
@@ -301,6 +304,17 @@ trash -e                 # végleges ürítés, kérdez
 
 Minden meghajtónak saját kukája van. Ha az `rm` is a kukába tegyen: `alias rm=trash` a `bash.rc`-be.
 
+## Végleg törölt fájl visszahozása
+
+| Parancs | Hatás |
+|---|---|
+| `undelete` | mi hozható még vissza ebben a könyvtárban (`-a`: azt is mutatja, ami már nem) |
+| `undelete -i` | kérdez, és kihozza a kiválasztottat (az `mc`-ben F9, Command, Undelete files) |
+| `undelete -o e: level.txt` | másik meghajtóra hozza ki; ez a biztosabb |
+
+Törléskor az EXDOS csak a név első betűjét írja át, a tartalom addig marad meg, amíg más nem kerül a helyére. A lista megmondja: `good` jó eséllyel ép, `doubtful` darabokban lehetett (nézd meg), `overwritten` elveszett.
+Az `undelete` a törölt helyet csak olvassa, és közönséges új fájlt ír. Amíg nem végeztél vele, ne írj arra a partícióra. Lemezképen is működik.
+
 ## Keresés
 
 ```
@@ -372,35 +386,58 @@ Az EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíciók is lehetnek. Ezeken a `c
 
 # Midnight Commander
 
-Az `mc` kétpaneles fájlkezelő. Az egyik panel az aktív, a műveletek innen a másikba dolgoznak. Alul parancssor van: ha gépelni kezdesz, oda írsz.
+Az `mc` kétpaneles fájlkezelő, a linuxos Midnight Commander mintájára. Az egyik panel az aktív, a műveletek innen a másikba dolgoznak. Alul parancssor van: ha gépelni kezdesz, oda írsz.
 
 ![A két panel](kepek/mc.png) ![Másolás közben](kepek/mc_copy.png)
 
 ## Billentyűk
 
+A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: előbb az ESC, aztán a betű. A táblázatban az `ESC h` ezt jelenti. A CTRL+X után is külön jön a következő billentyű.
+
 | Billentyű | Hatás |
 |---|---|
-| ENTER | könyvtárba, ZIP-be, lemezképbe belép; programot, BASIC-programot, parancsfájlt indít; képet, zenét megnyit; más fájlt megnéz |
-| TAB | a másik panel |
-| fel, le; balra, jobbra | mozgás; lapozás |
-| CTRL + fel, le | az első, az utolsó fájl |
-| INS, CTRL+T, szóköz | kijelölés; `+` és `-` mintával jelöl, `*` megfordít |
-| F1, F2 | súgó; menü |
-| F3, F4 | megnézés; szerkesztés |
-| F5, F6 | másolás; mozgatás vagy átnevezés |
-| F7, F8 | új könyvtár; törlés: `Trash` a kukába, `Delete` végleg |
-| SHIFT+F1 (F9) | rendezés név, kiterjesztés, méret vagy dátum szerint |
-| SHIFT+F2 (F10) | kilépés |
-| CTRL+S | gyorsugrás: gépeld a név elejét |
-| CTRL+F | fájlkeresés név és tartalom szerint, innen lefelé |
-| CTRL+W | keresés az egész kártyán |
-| CTRL+L | meghajtók listája |
-| CTRL+D | a két könyvtár összehasonlítása, a különbségek kijelölése |
-| CTRL+V | két fájl egymás mellett, az eltérések átvételével |
-| CTRL+Q | gyorsnézet a másik panelen, ki és be |
-| CTRL+R, CTRL+U, CTRL+E | újraolvasás; panelcsere; ugyanaz a könyvtár mindkét oldalon |
-| ALT+ENTER, CTRL+P | az aktuális fájl neve a parancssorba |
-| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű; ESC 5 = F5 |
+| **ENTER** | **programot (.COM, .BAS) elindít**, `.sh` parancsfájlt lefuttat, könyvtárba, **ZIP-be és lemezképbe belép**, képet megmutat, zenét és hangfájlt lejátszik, más fájlt megnéz |
+| fel, le (CTRL+P, CTRL+N); balra, jobbra (ESC `v`, CTRL+V) | mozgás; lapozás |
+| CTRL + fel, le (ESC `<`, ESC `>`); ESC `g` `r` `j` | első, utolsó fájl; a képernyő teteje, közepe, alja |
+| TAB | váltás a két panel között |
+| INS, CTRL+T, szóköz, SHIFT + fel, le | kijelölés; `+` mintával jelöl, `-` vagy `\` megszüntet, `*` megfordít |
+| F1, F2 | súgó; **a saját menüd** és a külön funkciók |
+| F3, F4 | megnézés; szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
+| F5, F6 | másolás; mozgatás vagy átnevezés, a célt átírhatod. SHIFT+F5, SHIFT+F6 ugyanabban a könyvtárban |
+| F7, F8 | új könyvtár; törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
+| **F9** (SHIFT+F1) | **legördülő menük**: Left, File, Command, Options, Right |
+| F10 (SHIFT+F2) | kilépés a shellbe (ugyanez az `exit` beírva) |
+| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `0` = F10) |
+| CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
+| **CTRL+O** | a parancsok képernyője a panelek helyett; egy gomb visszahozza a paneleket |
+| **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
+| ESC `c`, ESC `y` | ugrás beírt könyvtárba; vissza az előzőbe |
+| ESC `?` (CTRL+F), CTRL+W | fájlkeresés név és tartalom szerint; keresés az egész kártyán (`locate`) |
+| ESC `t`; ESC `.`; ESC `,` | rendezés (név, kiterjesztés, méret, dátum, rendezetlen, fordítva); rejtett fájlok; menüsor ki és be |
+| ESC `i` (CTRL+E); ESC `o` | a másik panel is ezt a könyvtárat mutatja; a kurzor alatti könyvtár nyílik ott |
+| CTRL+U, CTRL+R, CTRL+L, CTRL+K | panelcsere; újraolvasás; meghajtók; könyvtárfa |
+| CTRL+X `d` | a két könyvtár összehasonlítása (üres parancssornál CTRL+D is) |
+| **CTRL+X CTRL+D** | két fájl egymás mellett, az eltérések átvételével (`mcdiff`, 7. fejezet) |
+| **CTRL+X `q`** (CTRL+Q); CTRL+X `i` | gyorsnézet; adatok a fájlról és a meghajtóról a másik panelen |
+| CTRL+X `c`; ESC szóköz | attribútumok; a könyvtárak mérete |
+| betűk, ENTER | parancssor: a beírt parancs lefut |
+| ESC ENTER, **ALT+ENTER**, CTRL+ENTER | a fájl neve a parancssorba; CTRL+X `t` az összes kijelölté, ESC `a` az útvonal |
+| ESC `p`, ESC `n`, ESC `h` | az előző, a következő parancs; a korábbi parancsok listája |
+| CTRL+A, CTRL+E, CTRL+K, CTRL+W, ESC ESC | a parancssorban: eleje, vége, törlés a végéig, egy szó törlése, az egész törlése |
+
+![Legördülő menü](kepek/mc_pull.png)
+
+
+### Ablakok
+
+A TAB vagy a nyilak lépnek a gombok között, az ENTER megnyomja, ESC elhagyja az ablakot; a gomb nagybetűje is jó. Ha a célnál már van ilyen nevű fájl, látod mindkettő méretét és dátumát, és választhatsz:
+`Yes`, `No`, `All` (mindet), `Update` (csak amelyik újabb), `nOne` (egyiket sem), `aBort` (megáll). Nem üres könyvtár törlésénél külön is rákérdez.
+
+
+### Beállítások: F9, Options
+
+Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, és a színek (kilenc téma). Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
+A szűrő (F9, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
 
 ## Meghajtóváltás
 
@@ -442,6 +479,24 @@ Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (14.
 
 Gyors mozgásnál nem kell megvárnod, amíg kirajzolja: a következő billentyű félbeszakítja. A TAB a másik könyvtárra vált, az F5 most is oda másol. ZIP-en belül a fájlt az F3 mutatja meg.
 
+## Adatok a fájlról és a meghajtóról
+
+**CTRL+X**, majd `i`: a másik panel a fájl méretét, dátumát, attribútumait, a meghajtó méretét és szabad helyét mutatja. Még egyszer: kikapcsol.
+
+![CTRL+X i](kepek/mc_info.png)
+
+## Könyvtárfa
+
+A **CTRL+K** az aktív panelen fa alakban mutatja a meghajtó könyvtárait. A jobbra nyíl kinyit, a balra nyíl becsuk, a TAB odaviszi a panelt, az F3–F8 itt is működik.
+
+![CTRL+K](kepek/mc_tree.png)
+
+## Színek
+
+F9, Options, Appearance: kilenc téma. A nyilakkal lépkedve a képernyő rögtön mutatja, az ENTER megtartja.
+
+![Színtémák](kepek/mc_theme.png)
+
 ## ZIP és lemezkép mint könyvtár
 
 ![ZIP belül](kepek/mc_zip.png) ![Lemezkép belül](kepek/mc_img.png)
@@ -454,13 +509,13 @@ Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
 
 ## Két fájl egymás mellett
 
-Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panelen van, és nyomj **CTRL+V**-t. Az eltérések színesek, és egyenként átvehetők. A billentyűk a 7. fejezetben vannak.
+Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panelen van, és nyomj **CTRL+X**-et, majd **CTRL+D**-t. Az eltérések színesek, és egyenként átvehetők. A billentyűk a 7. fejezetben vannak.
 
-![CTRL+V: az eltérések egymás mellett](kepek/mcdiff.png)
+![CTRL+X CTRL+D: az eltérések egymás mellett](kepek/mcdiff.png)
 
 ## Két könyvtár egyeztetése
 
-1. Nyisd meg a két könyvtárat a két panelen, és nyomj **CTRL+D**-t. Kijelöli, ami a másikon hiányzik vagy eltér.
+1. Nyisd meg a két könyvtárat a két panelen, és nyomj **CTRL+X**-et, majd `d`-t. Kijelöli, ami a másikon hiányzik vagy eltér.
 2. Az F5 átmásolja a kijelölteket.
 3. Ha egész könyvtárfát akarsz frissíteni, F2 és `8`.
 
@@ -1022,6 +1077,26 @@ pic -t 5 kepek/*.pic     # vetítés, 5 másodpercenként
 
 Ismeri az IVIEW és a VLOAD képeit, 2, 4 és 16 színben, váltottsoros módban is, valamint a Spectrum `.scr` képernyőit. Bármelyik gomb a következő, a balra nyíl az előző kép, az ESC kilép. PC-s képből a `tools/kep.py` készít EP128-as képet (15. fejezet).
 
+## Rajzolás: `paint`
+
+![paint](kepek/paint.png)
+
+`paint kep.pic` megnyitja vagy elkezdi a képet. Üzemmódok: `-16` 160×200, 16 szín (ez az alap), `-4` 320×200, 4 szín, `-2` 320×200, 2 szín, `-8` 320×200, 16 szín, de 8 pontonként csak kettő. Méret: `-s 80x64`.
+
+| Billentyű | Hatás |
+|---|---|
+| nyilak, SHIFT+nyilak | mozgás, nyolcasával; nyomva tartva gyorsul |
+| SPACE | rajzol; alakzatnál a két végpont |
+| `d` `l` `r` `c` | rajz, vonal, téglalap, kör; SHIFT+R, SHIFT+C teli |
+| `f` `s` `t` | kitöltés, festékszóró, szöveg |
+| `1`–`8`; `,` `.`; `i` | ecset; szín; a kurzor alatti szín felvétele |
+| `k`, SHIFT+K | a szín keverése az egész képen, vagy csak attól a sortól, ahol a kurzor áll |
+| `g`, SPACE, `v`; `x` `y` | kivágás, lerakás, újra; tükrözés |
+| `u`, `n` | visszavonás; teljes törlés |
+| F1, F2, F3, ESC | súgó, mentés, mentés más néven, kilépés |
+
+A kész képet a `pic` is megmutatja. A visszavonáshoz 256 KB kell. Az `mc`-ben F4 egy `.pic` fájlon ezt nyitja meg.
+
 ## Zene
 
 ```
@@ -1043,6 +1118,14 @@ SPACE szünet, jobbra és balra a következő és az előző szám, ESC vége. A
 | `.m3u` | lejátszási lista, soronként egy fájlnév | |
 
 A Spectrum hangchipje és a Dave nem egyforma, ezért néhány basszus másképp szól.
+
+## Zeneszerkesztés: `compose`
+
+![compose](kepek/compose.png)
+
+`compose dal.pt3`. A `z x c v b n m` sor egy oktáv, felette a félhangok; a `q w e r t y u` sor a következő oktáv. `i` hangszer, `o` akkord, `k` hangerő, `,` és `.` oktáv, `a` csend, DEL törlés.
+SPACE a mintát, ENTER a zenét játssza, közben a `V` a `play` színes nézete. A zene mintákból áll (16–64 sor); `f` új hely új mintával, `p` másik minta ide, `8`, `9` másolás és lerakás, `+`, `-` hangolás, F8 visszavonás.
+Szabványos ProTracker 3 fájl készül. Visszatölteni csak az ezzel készült zenét lehet. 128 KB-nál 10 minta fér el, különben 24.
 
 ## Hangfelvétel MP3-ból
 
@@ -1368,7 +1451,7 @@ tools/hang.py -w elo.wav dal.mp3       # előbb a PC-n meghallgatható
 
 ```
 ./mkdisk.sh JATEK.COM ~/jatekok/hami        # fájlok a /bin-be, mappák a gyökérbe
-SIZE=1440 ./mkdisk.sh JATEK.COM             # 1,44 MB-os lemez
+SIZE=720 ./mkdisk.sh                        # 720 KB-os lemez: build/epbash720.img
 ```
 
 Minden alkalommal új lemezképet készít.

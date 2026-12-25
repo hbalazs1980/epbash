@@ -16,19 +16,20 @@ B(c_basename) {
   xf(t);
   return 0;
 }
-static void hx(u8 b) { outc("0123456789abcdef"[b >> 4]); outc("0123456789abcdef"[b & 15]); }
+static char *hxp;
+static void hx(u8 b) { *hxp++ = "0123456789abcdef"[b >> 4]; *hxp++ = "0123456789abcdef"[b & 15]; }
 B(c_xxd) {
-  Str *s; i16 c, k, j; u32 off = 0; u8 r[16];
+  Str *s; i16 c; u8 k, j; u32 off = 0; u8 r[16]; char t[72];
   s = n > 1 ? str_open(v[1], 0) : fd[0];
   if (!s) { errfs("xxd", v[1]); return 1; }
   do {
     for (k = 0; k < 16 && (c = sgetc(s)) >= 0; k++) r[k] = (u8)c;
     if (!k) break;
-    hx((u8)(off >> 24)); hx((u8)(off >> 16)); hx((u8)(off >> 8)); hx((u8)off); outs(": ");
-    for (j = 0; j < 16; j++) { if (j < k) hx(r[j]); else outs("  "); if (j & 1) outc(' '); }
-    outc(' ');
-    for (j = 0; j < k; j++) outc(r[j] >= 32 && r[j] < 127 ? r[j] : '.');
-    nl(); off += 16;
+    hxp = t; hx((u8)(off >> 24)); hx((u8)(off >> 16)); hx((u8)(off >> 8)); hx((u8)off); *hxp++ = ':'; *hxp++ = ' ';
+    for (j = 0; j < 16; j++) { if (j < k) hx(r[j]); else { *hxp++ = ' '; *hxp++ = ' '; } if (j & 1) *hxp++ = ' '; }
+    *hxp++ = ' ';
+    for (j = 0; j < k; j++) { c = r[j]; *hxp++ = c >= 32 && c < 127 ? (char)c : '.'; }
+    *hxp = 0; outln(t); off += 16;
   } while (k == 16);
   if (n > 1) str_close(s);
   return 0;
@@ -40,10 +41,15 @@ B(c_cmp) {
   if (n - i < 2) return usage(v, "[-s] file1 file2");
   a = cin(v[i]); if (!a) { errfs("cmp", v[i]); return 2; }
   b = cin(v[i + 1]); if (!b) { errfs("cmp", v[i + 1]); str_close(a); return 2; }
-  for (;; p++) { x = sgetc(a); y = sgetc(b); if (x != y || x < 0) break; if (x == '\n') l++; }
+  for (;;) {                            /* by blocks; the lines are counted on the way */
+    u16 j = sfill(a), k = sfill(b), m = j < k ? j : k, q; cc *t = a->buf + a->pos;
+    m = eqlen(t, b->buf + b->pos, m); p += m; a->pos += m; b->pos += m;
+    if (!s) for (q = m; q; q -= k, t += k, l++) { k = lfscan(t, q) + 1; if (k > q) break; }
+    if (!m) { x = sgetc(a); y = sgetc(b); break; }
+  }
   str_close(a); str_close(b);
   if (x == y) return 0;
-  if (!s) { if (x < 0 || y < 0) { outs("cmp: EOF on "); outln(x < 0 ? v[i] : v[i + 1]); } else { outs(v[i]); outc(' '); outs(v[i + 1]); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
+  if (!s) { if (x < 0 || y < 0) errs("cmp", "EOF on", x < 0 ? v[i] : v[i + 1]); else { outs(v[i]); outc(' '); outs(v[i + 1]); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
   return 1;
 }
 B(c_date) {

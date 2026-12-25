@@ -155,15 +155,54 @@ u8 parse(u8 whole) {
   return er(e);
 }
 u8 find(void) { fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb; return er(fish(4)); }
-static void ent(u8 *m, Ent *e) {
-  u8 i, c; char *d = e->name; const u8 *p = m + 8;
-  for (i = 11; i; i--) {
-    c = *p++;
-    if (i == 3 && c != ' ') *d++ = '.';
-    if (c != ' ') { if (c >= 'A' && c <= 'Z') c |= 32; *d++ = (char)c; }
-  }
-  *d = 0;
-  e->attr = m[19]; e->time = *(u16 *)(m + 30); e->date = *(u16 *)(m + 32); e->size = *(u32 *)(m + 36);
+static void ent(u8 *m, Ent *e) __naked {     /* every entry of a listing comes here, so by hand */
+  (void)m; (void)e;
+  __asm
+	push	de
+	ld	bc, #8
+	add	hl, bc
+	ld	b, #11
+1$:	ld	a, b
+	cp	#3
+	jr	nz, 2$
+	ld	a, (hl)
+	cp	#32
+	jr	z, 2$
+	ld	a, #46
+	ld	(de), a
+	inc	de
+2$:	ld	a, (hl)
+	inc	hl
+	cp	#32
+	jr	z, 4$
+	cp	#65
+	jr	c, 3$
+	cp	#91
+	jr	nc, 3$
+	or	#32
+3$:	ld	(de), a
+	inc	de
+4$:	djnz	1$
+	xor	a
+	ld	(de), a
+	pop	de
+	ex	de, hl		; HL = e, DE = m + 19
+	ld	c, #13		; (B = 0)
+	add	hl, bc
+	ld	a, (de)
+	ld	(hl), a		; the attribute
+	inc	hl
+	ex	de, hl
+	ld	c, #17
+	add	hl, bc
+	ld	c, #4
+	ldir			; the size
+	ld	bc, #-10
+	add	hl, bc
+	ld	bc, #4
+	ldir			; the time and the date
+	ret
+  __endasm;
 }
 __sfr __at (0xB2) PB2;
 /* the texts at m + ix[] (seg: in that segment, m = 8000h) get into order. Here, because no code bank may be in page 2 then */

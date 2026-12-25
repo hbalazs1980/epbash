@@ -72,7 +72,7 @@ B(c_grep) {
             }
             if (col && !inv) {          /* the match in colour */
               u16 a = 0, k;
-              do { for (k = a; k < re_so[0]; k++) outc(l[k]); outs("\033[31m"); for (; k < re_eo[0]; k++) outc(l[k]); outs("\033[0m"); a = re_eo[0]; } while (re_eo[0] > re_so[0] && l[a] && re_search(pat, l, a, fl | 4));
+              do { if (fd[1]) sputn(fd[1], l + a, re_so[0] - a); outs("\033[31m"); for (k = re_so[0]; k < re_eo[0]; k++) outc(l[k]); outs("\033[0m"); a = re_eo[0]; } while (re_eo[0] > re_so[0] && l[a] && re_search(pat, l, a, fl | 4));
               outln(l + a);
             } else outln(l);
             break;
@@ -192,9 +192,10 @@ static char *sapp(char *a, cc *b) { char *t = xm(strlen(a) + strlen(b) + 2); str
 static u8 ssubd, srest; static char *sjmp;     /* t: a substitution was made; D: once more; b, t: the label */
 static void ssub(Sc *c) {
   Sb b; u16 f = 0, k, le = 0xFFFF; u8 done = 0, o = 0, q; cc *r; u8 m = 0; char ch;
+  if (!sre(c->x, 0, c->fl)) return;
   sb_init(&b);
-  while (sre(c->x, f, c->fl)) {
-    for (k = f; k < re_so[0]; k++) sb_c(&b, spat[k]);
+  do {
+    if ((k = re_so[0]) > f) sb_sn(&b, spat + f, k - f);
     f = re_so[0];
     if (f == re_eo[0] && f == le) { if (!spat[f]) break; sb_c(&b, spat[f++]); continue; }
     o++;
@@ -220,10 +221,10 @@ static void ssub(Sc *c) {
     m = re_eo[0] == re_so[0]; le = f = re_eo[0];
     if (m) { if (!spat[f]) break; sb_c(&b, spat[f++]); }
     if (done && !c->g) break;
-  }
+  } while (sre(c->x, f, c->fl));
   sb_s(&b, spat + f);
-  if (done) { ssubd = 1; xf(spat); spat = sb_done(&b); if (c->p) outln(spat); if (c->w) { cc *p; for (p = spat; *p; p++) sputc(c->w, *p); sputc(c->w, '\n'); } }
-  else { char *t = sb_done(&b); xf(t); }
+  if (done) { ssubd = 1; xf(spat); spat = sb_done(&b); if (c->p) outln(spat); if (c->w) { sputn(c->w, spat, strlen(spat)); sputc(c->w, '\n'); } }
+  else xf(b.p);
 }
 static i16 sargc, sargi; static char **sargv; static u8 sonce;
 static char *sread(void) {

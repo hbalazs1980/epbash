@@ -137,15 +137,62 @@ static void zero(u16 va, u16 n) __naked {
 	out	(0xB1), a
 	res	7, h
 	set	6, h
-	ld	(hl), #0
-	dec	bc
-	ld	a, b
+	ld	a, c			; n modulo 16 one by one, the rest with PUSH: three times as fast as LDIR
+	and	#15
+	jr	z, 3$
+2$:	ld	(hl), #0
+	inc	hl
+	dec	a
+	jr	nz, 2$
+3$:	ld	a, #4
+4$:	srl	b
+	rr	c
+	dec	a
+	jr	nz, 4$
+	ld	d, b
+	ld	e, c
+	ex	de, hl
+	add	hl, hl
+	add	hl, hl
+	add	hl, hl
+	add	hl, hl
+	add	hl, de			; the end; backwards from there
+5$:	ld	a, b
 	or	c
 	jr	z, 1$
-	ld	d, h
-	ld	e, l
-	inc	de
-	ldir
+	ld	de, #8
+	ld	a, b
+	or	a
+	jr	nz, 6$
+	ld	a, c
+	cp	e
+	jr	nc, 6$
+	ld	e, a
+6$:	ld	a, c
+	sub	e
+	ld	c, a
+	jr	nc, 7$
+	dec	b
+7$:	ld	a, e			; at most 8 rounds without interrupts
+	ld	e, d
+	di
+	ld	(9$+1), sp
+	ld	sp, hl
+8$:	push	de
+	push	de
+	push	de
+	push	de
+	push	de
+	push	de
+	push	de
+	push	de
+	dec	a
+	jr	nz, 8$
+	ld	hl, #0
+	add	hl, sp
+9$:	ld	sp, #0
+	ei
+	jr	5$
 1$:	pop	af
 	out	(0xB1), a
 	ret

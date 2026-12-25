@@ -19,23 +19,69 @@ static u16 trset(cc *s, char *o) {      /* a-z and \n, classes -> list; o: 256 *
   o[n] = 0; xf(t);
   return n;
 }
+/* n characters at p become t[p] */
+#ifdef HOST
+static void xlat(char *p, u16 n, u8 *t) { while (n--) { *p = (char)t[(u8)*p]; p++; } }
+#else
+static void xlat(char *p, u16 n, u8 *t) __naked {
+  (void)p; (void)n; (void)t;
+  __asm
+	pop	af
+	pop	bc
+	push	af
+1$:	ld	a, (hl)
+	push	hl
+	ld	l, a
+	ld	h, #0
+	add	hl, bc
+	ld	a, (hl)
+	pop	hl
+	ld	(hl), a
+	inc	hl
+	dec	de
+	ld	a, d
+	or	e
+	jr	nz, 1$
+	ret
+  __endasm;
+}
+#endif
 B(c_tr) {
-  i16 i = 1, c, last = -1; u8 del = 0, sq = 0, cm = 0; char *p, *a, *b; u16 na, nb = 0, k; i16 r;
+  i16 i = 1, c, last = -1; u8 del = 0, sq = 0, cm = 0; char *p, *a, *b; u8 *m, *f, *o, r, g, w; u16 na, nb = 0, k; cc *q;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) if (*p == 'd') del = 1; else if (*p == 's') sq = 1; else if (*p == 'c' || *p == 'C') cm = 1;
   if (i >= n || (i + 1 >= n && !del && !sq)) return usage(v, "[-cds] set1 [set2]");
   a = xm(257); b = xm(257); na = trset(v[i], a); if (i + 1 < n) nb = trset(v[i + 1], b);
   if (!fd[0]) return 1;
-  while ((c = sgetc(fd[0])) >= 0) {
-    p = c ? memchr(a, c, na) : 0; r = c;
-    if ((p != 0) != cm) {
-      if (del) continue;
-      if (nb) { k = cm ? nb - 1 : (u16)(p - a); r = (u8)b[k < nb ? k : nb - 1]; }
-      if (sq && r == last) continue;
-    }
-    if (sq && del) { if (r == last) continue; last = memchr(b, r, nb) ? r : -1; }
-    else if (sq) { last = nb ? (memchr(b, r, nb) ? r : -1) : (((memchr(a, r, na) != 0) != cm) ? r : -1); }
-    outc((char)r);
+  m = xm(256);
+  if (!cm && !del && !sq) {             /* the usual case */
+    for (c = 0; c < 256; c++) m[c] = (u8)c;
+    for (k = na; k--; ) if (a[k]) m[(u8)a[k]] = (u8)b[k < nb ? k : nb - 1];
+    while ((k = sfill(fd[0])) != 0 && fd[1]) { p = fd[0]->buf + fd[0]->pos; fd[0]->pos += k; xlat(p, k, m); sputn(fd[1], p, k); }
+    xf(a); xf(b); xf(m); return 0;
   }
+  f = xm(256); o = xm(128);        /* for every character: what it becomes; 1 deleted, 2 is in the set, 4 only once in a row */
+  for (c = 0; c < 256; c++) { m[c] = (u8)c; f[c] = cm ? 2 : 0; }
+  for (k = na; k--; ) {                 /* (backwards: the first one of the same counts) */
+    r = (u8)a[k]; if (!r) continue;
+    f[r] = cm ? 0 : 2; if (nb && !del && !cm) m[r] = (u8)b[k < nb ? k : nb - 1];
+  }
+  for (c = 0; c < 256; c++) {
+    if (f[c] && del) f[c] = 3;
+    if (f[c] && cm && nb && !del) m[c] = (u8)b[nb - 1];
+    if (sq && (nb ? memchr(b, m[c], nb) != 0 : f[c] == 2)) f[c] |= 4;
+  }
+  while ((k = sfill(fd[0])) != 0 && fd[1]) {
+    q = fd[0]->buf + fd[0]->pos; fd[0]->pos += k; w = 0;
+    do {
+      r = (u8)*q++; g = f[r];
+      if (g & 1) continue;
+      r = m[r];
+      if (sq) { if (r == last && (del || g & 2)) continue; last = g & 4 ? r : -1; }
+      o[w] = r; if (++w == 128) { sputn(fd[1], (char *)o, 128); w = 0; }
+    } while (--k);
+    if (w) sputn(fd[1], (char *)o, w);
+  }
+  xf(m); xf(f); xf(o);
   xf(a); xf(b);
   return 0;
 }

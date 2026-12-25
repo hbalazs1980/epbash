@@ -135,6 +135,7 @@ static void new_(void) { u8 p; for (p = 0; p < g->np + 2; p++) clr(p); g->delay 
 /* ---- the screen */
 static const char nn[] = "C-C#D-D#E-F-F#G-G#A-A#B-";
 static void cell(Cell *c, u8 hot) {
+  if (!c->n && !c->iv && !c->o) { ik(hot ? 5 : 1); if (on > 106) of(); memcpy(ob + on, " --- . . . ", 11); on += 11; return; }    /* most of them are empty */
   ik(hot ? 5 : c->n == 97 ? 3 : c->n ? 1 : 1); oc(' ');
   if (!c->n) os("---"); else if (c->n == 97) os("OFF"); else { u8 k = c->n - 1, o = 1; while (k > 11) { k -= 12; o++; } oc(nn[k * 2]); oc(nn[k * 2 + 1]); oc('0' + o); }
   oc(' '); if (c->iv >> 4) { u8 k = c->iv >> 4; if (!hot) ik(7); oc(k > 9 ? k + 55 : k + '0'); } else oc('.');

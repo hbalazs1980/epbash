@@ -85,7 +85,7 @@ def one(seed):
         sh('mcopy', '-i', A, d + '/x/BASH.COM', d + '/x/t.sh', '::');
         if MODE == 'full':                        # some room only, and little of it in the root of B
             keep = {}
-            for i, z in ((A, 925), (B, 700)): k = r.randrange(20, 160); keep[i] = r.randbytes((z - k) * 1024); open(d + '/fill', 'wb').write(keep[i]); sh('mcopy', '-i', i, d + '/fill', '::')
+            for i, z in ((A, 1412 - os.path.getsize(H + '/build/BASH.COM') // 1024), (B, 700)): k = r.randrange(20, 160); keep[i] = r.randbytes((z - k) * 1024); open(d + '/fill', 'wb').write(keep[i]); sh('mcopy', '-i', i, d + '/fill', '::')
         os.environ['EP_DISKB'] = B; parts = [(A, 0), (B, 0)]; disk = A
     e = Emu(d, RAM, disk=disk, fio=False)
     if sd: e.w(1500); e.key(0x46); e.w(300)
