@@ -56,7 +56,7 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 | Fájl | Mire való |
 |---|---|
 | `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő és az EPZ80 |
-| `kiadas/epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre; az EPZ80 és a `hajo.pic` mintakép erre nem fér rá |
+| `kiadas/epbash.img` | 720 KB-os indító lemezkép emulátorhoz vagy lemezre; az EPZ80 és a `csendes.ym` karácsonyi ének erre nem fér rá |
 | `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 ## SD-kártyára
@@ -496,7 +496,7 @@ Rövid parancsfájlokhoz és jegyzetekhez, kb. 7 KB-ig. CTRL+S mentés, CTRL+X v
 
 ## EPVI
 
-Az EPVI a vim billentyűit ismerő, nagy fájlokat is kezelő szerkesztő, külön program a `BIN` könyvtárban. Az `epvi fajl.txt` rögtön a fájllal nyílik meg, a `:q` után a shellben vagy az `mc`-ben vagy. Az `mc` F4 is ezt használja, ha megtalálja, és van legalább 192 KB memória. A BASIC- és assembly-forrásokban a kulcsszavakat vastagon, a megjegyzéseket kékkel mutatja (256 KB memóriától). A `:tree` parancsra bal oldalt megjelenik a könyvtár fájlfája: a `Ctrl-W Ctrl-W` lép át rá, az ENTER kinyitja a könyvtárat vagy a jobb ablakban megnyitja a fájlt, egy újabb `:tree` bezárja. Saját leírása és gyorstalpalója van.
+Az EPVI a vim billentyűit ismerő, nagy fájlokat is kezelő szerkesztő, külön program a `BIN` könyvtárban. Az `epvi fajl.txt` rögtön a fájllal nyílik meg, a `:q` után a shellben vagy az `mc`-ben vagy. Az `mc` F4 is ezt használja, ha megtalálja, és van legalább 192 KB memória. A BASIC- és assembly-forrásokban a kulcsszavakat vastagon, a megjegyzéseket kékkel mutatja (256 KB memóriától). A `:tree` parancsra bal oldalt megjelenik a könyvtár fájlfája: a `Ctrl-W Ctrl-W` lép át rá, az ENTER kinyitja a könyvtárat vagy a jobb ablakban megnyitja a fájlt, egy újabb `:tree` bezárja. A `K` egy Z80 utasításon, egy EXOS hívás vagy egy port számán rövid súgót mutat (256 KB-tól). Saját leírása és gyorstalpalója van.
 
 ![EPVI a megadott fájllal](kepek/epvi_fajl.png)
 
@@ -966,7 +966,7 @@ asm          lefordítja a projektet
 asm -r       le is futtatja
 ```
 
-> A teljes leírás az EPZ80 kézikönyvében van: 29 lecke az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
+> A teljes leírás az EPZ80 kézikönyvében van: leckék az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
 
 # Programok, BASIC és az EPVI
 

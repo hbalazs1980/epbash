@@ -5,8 +5,8 @@
 - **ZIP bővítése.** A `zip` egy meglévő ZIP-hez is hozzáad fájlokat, az azonos nevűeket kicseréli, a `zip -d` töröl belőle. Az `mc`-ben F5-tel másolhatsz a ZIP-be, F8-cal törölhetsz belőle. A régi ZIP megmarad, amíg az új teljesen el nem készül.
 - **Gyors `mc` kevesebb memóriával is.** 256 KB-os gépen egy parancs után 5,2 mp helyett 0,5 mp múlva használható, és bővített gépen sok különböző parancs után is gyors marad.
 - **Jobb memóriakezelés.** Hosszú, egysoros parancsoknál ritkábban fogy el a memória.
-- **EPVI 1.17.1 a csomagban.** `:tree` fájlfa panel a bal oldalon: egy ENTER kinyitja a könyvtárat vagy megnyitja a fájlt. 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` megnyitja a kurzor alatti fájlt, a `:cn` és a `:cp` a projekt többi fájljába is átlép.
-- **EPZ80 1.3 a csomagban.** Projektek és egymásba ágyazott `INCLUDE` a debuggerben is. A szerkesztője színesen mutatja az utasításokat, regisztereket, számokat és megjegyzéseket.
+- **EPVI 1.18 a csomagban.** `K` súgó a kurzor alatt: Z80 utasítás, EXOS hívás, port. `:tree` fájlfa panel a bal oldalon: egy ENTER kinyitja a könyvtárat vagy megnyitja a fájlt. 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` megnyitja a kurzor alatti fájlt, a `:cn` és a `:cp` a projekt többi fájljába is átlép.
+- **EPZ80 1.5 a csomagban.** Gyakorlás véletlen feladatokkal (F6 a leckék listájában), új leckék a lapozásról, a ROM-ról és a gép indulásáról. Projektek és egymásba ágyazott `INCLUDE` a debuggerben is. A szerkesztője színesen mutatja az utasításokat, regisztereket, számokat és megjegyzéseket.
 
 ## Az 1.14.1 újdonsága
 

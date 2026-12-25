@@ -120,7 +120,7 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
 - A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban próbáltam, lemezről és SD-kártyáról: ha a gépeden nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi.
 
-A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `hajo.pic` mintakép és az EPZ80 csak az SD-csomagban van, a lemezképre nem férnek rá.
+A mellékelt lemezképen (`epbash.img`, 720 KB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `csendes.ym` karácsonyi ének, a `zene.m3u` lista és az EPZ80 csak az SD-csomagban van, a lemezképre nem férnek rá.
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
@@ -874,7 +874,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Az `mc`-ben a ZIP-be F5-tel lehet másolni, F8-cal belőle törölni.
 - Az `mc` 256 KB-os gépen is megtartja a paneleket: egy parancs után 5,2 mp helyett 0,5 mp múlva használható. Bővített gépen akkor is gyors marad, ha előtte sok különböző parancs futott.
 - Javítás: hosszú, egysoros parancsoknál a memória sok apró darabra esett szét, ezért a `zip` és más nagyobb parancsok „out of memory” hibával állhattak le.
-- A mellékelt EPVI 1.17.1-es: `:tree` fájlfa panel a bal oldalon, 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` a kurzor alatti fájl megnyitása, a fordítási hibák között fájlokon át is lépked. A mellékelt EPZ80 1.3-as: projektek, egymásba ágyazott `INCLUDE`, színes forrás a szerkesztőben.
+- A mellékelt EPVI 1.18-as: `K` súgó a kurzor alatti Z80 utasításról, EXOS hívásról vagy portról, `:tree` fájlfa panel a bal oldalon, 63 KB-nál nagyobb fájlok részekben (`:part`), `gf` a kurzor alatti fájl megnyitása, a fordítási hibák között fájlokon át is lépked. A mellékelt EPZ80 1.5-ös: gyakorlás véletlen feladatokkal (F6), új leckék a lapozásról és a ROM-ról, projektek, egymásba ágyazott `INCLUDE`, színes forrás a szerkesztőben.
 
 **1.14.1** (2026-12-24)
 - Az `mc` gyorsabb. SD-kártyán, 180 fájlos könyvtárral mérve: a megnyitás 4 mp helyett 2,4 mp, az `mc` indulása 8,4 mp helyett 3,6 mp, 200 KB másolása F5-tel 17 mp helyett 10 mp.
