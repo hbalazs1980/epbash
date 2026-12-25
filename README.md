@@ -140,7 +140,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja, ennek híján a `kiadas/epbash.img`-et.
 - 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
 - Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
-  A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezképen kb. 650 KB szabad.
+  A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezképen kb. 620 KB szabad.
 - Második lemez a B: meghajtóba: `EP_B=masik.img bash epbash.sh`. A shellben `b:` vált át rá, az `mc`-ben a CTRL+L.
 - Új, üres lemezkép (1,44 MB), a shellben `dsk new masik.img 1440`, Linuxon: `dd if=/dev/zero of=masik.img bs=1024 count=1440 && mformat -i masik.img -f 1440 -c 4 ::`
 - A neveket 8+3 karakteresre válaszd, a hosszabbakat az EXDOS lerövidítve mutatja.
@@ -959,6 +959,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 | `ls` (180 fájl) | 5,3 mp | 3,7 mp |
 
 - A gyorsulás fő oka: a fájlokat 4 KB-os darabokban olvassa és írja (256 KB memóriától), a keresés átugorja azokat a helyeket, ahol a minta nem kezdődhet, a legtöbbet futó részek pedig assemblyben vannak. A parancsfájlok ciklusai csak pár százalékkal gyorsabbak.
+- 512 KB-os gépen sok különböző parancs után is működik a `diff` és az `mcdiff` nagy fájlokon, és az `asm` hosszú programokon (eddig "too many lines for the memory" üzenettel megállhatott).
 - Javítás: betelt lemeznél a `parancs > fájl 2>&1` lefagyaszthatta a gépet, mert a hibaüzenet is a tele lévő fájlba került volna. Most a képernyőre írja.
 - Javítás: ha egy parancsfájl `parancs > fájl 2>&1` alakú sora hibával állt meg, a fájl üres maradt, és a helye elveszett a lemezen.
 - A mellékelt EPVI 1.19-es (gépelés, kurzormozgás, lapozás kb. kétszer gyorsabb), az EPZ80 1.6-os (gyorsabb). Az `asm` a sok címkét tartalmazó forrásokat gyorsabban fordítja.

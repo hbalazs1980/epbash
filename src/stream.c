@@ -84,7 +84,18 @@ static void mem_io(Str *s, u32 off, u8 wr) {
 /* a call of EXDOS takes 10-15 ms even for 256 bytes: from the third block on a file is read and written by 4 KB, through a segment */
 #define RA 4096
 #ifndef HOST
-static u8 big(Str *s) { if (s->rk < 3 && ++s->rk == 3) s->sg = (u8)seg_get(); return s->sg; }
+static u8 yoff;
+static u8 big(Str *s) { if (s->rk < 3 && ++s->rk == 3) { yoff = 1; s->sg = (u8)seg_get(); yoff = 0; } return s->sg; }
+/* seg_get: no free segment. The buffers are only for speed, so they go when somebody needs the memory */
+u8 str_yield(void) {
+  Str *s;
+  if (!yoff) for (s = strs; s; s = s->next) if (s->sg) {
+    if (s->wr) str_flush(s); else { fs_back(s->h, s->re - s->rb); s->rb = s->re = 0; }
+    seg_put(s->sg); s->sg = 0;
+    return 1;
+  }
+  return 0;
+}
 #endif
 static void wout(Str *s, u8 sg, u16 n) {
   Str *e; i16 k;

@@ -1,0 +1,11 @@
+echo '2^40' | bc; cal 1 2027 | wc -l; seq 9 | awk '{s+=$1} END{print s}'; printf ' ld a,5\n ret\n' > q.asm; asm -bqo q.bin q.asm; dasm q.bin | grep -c RET; echo abc | xxd | wc -l; echo abc > z1; zip -q z.zip z1; unzip -p z.zip; echo b a | tr ' ' '\n' | sort | uniq -c | wc -l; ls | wc -l; type cd | wc -l; echo x | sed 's/x/y/'; du . | wc -l
+###
+seq 2000 > a.txt; sed '/77/s/7/x/;1500d' a.txt > b.txt; diff a.txt b.txt | tail -n 14; diff a.txt b.txt > c.txt; echo $?; wc -l < c.txt
+###
+seq 1500 > a; seq 1500 | tee b1 b2 b3 > /dev/null; exec 5>x5 6>x6; for i in 1 2 3; do seq $i 400 >&5; seq 300 >&6; sort -n a | tail -n 1; diff a b1; echo $?; done; exec 5>&- 6>&-; wc -c < x5; wc -c < x6; cmp b1 b2; cmp b3 a; tail -n 2 x5
+###
+seq 3000 > a; exec 4< a; for i in 1 2 3 4 5 6; do head -n 300 <&4 > /dev/null; read x <&4; echo $x; seq 2500 > b; diff a b | wc -l; sort -rn b | head -n 1; done; exec 4<&-
+###
+exec 3> o; i=0; while [ $i -lt 12 ]; do i=$((i+1)); seq $((i*40)) >&3; if [ $((i%4)) = 0 ]; then seq 1800 > a; sed 's/^9/x/' a > b; diff a b | wc -l; fi; done; exec 3>&-; wc -l < o; wc -c < o; tail -n 1 o; awk '{s+=$1} END{print s}' o
+###
+seq 2500 | paste - - > p; { read a b; echo $a $b; seq 1700 > q; diff q q; echo $?; cat; } < p | tail -n 2; zip -q pp.zip p q; unzip -p pp.zip q | cmp - q; echo $?

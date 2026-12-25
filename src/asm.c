@@ -63,7 +63,7 @@ u8 sym_set(char *n, u8 l, u16 v) {
   if (ntb) {
     if ((stp & 0x3FFF) + SHEAD + NMAX > 0x4000) {
       if ((stp & 0x3FFF) + SHEAD <= 0x4000) { memset(rec, 0, SHEAD); twr(stp, SHEAD); }
-      if (ntb == NTS || !(tb_[ntb] = (u8)seg_get())) return AE_FULL;
+      if (ntb == NTS || !(tb_[ntb] = (u8)seg_mc())) return AE_FULL;
       stp = (u16)ntb++ << 14;
     }
   } else

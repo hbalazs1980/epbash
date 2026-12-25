@@ -125,3 +125,4 @@
 - Measuring: EPHX=... IMG=card.img python3 test/bench.py RAM [name...]; test/prof.py RAM FRAMES 'command' gives the time by function; test/cmp.py SEED N compares random grep, sed, tr, ... calls with GNU on the PC. About 25% of the time is the EXOS interrupt itself: left alone, the keyboard and the clock need it.
 - test/cases/v116.txt: sizes around the block borders, read and append mixed. Files of a few thousand lines do not fit in the memory of tac.
 - mkdisk.sh: 1.44 MB with EPVI, SIZE=720 without; release.sh makes both.
+- seg_get takes the big buffer of a file back when there is no free segment (str_yield: the writer is flushed, the reader's file pointer goes back). seg_mc may also push out a code bank: for work that cannot go on without memory (mc, diff, long asm sources, paint). Test: test/cases/v116m.txt (REF=host, 512 KB and up; at 256 KB 1.15 and 1.16 both run out of memory in #1, #2, #4, #5).

@@ -8,7 +8,7 @@
 - **Törölt fájl visszahozása: `undelete`.** Megmutatja, mi hozható még vissza, és kimenti. A törölt területet csak olvassa.
 - **Gyorsabb parancsok.** 95 KB-os szövegen: `grep` 152 mp helyett 13, `tr` 140 helyett 14, `sed` 172 helyett 26, `cmp` 52 helyett 8, `wc` 13 helyett 5,4 mp. A `tail` azonnal kész, a `sort -n`, az `ls` és az `awk` harmadával gyorsabb.
 - **Az `mc`-ben F4 egy képet a `paint`, egy `.pt3` zenét a `compose` programmal nyit meg.**
-- **Javítás:** hibával megálló parancsfájlban a `parancs > fájl 2>&1` sor fájlja üres maradhatott; betelt lemeznél ugyanez a sor lefagyaszthatta a gépet.
+- **Javítás:** hibával megálló parancsfájlban a `parancs > fájl 2>&1` sor fájlja üres maradhatott; betelt lemeznél ugyanez a sor lefagyaszthatta a gépet; 512 KB-on a `diff` sok parancs után memóriahiányt jelezhetett.
 - **1,44 MB-os lemezkép.** Az `epbash.img` nagyobb lett, valódi 720 KB-os hajlékonylemezre az `epbash720.img` való, EPVI nélkül.
 - **EPVI 1.19 és EPZ80 1.6 a csomagban.** Mindkettő gyorsabb: az EPVI-ben a gépelés, a kurzormozgás és a lapozás kb. kétszer.
 

@@ -30,7 +30,7 @@ static u8 wrh(u8 k, u16 i, void *t) {
   if (!wk->far_) { memcpy(wk->m[k] + i * 4u, t, 4); return 0; }
 #ifndef HOST
   { u8 *q = &wk->sg[k][i >> 12]; Str *z = wk->hs;
-    if (!*q) { if (i >= NMAXL || !(*q = (u8)seg_get())) { *q = 0; return 1; } z->segs[z->nseg++] = *q; }
+    if (!*q) { if (i >= NMAXL || !(*q = (u8)seg_mc())) { *q = 0; return 1; } z->segs[z->nseg++] = *q; }
     far_wr(*q, (i & 0xFFF) << 2, t, 4); }
 #endif
   return 0;
@@ -444,7 +444,7 @@ static void work(void) {                /* finds the differences of fa and fb */
   wk = xm(sizeof(Wk)); memset(wk, 0, sizeof(Wk));
 #ifndef HOST
   wk->hs = str_mem(); wk->hs->segs = xm(4 * NS);        /* (the segments of a stream are freed by an abort, too) */
-  if ((k = seg_get()) != 0) { wk->hs->segs[0] = wk->sg[0][0] = (u8)k; wk->hs->nseg = 1; wk->far_ = 1; }
+  if ((k = seg_mc()) != 0) { wk->hs->segs[0] = wk->sg[0][0] = (u8)k; wk->hs->nseg = 1; wk->far_ = 1; }
 #endif
   rdall(fa); rdall(fb); na = fa->n; nb = fb->n; wk->lim = 400;
   if (na + nb > (wk->far_ ? BIGN : 400)) {

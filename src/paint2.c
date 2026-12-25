@@ -66,7 +66,7 @@ cc *BANKED(p_cut)(void) {
   i16 x, y, x0 = w->ax, x1 = w->cx, y0 = w->ay, y1 = w->cy; u8 *b; u16 o = 0;
   if (x0 > x1) { x = x0; x0 = x1; x1 = x; } if (y0 > y1) { y = y0; y0 = y1; y1 = y; }
   w->bn = 0; if ((u32)(x1 - x0 + 1) * (u16)(y1 - y0 + 1) > 16384) return say("It is too big (16384 points at most)");
-  if (!w->bseg && !(w->bseg = (u8)seg_get())) return say("Not enough memory for this");
+  if (!w->bseg && !(w->bseg = (u8)seg_mc())) return say("Not enough memory for this");
   w->bw = x1 - x0 + 1; w->bh = y1 - y0 + 1; b = xm(w->bw);
   for (y = y0; y <= y1; y++) { for (x = 0; x < (i16)w->bw; x++) b[x] = gp(x0 + x, y); far_wr(w->bseg, o, b, w->bw); o += w->bw; }
   xf(b); w->bn = o; w->cx = x0; w->cy = y0; return 0;

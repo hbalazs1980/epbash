@@ -76,7 +76,7 @@ u16 seg_get(void) {                     /* some room is left for the code banks 
   u8 i, k = 1;
   for (i = 1; i < NBK && k < 7; i++) if (!bankseg[i]) k++;      /* (nobody needs all of them at once, and they can give way) */
   fr.de = (u16)pb; exos(20);
-  if ((u8)pb[1] <= k) return 0;
+  if ((u8)pb[1] <= k && !str_yield()) return 0;
   return segnew();
 }
 u8 banklk;                              /* this bank has something to keep, too (asm) */
@@ -334,6 +334,7 @@ static i16 rw(u8 h, const void *b, u16 n, u8 fn) {
 i16 fs_read(u8 h, void *b, u16 n) { return rw(h, b, n, 15); }
 i16 fs_write(u8 h, const void *b, u16 n) { return rw(h, b, n, 16); }
 void fs_seek(u8 h, u32 pos) { memcpy(fh[h]->m + 0x28, &pos, 4); }
+void fs_back(u8 h, u16 n) { *(u32 *)(fh[h]->m + 0x28) -= n; }
 u8 fs_close(u8 h) {
   Fh *f = fh[h]; u8 e = 0;
   if (!f) return 0;

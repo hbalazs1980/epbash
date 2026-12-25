@@ -40,6 +40,8 @@ i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch
 i16 fs_read(u8 h, void *buf, u16 n);
 i16 fs_write(u8 h, const void *buf, u16 n);
 void fs_seek(u8 h, u32 pos);
+void fs_back(u8 h, u16 n);              /* n bytes back */
+u8 str_yield(void);                     /* a file gives up its big buffer (1: there was one) */
 u8 fs_close(u8 h);
 void fs_keep(u8 h);                     /* a file of the mode 3 is not deleted at the end */
 u8 fs_opendir(Dir *d, cc *path);        /* path may end in a pattern-less dir; 0 = ok */
@@ -58,7 +60,7 @@ void fs_errstr(u8 code, char *buf);     /* buf: 65 bytes */
 extern u8 dwr;                          /* set by everything that changes a disk */
 void ixsort(u8 seg, char *m, u16 *ix, u16 n); u8 scr_sav(u8 seg, u8 back);
 u16 seg_get(void);                      /* a RAM segment (0 = none) */
-u16 seg_mc(void);                       /* the same, but a code bank may have to go for it */
+u16 seg_mc(void);                       /* the same, but a code bank may have to go for it (from 256 KB up) */
 void seg_put(u8 s);
 void far_rd(u8 seg, u16 off, void *buf, u16 n);
 void far_wr(u8 seg, u16 off, const void *buf, u16 n);
