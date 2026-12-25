@@ -291,7 +291,7 @@ Kibontani az unzip tudja, nézelődni benne az mc: ENTER a képfájlon, oda F5-t
   $ dsk read a: regi.dsk
 
 @ mc commander
-mc - Midnight Commander, kétpaneles fájlkezelő
+mc - Midnight Commander-szerű, kétpaneles fájlkezelő
   mc [bal_könyvtár [jobb_könyvtár]]
 A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = ESC, aztán h).
   ENTER     könyvtárba, ZIP-be, lemezképbe belép, programot indít

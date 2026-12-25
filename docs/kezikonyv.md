@@ -2,16 +2,16 @@
 
 Kézikönyv az Enterprise 128-hoz, @VER@
 
-Bash-szerű parancsértelmező beépített Midnight Commanderrel, játékindítóval, kép- és zenelejátszóval, több mint 130 paranccsal.
+Bash-szerű parancsértelmező beépített, Midnight Commander-szerű fájlkezelővel, játékindítóval, kép- és zenelejátszóval, több mint 130 paranccsal.
 
-![Midnight Commander](kepek/mc.png)
+![Az mc, a Midnight Commander-szerű fájlkezelő](kepek/mc.png)
 
 Telepítés, indítás, használat és az összes parancs leírása, képernyőképekkel.
 ---
 
 # Mi az EPBASH?
 
-Az EPBASH egy shell, vagyis parancsértelmező az Enterprise 128-ra. Beírsz egy parancsot, a gép végrehajtja, és várja a következőt. A nyelve ugyanaz, mint a Linuxon megszokott `bash` nyelve: változók, csövek, ciklusok, függvények, parancsfájlok. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez hasonlítva teszteltem.
+Az EPBASH egy shell, vagyis parancsértelmező az Enterprise 128-ra. Beírsz egy parancsot, a gép végrehajtja, és várja a következőt. A nyelve ugyanaz, mint a Linuxon megszokott `bash` nyelve: változók, csövek, ciklusok, függvények, parancsfájlok. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
 Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és a `games` játékindítóból mindent elérhet nyilakkal és ENTER-rel.
 
@@ -384,9 +384,9 @@ Az EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíciók is lehetnek. Ezeken a `c
 | `Read only file` | írásvédett fájl, `chmod +w nev` leveszi |
 | `No such file or directory` | nincs ilyen nevű fájl; nézd meg `ls`-sel |
 
-# Midnight Commander
+# Fájlkezelő: az mc
 
-Az `mc` kétpaneles fájlkezelő, a linuxos Midnight Commander mintájára. Az egyik panel az aktív, a műveletek innen a másikba dolgoznak. Alul parancssor van: ha gépelni kezdesz, oda írsz.
+Az `mc` saját fejlesztésű, kétpaneles fájlkezelő, a linuxos Midnight Commander mintájára. Az egyik panel az aktív, a műveletek innen a másikba dolgoznak. Alul parancssor van: ha gépelni kezdesz, oda írsz.
 
 ![A két panel](kepek/mc.png) ![Másolás közben](kepek/mc_copy.png)
 

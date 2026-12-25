@@ -2,13 +2,14 @@
 
 Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint a Linuxon megszokott bash: változók, csövek,
 átirányítás, ciklusok, függvények, tömbök, asszociatív tömbök, `trap`, `select`, reguláris kifejezések. Nem a GNU bash átirata, hanem új program, amelyet az igazi bash-hez
-hasonlítva teszteltem.
+hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
+a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
 ## Mit tud? (1.16)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
-- **Midnight Commander (`mc`), a linuxos `mc` kezelésével:** két panel, menüsor legördülő menükkel (F9), gombos ablakok, az ismert ESC és CTRL+X billentyűk, gyorslista, CTRL+O, szűrő, rendezés, könyvtárfa, kilenc színtéma, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
+- **Midnight Commander-szerű fájlkezelő (`mc`), saját fejlesztés, a linuxos `mc` kezelését követi:** két panel, menüsor legördülő menükkel (F9), gombos ablakok, az ismert ESC és CTRL+X billentyűk, gyorslista, CTRL+O, szűrő, rendezés, könyvtárfa, kilenc színtéma, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
   Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
 - **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+X CTRL+D):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
@@ -49,7 +50,7 @@ hasonlítva teszteltem.
 - **Gépigény:** Enterprise 128 EXDOS-szal; 128 KB is elég, a bővített memóriát (1,6 MB-tal kipróbálva) kihasználja.
 
 ![Shell](kepek/shell.png)
-![Midnight Commander](kepek/mc.png)
+![Az mc, a Midnight Commander-szerű fájlkezelő](kepek/mc.png)
 ![awk, select, trap](kepek/awk.png)
 ![A kézikönyv](kepek/man.png)
 ![ZIP az mc-ben](kepek/mc_zip.png)
@@ -743,7 +744,7 @@ Az EPVI és a fájlnevek nem kezelik őket.
 
 A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, a `man` a részletes leírást.
 
-## 6. Midnight Commander (`mc`)
+## 6. Az `mc`, a Midnight Commander-szerű fájlkezelő
 
 Indítás: `mc`, vagy `mc bal_könyvtár jobb_könyvtár`.
 

@@ -140,7 +140,7 @@ at:
 }
 
 void BANKED(mc_help)(void) {
-  outs("\033[36mMidnight Commander for the Enterprise 128\033[0m   (Esc x: ESC then x, instead of ALT)\n"
+  outs("\033[36mFile manager like the Midnight Commander\033[0m   (Esc x: ESC then x, instead of ALT)\n"
     " UP DOWN C-p C-n  move     LEFT RIGHT C-v Esc v  page    C-UP/DOWN  first, last\n"
     " TAB other panel  ENTER opens, starts  C-ENTER (Esc ENTER) the name to the line\n"
     " INS C-t SPACE, SHIFT-UP/DOWN  select   + - *  select, unselect a group, invert\n"
