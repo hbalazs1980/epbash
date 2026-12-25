@@ -16,6 +16,10 @@ static u16 hnext(u16 o) { while (hget(o)) o = hinc(o); return hinc(o); }
 static u16 hprev(u16 o) { o = hdec(o); while (o != hbeg && hget(hdec(o))) o = hdec(o); return o; }
 static char *hstr(u16 o) { Sb b; char c; sb_init(&b); while ((c = hget(o)) != 0) { sb_c(&b, c); o = hinc(o); } return sb_done(&b); }
 static u16 hroom(void) { return hbeg <= hend ? hsz - (hend - hbeg) : hbeg - hend; }
+char *BANKED(hist_get)(u16 back) {       /* the last line (0), the one before (1) ...; heap, 0: there is none */
+  u16 o = hend; if (back >= hcnt) return 0;
+  do o = hprev(o); while (back--); return hstr(o);
+}
 void BANKED(hist_add)(cc *s) {
   char *p; u16 n = strlen(s) + 1; u8 same;
   if (!hsz || n >= hsz / 2 || *s == ' ') return;

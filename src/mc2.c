@@ -61,10 +61,11 @@ static i16 cmpe(Fe *a, Fe *b, u8 s) {
   if (a->e.name[0] == '.') return -1;
   if (b->e.name[0] == '.') return 1;
   if ((a->e.attr ^ b->e.attr) & A_DIR) return a->e.attr & A_DIR ? -1 : 1;
-  if (s == 1) r = strcmp(ext(a->e.name), ext(b->e.name));
-  else if (s == 2) r = a->e.size < b->e.size ? 1 : a->e.size > b->e.size ? -1 : 0;
-  else if (s == 3) r = a->e.date != b->e.date ? (a->e.date < b->e.date ? 1 : -1) : a->e.time < b->e.time ? 1 : a->e.time > b->e.time ? -1 : 0;
-  return r ? r : strcmp(a->e.name, b->e.name);
+  if ((s & 7) == 1) r = strcmp(ext(a->e.name), ext(b->e.name));
+  else if ((s & 7) == 2) r = a->e.size < b->e.size ? 1 : a->e.size > b->e.size ? -1 : 0;
+  else if ((s & 7) == 3) r = a->e.date != b->e.date ? (a->e.date < b->e.date ? 1 : -1) : a->e.time < b->e.time ? 1 : a->e.time > b->e.time ? -1 : 0;
+  if (!r) r = strcmp(a->e.name, b->e.name);
+  return s & 8 ? -r : r;
 }
 void BANKED(mc_drop)(Pane *p);
 /* While a command runs, the list of p waits in its segment, the order behind the files */
@@ -89,7 +90,10 @@ static u8 od(Pane *p, Dir *d) {         /* opendir and readdir, for a ZIP too */
   p->path[p->zl] = c;
   return r;
 }
-static u8 rd(Pane *p, Dir *d, Ent *e) { return p->zl ? zip_dir(0, 0, e) : fs_readdir(d, e); }
+static u8 rd(Pane *p, Dir *d, Ent *e) { /* the hidden files and the filter of the panel */
+  while (p->zl ? zip_dir(0, 0, e) : fs_readdir(d, e)) if (!(mcop & 2 && e->attr & 6) && (!p->flt[0] || e->attr & A_DIR || match(p->flt, e->name))) return 1;
+  return 0;
+}
 u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is the current one) */
   Dir *d; u16 n = 0, max, i, j, g, t, o = 0, *q; u8 dd = p->path[3] != 0, r, r_;
   b_mc_drop(p); p->tags = 0; p->tagsz = 0; p->more = 0;
@@ -120,6 +124,7 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
     for (i = t = 0; i < n; i++, t += ESZ) { r_ = 0; if (p->seg) far_wr(p->seg, t, &r_, 1); else p->mem[t] = 0; }
     goto at;
   }
+  if ((p->sort & 7) == 4) goto at;      /* as they are in the directory */
   for (g = 1; g < n / 3; g = g * 3 + 1) ;
   for (; g; g /= 3) for (i = g; i < n; i++) {
     t = p->ix[i]; get(p, i, &f1);
@@ -135,29 +140,25 @@ at:
 }
 
 void BANKED(mc_help)(void) {
-  outs("\033[36mMidnight Commander for the Enterprise 128\033[0m\n"
-    " UP DOWN       move            LEFT RIGHT    page up / down\n"
-    " Ctrl-UP/DOWN  first / last    TAB           the other panel\n"
-    " ENTER         open a directory, start a program (.com, .bas),\n"
-    "               run a script (.sh), show any other file\n"
-    " INS, Ctrl-T   select a file   + - *         select / unselect / invert\n\n"
-    " F1 help       F2 menu         F3 view       F4 edit\n"
-    " F5 copy       F6 rename/move  F7 mkdir      F8 delete\n"
-    " SHIFT-F1 (F9) sort order      SHIFT-F2 (F10) quit\n"
-    " ESC and a digit works as a function key (ESC 0 = F10), ESC ESC clears.\n"
-    " Ctrl-S quick search: type the beginning of the name, Ctrl-S = next one\n"
-    " Ctrl-F find a file  Ctrl-W find on the whole card   Ctrl-L change drive\n"
-    " Ctrl-D compare the directories  Ctrl-V compare two files side by side\n"
-    " Ctrl-U swap the panels  Ctrl-E the same directory in both  Ctrl-R read again\n\n"
-    " ENTER on a ZIP or a disk image (.img, .dsk) opens it like a directory: F5\n"
-    " copies out, F3 shows, and into a disk image F5, F7, F8 write too. F3 lists BASIC.\n"
-    " ENTER on a picture shows it, on music plays it. mc.ext: what opens what.\n"
-    " F6 with a pattern renames the selected files: pic##.*  *_old  s/this/that/\n"
-    " F2: 5 makes a ZIP, 8 brings the other directory up to date, i o floppy image.\n"
-    " F8, T puts the files into the trash (trash -l, trash -r).\n"
-    " Ctrl-Q quick view: the other panel shows what is in the file under the cursor.\n"
-    " Ctrl-K the tree of the drive. F2: m colours, u brings back deleted files.\n"
-    " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
+  outs("\033[36mMidnight Commander for the Enterprise 128\033[0m   (Esc x: ESC then x, instead of ALT)\n"
+    " UP DOWN C-p C-n  move     LEFT RIGHT C-v Esc v  page    C-UP/DOWN  first, last\n"
+    " TAB other panel  ENTER opens, starts  C-ENTER (Esc ENTER) the name to the line\n"
+    " INS C-t SPACE, SHIFT-UP/DOWN  select   + - *  select, unselect a group, invert\n"
+    " F1 help F2 menu F3 view F4 edit F5 copy F6 move F7 mkdir F8 delete\n"
+    " F9 (SHIFT-F1) pull-down menus  F10 (SHIFT-F2) quit  Esc 1...Esc 0 = F1...F10\n"
+    " SHIFT-F4 a new file  SHIFT-F5, F6 copy, rename here\n\n"
+    " C-s quick search   C-o the output of the commands   C-u swap    C-r read again\n"
+    " Esc ? find a file (C-f)  C-w on the whole card      C-k tree    C-l drive\n"
+    " C-\\ hotlist (C-x h adds)  Esc c quick cd   Esc y the directory before\n"
+    " Esc i the same directory there   Esc o the directory under the cursor there\n"
+    " Esc h history  Esc p, n the commands before, after   Esc t sort   Esc . hidden\n"
+    " Esc g r j  top, middle, bottom   Esc , menu bar   Esc a the path to the line\n"
+    " C-x d compare directories  C-x C-d compare files   C-x c attributes\n"
+    " C-x q quick view (C-q)  C-x i information  C-x t selected names, C-x p path\n\n"
+    " In the command line: LEFT RIGHT C-a C-e move, C-k C-w cut, ESC ESC clears\n"
+    " ENTER on a ZIP or a disk image opens it: F5 copies out and in, F8 deletes.\n"
+    " Pictures are shown, music is played; F4 on them: paint, compose.\n"
+    " F6 with a pattern renames the selected files: pic##.*  *_old  s/this/that/\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */
 i16 BANKED(mc_pick)(cc *title, Vec *v, u8 hot) {
@@ -182,6 +183,7 @@ i16 BANKED(mc_pick)(cc *title, Vec *v, u8 hot) {
     c = key();
     if (c == 13) return cur;
     if (c == 27 || c == 0xFA || c == 0xF2) return -1;
+    if (hot == 2 && (c == 0xA0 || c == 0xF8)) return -2 - cur;
     if (c == 0xB0) { if (cur) cur--; else cur = v->n - 1; }
     else if (c == 0xB4) { if (++cur >= v->n) cur = 0; }
     else if (c == 0xB8 || c == 0xB1) cur = cur > h ? cur - h : 0;

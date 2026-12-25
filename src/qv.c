@@ -16,7 +16,7 @@ static void rep(char c, u8 n) { while (n--) oc(c); }
 static u8 row(cc *s, u8 *in) {
   u8 i;
   if (w->cut || w->ry >= ROWS) return 1;
-  at(2 + w->ry++, w->x); ik(1); oc(B_V);
+  at(mcmb + 2 + w->ry++, w->x); ik(1); oc(B_V);
   for (i = 0; i < W && s[i]; i++) { if (in && s[i] != ' ') ik(in[i]); oc(s[i]); }
   rep(' ', W - i); ik(1); oc(B_V); of();
   con_brk(); if (keysw) w->cut = 1;
@@ -114,16 +114,23 @@ static void game(void) {
   if (!game_inf(w->f.e.name, basen(a->path), t)) for (i = 0; i < 5; i++) { q = strchr(p, '\n'); *q = 0; two(k[i], p); p = q + 1; }
   xf(t);
 }
+u8 qvi;                                 /* information about the file and the drive (C-x i), not what is in it */
+static void info(void) {                /* lines: name, value; an empty name: an empty line */
+  char *t = mc_inf(), *p = t, *q;
+  while (*p) { q = strchr(p, '\n'); *q = 0; if (*p == ' ' && p[1]) { char *a = p; p = q + 1; q = strchr(p, '\n'); *q = 0; two(a, p); } else row("", 0); p = q + 1; }
+  xf(t);
+}
 void BANKED(mc_qv)(void) {
   Pane *p = pn + act; Str *s; u16 n; u8 i, k; char *b, t[14], *e;
-  if (heap_big() < 2600) { at(2, act ? 0 : 40); li = 0; ik(3); oc(B_V); op("Not enough memory", W); of(); return; }
+  if (heap_big() < 2600) { at(mcmb + 2, act ? 0 : 40); li = 0; ik(3); oc(B_V); op("Not enough memory", W); of(); return; }
   w = xm(sizeof(Qv)); memset(w, 0, sizeof(Qv)); w->x = act ? 0 : 40; li = 0; on = 0;
   if (!p->n) goto end;
   i = 0; { u16 o = p->ix[p->cur]; if (p->seg) far_rd(p->seg, o, &w->f, ESZ); else memcpy(&w->f, p->mem + o, ESZ); }
   e = w->f.e.name; n = strlen(e);
-  at(0, w->x); ik(1); oc(B_TL); i = (u8)(36 - n) >> 1; rep(B_H, i); ik(3); oc(' '); op(e, (u8)n); oc(' '); ik(1); rep(B_H, 36 - i - (u8)n); oc(B_TR);
-  at(1, w->x); oc(B_V); ik(3); size_(&w->f.e, t); op(" Quick view", 26 - (u8)strlen(t)); op(t, (u8)strlen(t)); op(w->f.e.attr & A_DIR ? "" : " bytes", 12); ik(1); oc(B_V);
+  at(mcmb, w->x); ik(1); oc(B_TL); i = (u8)(36 - n) >> 1; rep(B_H, i); ik(3); oc(' '); op(e, (u8)n); oc(' '); ik(1); rep(B_H, 36 - i - (u8)n); oc(B_TR);
+  at(mcmb + 1, w->x); oc(B_V); ik(3); size_(&w->f.e, t); op(qvi ? " Information" : " Quick view", 26 - (u8)strlen(t)); op(t, (u8)strlen(t)); op(w->f.e.attr & A_DIR ? "" : " bytes", 12); ik(1); oc(B_V);
   at(19, w->x); oc(B_L); rep(B_H, W); oc(B_R); of();
+  if (qvi) { info(); goto end; }
   if (p->zl) { two("", w->f.e.attr & A_DIR ? "ENTER opens it" : "F3 shows it, F5 copies it out"); goto end; }
   if (w->f.e.attr & A_DIR) { dirl(e); goto end; }
   if (!w->f.e.size) { row(" (empty file)", 0); goto end; }

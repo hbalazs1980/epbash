@@ -31,12 +31,17 @@ def k(s, wait=True): e.type(s); wait and idle()
 def hold(c, t, *m): e.c(*['down %02X' % x for x in m] + ['down %02X' % special[c], 'wait %d' % t, 'up %02X' % special[c]] + ['up %02X' % x for x in m]); idle()
 def cmd(s): k(s); k('\n'); k(' ')
 ops = {
- 'down': lambda: hold('DOWN', R.randrange(4, 90)), 'up': lambda: hold('UP', R.randrange(4, 90)), 'pgdn': lambda: hold('DOWN', R.randrange(4, 60), SHIFT), 'pgup': lambda: hold('UP', R.randrange(4, 60), SHIFT),
+ 'down': lambda: hold('DOWN', R.randrange(4, 90)), 'up': lambda: hold('UP', R.randrange(4, 90)), 'pgdn': lambda: hold('RIGHT', R.randrange(4, 60)), 'pgup': lambda: hold('LEFT', R.randrange(4, 60)),
  'home': lambda: k('{C-UP}'), 'end': lambda: k('{C-DOWN}'), 'tab': lambda: k('{TAB}'), 'f2': lambda: (k('{F2}'), k('{ESC}')), 'f1': lambda: (k('{F1}'), k(' ')),
- 'f3': lambda: (k('{C-DOWN}'), k('{F3}'), k('{ESC}')), 'sort': lambda: k('{S-F1}'), 'echo': lambda: cmd('echo a'), 'new': lambda: cmd('echo x >uj%d.txt' % R.randrange(20)),
+ 'f3': lambda: (k('{C-DOWN}'), k('{F3}'), k('{ESC}')), 'sort': lambda: (k('{ESC}'), k('t'), k('{DOWN}' * R.randrange(6)), k('\n')), 'echo': lambda: cmd('echo a'), 'new': lambda: cmd('echo x >uj%d.txt' % R.randrange(20)),
  'rm': lambda: cmd('rm uj*.txt'), 'cd': lambda: cmd('cd /pr/' + R.choice(['', 'al', 'ures'])), 'enter': lambda: (k('{C-UP}'), k('{DOWN}'), k('\n'), k('{ESC}'), k('{ESC}')), 'swap': lambda: k('{C-u}'), 'same': lambda: k('{C-e}'),
  'qv': lambda: (k('{C-q}'), hold('DOWN', 20), k('{C-q}')), 'copy': lambda: (k('{C-UP}'), k('{DOWN}{DOWN}{DOWN}'), k('{INS}{INS}{INS}'), k('{F5}'), k('{ESC}'), k('*'), k('*'), k('-'), k('*\n')),
- 'copy2': lambda: (k('{C-DOWN}'), k('{F5}'), k('\n'), k('y'), k('{ERASE}')), 'mkdir': lambda: (k('{F7}'), k('uj%d' % R.randrange(9)), k('\n'), k('{ESC}'), k('{ESC}')), 'f8': lambda: (k('{C-DOWN}'), k('{F8}'), k(R.choice('dn'))),
+ 'copy2': lambda: (k('{C-DOWN}'), k('{F5}'), k('\n'), k('y'), k('{ESC}'), k('{ESC}')), 'mkdir': lambda: (k('{F7}'), k('uj%d' % R.randrange(9)), k('\n'), k('{ESC}'), k('{ESC}')), 'f8': lambda: (k('{C-DOWN}'), k('{F8}'), k(R.choice('dnt')), k('{ESC}'), k('{ESC}')),
+ 'menu': lambda: (k('{S-F1}'), k('{RIGHT}' * R.randrange(6)), k('{DOWN}' * R.randrange(5)), k('{ESC}'), k('{ESC}')), 'bar': lambda: (k('{ESC}'), k(',')), 'hid': lambda: (k('{ESC}'), k('.')),
+ 'mark': lambda: hold(R.choice(['UP', 'DOWN']), R.randrange(4, 60), SHIFT), 'unmark': lambda: k('*') if R.random() < .5 else (k('-'), k('*\n')), 'filt': lambda: (k('{S-F1}'), k('{LEFT}' * R.randrange(6)), k('{ESC}'), k('{ESC}')),
+ 'hist': lambda: (k('{ESC}'), k('h'), k('{DOWN}\n'), k('{ESC}'), k('{ESC}')), 'hot': lambda: (k('{C-x}'), k('h'), k('\n')), 'cdq': lambda: (k('{ESC}'), k('c'), k(R.choice(['/pr', 'al', '..', 'nincs']) + '\n'), k('{ESC}'), k('{ESC}')),
+ 'back': lambda: (k('{ESC}'), k('y')), 'odir': lambda: (k('{ESC}'), k('o')), 'mid': lambda: (k('{ESC}'), k(R.choice('grj'))), 'out': lambda: (k('{C-o}'), k(' ')), 'ren': lambda: (k('{C-DOWN}'), k('{S-F5}'), k('uj%d.txt\n' % R.randrange(20)), k('{ESC}'), k('{ESC}')),
+ 'chmod': lambda: (k('{C-DOWN}'), k('{C-x}'), k('c'), k('r'), k('e')), 'dsize': lambda: (k('{ESC}'), k('{ESC}')), 'info': lambda: (k('{C-x}'), k('i'), hold('DOWN', 20), k('{C-x}'), k('i')), 'pre': lambda: (k('{ESC}'), k('p'), k('{ESC}'), k('p'), k('{ESC}'), k('{ESC}')),
  'find': lambda: (k('{C-f}'), k('{ESC}')), 'quick': lambda: (k('{C-s}'), k(R.choice('abcdefu')), k('{ESC}')) }
 from PIL import Image, ImageChops
 bad = 0

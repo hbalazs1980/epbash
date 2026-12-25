@@ -149,19 +149,9 @@ static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare t
   "d  Compare two files side by side   Ctrl-V", "q  Quick view on the other panel    Ctrl-Q", "a  Source of a program (dasm, EPVI)", "k  Check the disk: damages, copies, sizes",
   "i  Read the floppy A: into a disk image", "o  Write this disk image to the floppy A:",
   "t  The tree of the drive     Ctrl-K", "m  Colours", "u  Bring back deleted files (undelete)" };
-static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, K_DIFF, K_QV, 0, 0, 0, 0, K_TREE };
-u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
-  Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
-  vec_init(&v);
-  if (s) {
-    while ((l = sgets_(s)) != 0) if (head(l) && v.n < 60) vec_add(&v, l); else xf(l);
-    str_close(s);
-  }
-  u = v.n;
-  for (i = 0; i < 19; i++) vec_add(&v, sdup(own[i]));
-  l = sdup("Menu"); k = mc_pick(l, &v, 1); xf(l); vec_free(&v);
-  if (k < 0) return 0;
-  k -= u;
+static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, MK_DIFF, K_QV, 0, 0, 0, 0, K_TREE };
+u8 BANKED(mc_own)(u8 k) {               /* these are done by commands: K_RUN, or 0 */
+  Sb b;
   if (k == 7) {                         /* it only adds and replaces, nothing is deleted there */
     sb_init(&b); subst(&b, "read -r -p \"Copy the new and changed files to %D? (y/n) \" a; [ \"$a\" = y ] && sync %d %D");
     mcmd = sb_done(&b); return K_RUN;
@@ -181,7 +171,21 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     mcmd = sb_done(&b); return K_RUN;
   }
   if (k >= 5 && k < 10 && k != 8) { mcmd = sdup(k == 5 ? "games" : k == 9 ? "locate -u" : "trash -l"); return K_RUN; }
-  if (k >= 0) return okey[k];
+  return 0;
+}
+u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
+  Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
+  vec_init(&v);
+  if (s) {
+    while ((l = sgets_(s)) != 0) if (head(l) && v.n < 60) vec_add(&v, l); else xf(l);
+    str_close(s);
+  }
+  u = v.n;
+  for (i = 0; i < 19; i++) vec_add(&v, sdup(own[i]));
+  l = sdup("Menu"); k = mc_pick(l, &v, 1); xf(l); vec_free(&v);
+  if (k < 0) return 0;
+  k -= u;
+  if (k >= 0) return k < 17 && okey[k] ? okey[k] : b_mc_own((u8)k);
   k += u;
   if (!(s = mnu())) return 0;
   sb_init(&b); i = 0;

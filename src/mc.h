@@ -1,8 +1,10 @@
 /* shared by mc.c and mc2.c */
-#define ROWS 17
+extern u8 mcop, mcmb;                   /* mc.ini: 1 no menu bar, 2 the hidden files are not shown, 4 no waiting for a key after a command; the lines of the menu bar */
+#define ROWS (17 - mcmb)
+#define CLM 120                         /* the line of the commands */
 #define ESZ sizeof(Fe)
 typedef struct { u8 tag; Ent e; } Fe;   /* (tag first: mc_load sorts by tag and name) */
-typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; u8 zl; u16 pk; char was[70]; } Pane;   /* at: the file under the cursor when mc was left; zl: the length of the name of a ZIP in the path (0: a real directory); pk: this many files are parked: mc_park */
+typedef struct { char path[70]; u16 n, top, cur; u16 *ix; char *mem; u8 seg, sort; u16 tags; u32 tagsz; u8 more; char at[13]; u8 zl; u16 pk; char was[70], flt[16], last[70], back[70]; } Pane;   /* at: the file under the cursor when mc was left; zl: the length of the name of a ZIP in the path (0: a real directory); flt: only these files; last, back: this directory and the one before; pk: this many files are parked: mc_park */
 extern Pane *pn; extern u8 act;         /* the two panels, the active one */
 extern u8 ed_on; extern char *sdir;
 /* the frame borrows these characters (restored at the end) */
@@ -20,8 +22,11 @@ extern u8 ed_on; extern char *sdir;
 #define K_QS 19
 #define K_ZIP 26
 #define K_LOC 23                        /* Ctrl-W: find on the whole card */
-#define K_DIFF 22                       /* Ctrl-V: two files beside each other */
 #define K_TREE 11                       /* Ctrl-K: the tree of the drive (tree.c) */
+/* keys that only mc gives itself: the menus, ESC (= ALT) and Ctrl-X sequences (mcw.c) */
+enum { MK_DIFF = 0xC0, MK_OUT, MK_HOT, MK_CD, MK_HIST, MK_PREV, MK_NEXT, MK_INFO, MK_CHMOD, MK_TAGS, MK_PATH, MK_OPATH, MK_HID, MK_LAY, MK_TOP, MK_MID, MK_BOT, MK_ODIR, MK_SORT, MK_FILT, MK_DSIZE, MK_NAME, MK_COLOR, MK_NEWF,
+  MK_PAUSE, MK_BACK, MK_HOTADD, MK_PGUP, MK_SAME, MK_EXT, MK_MNU, MK_LINE, MK_FILEL, MK_MKD, MK_OWN = 0x40 };       /* MK_OWN + 0-19: a line of the menu F2 (mc3.c), only from the menus */
+enum { A_NONE, A_DRAW, A_LOAD, A_LOADP, A_OTHER, A_RUN, A_RUNQ, A_CD, A_LINE, A_MOVE, A_LIST, A_EDIT, A_DSK, A_UNZ, A_COPIED };    /* what mc.c does after mc_each and mc_do */
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
@@ -37,4 +42,9 @@ void mc_qv(void); extern u8 qv;         /* the quick view (qv.c): 0 off, 1 it is
 char *mc_tree(void); extern u8 mckey; void mc_pal(void); void mc_theme(void); extern u8 *mcpal;     /* (tree.c) */
 u8 gpic(cc *dir, cc *nm);                /* (gpic.c) */
 extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);       /* (drv.c, for games.c) */
+u8 mc_each(u8 what); u8 mc_do(u8 c); u8 mc_led(i16 c); u8 mc_pfx(i16 c, u8 x); void mc_bar(u8 s); u16 mc_pull(void); void mc_say(cc *a, u8 k); char *mc_inf(void);        /* mcw.c */
+extern char *mccl; extern u8 mccn, mccp; extern u16 mcmv;      /* the line of the commands: text, length, cursor; A_MOVE */
+void mc_save(void); void mc_rest(u8 keep); void mc_undlg(void);         /* mc.c: the picture before a dialog, and back */
+u8 mc_own(u8 k); void mc_ini(void); char *hist_get(u16 back);  /* mc3.c, tree.c, ed.c */
+extern u8 qvi;                          /* the quick view shows information (C-x i) */
 #define CARD 3

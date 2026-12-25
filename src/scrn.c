@@ -157,12 +157,12 @@ static void fill(u16 va, u16 n) {
 }
 /* 22 lines of the screen <-> the segment s (for mc: drawing them again takes ten times longer); 0 = done */
 void vcpy(u16 va, u16 n); extern u16 vco; extern u8 vcs, vcd;
-u8 BANKED(scr_sav)(u8 s, u8 back) {
-  u8 y; u16 a, n, k;
+u8 BANKED(scr_sav)(u8 s, u8 back) {     /* 22 lines go into the segment s, or (1) back; +2: the lower ones, not the upper ones */
+  u8 y, o = back & 2; u16 a, n, k;
   if (!fast) return 1;
-  vcs = s; vcd = back; vco = 0x8000;
+  vcs = s; vcd = back & 1; vco = 0x8000;
   for (y = 0; y < 22; y++) {
-    far_rd(0xFF, LPT + ((u16)y << 4), &la, 2); a = la;
+    far_rd(0xFF, LPT + ((u16)(y + o) << 4), &la, 2); a = la;
     for (n = 720; n; n -= k) { k = 0x4000 - (a & 0x3FFF); if (k > n) k = n; vcpy(a, k); a += k; vco += k; }
   }
   return 0;

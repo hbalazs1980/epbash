@@ -84,7 +84,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC740u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC780u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -323,6 +323,7 @@ void ret_exit(void);                    /* (ret.c) */
 #define B37 37
 #define B38 38
 #define B39 39
+#define B40 40
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;

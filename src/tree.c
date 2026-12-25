@@ -64,7 +64,7 @@ static void clos(u16 i) {
 }
 static void row(u8 r) {
   u16 i = w->top + r; Te *e = &w->e; u8 c = 1, a, n; char t[12]; cc *x;
-  at(2 + r, w->x); ik(1); oc(B_V);
+  at(mcmb + 2 + r, w->x); ik(1); oc(B_V);
   if (i >= w->n) { rep(' ', W); oc(B_V); of(); return; }
   get(i, e); a = e->dep << 1; n = strlen(e->nm); x = strrchr(e->nm, '.');
   if (e->k == 3 && x && (eq(x, ".com") || eq(x, ".sh") || eq(x, ".bas"))) c = 7;
@@ -94,8 +94,8 @@ static void go(u16 c) {
 }
 static void frame(void) {
   u8 x = w->x;
-  li = 0; at(0, x); ik(1); oc(B_TL); rep(B_H, 15); ik(5); os(" Tree "); ik(1); rep(B_H, 17); oc(B_TR);
-  at(1, x); oc(B_V); ik(3); op(" ENTER opens   TAB goes there   ESC", W); ik(1); oc(B_V);
+  li = 0; at(mcmb, x); ik(1); oc(B_TL); rep(B_H, 15); ik(5); os(" Tree "); ik(1); rep(B_H, 17); oc(B_TR);
+  at(mcmb + 1, x); oc(B_V); ik(3); op(" ENTER opens   TAB goes there   ESC", W); ik(1); oc(B_V);
   at(19, x); oc(B_L); rep(B_H, W); oc(B_R); at(20, x); oc(B_V); at(20, x + 39); oc(B_V); at(21, x); oc(B_BL); rep(B_H, W); oc(B_BR); of();
 }
 u8 mckey;                               /* what mc has to do at the chosen place: a key, or 0 */
@@ -156,18 +156,24 @@ static const struct { cc *nm; u8 c[8]; } th[NT] = {
 };
 static void pal(u8 *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
 extern u8 *mcpal;
-void BANKED(mc_pal)(void) {             /* reads mc.ini: eight numbers */
+void BANKED(mc_pal)(void) {             /* reads mc.ini: eight numbers and the options */
   char *t = joinpath(sdir, "mc.ini"), *l, *q; Str *s = str_open(t, 0); u8 i;
   xf(t); mcpal = xkeep(xm(8)); memcpy(mcpal, th[0].c, 8);
   if (!s) return;
   while ((l = sgets_(s)) != 0) {
     if (!memcmp(l, "colours", 7)) for (i = 0, q = l + 7; i < 8; i++) { while (isws((u8)*q)) q++; if (!isdg(*q)) break; mcpal[i] = (u8)atol_(q); while (isdg(*q)) q++; }
+    else if (!memcmp(l, "options", 7)) mcop = (u8)atol_(l + 8);
     xf(l);
   }
   str_close(s);
 }
+void BANKED(mc_ini)(void) {             /* writes it */
+  char *t = joinpath(sdir, "mc.ini"), b[12]; Str *s = str_open(t, 1); u8 i; xf(t); if (!s) return;
+  sputn(s, "colours", 7); for (i = 0; i < 8; i++) { sputc(s, ' '); ltoa10(mcpal[i], b); sputn(s, b, strlen(b)); }
+  sputn(s, "\noptions ", 9); ltoa10(mcop, b); sputn(s, b, strlen(b)); sputc(s, '\n'); str_close(s);
+}
 void BANKED(mc_theme)(void) {           /* the list; every line shows itself at once */
-  u8 i, cur = 0, u; i16 c; char *t, b[12]; Str *s; u8 *own = xm(8);
+  u8 i, cur = 0, u; i16 c; u8 *own = xm(8);
   if (!mcpal) b_mc_pal();
   memcpy(own, mcpal, 8); li = 0;
   for (i = u = 0; i < NT; i++) if (!memcmp(own, th[i].c, 8)) { cur = i; u = 1; }
@@ -185,9 +191,7 @@ void BANKED(mc_theme)(void) {           /* the list; every line shows itself at 
     else if (c == 27) { pal(own); break; }
     else if (c == 13) {
       if (cur == NT) break;
-      memcpy(mcpal, th[cur].c, 8); t = joinpath(sdir, "mc.ini"); s = str_open(t, 1); xf(t);
-      if (s) { sputn(s, "colours", 7); for (i = 0; i < 8; i++) { sputc(s, ' '); ltoa10(mcpal[i], b); sputn(s, b, strlen(b)); } sputc(s, '\n'); str_close(s); }
-      break;
+      memcpy(mcpal, th[cur].c, 8); b_mc_ini(); break;
     }
   }
   xf(own);
