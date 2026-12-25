@@ -18,6 +18,8 @@ static cc *kind(cc *c) {
   if (eq(c, "check")) return "dsk img ima";
   if (in("asm epz80", c)) return "asm z80 s";
   if (eq(c, "pic")) return "pic scr";
+  if (eq(c, "paint")) return "pic";
+  if (eq(c, "compose")) return "pt3";
   if (eq(c, "play")) return "pt3 psg ym vtx stc ay wav epa m3u";
   if (eq(c, "dsk")) return "dsk img ima";
   if (eq(c, "unzip")) return "zip img dsk ima";

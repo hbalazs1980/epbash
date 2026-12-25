@@ -21,6 +21,7 @@ extern u8 ed_on; extern char *sdir;
 #define K_ZIP 26
 #define K_LOC 23                        /* Ctrl-W: find on the whole card */
 #define K_DIFF 22                       /* Ctrl-V: two files beside each other */
+#define K_TREE 11                       /* Ctrl-K: the tree of the drive (tree.c) */
 #define K_RUN 1                         /* mc_menu: run mcmd */
 extern char mc_ob[120];                /* a piece of output */
 u8 kb_row(u8 v);                        /* (crt.s) */
@@ -33,6 +34,7 @@ char *mc_find(u8 whole); u8 mc_input(cc *title, cc *a, char *b, u8 max);
 u16 mc_cmp(u8 full);
 void mc_qv(void); extern u8 qv;         /* the quick view (qv.c): 0 off, 1 it is right, 2 to be drawn */
 #define K_QV 17                         /* Ctrl-Q */
+char *mc_tree(void); extern u8 mckey; void mc_pal(void); void mc_theme(void); extern u8 *mcpal;     /* (tree.c) */
 u8 gpic(cc *dir, cc *nm);                /* (gpic.c) */
 extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);       /* (drv.c, for games.c) */
 #define CARD 3

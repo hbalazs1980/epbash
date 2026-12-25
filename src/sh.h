@@ -84,7 +84,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC700u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC740u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -319,6 +319,10 @@ void ret_exit(void);                    /* (ret.c) */
 #define B33 33
 #define B34 34
 #define B35 35
+#define B36 36
+#define B37 37
+#define B38 38
+#define B39 39
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -342,6 +346,7 @@ u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas
 u8 dis_row(u8 *b, u16 pc, char *t);     /* (dasm.c) */
 u8 hlang(cc *f); u8 hline(char *q, u8 *in, u8 n, u8 k, u8 st);     /* (hl.c) */
 u8 game_inf(cc *nm, cc *dir, char *t);  /* (games.c) */
+i16 c_pic(i16 n, char **v);
 u8 fat_check(cc *name, u8 drv, i16 h);     /* (fatc.c) */
 i16 asm_back(i16 n, char **v); void asm_stub(Str *o, u16 e, u16 a, char b);     /* (sync.c) */
 typedef struct { u16 x, nx, y, ny, r; u8 st; } Dh; u8 df_make(cc *a, cc *b, u8 cr, Dh **o, u16 *no); u8 df_same(Str *a, Str *b, u8 *bin);     /* (diff.c) nx lines from x are ny lines from y */

@@ -155,6 +155,28 @@ type, which, command - mi ez a parancs?
   $ type ls
   $ which epvi
 
+@ compose zeneszerkeszto
+compose - zeneszerkesztő a Dave három hangjára
+  compose [zene.pt3]
+  z x c v b n m    egy oktáv hangjai, a félhangok: s d  g h j
+  q w e r t y u    a következő oktáv, a félhangok: 2 3  5 6 7
+  a  csend    DEL  üres hely    , .  oktáv
+  i o k      hangszer, akkord, hangerő (SHIFT-tel visszafelé)
+  SPACE      ezt a mintát játssza innen    ENTER  a zenét játssza
+  V          zene közben: színes nézet
+  < >        másik hely a sorrendben    p  más minta ide
+  f          új hely új mintával    SHIFT+F  kiveszi    F6  innen ismétel
+  8 9 0      minta másolása, lerakása, törlése    + -  a szólam feljebb, lejjebb
+  4          hány sort lép egy hang után
+  F1 súgó  F2 mentés  F3 F4 lassabb, gyorsabb  F5 sorok száma  F7 cím
+  F8 visszavonás  F9 új zene  ESC vége
+A zene mintákból áll, egy mintában 16-64 sor és három szólam van. A lista a jobb oldalon mondja meg, milyen sorrendben szóljanak a minták.
+Szabványos ProTracker 3 fájl készül, a play és más gépek lejátszói is ismerik. Visszatölteni csak azt lehet, ami ezzel készült.
+128 KB memóriánál 10 minta fér el (különben 24), és zene közben a képernyő áll.
+#Példák
+  $ compose dal.pt3
+  $ play -v dal.pt3
+
 @ cp
 cp - másolás
   cp [-riv] forrás ... cél
@@ -451,6 +473,27 @@ nl, rev, tac, paste - sorok átalakítása
   $ tac naplo.txt | head -5
   $ paste -d: nevek.txt pontok.txt
 
+@ paint rajzolo
+paint - rajzprogram, .pic képek készítése és javítása
+  paint [-2|-4|-8|-16] [-s SZÉLESxMAGAS] [kép.pic]
+  -16  160x200, 16 szín (ez az alap)    -4  320x200, 4 szín
+  -2   320x200, 2 szín                  -8  320x200, 16 szín, de 8 pontban csak kettő
+  nyilak    mozgás, SHIFT-tel nyolcasával (nyomva tartva gyorsul)
+  SPACE     rajzol; vonalnál, téglalapnál, körnél a két végpontot jelöli ki
+  d rajz   l vonal   r téglalap   c kör (SHIFT+R, SHIFT+C: teli)
+  f kitöltés   s festékszóró   t szöveg (4-es ecsettől kétszeres)
+  1-8 ecset   , .  szín   i  a kurzor alatti szín
+  k  a szín keverése   SHIFT+K  csak ebben a sorban
+  g  kivágás (két sarok), utána SPACE lerakja   v  megint azt
+  x y  tükrözi a kivágottat   o  a 0-s színe átlátszó
+  u  visszavonás, még egyszer: mégis   n  mindent töröl
+  F1 súgó   F2 mentés   F3 mentés más néven   ESC vége
+Alul nagyító és a színek. Az Enterprise 128 minden képsorban más nyolc színt tud, ezért lehet egy színt egyetlen sorban is átkeverni.
+Megnyitja a pic parancs .pic képeit (IVIEW, tömörítetlen, legfeljebb 256 sor). A visszavonáshoz 256 KB kell.
+#Példák
+  $ paint hajo.pic
+  $ paint -4 terkep.pic
+
 @ pic kep kepek
 pic - képek megnézése
   pic [-t másodperc] kép ...
@@ -675,6 +718,26 @@ trap - teendő kilépéskor, STOP-ra vagy hibára
 @ uname
 uname - a rendszer neve és a shell változata
   uname [-a]
+
+@ undelete visszahozas
+undelete - végleg törölt fájl visszahozása
+  undelete [-a] [meghajtó:|könyvtár|lemezkép]        mi hozható vissza
+  undelete -i [könyvtár]                             kérdez, és kihozza
+  undelete [-k szám] [-o hova] [könyvtár] név        kihozza
+  -a   azokat is mutatja, amik felett már más van
+  -k   a lista hányadik sora     -o   melyik könyvtárba, milyen néven
+Törléskor az EXDOS csak a név első betűjét írja át és felszabadítja a helyet. Amíg oda más nem kerül, a tartalom megvan.
+A lista utolsó oszlopa:
+  good         a helye szabad, jó eséllyel ép
+  doubtful     a helye szabad, de a fájl darabokban lehetett: nézd meg
+  overwritten  más van a helyén, nem hozható vissza
+Az első betű helyén ? áll, ha már nem tudható: a nevet a jó betűvel írd be.
+Ne írj a kártyára, amíg vissza nem hoztad, és ha lehet, másik meghajtóra hozd ki. Az undelete a törölt helyhez sosem nyúl, csak olvas, és közönséges új fájlt ír. Meglévő fájlt nem ír felül.
+Amit a kukába tettél, azt a trash -r hozza vissza (man trash).
+#Példák
+  $ undelete
+  $ undelete -o e: level.txt
+  $ undelete -i mentes.img
 
 @ uniq
 uniq - egymás utáni egyforma sorokból egy

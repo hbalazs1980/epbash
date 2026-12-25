@@ -147,8 +147,9 @@ static cc *const own[] = { "1  Find a file                Ctrl-F", "2  Compare t
   "5  Pack into a ZIP file", "6  Games", "7  The trash", "8  Update the other directory from this one (sync)",
   "9  Find on the whole card     Ctrl-W", "0  Read the names on the card again (for 9)",
   "d  Compare two files side by side   Ctrl-V", "q  Quick view on the other panel    Ctrl-Q", "a  Source of a program (dasm, EPVI)", "k  Check the disk: damages, copies, sizes",
-  "i  Read the floppy A: into a disk image", "o  Write this disk image to the floppy A:" };
-static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, K_DIFF, K_QV };
+  "i  Read the floppy A: into a disk image", "o  Write this disk image to the floppy A:",
+  "t  The tree of the drive     Ctrl-K", "m  Colours", "u  Bring back deleted files (undelete)" };
+static const u8 okey[] = { K_FIND, K_CMP, K_DRV, K_QS, K_ZIP, 0, 0, 0, K_LOC, 0, K_DIFF, K_QV, 0, 0, 0, 0, K_TREE };
 u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) or the key of one of the functions */
   Vec v; Str *s = mnu(); char *l; i16 k, u = 0; u8 i; Sb b;
   vec_init(&v);
@@ -157,7 +158,7 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
     str_close(s);
   }
   u = v.n;
-  for (i = 0; i < 16; i++) vec_add(&v, sdup(own[i]));
+  for (i = 0; i < 19; i++) vec_add(&v, sdup(own[i]));
   l = sdup("Menu"); k = mc_pick(l, &v, 1); xf(l); vec_free(&v);
   if (k < 0) return 0;
   k -= u;
@@ -169,11 +170,17 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
   if (k == 12) {                        /* a source text beside the program; an old one is kept */
     sb_init(&b); subst(&b, "A=%f; if [ \"${A##*.}\" != com ]; then echo \"$A is not a .com program\"; false; else [ -e \"${A%.*}.asm\" ] || echo \"dasm $A ...\" && dasm -o \"${A%.*}.asm\" \"$A\" && ${EDITOR:-edit} \"${A%.*}.asm\"; fi"); mcmd = sb_done(&b); return K_RUN;
   }
-  if (k > 13) {
+  if (k == 17) { mc_theme(); return 0; }
+  if (k == 18) {
+    Pane *p = pn + act; char c = p->path[p->zl];
+    sb_init(&b); sb_s(&b, "undelete -i"); if (p->zl) { p->path[p->zl] = 0; sb_c(&b, ' '); qname(&b, p->path); p->path[p->zl] = c; }
+    mcmd = sb_done(&b); return K_RUN;
+  }
+  if (k == 14 || k == 15) {
     sb_init(&b); subst(&b, k == 14 ? "read -r -p \"The name of the image: \" a; [ \"$a\" ] && dsk read a: \"$a\"" : "dsk write %f a:");
     mcmd = sb_done(&b); return K_RUN;
   }
-  if (k >= 5 && k != 8 && k != 10 && k != 11) { mcmd = sdup(k == 5 ? "games" : k == 9 ? "locate -u" : "trash -l"); return K_RUN; }
+  if (k >= 5 && k < 10 && k != 8) { mcmd = sdup(k == 5 ? "games" : k == 9 ? "locate -u" : "trash -l"); return K_RUN; }
   if (k >= 0) return okey[k];
   k += u;
   if (!(s = mnu())) return 0;
@@ -189,7 +196,9 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
 }
 
 char *BANKED(mc_edit)(cc *nm) {         /* the command for F4: the built-in editor or $EDITOR; nm: heap or RAM */
-  Sb b; char *q, *t = sdup("EDITOR"); cc *v = var_get(t);
+  Sb b; char *q, *t; cc *v;
+  if ((v = extis(nm, ".pic") ? "paint " : extis(nm, ".pt3") ? "compose " : 0) != 0) { sb_init(&b); sb_s(&b, v); qname(&b, nm); return sb_done(&b); }
+  t = sdup("EDITOR"); v = var_get(t);
   q = v && *v && !bi_find(v) && !strchr(v, ' ') ? find_cmd(v) : 0;
   sb_init(&b); sb_s(&b, q || (v && strchr(v, ' ')) ? v : "edit"); xf(q); xf(t); sb_c(&b, ' '); qname(&b, nm);
   return sb_done(&b);

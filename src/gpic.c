@@ -2,7 +2,7 @@
 #include "sh.h"
 #ifndef HOST
 #include "mc.h"
-i16 c_pic(i16 n, char **v);
+
 static char *look(cc *dir, cc *nm) {    /* dir + nm (up to its dot) + .pic or .scr, or 0 */
   char *t = xm(strlen(dir) + 20), *p; Ent *e = xm(sizeof(Ent)); u8 r;
   strcpy(t, dir); p = t + strlen(t); if (p > t && p[-1] != '/') *p++ = '/';

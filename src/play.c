@@ -272,7 +272,7 @@ void viz_init(void); u8 viz_next(cc *t, cc *a, u16 sec); void viz_off(void); voi
 /* The video interrupt comes 50 times in a second, and the one of the clock once. When a frame took too long, the next ones follow at once:
    the music keeps its time */
 extern volatile u8 icnt; void isr(void);
-static u8 os, done;
+static u8 os, done, vw_;
 static void usr(u16 a) { __asm__("di"); far_wr(0xFF, 0x3FED, &a, 2); __asm__("ei"); done = icnt; far_rd(0xFF, 0x3FF0, &os, 1); }
 static void frame(void) {
   u8 s;
@@ -303,6 +303,26 @@ static u8 load(cc *f, u32 size) {
   fs_close((u8)h); return 0;
 }
 static void drop(void) { while (M->nseg) seg_put(M->seg[--M->nseg]); }
+/* for compose (comp.c): a tune that is ready in the segment sg. 1: it is none */
+u8 ply_on(u8 sg, u16 size); void ply_tick(u8 *lev); void ply_off(void);
+u8 BANKED(ply_on)(u8 sg, u16 size) {
+  viz_init(); cb = xm(110); memset(M, 0, sizeof(mu)); M->nseg = 1; M->seg[0] = sg; M->size = size;
+  if (start()) { xf(cb); return 1; }
+  M->psg = 0; usr((u16)isr); return 0;
+}
+void BANKED(ply_tick)(u8 *lev) {        /* a 50th of a second */
+  frame(); ports(M->dv); tick3(); dave(); memcpy(lev, M->lev, 3);
+  if (++M->wait == 50) { M->wait = 0; M->psg++; }
+  if (vw_) { if (M->wait < 5) viz_time((u16)M->psg); else if (M->cnt != M->delay) viz(M->dv, M->lev); }
+}
+void BANKED(ply_off)(void) { usr(0); memset(M->dv, 0, 16); ports(M->dv); if (vw_) viz_off(); vw_ = 0; xf(cb); }
+u8 BANKED(ply_view)(char *t) { memset(M->dv + 8, 0, 8); ports(M->dv); vw_ = viz_next(t, "", (u16)M->psg); done = icnt; return vw_; }
+void BANKED(ply_run)(u8 sg, u16 size) { /* at 128 KB: until a key is pressed */
+  u8 l[3]; i16 c;
+  if (ply_on(sg, size)) return;
+  do { ply_tick(l); c = con_poll(); } while (!intr && c != ' ' && c != 27 && c != 13);
+  intr = 0; ply_off();
+}
 i16 BANKED(c_play)(i16 n, char **v) {   /* play [-l] [-v] [-z] file ... */
   i16 i = 1, st = 0, c; Vec l; u8 loop = 0, mix = 0, r, f, what, vw = 0, want = 0, brk = 0; u16 sec; Ent *e;
   for (; i < n && v[i][0] == '-'; i++) if (eq(v[i], "-l")) loop = 1; else if (eq(v[i], "-z")) mix = 1; else if (eq(v[i], "-v")) want = 1; else i = n;

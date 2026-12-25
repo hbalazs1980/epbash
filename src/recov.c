@@ -52,7 +52,7 @@ static void sweep(char **t) {
 }
 Src *rsrc;                              /* the text of the outermost script */
 void BANKED(run_top)(void) {
-  static u8 eof, dp, sl, in, bk, par; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn; static Args *op; static u8 ol;
+  static u8 eof, dp, sl, in, bk, par; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn; static Args *op; static u8 ol, rf[10];
   if (ron) { run_src(); return; }
   sn = snap();
   rsub = subs; dp = depth; sl = scope_lvl; in = interactive; rsrc = src; bs = bsp; bk = rbk = bank_now();
@@ -64,14 +64,14 @@ void BANKED(run_top)(void) {
     if (rin) { fs_chdir(rsb.cwd); opt_e = rsb.e; opt_x = rsb.x; opt_u = rsb.u; opt_f = rsb.f; opt_p = rsb.p_; }
     subs = rsub; depth = dp; cond = 0; nocase = 0; interactive = in; src = rsrc; pos = p;
     while (scope_lvl > sl) scope_pop();
-    for (i = 0; i < 10; i++) { t = f[i]; fd[i] = t; }
+    for (i = 0; i < 10; i++) { t = f[i]; fd[i] = t; if (t) t->refs = rf[i]; }     /* (after 2>&1 the file of the script would never be closed) */
     str_drop(m); fs_sweep(); sweep(sn); arith_reset(); re_done(1); awk_on = 0;
     if (flow != FL_EXIT) flow = opt_e ? FL_EXIT : 0;
     if (par) { par = 0; if (skip_line()) sh_die(status); }
   }
   while (!eof && !flow) {
     if (tr_pend) { tr_pend = 0; trap_run(1); if (flow) break; }
-    memcpy(f, fd, sizeof(f)); m = str_mark(); p = pos; n = 0;
+    memcpy(f, fd, sizeof(f)); { u8 i; for (i = 0; i < 10; i++) if (f[i]) rf[i] = f[i]->refs; } m = str_mark(); p = pos; n = 0;
     par = 1; n = parse_cmd(&eof); par = 0;
     if (n) { exec(n); node_free(n); }
   }

@@ -495,7 +495,7 @@ on:
         if (c == K_RUN) run_(mcmd);
         else { if (!restore()) all_(); if (c) goto again; } break;
     case K_QV: qv = !qv; if (qv) qv = 2; else { frame(act ^ 1); list(act ^ 1); } break;
-    case K_FIND: case K_LOC: find_(c == K_LOC); break;
+    case K_FIND: case K_LOC: case K_TREE: mckey = 0; find_(c == K_LOC ? 1 : c == K_TREE ? 2 : 0); c = mckey; if (c) goto again; break;
     case K_CMP: comp(); break;
     case K_DIFF: if (mc_diff()) say("Compare", "No two files to compare"); else runq(mcmd); break;
     case K_ZIP: if (p->zl) rdo(); else if (p->n) zip_(); break;

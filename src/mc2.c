@@ -24,12 +24,14 @@ static void font(const char (*g)[9]) {
   for (i = 0; i < 8; i++) { if (on > 100) of(); oc(27); oc('K'); oc(gc[i]); for (j = 0; j < 9; j++) oc(g[i][j]); }
   of();
 }
+u8 *mcpal;                              /* the eight colours of mc (tree.c), 0: not known yet */
 static void pal(cc *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
 void BANKED(mc_scr)(u8 open) {      /* the colours and the frame characters of mc, and back again */
   li = 0;
+  if (!mcpal) mc_pal();
   if (open) {
     con_flush(); os("\033o\033s"); ik(1); pal("\4\4\4\4\4\4\4\4"); oc(26); of();     /* (blue on blue) */
-    font(glyph); pal("\4\377\4\333\266\0\4\222");
+    font(glyph); pal((cc *)mcpal);
   } else {
     pal("\0\0\0\0\0\0\0\0"); ik(1); oc(26); font(glyphs); pal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0;
   }
@@ -154,6 +156,7 @@ void BANKED(mc_help)(void) {
     " F2: 5 makes a ZIP, 8 brings the other directory up to date, i o floppy image.\n"
     " F8, T puts the files into the trash (trash -l, trash -r).\n"
     " Ctrl-Q quick view: the other panel shows what is in the file under the cursor.\n"
+    " Ctrl-K the tree of the drive. F2: m colours, u brings back deleted files.\n"
     " Type a command, ENTER runs it. ALT-ENTER or Ctrl-P puts the file name there.\n");
 }
 /* a list in a box: the chosen line or -1; hot: the first character of a line chooses it */
@@ -229,6 +232,7 @@ static void walk(char *dir, u8 deep) {
 /* asks for a name and looks for it from the directory of the panel down, or (whole) in the list of locate. The answer is
    the name of the chosen file (heap), its directory is in the path of the panel; 0: none. mcmd: run this instead */
 char *BANKED(mc_find)(u8 whole) {
+  if (whole == 2) { mcmd = 0; return mc_tree(); }
   Sb b; char *r = 0, *p = xm(40), *t = xm(40), *q; i16 k; Pane *a = pn + act;
   strcpy(p, "*"); t[0] = 0; mcmd = 0; vec_init(&res); pat = 0; if (whole) p[0] = 0;
   q = sdup(whole ? "Find a file on the whole card" : "Find a file (from this directory down)");

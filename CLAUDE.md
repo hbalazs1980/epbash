@@ -112,3 +112,9 @@
 - seg_mc() (hal.c): the lists and the picture of mc may push a code bank out, from 256 KB up. After an abort static segments (zws, zos) are used again.
 - xf() moves the place of the search (rov) back to a block that is less than 256 bytes before it; without this the words of a long line leave 18-byte holes, and big blocks do not fit any more.
 - build.sh compares times: if the clock of the machine jumps back, touch the changed files (a build with old objects looks good).
+- 1.16: NBK is 40. 36 undel.c (undelete: only reads the FAT raw; the file is written by ordinary calls), 37 paint.c + 38 paint2.c (paint.h; the drawing and the keys / files, screen, colours, blocks; points go
+  over 32 rows at a time with p_hls, because at 128 KB the two banks may push each other out), 39 comp.c (compose: patterns in one RAM segment, the PT3 in another, at 128 KB both in one; hears it through
+  ply_on/ply_tick/ply_off/ply_view of play.c, at 128 KB ply_run). tree.c (Ctrl-K, colours of mc: mc.ini, themes made by tools/themes.py) is in bank 27. HEAP0 is C740h (sh.h, crt.s, link.py, test/heap.py).
+- paint: while a video segment is at 4000h (MAP ... UNMAP) no function of the core may be called, not even one of the compiler. In attribute mode every line of a bar takes new points but the same colours.
+- run_top puts the reference counts of the streams back after an error, else a file that was used by `2>&1` in the failed line was never closed (its end was lost).
+- Tests: test/fatundel.py SEED N RAM [sd], test/comptest.py SEED RAM (keys against a model, the PT3 is read by its own parser), test/paintest.py RAM.

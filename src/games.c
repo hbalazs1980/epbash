@@ -308,7 +308,7 @@ static char *gdirs(void) {              /* the partitions called GAME..., withou
 static void gpal(cc *s) { u8 i; of(); oc(27); oc('C'); for (i = 0; i < 8; i++) oc(s[i]); of(); }
 static void gscr(u8 open) {
   li = 0; on = 0;
-  if (open) { con_flush(); os("\033o\033s"); ik(1); oc(26); gpal("\4\377\4\333\266\0\4\222"); }
+  if (open) { if (!mcpal) mc_pal(); con_flush(); os("\033o\033s"); ik(1); oc(26); gpal((cc *)mcpal); }
   else { ik(1); oc(26); gpal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0; }
 }
 static void gname(Sb *s) { char *p; if (ra->ti[0]) { sb_s(s, ra->ti); return; } p = strchr(ra->nm, '.'); if (p) *p = 0; sb_s(s, ra->nm); }
