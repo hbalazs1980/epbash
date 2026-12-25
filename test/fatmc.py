@@ -24,7 +24,7 @@ def one(seed):
     rdy = lambda n=300: e.ready(sym['_ed_on'], n)
     e.type('mc a:/ b:/\n'); e.w(200); log = []
     K = [('{DOWN}', 14), ('{UP}', 4), ('{TAB}', 5), ('{INS}', 7), ('{ENTER}', 5), ('{F5}{ENTER}', 9), ('{F6}{ENTER}', 6), ('{F8}{ENTER}', 4), ('{F7}nd%d{ENTER}', 3), ('{F5}{ENTER}{STOP}', 2),
-         ('{F3}{ESC}', 2), ('{F2}5{ENTER}', 1), ('{C-r}', 1), ('{ESC}', 3), ('y', 3), ('rm -r nd1{ENTER}{ENTER}', 1), ('cp r0 nd1{ENTER}{ENTER}', 1), ('seq 900 > sq{ENTER}{ENTER}', 1), ('{F4}abc{F2}{ESC}', 1), ('{F8}{ENTER}{ENTER}', 1)]
+         ('{F3}{ESC}', 2), ('{F2}5{ENTER}', 1), ('{C-r}', 1), ('{ESC}', 3), ('y', 3), ('rm -r nd1{ENTER}{ENTER}', 1), ('cp r0 nd1{ENTER}{ENTER}', 1), ('seq 900 > sq{ENTER}{ENTER}', 1), ('{F4}abc{F2}{ESC}', 1), ('{F8}{ENTER}{ENTER}', 1), ('{F8}d', 2), ('{S-DOWN}', 5), ('{S-F5}cp%d.x{ENTER}', 3), ('{S-F6}rn%d.x{ENTER}', 3), ('{C-x}cre', 1), ('a', 2), ('u', 1), ('o', 1), ('*', 1), ('{S-F1}{RIGHT}{DOWN}{ESC}', 1), ('{ESC}y', 1), ('{ESC}t{DOWN}{DOWN}{ENTER}', 1), ('{C-x}h', 1)]
     for _ in range(r.randrange(30, 60)):
         k = r.choices([x[0] for x in K], [x[1] for x in K])[0]; k = k % r.randrange(4) if '%' in k else k; log.append(k)
         for t in re.findall(r'\{[^}]+\}|[^{]+', k): e.type(t, gap=14); e.w(r.choice([10, 20, 60, 300]) if t != '{ESC}' else 20)
@@ -43,7 +43,7 @@ def one(seed):
     for im, side in ((A, 'a'), (B, 'b')):
         p, fl, ds = fatcheck.check(im); bad += [side + ': ' + x for x in p]; n += len(fl)
         for k, v in fl.items():
-            if v not in orig and not k.endswith(('.zip', '.his', '.lst', '/sq', '.bak', '.ini')) and b'abc' not in v[:3] and not (v and all(v[:len(v)] == o[:len(v)] for o in [])): bad.append('%s: %s: %d bytes, unknown content' % (side, k, len(v)))
+            if v not in orig and not k.endswith(('.zip', '.his', '.lst', '/sq', '.bak', '.ini', '.hot')) and b'abc' not in v[:3] and not (v and all(v[:len(v)] == o[:len(v)] for o in [])): bad.append('%s: %s: %d bytes, unknown content' % (side, k, len(v)))
     print('seed %d: %d keys, %d files %s' % (seed, len(log), n,  'ok' if not bad else 'BAD %s\n  %s\n  %s' % (d, '\n  '.join(bad[:12]), ' '.join(log))), flush=True)
     if not bad and not os.environ.get('TRACE'): shutil.rmtree(d)
     return bool(bad)

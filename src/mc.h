@@ -1,6 +1,6 @@
 /* shared by mc.c and mc2.c */
-extern u8 mcop, mcmb;                   /* mc.ini: 1 no menu bar, 2 the hidden files are not shown, 4 no waiting for a key after a command; the lines of the menu bar */
-#define ROWS (17 - mcmb)
+extern u8 mcop, mcmb, mcro;                   /* mc.ini: 1 no menu bar, 2 the hidden files are not shown, 4 no waiting for a key after a command; the lines of the menu bar; of the list */
+#define ROWS mcro                       /* (17 - mcmb. Not an expression: SDCC 4.6.0 makes a - (17 - b) + 1 wrong) */
 #define CLM 120                         /* the line of the commands */
 #define ESZ sizeof(Fe)
 typedef struct { u8 tag; Ent e; } Fe;   /* (tag first: mc_load sorts by tag and name) */

@@ -27,7 +27,10 @@ log = []
 if sd: e.w(330); e.key(0x46)
 else: e.boot('bash.com', wait=2500 if ram < 200 else 3500, sym=sym)
 idle(); e.type('cd /pr; mc /pr /pr/al\n'); e.w(20); idle()
-def k(s, wait=True): e.type(s); wait and idle()
+def k(s, wait=True):
+    e.type(s); wait and idle()
+    if os.environ.get('SHOTS'): log2.append(s); e.shot(d + '/s%03d.png' % len(log2))
+log2 = []
 def hold(c, t, *m): e.c(*['down %02X' % x for x in m] + ['down %02X' % special[c], 'wait %d' % t, 'up %02X' % special[c]] + ['up %02X' % x for x in m]); idle()
 def cmd(s): k(s); k('\n'); k(' ')
 ops = {
@@ -37,18 +40,18 @@ ops = {
  'rm': lambda: cmd('rm uj*.txt'), 'cd': lambda: cmd('cd /pr/' + R.choice(['', 'al', 'ures'])), 'enter': lambda: (k('{C-UP}'), k('{DOWN}'), k('\n'), k('{ESC}'), k('{ESC}')), 'swap': lambda: k('{C-u}'), 'same': lambda: k('{C-e}'),
  'qv': lambda: (k('{C-q}'), hold('DOWN', 20), k('{C-q}')), 'copy': lambda: (k('{C-UP}'), k('{DOWN}{DOWN}{DOWN}'), k('{INS}{INS}{INS}'), k('{F5}'), k('{ESC}'), k('*'), k('*'), k('-'), k('*\n')),
  'copy2': lambda: (k('{C-DOWN}'), k('{F5}'), k('\n'), k('y'), k('{ESC}'), k('{ESC}')), 'mkdir': lambda: (k('{F7}'), k('uj%d' % R.randrange(9)), k('\n'), k('{ESC}'), k('{ESC}')), 'f8': lambda: (k('{C-DOWN}'), k('{F8}'), k(R.choice('dnt')), k('{ESC}'), k('{ESC}')),
- 'menu': lambda: (k('{S-F1}'), k('{RIGHT}' * R.randrange(6)), k('{DOWN}' * R.randrange(5)), k('{ESC}'), k('{ESC}')), 'bar': lambda: (k('{ESC}'), k(',')), 'hid': lambda: (k('{ESC}'), k('.')),
+ 'menu': lambda: (k('{S-F1}'), k('{RIGHT}' * R.randrange(6)), k('{DOWN}' * R.randrange(5)), k('{ESC}'), k('{ESC}')), 'bar': lambda: (k('{ESC}'), k(','), k('{C-r}')), 'hid': lambda: (k('{ESC}'), k('.'), k('{C-r}')),
  'mark': lambda: hold(R.choice(['UP', 'DOWN']), R.randrange(4, 60), SHIFT), 'unmark': lambda: k('*') if R.random() < .5 else (k('-'), k('*\n')), 'filt': lambda: (k('{S-F1}'), k('{LEFT}' * R.randrange(6)), k('{ESC}'), k('{ESC}')),
- 'hist': lambda: (k('{ESC}'), k('h'), k('{DOWN}\n'), k('{ESC}'), k('{ESC}')), 'hot': lambda: (k('{C-x}'), k('h'), k('\n')), 'cdq': lambda: (k('{ESC}'), k('c'), k(R.choice(['/pr', 'al', '..', 'nincs']) + '\n'), k('{ESC}'), k('{ESC}')),
+ 'hist': lambda: (k('{ESC}'), k('h'), k('{DOWN}\n'), k('{ESC}'), k('{ESC}')), 'hot': lambda: (k('{C-x}'), k('h'), k('\n'), k('{C-r}')), 'cdq': lambda: (k('{ESC}'), k('c'), k(R.choice(['/pr', 'al', '..', 'nincs']) + '\n'), k('{ESC}'), k('{ESC}')),
  'back': lambda: (k('{ESC}'), k('y')), 'odir': lambda: (k('{ESC}'), k('o')), 'mid': lambda: (k('{ESC}'), k(R.choice('grj'))), 'out': lambda: (k('{C-o}'), k(' ')), 'ren': lambda: (k('{C-DOWN}'), k('{S-F5}'), k('uj%d.txt\n' % R.randrange(20)), k('{ESC}'), k('{ESC}')),
  'chmod': lambda: (k('{C-DOWN}'), k('{C-x}'), k('c'), k('r'), k('e')), 'dsize': lambda: (k('{ESC}'), k('{ESC}')), 'info': lambda: (k('{C-x}'), k('i'), hold('DOWN', 20), k('{C-x}'), k('i')), 'pre': lambda: (k('{ESC}'), k('p'), k('{ESC}'), k('p'), k('{ESC}'), k('{ESC}')),
  'find': lambda: (k('{C-f}'), k('{ESC}')), 'quick': lambda: (k('{C-s}'), k(R.choice('abcdefu')), k('{ESC}')) }
 from PIL import Image, ImageChops
 bad = 0
 for i in range(n):
-    o = R.choice(list(ops)); log.append(o); ops[o](); e.w(6)
+    o = R.choice(list(ops)); log.append(o); ops[o](); e.w(240)          # (an ESC lives for 3 seconds)
     if i % 2 or i == n - 1:
-        e.shot(d + '/a.png'); k('{C-r}'); e.w(6); e.shot(d + '/b.png')
+        k('-'); k('*\n'); e.shot(d + '/a.png'); k('{C-r}'); e.w(6); e.shot(d + '/b.png')
         a, b = (Image.open(d + x).convert('RGB') for x in ('/a.png', '/b.png'))
         if ImageChops.difference(a, b).getbbox(): bad += 1; a.save(d + '/bad%da.png' % i); b.save(d + '/bad%db.png' % i); print('seed %d: differs after %s: %s/bad%da.png' % (seed, log[-3:], d, i), flush=True)
 e.close(); print('seed %d ram %d%s: %d steps, %d bad  %s' % (seed, ram, ' sd' if sd else '', n, bad, d))

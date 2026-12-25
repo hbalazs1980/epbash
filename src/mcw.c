@@ -14,7 +14,7 @@ static void op(cc *s, u8 w) { for (; w && *s; w--) oc(*s++); for (; w; w--) oc('
 static void rep(char c, u8 n) { while (n--) oc(c); }
 static i16 key(void) { i16 c; of(); con_brk(); if (intr) { intr = 0; return 27; } ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
-u8 mcop, mcmb;                          /* mc.ini: 1 no menu bar, 2 the hidden files are not shown, 4 no waiting for a key after a command; the lines of the menu bar */
+u8 mcop, mcmb, mcro;                          /* mc.ini: 1 no menu bar, 2 the hidden files are not shown, 4 no waiting for a key after a command; the lines of the menu bar; of the list */
 
 /* ---- a dialog: one or two lines of text, a line to type in (inp) and buttons ("Yes\0No\0"). The number of the button, 255: ESC.
    A button is chosen by its first capital letter too, when nothing is typed */
@@ -188,7 +188,7 @@ u8 BANKED(mc_pfx)(i16 c, u8 x) {        /* the key for the main loop, 0: nothing
     'v', MK_PGUP, '<', 0xB2, '>', 0xB6, 's', K_QS, 'y', MK_BACK, 'd', K_DRV, 'a', MK_PATH, 'A', MK_OPATH, '\\', MK_HOT, ' ', MK_DSIZE, 0 };
   static const u8 k[] = { 'd', K_CMP, 4, MK_DIFF, 'c', MK_CHMOD, 'i', MK_INFO, 'q', K_QV, 't', MK_TAGS, 'p', MK_PATH, 16, MK_OPATH, 'h', MK_HOTADD, 0 };
   const u8 *q = x == 2 ? k : m;
-  if (x == 1) { if (c == 27) { mccn = mccp = 0; return MK_LINE; } if (c >= '1' && c <= '9') return 0xF0 + (u8)c - '0'; if (c == '0') return 0xFA; }
+  if (x == 1) { if (c == 27) { mccn = mccp = 0; return MK_LINE; } if (c >= '1' && c <= '9') return 0xF0 + (u8)c - '0'; if (c == '0') return 0xFA; if ((u8)c >= 0x80) return (u8)c; }
   for (; *q; q += 2) if (*q == (u8)c) return q[1];
   return 0;
 }
@@ -312,7 +312,7 @@ u8 BANKED(mc_do)(u8 c) {
   switch (c) {
   case MK_LINE: return A_LINE;
   case MK_HID: mcop ^= 2; mc_ini(); return A_LOAD;
-  case MK_LAY: mcop ^= 1; mcmb = !(mcop & 1); mc_ini(); p->top = q->top = 0; return A_DRAW;
+  case MK_LAY: mcop ^= 1; mcmb = !(mcop & 1); mcro = 17 - mcmb; mc_ini(); p->top = q->top = 0; return A_DRAW;
   case MK_PAUSE: mcop ^= 4; mc_ini(); return A_NONE;
   case MK_TOP: mcmv = p->top; return A_MOVE;
   case MK_MID: i = p->top + ROWS / 2; goto mv;

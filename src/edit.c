@@ -167,11 +167,11 @@ i16 BANKED(c_edit)(i16 n, char **v) {
     del:
       for (i = cx; i < ln; i++) lb[i] = lb[i + 1];
       ln--; chg = 1; row(cy); break;
-    case 11:
+    case 11: case 0xF8:
       store(); xf(clip); clip = sdup(tx[cy]); if (nl_ > 1) { dell(cy); if (cy >= nl_) cy--; } else { xf(tx[0]); tx[0] = sdup(""); dirty = 1; }
       cx = 0; fetch(); for (o = cy; o < tp + H; o++) row(o); break;
     case 25: if (clip) { store(); if (insl(cy, clip)) { dirty = 1; cx = 0; fetch(); for (o = cy; o < tp + H; o++) row(o); } } break;
-    case 6: find(0); break;
+    case 6: case 0xF7: find(0); break;
     case 7: find(1); break;
     case 12: draw(); break;
     case 19: case 0xF2: save(); break;

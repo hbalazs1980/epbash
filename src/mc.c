@@ -256,7 +256,7 @@ static void group(u8 t) {               /* 0 unselect, 1 select, 2 turn over, 3:
   char *b = xm(40); u16 i; Pane *p = pn + act; u8 k = 1;
   strcpy(b, "*");
   if (t < 2) k = two(t ? "Select" : "Unselect", "Pattern, e.g. *.txt", b, 30);
-  if (k) for (i = 0; i < p->n; i++) { get(p, i, &f1); if (t == 3) tagit(i, 0); else if (!(f1.e.attr & A_DIR) && (t == 2 || match(b, f1.e.name))) tagit(i, t); }
+  if (k) for (i = 0; i < p->n; i++) { get(p, i, &f1); if (t == 3) tagit(i, 0); else if ((!t || !(f1.e.attr & A_DIR)) && (t == 2 || match(b, f1.e.name))) tagit(i, t); }
   xf(b); list(act);
 }
 static void move(i16 d) {
@@ -353,6 +353,7 @@ static void screen(void) {              /* C-o: what the commands have written, 
 }
 static void act_(u8 a) {                /* what mc_each and mc_do want */
   Pane *p = pn + act, *q = pn + (act ^ 1); char *t = mcmd;
+  li = 0;
   switch (a) {
   case A_DRAW: all_(); break;
   case A_LOAD: reload(); all_(); break;
@@ -383,7 +384,7 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   if (ret_st && n == 1) return 0;       /* bash.rc after a return: the old mc comes later */
   if (mc_on) { errs("mc", 0, "already running"); return 1; }
   pn = xm(2 * sizeof(Pane)); memset(pn, 0, 2 * sizeof(Pane)); pic = late = sg3 = qvi = 0; cl = xm(CLM + 2); cn = mccp = act = keep = 0; mc_on = 1;
-  if (!mcpal) mc_pal(); mcmb = !(mcop & 1);
+  if (!mcpal) mc_pal(); mcmb = !(mcop & 1); mcro = 17 - mcmb;
   for (i = 0; i < 2; i++) { if (!sg[i] && (g = seg_mc()) != 0) sg[i] = (u8)g; pn[i].seg = sg[i]; fs_getcwd(pn[i].path); }
   for (i = 2; i < 4; i++) if (sg[i - 1] && !sg[i]) sg[i] = (u8)(i == 2 ? seg_mc() : seg_get());
   hal_time((u8 *)nt); today = (u16)(u8)nt[5] << 9;
@@ -403,17 +404,18 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   scr(1); reload(); all_();
 on:
   for (;;) {
-    p = pn + act;
+    p = pn + act; pic = 0;
     if (qv > 1) { of(); con_brk(); if (!keysw) { mc_qv(); li = 0; } }
     con_brk(); if (late && !keysw) list(act);
     c = key();
     if (late && c != 0xB0 && c != 0xB4 && c != 0xB8 && c != 0xB1 && c != 0xBC && c != 0xB5) list(act);
+    if (esc == 1 && (u16)(hal_ticks() - g) > 3) esc = 0;       /* an ESC of long ago */
     if (esc) { c = mc_pfx(c, esc); esc = 0; if (!c) continue; }
     else if (mc_led(c)) { cmdline(); continue; }
   again:
     p = pn + act;
     switch (c) {
-    case 27: esc = 1; break;
+    case 27: esc = 1; g = hal_ticks(); break;
     case 24: esc = 2; break;
     case 0xB0: case 16: move(-1); break;
     case 0xB4: case 14: move(1); break;
