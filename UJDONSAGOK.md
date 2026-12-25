@@ -10,7 +10,7 @@
 - **Az `mc`-ben F4 egy képet a `paint`, egy `.pt3` zenét a `compose` programmal nyit meg.**
 - **Javítás:** hibával megálló parancsfájlban a `parancs > fájl 2>&1` sor fájlja üres maradhatott; betelt lemeznél ugyanez a sor lefagyaszthatta a gépet.
 - **1,44 MB-os lemezkép.** Az `epbash.img` nagyobb lett, valódi 720 KB-os hajlékonylemezre az `epbash720.img` való, EPVI nélkül.
-- **EPVI 1.18.1 és a gyorsabb EPZ80 1.6 a csomagban.**
+- **EPVI 1.19 és EPZ80 1.6 a csomagban.** Mindkettő gyorsabb: az EPVI-ben a gépelés, a kurzormozgás és a lapozás kb. kétszer.
 
 Megváltozott billentyűk az `mc`-ben: rendezés ESC `t` (F9 helyett), két fájl egymás mellett CTRL+X CTRL+D (CTRL+V helyett), a fájl neve a parancssorba ESC ENTER vagy ALT+ENTER (CTRL+P helyett), lapozás balra és jobbra (SHIFT + fel, le helyett, az most kijelöl).
 

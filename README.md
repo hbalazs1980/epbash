@@ -961,7 +961,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - A gyorsulás fő oka: a fájlokat 4 KB-os darabokban olvassa és írja (256 KB memóriától), a keresés átugorja azokat a helyeket, ahol a minta nem kezdődhet, a legtöbbet futó részek pedig assemblyben vannak. A parancsfájlok ciklusai csak pár százalékkal gyorsabbak.
 - Javítás: betelt lemeznél a `parancs > fájl 2>&1` lefagyaszthatta a gépet, mert a hibaüzenet is a tele lévő fájlba került volna. Most a képernyőre írja.
 - Javítás: ha egy parancsfájl `parancs > fájl 2>&1` alakú sora hibával állt meg, a fájl üres maradt, és a helye elveszett a lemezen.
-- A mellékelt EPVI 1.18.1-es, az EPZ80 1.6-os (gyorsabb). Az `asm` a sok címkét tartalmazó forrásokat gyorsabban fordítja.
+- A mellékelt EPVI 1.19-es (gépelés, kurzormozgás, lapozás kb. kétszer gyorsabb), az EPZ80 1.6-os (gyorsabb). Az `asm` a sok címkét tartalmazó forrásokat gyorsabban fordítja.
 
 **1.15** (2026-12-24)
 - Új: több fájlból álló programok. A `PROJECT.PRJ` felsorolja a forrásokat, az `asm` fájlnév nélkül az egészet fordítja; az EPVI-ben a `:run` és a `:debug` a projekt bármelyik fájljából működik.
@@ -1005,7 +1005,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - `check`: a 32 MB feletti FAT16 partíciókat is ellenőrzi (EXDOS 3.0).
 - `epz80 prog.asm`: a program rögtön a fájllal indul. Az `mc`-ben ENTER egy `.asm` fájlon.
 - Új minta: `demo/hello.asm`. A gépen olvasható kézikönyv 96 oldalas.
-- A mellékelt EPVI 1.18.1-es, az EPZ80 1.6-os (gyorsabb). Az `asm` a sok címkét tartalmazó forrásokat gyorsabban fordítja. Az EPZ80 az SD-csomag `BIN` könyvtárában van, a lemezképeken nincs rajta.
+- A mellékelt EPVI 1.19-es (gépelés, kurzormozgás, lapozás kb. kétszer gyorsabb), az EPZ80 1.6-os (gyorsabb). Az `asm` a sok címkét tartalmazó forrásokat gyorsabban fordítja. Az EPZ80 az SD-csomag `BIN` könyvtárában van, a lemezképeken nincs rajta.
 - Az egyszerű assembly programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
 
 **1.11.1** (2026-12-24): javítások egy alapos tesztelés után, új program nincs benne
