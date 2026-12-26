@@ -53,6 +53,88 @@ A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` u
 
 A `#` jel az Enterprise képernyőjén font jelnek látszik.
 
+# Gyors kezdés
+
+Ez a fejezet végigvezet a legfontosabb dolgokon, lépésről lépésre. Olyan géphez vagy emulátorhoz készült, amelyen a mellékelt SD-csomag vagy lemezkép már fent van; ha még nincs, a 3. fejezet mutatja meg a telepítést. A képeken az SD-kártya az `f:` meghajtó, lemezről indítva `a:` áll a helyén.
+
+## Elindítod, és körülnézel
+
+1. Kapcsold be a gépet. Ha a shell nem indul el magától, írd be IS-BASIC-ben: `:load bash.com`.
+2. Megjelenik a prompt, például `f:/$`. Ez mutatja, melyik könyvtárban vagy, utána írhatod a parancsot, a végén ENTER.
+3. Írd be sorban:
+
+```
+ls                  # mi van itt
+cd demo             # belépés a demo könyvtárba
+ls *.sh             # csak a .sh végű fájlok
+sh hello.sh         # egy parancsfájl futtatása
+```
+
+![A négy parancs eredménye](kepek/qs_shell.png) ![cat h, majd kétszer TAB](kepek/qs_tab.png)
+
+4. Neveket nem kell végig beírni: gépeld be, hogy `cat h`, és nyomj TAB-ot. A gép addig egészíti ki, amíg egyértelmű. Még egy TAB felsorolja a lehetőségeket.
+5. A fel nyíl visszahozza a korábbi parancsokat, a `clear` törli a képernyőt.
+
+## Fájlokat másolsz az mc-ben
+
+1. Írd be: `mc f:/demo f:/`. Két panel jelenik meg, balra a `demo`, jobbra a kártya gyökere. A két könyvtár nélkül, csak `mc`-vel is indul. TAB vált a panelek között, a nyilak mozognak, ENTER belép a könyvtárba.
+2. TAB, hogy a jobb oldalon legyél, majd **F7**, írd be: `sajat`, ENTER. Kész az új könyvtár.
+3. Állj a `sajat` sorra, és ENTER-rel lépj be. Gyorsabb, ha CTRL+S után elkezded gépelni a nevet; ESC fejezi be a keresést.
+4. TAB vissza a bal oldalra. Állj a `hello.asm` fájlra, és nyomd meg kétszer az **INS** billentyűt: két fájl lesz sárga, vagyis kijelölt.
+5. **F5**, majd ENTER: a két fájl átmásolódik a másik panel könyvtárába.
+
+![F7: új könyvtár](kepek/qs_mkdir.png) ![F5: a kijelöltek másolása](kepek/qs_copy.png)
+
+| Gomb | Mit csinál |
+|---|---|
+| F3, F4 | megnézi, szerkeszti a kurzor alatti fájlt |
+| F5, F6, F8 | másol, áthelyez vagy átnevez, töröl |
+| F9 (SHIFT+F1) | legördülő menü, ezekben minden megtalálható |
+| F10 (SHIFT+F2) | kilép az `mc`-ből |
+
+![F3: a fájl tartalma, F10 a vége](kepek/qs_view.png) ![F9: menü](kepek/qs_menu.png)
+
+ENTER a fájl fajtája szerint indít: a programot és a parancsfájlt futtatja, a képet megmutatja, a zenét lejátssza, a ZIP-be belép. Próbáld ki a `demo` könyvtárban a `hajo.pic` és a `sail.pt3` fájlon.
+
+## Megírod az első parancsfájlodat
+
+1. Lépj ki az `mc`-ből (F10), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
+2. Gépeld be:
+
+```
+for i in 1 2 3
+do
+  echo "Szia $i"
+done
+```
+
+3. **F2**, majd ENTER menti, **F10** kilép.
+4. Futtasd: `sh elso.sh`.
+
+![mcedit: mentés](kepek/qs_edit.png) ![Futtatás](kepek/qs_run.png)
+
+## Játékot indítasz
+
+1. Írd be: `games`. Első alkalommal végignézi a kártyát, ez eltarthat egy ideig.
+2. A játékok kezdőbetű szerint vannak csoportosítva. ENTER kinyit egy csoportot, a játékon pedig elindítja. A nevet be is gépelheted, a lista szűkül.
+3. ESC visszavisz a shellbe. A játékból a saját kilépésével vagy egy RESET-tel jössz vissza, ha legalább 192 KB memória van.
+
+![games](kepek/qs_games.png) ![man cp](kepek/qs_man.png)
+
+## Segítséget kérsz, és kilépsz
+
+- `help` felsorolja az összes parancsot, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle.
+- `exit` visszavisz az IS-BASIC-be, onnan 192 KB-tól a `:bash` hoz vissza.
+
+## Hogyan tovább?
+
+| Ha ezt szeretnéd | Itt olvass róla |
+|---|---|
+| fájlok, partíciók, keresés, kuka | 6. fejezet |
+| az `mc` összes billentyűje | 7. fejezet |
+| szövegek nézése, szerkesztése, keresése | 8. fejezet |
+| Z80 programot írni és futtatni | 10. és 11. fejezet |
+
 # Telepítés
 
 A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, fordítani nem kell.
@@ -153,7 +235,7 @@ cd epbash
 
 Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC 4.6-os legyen.
 
-# Indítás, kilépés, első lépések
+# Indítás és kilépés
 
 ## Indítás
 
@@ -165,28 +247,9 @@ IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod 
 
 ![ls, df és cal az SD-kártyán](kepek/indulas.png) ![Parancsfájlok és csövek](kepek/shell.png)
 
-## Az első öt perc
-
-```
-ls                  # mi van ebben a könyvtárban
-cd demo             # belépés a demo könyvtárba
-cat hello.sh        # egy fájl kiírása
-less sales.txt      # lapozható nézet, q a vége
-cd ..               # vissza
-mc                  # fájlkezelő; F10 vagy exit a vége
-games               # játékindító; ESC a vége
-man ls              # egy parancs leírása
-help                # az összes parancs neve
-```
-
-Két dolog, amitől kényelmes lesz:
-
-- **TAB:** írd be egy név elejét, és nyomj TAB-ot. A gép befejezi. Ha több név is illik, listát mutat, és még egy TAB után a nyilakkal választhatsz.
-- **Fel nyíl:** visszahozza a korábbi parancsokat.
-
 ## Kilépés és visszatérés
 
-Részletesen a 11. fejezetben.
+Részletesen a 12. fejezetben.
 
 | Hol vagy | Mit írj be | Hova jutsz |
 |---|---|---|
@@ -249,7 +312,7 @@ ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, SH
 
 A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. A fájlnevekben és az EPVI-ben nincs ékezet.
 
-Német billentyűzeten a jelek helye: 18. fejezet.
+Német billentyűzeten a jelek helye: 19. fejezet.
 
 ## Előzmények
 
@@ -407,7 +470,7 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | TAB | váltás a két panel között |
 | INS, CTRL+T, szóköz, SHIFT + fel, le | kijelölés; `+` mintával jelöl, `-` vagy `\` megszüntet, `*` megfordít |
 | F1, F2 | súgó; **a saját menüd** és a külön funkciók |
-| F3, F4 | megnézés (`mcview`, másik is választható, 7. fejezet); szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
+| F3, F4 | megnézés (`mcview`, másik is választható, 8. fejezet); szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
 | F5, F6 | másolás; mozgatás vagy átnevezés, a célt átírhatod. SHIFT+F5, SHIFT+F6 ugyanabban a könyvtárban |
 | F7, F8 | új könyvtár; törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
 | **F9** (SHIFT+F1) | **legördülő menük**: Left, File, Command, Options, Right |
@@ -423,7 +486,7 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | ESC `i` (CTRL+E); ESC `o` | a másik panel is ezt a könyvtárat mutatja; a kurzor alatti könyvtár nyílik ott |
 | CTRL+U, CTRL+R, CTRL+L, CTRL+K | panelcsere; újraolvasás; meghajtók; könyvtárfa |
 | CTRL+X `d` | a két könyvtár összehasonlítása (üres parancssornál CTRL+D is) |
-| **CTRL+X CTRL+D** | két fájl egymás mellett, az eltérések átvételével (`mcdiff`, 7. fejezet) |
+| **CTRL+X CTRL+D** | két fájl egymás mellett, az eltérések átvételével (`mcdiff`, 8. fejezet) |
 | **CTRL+X `q`** (CTRL+Q); CTRL+X `i` | gyorsnézet; adatok a fájlról és a meghajtóról a másik panelen |
 | CTRL+X `c`; ESC szóköz | attribútumok; a könyvtárak mérete |
 | betűk, ENTER | parancssor: a beírt parancs lefut |
@@ -477,7 +540,7 @@ A fejlécben `List:` áll. A CTRL+R újra megnézi, megvannak-e még a fájlok; 
 | a | a kurzor alatti program assembly forrása (`dasm`), megnyitva az EPVI-ben |
 | k | a meghajtó ellenőrzése |
 
-Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (16. fejezet).
+Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (17. fejezet).
 
 ## Gyorsnézet
 
@@ -541,7 +604,7 @@ Programot egyikből sem lehet közvetlenül indítani, előbb másold ki.
 
 ## Két fájl egymás mellett
 
-Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panelen van, és nyomj **CTRL+X**-et, majd **CTRL+D**-t. Az eltérések színesek, és egyenként átvehetők. A billentyűk a 7. fejezetben vannak.
+Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panelen van, és nyomj **CTRL+X**-et, majd **CTRL+D**-t. Az eltérések színesek, és egyenként átvehetők. A billentyűk a 8. fejezetben vannak.
 
 ![CTRL+X CTRL+D: az eltérések egymás mellett](kepek/mcdiff.png)
 
@@ -1249,7 +1312,7 @@ pic -t 5 kepek/*.pic     # vetítés, 5 másodpercenként
 
 ![Képnézegető](kepek/pic.png)
 
-Ismeri az IVIEW és a VLOAD képeit, 2, 4 és 16 színben, váltottsoros módban is, valamint a Spectrum `.scr` képernyőit. Bármelyik gomb a következő, a balra nyíl az előző kép, az ESC kilép. PC-s képből a `tools/kep.py` készít EP128-as képet (15. fejezet).
+Ismeri az IVIEW és a VLOAD képeit, 2, 4 és 16 színben, váltottsoros módban is, valamint a Spectrum `.scr` képernyőit. Bármelyik gomb a következő, a balra nyíl az előző kép, az ESC kilép. PC-s képből a `tools/kep.py` készít EP128-as képet (16. fejezet).
 
 ## Rajzolás: `paint`
 
@@ -1303,7 +1366,7 @@ Szabványos ProTracker 3 fájl készül. Visszatölteni csak az ezzel készült 
 
 ## Hangfelvétel MP3-ból
 
-MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (17. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
+MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (18. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
 
 # Tömörítés és lemezképek
 
@@ -1681,7 +1744,7 @@ Minden alkalommal új lemezképet készít.
 
 # Német Enterprise 128
 
-A német gép abban más, hogy az EXOS mellett egy német bővítő ROM (BRD) is van benne: ez adja a német betűkészletet és a német billentyűzetet. Az EPBASH ugyanaz a program mindkét gépre, nem kell külön változat, és nem kell beállítani semmit. A telepítés is ugyanaz (2. fejezet).
+A német gép abban más, hogy az EXOS mellett egy német bővítő ROM (BRD) is van benne: ez adja a német betűkészletet és a német billentyűzetet. Az EPBASH ugyanaz a program mindkét gépre, nem kell külön változat, és nem kell beállítani semmit. A telepítés is ugyanaz (3. fejezet).
 
 ![EPBASH a német gépen: a zárójelek és a csövek a saját alakjukkal](kepek/nemet.png)
 
@@ -1731,13 +1794,13 @@ A többi jel ott van, ahová a billentyűre írták:
 
 ## Ékezetes és német betűk
 
-- Az ALT + magánhangzó a német gépen is a magyar ékezetes betűket adja, köztük az ö-t és az ü-t (4. fejezet). Az ä, ö, ü feliratú billentyűk maguk nem betűt, hanem a fenti jeleket írják.
+- Az ALT + magánhangzó a német gépen is a magyar ékezetes betűket adja, köztük az ö-t és az ü-t (5. fejezet). Az ä, ö, ü feliratú billentyűk maguk nem betűt, hanem a fenti jeleket írják.
 - Az UTF-8 kódolású szövegben az ä és a ß helyén `?` látszik, az angol gépen is. A fájl tartalma ettől nem változik.
 - A német gép saját programjaival írt szövegben az umlautos betűk kódja ugyanaz, mint a zárójeleké, ezért az EPBASH-ban zárójelként látszanak: a `f}r` a német programban „für”. Ezek a fájlok sem változnak meg.
 
 ## Az IS-BASIC
 
-A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (11. fejezet). A BASIC-ben a német betűkészlet látszik: amit a shell `\` jelnek mutat, az ott Ö.
+A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (12. fejezet). A BASIC-ben a német betűkészlet látszik: amit a shell `\` jelnek mutat, az ott Ö.
 
 # Ha baj van
 

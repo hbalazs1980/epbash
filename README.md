@@ -778,7 +778,7 @@ ezért a shell ezeket a saját alakjukkal rajzolja: a parancsok és az útvonala
 A többi jel ott van, ahová a német billentyűzeten írták. A Z és az Y a feliratuk szerint működik; a `compose` zongorája viszont a billentyűk helyét nézi, ezért ott az alsó sor `y x c v b n m`.
 Az `mc` gyorslistája (CTRL+\) a német gépen CTRL és a `<` billentyű, vagy ESC után `\`.
 
-Bővebben, az összes jel helyével: a PDF kézikönyv 18. fejezete, „Német Enterprise 128”.
+Bővebben, az összes jel helyével: a PDF kézikönyv 19. fejezete, „Német Enterprise 128”.
 
 **A kézikönyv (`man`)**
 

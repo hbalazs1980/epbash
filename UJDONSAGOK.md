@@ -7,6 +7,7 @@
 - **Színes fájlok az `mc`-ben.** Külön színe van a programoknak, szövegeknek, forrásoknak, zenéknek, képeknek, csomagoknak. Az `mc.col` fájlban átírhatod.
 - **Találatok a panelben.** A keresés listájában a `p` gomb, vagy CTRL+X `!` és egy parancs után a panel a talált fájlokat mutatja, akkor is, ha szétszórva vannak. Együtt másolhatod vagy törölheted őket.
 - **Gyorsabb parancsfájlok.** A ciklusok, függvényhívások és a `read` 16-21 százalékkal gyorsabbak.
+- **Gyors kezdés a kézikönyvben.** Az új 2. fejezet képekkel vezet végig az első lépéseken.
 - **EPZ80 1.7 a csomagban.** Hangszerkesztő a Dave chiphez, profilozó, ami megmutatja, mi viszi el a program idejét, és 16 kihívás bájtra és órajelre. Új minták: `demo/hangok.asm` és `sounds.asm`.
 - **Javítás:** a `printf -- "..."` már nem írja ki a `--` jelet.
 
