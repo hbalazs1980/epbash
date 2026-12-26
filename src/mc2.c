@@ -31,7 +31,7 @@ void BANKED(mc_scr)(u8 open) {      /* the colours and the frame characters of m
   if (!mcpal) mc_pal();
   if (open) {
     con_flush(); os("\033o\033s"); ik(1); pal("\4\4\4\4\4\4\4\4"); oc(26); of();     /* (blue on blue) */
-    font(glyph); pal((cc *)mcpal);
+    if (open < 3) font(glyph); pal((cc *)mcpal);          /* 3: the characters stay ([ ] { } | are needed: mcview) */
   } else {
     pal("\0\0\0\0\0\0\0\0"); ik(1); oc(26); font(glyphs); pal("\0\377\0\222\0\266\0\333"); os("\033S\033O"); of(); con_x = 0;
   }
@@ -103,6 +103,7 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
     for (i = t = 0; i < n; i++, t += ESZ) { far_rd(x->seg, t, &f1, ESZ); b_mc_put(p, t, &f1); }
     p->n = n; goto at;
   }
+  if (p->pz) { n = mc_pzl(p); r = 0; at_ = 0; goto ix; }
   d = xm(sizeof(Dir));
   if (p->seg) max = 16384 / ESZ;
   else {
@@ -116,6 +117,7 @@ u8 BANKED(mc_load)(Pane *p, cc *at_) {    /* reads the directory p->path (it is 
   r = od(p, d);
   if (!r) while (rd(p, d, &f1.e)) { if (n >= max) { p->more = 1; if (!p->zl) break; } else { b_mc_put(p, o, &f1); n++; o += ESZ; } }
   xf(d);
+ix:
   p->n = n; p->ix = xm(n * 2 + 2);
   for (i = t = 0; i < n; i++, t += ESZ) p->ix[i] = t;
   if (!p->sort) {                       /* the quick way: the tag tells .., directory or file for a moment */
@@ -184,6 +186,7 @@ i16 BANKED(mc_pick)(cc *title, Vec *v, u8 hot) {
     if (c == 13) return cur;
     if (c == 27 || c == 0xFA || c == 0xF2) return -1;
     if (hot == 2 && (c == 0xA0 || c == 0xF8)) return -2 - cur;
+    if (hot == 3) { if (lo((u8)c) == 'p') return -2; } else
     if (c == 0xB0) { if (cur) cur--; else cur = v->n - 1; }
     else if (c == 0xB4) { if (++cur >= v->n) cur = 0; }
     else if (c == 0xB8 || c == 0xB1) cur = cur > h ? cur - h : 0;
@@ -254,11 +257,12 @@ char *BANKED(mc_find)(u8 whole) {
   }
   intr = 0;
   if (!res.n) vec_add(&res, sdup("(nothing was found)"));
-  k = b_mc_pick("Found: ENTER goes there", &res, 0);
+  k = b_mc_pick("Found: ENTER goes there, p: all into the panel", &res, 3);
+  if (k == -2 && res.v[0][0] != '(') { if (!mc_pzv(a, &res)) { r = sdup(dot); goto end; } }
   if (k >= 0 && res.v[k][0] != '(') {
     p[0] = 0; q = res.v[k]; if (q[strlen(q) - 1] == '/') q[strlen(q) - 1] = 0;
     r = sdup(basen(q)); q[strlen(q) - strlen(r)] = 0; if (strlen(q) > 3) q[strlen(q) - 1] = 0;
-    strcpy(a->path, q);
+    strcpy(a->path, q); a->pz = 0;
   }
 end:
   vec_free(&res); xf(pat); xf(p); xf(t);

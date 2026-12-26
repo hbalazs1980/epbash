@@ -69,7 +69,7 @@ static void row(u8 r) {
   get(i, e); a = e->dep << 1; n = strlen(e->nm); x = strrchr(e->nm, '.');
   if (e->k == 3 && x && (eq(x, ".com") || eq(x, ".sh") || eq(x, ".bas"))) c = 7;
   if (e->k == 2 && e->dep) c = 3;
-  if (i == w->cur) c = 5;
+  if (i == w->cur) c = 5; else if (c != 1) c = mc_lset(w->x != 0, r, c);
   ik(c); rep(' ', a); oc(e->k == 2 ? e->op ? '-' : '+' : ' '); oc(' '); os(e->nm); a += n + 2; if (e->k == 2 && e->dep) { oc('/'); a++; }
   if (e->k == 2) t[0] = 0; else if (e->z > 9999999) { ltoa10(e->z >> 10, t); strcat(t, "K"); } else ltoa10(e->z, t);
   n = strlen(t); if (a + n < W) { rep(' ', W - 1 - n - a); os(t); oc(' '); } else rep(' ', W - a);
@@ -184,7 +184,7 @@ void BANKED(mc_theme)(void) {           /* the list; every line shows itself at 
   for (;;) {
     pal(cur < NT ? (u8 *)th[cur].c : own);
     con_brk(); if (!keysw) for (i = 0; i < NT + !u; i++) { at(5 + i, 28); ik(i == cur ? 1 : 5); oc(' '); op(i < NT ? th[i].nm : "Your own", 25); }
-    at(5 + NT + !u, 28); ik(3); op(" ENTER keeps it, ESC not", 26);
+    at(5 + NT + !u, 28); ik(5); op(" ENTER keeps it, ESC not", 26);
     c = key();
     if (c == 0xB0) cur = cur ? cur - 1 : NT - 1 + !u;
     else if (c == 0xB4) { if (++cur == NT + !u) cur = 0; }

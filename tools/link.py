@@ -4,7 +4,7 @@ import subprocess, re, os, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main']
-BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'hl'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash'], 19: ['play', 'viz'], 20: ['diff'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc', 'u5', 'zipn'], 25: ['mc3', 'ren'], 26: ['mus'], 27: ['ayz', 'wav', 'tree'], 28: ['check', 'qv'], 29: ['fatc'], 30: ['vdiff'], 31: ['saver', 'sync'], 32: ['asm', 'z80asm', 'z80mac'], 33: ['hexe', 'edit'], 34: ['dasm', 'z80dis'], 35: ['asmo'], 36: ['undel'], 37: ['paint'], 38: ['paint2'], 39: ['comp'], 40: ['mcw'], 41: ['mced'], 42: ['mced2'], 43: ['mced3'], 44: ['mceds'], 45: ['mced4']}
+BANK = {1: ['parse', 'arith', 'assign'], 2: ['expand', 'table'], 3: ['b1', 'awkp'], 4: ['regex', 'txt', 'expr'], 5: ['u1'], 6: ['sed', 'u4'], 7: ['u2', 'trap'], 8: ['u3', 'hal2', 'ret', 'pack'], 9: ['mc'], 10: ['ed', 'scrn', 'b0'], 11: ['awk'], 12: ['awkn'], 13: ['mc2', 'tab'], 14: ['view', 'recov', 'hl'], 15: ['zip'], 16: ['tar', 'man', 'drv'], 17: ['games'], 18: ['zipw', 'trash'], 19: ['play', 'viz'], 20: ['diff'], 21: ['dsk', 'bas'], 22: ['bc', 'cal'], 23: ['bcn', 'gpic', 'pic'], 24: ['dskc', 'loc', 'u5', 'zipn'], 25: ['mc3', 'ren'], 26: ['mus'], 27: ['ayz', 'wav', 'tree'], 28: ['check', 'qv'], 29: ['fatc', 'mcx'], 30: ['vdiff', 'start'], 31: ['saver', 'sync'], 32: ['asm', 'z80asm', 'z80mac'], 33: ['hexe', 'edit'], 34: ['dasm', 'z80dis'], 35: ['asmo'], 36: ['undel'], 37: ['paint'], 38: ['paint2'], 39: ['comp'], 40: ['mcw'], 41: ['mced'], 42: ['mced2'], 43: ['mced3'], 44: ['mceds'], 45: ['mced4'], 46: ['mcv'], 47: ['mcv2'], 48: ['patch'], 49: ['sheet']}
 # (126, unreachable code, is shown: SDCC 4.6.0 may be wrong about a static variable which a called function changes: make it volatile)
 W = [x for n in (84, 85, 110, 154, 185, 196, 346, 357, 360) for x in ('--disable-warning', str(n))]
 def run(c, **k):
@@ -24,7 +24,7 @@ VER = [run(['sdcc', '--version']).split('\n')[0]]      # another compiler: every
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
-    if b in (32, 41, 44) or f in ('dasm', 'z80dis'): seg += ['--dataseg', 'BANK%d' % b, '-DAS_MAX=255']       # its variables are in the bank, too
+    if b in (32, 41, 44, 46) or f in ('dasm', 'z80dis', 'patch'): seg += ['--dataseg', 'BANK%d' % b, '-DAS_MAX=255']       # its variables are in the bank, too
     if newer(st, *deps('src/%s.c' % f)) and open(st).read() == repr(seg + VER): return
     o_ = run(['sdcc', '-mz80', '-c', '--opt-code-size', *W, *seg, '-o', o, 'src/%s.c' % f])
     if o_.strip(): print(o_)
@@ -99,5 +99,5 @@ ret = bytes([0, 7]) + RET.to_bytes(2, 'little') + bytes(12) + bytes(int(bits[k:k
 open('build/ret.ext', 'wb').write(ret)
 open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
 print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8 + len(ret)))
-if sym['_heap_beg'] > 0xC7A0: print('DATA TOO BIG')
-if sym['_heap_beg'] > 0xC7A0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)
+if sym['_heap_beg'] > 0xC7C0: print('DATA TOO BIG')
+if sym['_heap_beg'] > 0xC7C0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)

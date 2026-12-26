@@ -7,7 +7,7 @@ d='/tmp/r/sdw_'+tag; os.makedirs(d,exist_ok=True)
 e=Emu(d,int(os.environ.get('RAM','512')),disk=None,fio=False); e.w(1500); e.key(0x46); e.w(300)
 def dump(t):
     D=e.peek(S['_dseg'])[0]; m=e.speek(D,0,0x4000); g=lambda a:m[a&0x3FFF]|m[(a&0x3FFF)+1]<<8
-    a=0xC7A0; z=g(S['_hend']) if '_hend' in S else 0xF000
+    a=0xC7C0; z=g(S['_hend']) if '_hend' in S else 0xF000
     print('==',t,hex(a),hex(z)); fr=0
     while a<z:
         s=g(a); n=s&0x7FFE

@@ -35,7 +35,7 @@ static u8 dlg(cc *title, cc *t1, cc *t2, cc *btn, char *inp, u8 max) {
   f = inp ? 255 : 0;                    /* 255: the line has the keys */
   for (;;) {
     con_brk();
-    if (inp && !keysw) { inp[n] = 0; s = p > w - 2 ? p - (w - 2) : 0; at(y, x); ik(1); op(inp + s, w); if (f == 255) { at(y, x + p - s); ik(3); oc(p < n ? inp[p] : '_'); } }
+    if (inp && !keysw) { inp[n] = 0; s = p > w - 2 ? p - (w - 2) : 0; at(y, x); ik(1); op(inp + s, w); if (f == 255) { at(y, x + p - s); ik(5); oc(p < n ? inp[p] : ' '); } }
     if (!keysw) {
       at(y + (inp ? 2 : 1), x + ((w - bl) >> 1));
       for (b = btn, i = 0; *b; b += strlen(b) + 1, i++) { r = i == f || (!i && f == 255); ik(i == f ? 1 : 5); os(r ? "[<" : "[ "); os(b); os(r ? ">]" : " ]"); ik(5); oc(' '); }
@@ -72,7 +72,7 @@ u8 BANKED(mc_ask)(cc *title, cc *a) {       /* yes / no; "Delete": 2 = to the tr
 u8 BANKED(mc_input)(cc *title, cc *a, char *b, u8 max) { return !dlg(title, a, 0, okc, b, max); }
 static void say(cc *t, cc *a) { dlg(t, a, 0, ok, 0, 0); }
 void BANKED(mc_say)(cc *a, u8 k) {      /* the messages of mc.c; a: heap or 0 */
-  static cc *const m[] = { "Error", "ZIP, disk image", "This file cannot be opened", "ZIP", "This does not work inside of a ZIP or image", "Compare", "No two files to compare", "Mkdir", 0, "Drive", 0, "Compare", "Both panels show the same directory", "Compare", "The files are the same" };
+  static cc *const m[] = { "Error", "ZIP, disk image", "This file cannot be opened", "ZIP", "This does not work in a ZIP, an image or a list", "Compare", "No two files to compare", "Mkdir", 0, "Drive", 0, "Compare", "Both panels show the same directory", "Compare", "The files are the same" };
   dlg(m[k], a ? a : m[k + 1], 0, ok, 0, 0);
 }
 /* ---- copy, move, delete -------------------------------------------- */
@@ -114,6 +114,7 @@ u8 BANKED(mc_each)(u8 what) {           /* 0 copy, 1 move, 2 delete: the selecte
       xf(e); if (strchr(b, '/')) { say(ti, "With * or # only a name, no directory"); xf(b); return A_NONE; }
       mc_ren(b); xf(b); return A_RUNQ;
     }
+    if (p->pz && !here) { char *z = fs_abs(b); i = strlen(b); k = b[i - 1] == '/' && i > 1; if (strlen(z) < 126) { strcpy(b, z); if (k && b[strlen(b) - 1] != '/') strcat(b, "/"); } xf(z); }
     i = strlen(b); if (b[i - 1] == '/') { isd = 1; if (i > 1 && b[i - 2] != ':') b[i - 1] = 0; }
     if (fs_stat(b, e) == 0 && e->attr & A_DIR) isd = 1;
     else if (isd || cnt > 1) { say(ti, cnt > 1 && !isd ? "The target must be a directory" : "The directory does not exist"); xf(b); xf(e); return A_NONE; }
@@ -122,7 +123,7 @@ u8 BANKED(mc_each)(u8 what) {           /* 0 copy, 1 move, 2 delete: the selecte
   for (i = 0; i < p->n; i++) {
     get(p, i, &f1);
     if (cnt ? !f1.tag : i != one) continue;
-    strcpy(nm, f1.e.name); a = 0;
+    strcpy(nm, f1.e.name); a = 0; if (mc_pzin(p, i)) continue;
     if (what != 2) {
       a = isd ? joinpath(b, nm) : sdup(b);
       if (clash(nm, a)) { xf(a); fd[2] = e0; say(ti, what ? "The source and the target are the same" : "Copy to where? This is the same directory (TAB: other panel)"); fd[2] = em; break; }
@@ -152,7 +153,7 @@ u8 BANKED(mc_each)(u8 what) {           /* 0 copy, 1 move, 2 delete: the selecte
     if (intr) { intr = 0; break; }
   }
   k = !what && isd && !here && eq(b, q->path) && !eq(p->path, q->path) && p->seg;
-  xf(b); xf(e);
+  xf(b); xf(e); if (p->pz) fs_chdir(p->path);
   eoff(ti);
   return k ? A_COPIED : A_LOAD;
 }
@@ -186,7 +187,7 @@ u8 BANKED(mc_led)(i16 c) {              /* 1: the key belonged to the line. (The
 u8 BANKED(mc_pfx)(i16 c, u8 x) {        /* the key for the main loop, 0: nothing */
   static const u8 m[] = { 13, MK_NAME, '?', K_FIND, 'c', MK_CD, 'h', MK_HIST, 'p', MK_PREV, 'n', MK_NEXT, 'i', MK_SAME, 'o', MK_ODIR, 't', MK_SORT, '.', MK_HID, ',', MK_LAY, 'g', MK_TOP, 'r', MK_MID, 'j', MK_BOT,
     'v', MK_PGUP, '<', 0xB2, '>', 0xB6, 's', K_QS, 'y', MK_BACK, 'd', K_DRV, 'a', MK_PATH, 'A', MK_OPATH, '\\', MK_HOT, ' ', MK_DSIZE, 0 };
-  static const u8 k[] = { 'd', K_CMP, 4, MK_DIFF, 'c', MK_CHMOD, 'i', MK_INFO, 'q', K_QV, 't', MK_TAGS, 'p', MK_PATH, 16, MK_OPATH, 'h', MK_HOTADD, 0 };
+  static const u8 k[] = { 'd', K_CMP, 4, MK_DIFF, 'c', MK_CHMOD, 'i', MK_INFO, 'q', K_QV, 't', MK_TAGS, 'p', MK_PATH, 16, MK_OPATH, 'h', MK_HOTADD, '!', MK_EXTP, 0 };
   const u8 *q = x == 2 ? k : m;
   if (x == 1) { if (c == 27) { mccn = mccp = 0; return MK_LINE; } if (c >= '1' && c <= '9') return 0xF0 + (u8)c - '0'; if (c == '0') return 0xFA; if ((u8)c >= 0x80) return (u8)c; }
   for (; *q; q += 2) if (*q == (u8)c) return q[1];
@@ -199,9 +200,9 @@ static const It mpan[] = { { "File listinG", MK_FILEL }, { "Quick view         C
 static const It mfile[] = { { "View                  F3", 0xF3 }, { "Edit                  F4", 0xF4 }, { "edit New file       S-F4", MK_NEWF }, { "Copy                  F5", 0xF5 }, { "cHmod              C-x c", MK_CHMOD }, { "Rename/Move           F6", 0xF6 },
   { "Mkdir                 F7", 0xF7 }, { "Delete                F8", 0xF8 }, { "Quick cd           Esc c", MK_CD }, { 0, 1 }, { "select Group           +", '+' }, { "Unselect group         -", '-' }, { "Invert selection       *", '*' }, { 0, 1 }, { "eXit                 F10", 0xFA }, { 0, 0 } };
 static const It mcom[] = { { "User menu             F2", 0xF2 }, { "Directory tree       C-k", K_TREE }, { "Find file          Esc ?", K_FIND }, { "find on the whole cArd C-w", K_LOC }, { "Swap panels          C-u", 21 }, { "switch Panels off    C-o", MK_OUT },
-  { "Compare directories C-x d", K_CMP }, { "compare Two files  C-x C-d", MK_DIFF }, { "show dIrectory sizes", MK_DSIZE }, { 0, 1 }, { "command History    Esc h", MK_HIST }, { "directory hOtlist", MK_HOT }, { "undeLete files...", MK_OWN + 18 }, { 0, 1 },
-  { "pack into a Zip...", K_ZIP }, { "sYnchronize directories", MK_OWN + 7 }, { "check the disK", MK_OWN + 13 }, { "edit Extension file", MK_EXT }, { "edit Menu file", MK_MNU }, { 0, 0 } };
-static const It mopt[] = { { "Menu bar            Esc ,", MK_LAY }, { "Hidden files        Esc .", MK_HID }, { "Pause after run", MK_PAUSE }, { 0, 1 }, { "Appearance...", MK_COLOR }, { 0, 0 } };
+  { "Compare directories C-x d", K_CMP }, { "compare Two files  C-x C-d", MK_DIFF }, { "show dIrectory sizes", MK_DSIZE }, { 0, 1 }, { "command History    Esc h", MK_HIST }, { "directory hOtlist", MK_HOT }, { "External panelize  C-x !", MK_EXTP }, { "undeLete files...", MK_OWN + 18 }, { 0, 1 },
+  { "pack into a Zip...", K_ZIP }, { "sYnchronize directories", MK_OWN + 7 }, { "check the disK", MK_OWN + 13 }, { "edit eXtension file", MK_EXT }, { "edit Menu file", MK_MNU }, { 0, 0 } };
+static const It mopt[] = { { "Menu bar            Esc ,", MK_LAY }, { "Hidden files        Esc .", MK_HID }, { "Pause after run", MK_PAUSE }, { "F3 opens mcview, not less", MK_VIEW }, { "file Colours", MK_FCOL }, { 0, 1 }, { "Appearance...", MK_COLOR }, { "Edit the file colours", MK_COLF }, { 0, 0 } };
 static const It *const men[] = { mpan, mfile, mcom, mopt, mpan };
 static cc *const mt[] = { "Left", "File", "Command", "Options", "Right" };
 static const u8 mx[] = { 2, 14, 26, 41, 56 };
@@ -212,14 +213,14 @@ static void pline(const It *t, u8 i, u8 n, u8 x, u8 k) {        /* the row i of 
   cc *z, *y; u8 j = 0, l = i - 1; char o = ' ';
   at(1 + i, x); ik(5);
   if (!i || i > n || !t[l].t) { oc(!i ? B_TL : i > n ? B_BL : B_L); rep(B_H, 29); oc(!i ? B_TR : i > n ? B_BR : B_R); of(); return; }
-  if (t == mopt && l < 3 && !(mcop & 1 << l)) o = '+';
+  if (t == mopt && l < 5 && !(mcop & 1 << l)) o = '+';
   oc(B_V); if (l == k) ik(1); oc(o); z = hot(t[l].t);
-  for (y = t[l].t; *y; y++, j++) { u8 h = y == z && l != k; if (h) ik(3); oc(y == t[l].t ? up((u8)*y) : y == z ? lo((u8)*y) : *y); if (h) ik(5); }
+  for (y = t[l].t; *y; y++, j++) { u8 h = y == z && l != k; if (h) ik(1); oc(y == t[l].t ? up((u8)*y) : y == z ? lo((u8)*y) : *y); if (h) ik(5); }
   rep(' ', 28 - j); ik(5); oc(B_V); of();
 }
 u16 BANKED(mc_pull)(void) {             /* the key of what was chosen, +256: on the other panel. 0: nothing */
   static u8 m = 1; static u8 cur[5]; u8 i, n, x, r = 0, k; const It *t; i16 c;
-  mc_save();
+  mc_vs(); mc_save();
   for (;;) {
     b_mc_bar(m); t = men[m]; for (n = 0; t[n].t || t[n].k; n++) ; x = mx[m] > 48 ? 48 : mx[m] - 1; k = cur[m]; li = 0;
     for (i = 0; i < n + 2; i++) pline(t, i, n, x, k);
@@ -274,9 +275,9 @@ static void sizes(void) {               /* the selected directories, the current
   li = 0; at(22, 0); ik(3); op("Counting... (STOP ends it)", 78); of();
   for (i = 0; i < p->n && !intr; i++) {
     get(p, i, &f1); if (!(f1.e.attr & A_DIR) || f1.e.name[0] == '.' || !(all || (p->tags ? f1.tag : i == p->cur))) continue;
-    t = sdup(f1.e.name); { u32 z = du(t, 0); xf(t); get(p, i, &f1); if (f1.tag) p->tagsz += z - f1.e.size; f1.e.size = z ? z : 1; mc_put(p, p->ix[i], &f1); }
+    if (mc_pzin(p, i)) continue; t = sdup(f1.e.name); { u32 z = du(t, 0); xf(t); get(p, i, &f1); if (f1.tag) p->tagsz += z - f1.e.size; f1.e.size = z ? z : 1; mc_put(p, p->ix[i], &f1); }
   }
-  intr = 0;
+  intr = 0; if (p->pz) fs_chdir(p->path);
 }
 static void chm(void) {
   Pane *p = pn + act; u8 a, k; u16 i; char *t = xm(40), *b = xm(90); static const u8 bit[] = { 1, 2, 4, 32 }; static cc *const nm[] = { "Read only", "Hidden", "System", "Archive" };
@@ -289,24 +290,12 @@ static void chm(void) {
   }
   if (k == 4) for (i = 0; i < p->n; i++) {
     get(p, i, &f1); if (f1.e.name[0] == '.' || !(p->tags ? f1.tag : i == p->cur)) continue;
-    { char *n = sdup(f1.e.name); k = fs_setattr(n, a, f1.e.time, f1.e.date); xf(n); if (k) { fs_errstr(fs_err, b); say("Attributes", b); break; } }
+    { char *n = mc_pnm(p, i, f1.e.name); k = fs_setattr(n, a, f1.e.time, f1.e.date); xf(n); if (k) { fs_errstr(fs_err, b); say("Attributes", b); break; } }
   }
   xf(t); xf(b);
 }
-static void nv(Sb *b, cc *n, cc *v) { sb_s(b, n); sb_c(b, '\n'); sb_s(b, *v ? v : "-"); sb_c(b, '\n'); }
-static void nn(Sb *b, cc *n, u32 v, cc *u) { char t[40]; ltoa10(v, t); strcat(t, u); nv(b, n, t); }
-char *BANKED(mc_inf)(void) {            /* the information panel (C-x i): lines for qv.c, a name (with a space before it) and its value, or "-" */
-  Pane *p = pn + act; Sb b, d; u32 x, y; u8 i; char t[4]; static cc *const n[] = { "read only ", "hidden ", "system ", 0, "directory ", "archive " };
-  get(p, p->cur, &f1); sb_init(&b); sb_s(&b, "-\n"); nv(&b, " File", f1.e.name); if (f1.e.attr & A_DIR && !f1.e.size) nv(&b, " Size", "a directory"); else nn(&b, " Size", f1.e.size, " bytes");
-  sb_init(&d); if (f1.e.date) { char *q = sdup("%Y-%m-%d %H:%M"); date_text(q, &d, f1.e.time, f1.e.date); xf(q); } { char *q = sb_done(&d); nv(&b, " Modified", q); xf(q); }
-  sb_init(&d); for (i = 0; i < 6; i++) if (n[i] && f1.e.attr & 1 << i) sb_s(&d, n[i]); { char *q = sb_done(&d); nv(&b, " Attribs", q); xf(q); }
-  sb_s(&b, "-\n"); nv(&b, " Directory", p->path); nn(&b, " Files", p->n, "");
-  t[0] = up((u8)p->path[0]); t[1] = ':'; t[2] = 0;
-  if (!fs_df(t[0] - '@', &x, &y)) { x >>= 10; y >>= 10; sb_s(&b, "-\n"); nv(&b, " Drive", t); nn(&b, " Total", x, " KB"); nn(&b, " Free", y, " KB"); }
-  sb_s(&b, "-\n"); nn(&b, " Memory", heap_free(), " bytes free");
-  return sb_done(&b);
-}
 u16 mcmv;                               /* A_MOVE: the cursor goes to this line */
+static void insn(Pane *p, u16 i) { char *t; get(p, i, &f1); t = mc_pnm(p, i, f1.e.name); ins(t); ins(" "); xf(t); }
 u8 BANKED(mc_do)(u8 c) {
   Pane *p = pn + act, *q = pn + (act ^ 1); char *b, *t; u8 r = A_NONE; u16 i;
   switch (c) {
@@ -314,6 +303,10 @@ u8 BANKED(mc_do)(u8 c) {
   case MK_HID: mcop ^= 2; mc_ini(); return A_LOAD;
   case MK_LAY: mcop ^= 1; mcmb = !(mcop & 1); mcro = 17 - mcmb; mc_ini(); p->top = q->top = 0; return A_DRAW;
   case MK_PAUSE: mcop ^= 4; mc_ini(); return A_NONE;
+  case MK_VIEW: mc_vt(); mc_ini(); return A_NONE;
+  case MK_FCOL: mcop ^= 16; mc_ini(); mc_scr(1); mc_cols(); return A_DRAW;
+  case MK_COLF: mcmd = cfile("mc.col"); return A_EDIT;
+  case MK_EXTP: return mc_extp();
   case MK_TOP: mcmv = p->top; return A_MOVE;
   case MK_MID: i = p->top + ROWS / 2; goto mv;
   case MK_BOT: i = p->top + ROWS - 1; mv: mcmv = i < p->n ? i : p->n - 1; return A_MOVE;
@@ -321,13 +314,14 @@ u8 BANKED(mc_do)(u8 c) {
   case MK_HOT: mc_save(); r = hotl(0); mc_rest(0); return r ? A_CD : A_NONE;
   case MK_BACK: if (!p->back[0]) return A_NONE; mcmd = sdup(p->back); return A_CD;
   case MK_ODIR: if (p->zl) return A_NONE; get(p, p->cur, &f1); t = sdup(p->path);
-    if (p->n && f1.e.attr & A_DIR) {
+    if (p->pz && p->n) { xf(t); t = mc_pnm(p, p->cur, f1.e.name); if (!(f1.e.attr & A_DIR)) { b = t + strlen(t); while (*b != '/') b--; b[b - t == 2] = 0; } }
+    else if (p->n && f1.e.attr & A_DIR) {
       if (f1.e.name[0] == '.') { for (b = t + strlen(t); *b != '/'; b--) ; b[b - t == 2] = 0; } else { char *n = joinpath(t, f1.e.name); xf(t); t = n; }
     }
-    if (strlen(t) < 70) { strcpy(q->path, t); q->zl = 0; q->cur = q->top = 0; r = A_OTHER; } xf(t); return r;
+    if (strlen(t) < 70) { strcpy(q->path, t); q->zl = q->pz = 0; q->cur = q->top = 0; r = A_OTHER; } xf(t); return r;
   case MK_PATH: case MK_OPATH: t = c == MK_PATH ? p->path : q->path; ins(t); if (t[strlen(t) - 1] != '/') ins("/"); return A_LINE;
-  case MK_NAME: if (!p->n) return A_NONE; get(p, p->cur, &f1); ins(f1.e.name); ins(" "); return A_LINE;
-  case MK_TAGS: if (!p->tags) return b_mc_do(MK_NAME); for (i = 0; i < p->n; i++) { get(p, i, &f1); if (f1.tag) { ins(f1.e.name); ins(" "); } } return A_LINE;
+  case MK_NAME: if (!p->n) return A_NONE; insn(p, p->cur); return A_LINE;
+  case MK_TAGS: if (!p->tags) return b_mc_do(MK_NAME); for (i = 0; i < p->n; i++) { get(p, i, &f1); if (f1.tag) insn(p, i); } return A_LINE;
   case MK_PREV: case MK_NEXT:
     if (!mccn) hp = 0;
     if (c == MK_NEXT && hp < 2) { hp = 0; mccn = mccp = 0; return A_LINE; }
@@ -344,7 +338,7 @@ u8 BANKED(mc_do)(u8 c) {
   case MK_NEWF: if (p->zl) return A_NONE; b = xm(72); *b = 0; if (!dlg("Edit a new file", "Name:", 0, okc, b, 68) && *b) { mcmd = sdup(b); r = A_EDIT; } xf(b); return r;
   case MK_EXT: mcmd = cfile("mc.ext"); return A_EDIT;
   case MK_MNU: mcmd = cfile("mc.mnu"); return A_EDIT;
-  case MK_COLOR: mc_save(); mc_theme(); mc_rest(0); return A_NONE;
+  case MK_COLOR: mc_save(); mc_theme(); mc_cols(); return A_DRAW;
   case MK_MKD: b = xm(80); *b = 0; if (!dlg("Create a new directory", "Enter directory name:", 0, okc, b, 70) && *b) { if (fs_mkdir(b)) { t = xm(66); fs_errstr(fs_err, t); say("Mkdir", t); xf(t); } else { strcpy(p->at, strlen(b) < 13 ? b : ""); r = A_LOAD; } } xf(b); return r;
   }
   if (c >= MK_OWN && c < MK_OWN + 20) return mc_own(c - MK_OWN) == K_RUN ? A_RUN : A_NONE;

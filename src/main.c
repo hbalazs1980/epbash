@@ -26,10 +26,10 @@ int main(int argc, char **argv) {
   return status;
 }
 #else
-void init_env(void); void ret_back(void);
+void once(u8 end);                      /* start.c */
 static Src tt; static u8 started;
 void main(void) {
-  u8 eof; Node *n; i16 st; Ent *e;
+  u8 eof; Node *n; i16 st;
   heap_init(); str_init();
   pos.name = kdup("bash"); pos0 = pos; ptop = &pos0;
   if (setjmp(top)) {                    /* an error or Ctrl-C */
@@ -39,10 +39,7 @@ void main(void) {
   }
   if (!started) {
     started = 1;
-    init_env(); hist_init();
-    e = xm(sizeof(Ent)); st = fs_stat("bash.rc", e); xf(e);
-    if (!st) run_file("bash.rc", 0, 0, 0);
-    ret_back(); flow = 0;
+    once(0);
   }
   interactive = 1; src = 0; pos0 = pos;
   src_push(&tt, SRC_TTY, "", 0);
@@ -50,7 +47,7 @@ void main(void) {
     con_flush(); if (con_x) nl();
     n = parse_cmd(&eof);
     if (n) { exec(n); node_free(n); }
-    if (flow == FL_EXIT || (eof && !tt.p)) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); ret_exit(); hal_exit(); }
+    if (flow == FL_EXIT || (eof && !tt.p)) once(1);
     flow = 0; pos0 = pos;
     if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */
     xf(tt.own); tt.own = 0; tt.p = ""; tt.un = -1;

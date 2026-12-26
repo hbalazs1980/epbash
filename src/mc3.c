@@ -33,7 +33,7 @@ char *BANKED(mc_state)(void) {
   sb_c(&b, '\n');
   return sb_done(&b);
 }
-static void curf(Sb *b, Pane *p) { Fe *e = xm(ESZ); if (p->n) { get(p, p->cur, e); qname(b, e->e.name); } xf(e); }
+static void curf(Sb *b, Pane *p) { Fe *e = xm(ESZ); if (p->n) { char *t; get(p, p->cur, e); t = mc_pnm(p, p->cur, e->e.name); qname(b, t); xf(t); } xf(e); }
 static void subst(Sb *b, cc *l) {       /* %f %F file (here, other panel), %d %D directory, %t selected files, %s selected or the current */
   Pane *p = pn + act, *q = pn + (act ^ 1); u16 i; Fe *e;
   for (; *l; l++) {
@@ -44,7 +44,7 @@ static void subst(Sb *b, cc *l) {       /* %f %F file (here, other panel), %d %D
     case 'd': qname(b, p->path); break;
     case 'D': qname(b, q->path); break;
     case 's': if (!p->tags) { curf(b, p); break; }
-    case 't': e = xm(ESZ); for (i = 0; i < p->n; i++) { get(p, i, e); if (e->tag) { qname(b, e->e.name); sb_c(b, ' '); } } xf(e); break;
+    case 't': e = xm(ESZ); for (i = 0; i < p->n; i++) { get(p, i, e); if (e->tag) { char *t = mc_pnm(p, i, e->e.name); qname(b, t); xf(t); sb_c(b, ' '); } } xf(e); break;
     case '%': sb_c(b, '%'); break;
     default: sb_c(b, '%'); sb_c(b, *l);
     }
@@ -135,10 +135,10 @@ u8 BANKED(mc_diff)(void) {
   if (!p->n || p->tags > 1) goto end;
   for (i = 0; i < p->n; i++) { get(p, i, e); if (p->tags ? e->tag : i == p->cur) break; }
   if (e->e.attr & A_DIR) goto end;
-  nm = sdup(e->e.name); qname(&b, nm); k = 0xFFFF;
+  nm = sdup(e->e.name); t = mc_pnm(p, i, nm); qname(&b, t); xf(t); k = 0xFFFF;
   for (i = 0; i < q->n; i++) { get(q, i, e); if (e->e.attr & A_DIR) continue; if (eq(e->e.name, nm)) { k = i; break; } if (i == q->cur) k = i; }
   if (k == 0xFFFF) goto end;
-  get(q, k, e); t = joinpath(q->path, e->e.name); sb_c(&b, ' '); qname(&b, t); xf(t); r = 0;
+  get(q, k, e); t = q->pz ? mc_pnm(q, k, e->e.name) : joinpath(q->path, e->e.name); sb_c(&b, ' '); qname(&b, t); xf(t); r = 0;
 end:
   xf(e); xf(nm); mcmd = sb_done(&b); if (r) xf(mcmd);
   return r;
@@ -199,6 +199,10 @@ u8 BANKED(mc_menu)(void) {              /* 0, K_RUN (the commands are in mcmd) o
   return K_RUN;
 }
 
+char *BANKED(mc_view)(cc *nm) {         /* the command for F3 when VIEWER is neither less nor mcview, else 0 */
+  Sb b; char *t; cc *v; if (!mc_vs()) return 0;
+  t = sdup("VIEWER"); v = var_get(t); xf(t); sb_init(&b); sb_s(&b, v); sb_c(&b, ' '); qname(&b, nm); return sb_done(&b);
+}
 char *BANKED(mc_edit)(cc *nm) {         /* the command for F4: the built-in editor or $EDITOR; nm: heap or RAM */
   Sb b; char *q, *t; cc *v;
   if ((v = extis(nm, ".pic") ? "paint " : extis(nm, ".pt3") ? "compose " : 0) != 0) { sb_init(&b); sb_s(&b, v); qname(&b, nm); return sb_done(&b); }

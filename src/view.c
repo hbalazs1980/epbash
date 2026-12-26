@@ -214,8 +214,13 @@ static u32 show(void) {                 /* the line with the found text */
   for (o = lbeg(w->mo + 1); (p = row(o)) <= w->mo && p < w->size; o = p) ;
   return ups(o, 3);
 }
+static u8 mcvw(void) {                  /* mc: is mcview the viewer? bit 3 of mcop: less (mc_vs) */
+  char *t; u8 r; if (mcop & 8) return 0;
+  t = sdup("mcview"); r = bi_find(t); xf(t); return r;       /* (not on the 720 KB floppy) */
+}
 u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
   u32 t; i16 c; u8 r;
+  if (hex & 64) { hex &= 63; if (mcvw()) return mcview(title, s, size, hex, 0); }
   w = xm(sizeof(Vw)); w->s = s; w->size = size; w->lg = b_hlang(title); if (bsv) w->lg = 1; bsv = 0; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
   con_flush(); li = 0; os("\033o\033s"); ik(1); oc(26); of();
   seekto(0); w->ad = size > 16 && !bp[0] && bp[1] == 5 ? 0xF0 : 0;
@@ -263,7 +268,9 @@ out:
   return 0;
 }
 u8 BANKED(viewf)(cc *f, u8 hex) {       /* a file; 0 = ok */
-  Ent *e = xm(sizeof(Ent)); Str *s; u32 z; u8 r;
+  Ent *e; Str *s; u32 z; u8 r;
+  if (hex & 64) { hex &= 63; if (mcvw()) return mcview(f, 0, 0, hex, 0); }
+  e = xm(sizeof(Ent));
   r = fs_stat(f, e); z = e->size; xf(e);
   if (r || !(s = str_open(f, 0))) return 1;
   if (!hex) { Str *t = s; s = bas_str(s); if (s != t) { z = s->wp; bsv = 1; } }

@@ -86,7 +86,7 @@ void hal_exit(void);
 extern cc version[];
 extern cc dot[], sedtmp[];              /* literals of the core: visible from every bank */
 
-#define HEAP0 0xC7A0u                   /* tools/link.py checks that the data ends below */
+#define HEAP0 0xC7C0u                   /* tools/link.py checks that the data ends below */
 #define HEAP1 0xF000u
 /* ---- heap (temporary blocks are swept after an abort) ------------- */
 void heap_init(void);
@@ -335,6 +335,10 @@ void ret_exit(void);                    /* (ret.c) */
 #define B43 43
 #define B44 44
 #define B45 45
+#define B46 46
+#define B47 47
+#define B48 48
+#define B49 49
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
@@ -349,7 +353,8 @@ u8 loopend(void);
 i16 copy_file(cc *a, cc *b);
 i16 rm_tree(cc *a);
 i16 move_file(cc *a, cc *b);
-u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex); u8 hexed(cc *f, u32 o);      /* (view.c) */
+u8 viewer(Str *s, u32 size, cc *title, u8 hex); u8 viewf(cc *f, u8 hex); u8 hexed(cc *f, u32 o);      /* (view.c) hex + 64: mcview may take its place */
+u8 mcview(cc *f, Str *s, u32 size, u8 fl, u32 line);     /* (mcv.c) */
 u8 zip_dir(cc *f, cc *in, Ent *e); i16 zip_get(cc *f, cc *in, Vec *names, cc *to, Str *s);     /* (zip.c) */
 u8 zo_open(cc *f); void zo_close(void); u8 zo_next(Str *cd, Vec *nm, u8 del, u32 at, u32 *off, u32 *len); u8 zo_copy(u8 sg, u8 h, u32 off, u32 len);
 u8 dk_open(cc *f); u8 dk_next(Ent *e, char *path); u8 dk_data(i16 h, Str *s); void dk_close(void);     /* (dsk.c) */
