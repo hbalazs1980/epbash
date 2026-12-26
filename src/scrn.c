@@ -206,8 +206,8 @@ static void fill(u16 va, u16 n) {
 }
 /* 22 lines of the screen <-> the segment s (for mc: drawing them again takes ten times longer); 0 = done */
 void vcpy(u16 va, u16 n); extern u16 vco; extern u8 vcs, vcd;
-u8 BANKED(scr_sav)(u8 s, u8 back) {     /* 22 lines go into the segment s, or (1) back; +2: the lower ones, not the upper ones */
-  u8 y, o = back & 2; u16 a, n, k;
+u8 BANKED(scr_sav)(u8 s, u8 back) {     /* 22 lines go into the segment s, or (1) back; +2: the lower ones, not the upper ones; +4: all but the first and the last */
+  u8 y, o = back & 2 ? 2 : back >> 2; u16 a, n, k;
   if (!fast) return 1;
   vcs = s; vcd = back & 1; vco = 0x8000;
   for (y = 0; y < 22; y++) {
@@ -254,6 +254,16 @@ static void turn(void) __naked {
 	ret
   __endasm;
 }
+static void line(void) { far_rd(0xFF, LPT + ((u16)cy << 4), &la, 2); }
+/* the lines a..b of the screen move up by one (or down); the line that comes in is empty. Without fast: nothing moves (mcedit draws what it has to anyway) */
+void BANKED(scr_roll)(u8 a, u8 b, u8 up) {
+  u16 x, y; u8 i = up ? a : b, e = up ? b : a;
+  if (!fast) return;
+#define LP(i) LPT + ((u16)(i) << 4)
+  far_rd(0xFF, LP(i), &x, 2);
+  for (; i != e; ) { u8 j = up ? i + 1 : i - 1; far_rd(0xFF, LP(j), &y, 2); far_wr(0xFF, LP(i), &y, 2); i = j; }
+  far_wr(0xFF, LP(e), &x, 2); fill(x, 720); line();
+}
 /* n characters at va become bold: every point gets a second one on its right (bits 6-1; 7 and 0 are the colour) */
 static void bold(u16 va, u16 n) __naked {
   (void)va; (void)n;
@@ -291,7 +301,6 @@ static void bold(u16 va, u16 n) __naked {
 	ret
   __endasm;
 }
-static void line(void) { far_rd(0xFF, LPT + ((u16)cy << 4), &la, 2); }
 static void c1(char c) { con_write(&c, 1); }
 static void ctl(char b, char c, char d) {       /* an escape sequence for EXOS */
   char t[4]; t[0] = 27; t[1] = b; t[2] = c; t[3] = d;
@@ -312,6 +321,11 @@ static void getfont(void) {
     static const u8 mark[9] = { 0, 0, 0, 0, 2, 4, 0, 2, 4 }, top[6] = { 0x0C, 0x18, 0x66, 0, 0x36, 0x6C }, cut[9] = { 0, 0, 0, 2, 3, 4, 6, 7, 7 };
     u8 *q = FNT + i, *f = FNT + (u8)ab[i], r, k = i > 8 ? 1 : 0;        /* (a capital loses two of its rows) */
     for (r = 0; r < 9; r++, q += 128) *q = r < 2 ? top[mark[i - (k ? 9 : 0)] + r] : f[(u16)(k ? cut[r] : r) << 7];
+  }
+  for (i = 0; i < 8; i++) {             /* 18-25: the frames of mcedit: | - and the corners */
+    static const u8 fg[] = { 0x10, 0x10, 0, 0, 0, 0x1E, 0, 0x70, 0x10, 0x1E, 0x10, 0x70, 0x10, 0x1E, 0x10, 0x70 }; u8 *q = FNT + 18 + i, r;       /* above the middle, in it; below: the corners below have nothing */
+    static const u8 dn[] = { 0x10, 0, 0x10, 0x10, 0, 0, 0x10, 0x10 };
+    for (r = 0; r < 9; r++, q += 128) *q = r < 4 ? fg[i * 2] : r > 4 ? dn[i] : i == 1 ? 0x7E : i ? fg[i * 2 + 1] : 0x10;
   }
   de = FNT[128 + '@'] != 0x66;
   for (i = 0; i < 9; i++) {             /* on a German machine (BRD ROM) the font has umlauts and the like in the place of these: here they are what a shell needs */
@@ -346,7 +360,7 @@ static void run(cc *s, u8 n) {          /* printable characters */
     if (cx == 80) { cx = 0; wrapped = 1; down(); }
   }
 }
-static void acc(u8 g) { char c = fast ? g : ab[g]; run(&c, 1); }        /* an accented letter */
+static void acc(u8 g) { char c = fast ? g : g > 17 ? "|-++++++"[g - 18] : ab[g]; run(&c, 1); }        /* an accented letter */
 static void eol(void) { u8 i; u16 a = la + cx; if (!fast) { c1(25); return; } for (i = 0; i < 9; i++, a += 80) fill(a, 80 - cx); }
 static void cls(void) {
   u16 a, m = 0xFFFF; u8 i;
@@ -373,7 +387,7 @@ void BANKED(scr_put)(char *p, u8 n) {
     }
     else if (*p == 25) { eol(); p++; }
     else if (*p == 26) { cls(); p++; }
-    else { k = plain(p, e - p); if (!k) { if ((u8)*p >= 128 && (u8)*p < 146) { acc(*p++ & 31); continue; } *p = '?'; k = 1; } run(p, k); p += k; }
+    else { k = plain(p, e - p); if (!k) { if ((u8)*p >= 128 && (u8)*p < 154) { acc(*p++ & 31); continue; } *p = '?'; k = 1; } run(p, k); p += k; }
   }
 }
 static void csi_(char c) {              /* a part of the ANSI escape sequences */

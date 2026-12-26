@@ -19,7 +19,10 @@ Sub *subs, *rsub, rsb; u8 rin;     /* the open subshells; the outermost one whic
 extern u8 banklk;
 #define UNLK banklk = 0;
 #endif
-void sh_die(i16 st) { UNLK status = st; ron = lon = 0; longjmp(top, 1); }
+#ifndef HOST
+u8 topbk;                               /* the code bank that has the setjmp(top): 0 the core */
+#endif
+void sh_die(i16 st) { UNLK status = st; ron = lon = 0; bank_set(topbk); longjmp(top, 1); }
 void sh_abort(i16 st) {
   Sub *q;
   UNLK

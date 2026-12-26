@@ -204,7 +204,7 @@ char *BANKED(mc_edit)(cc *nm) {         /* the command for F4: the built-in edit
   if ((v = extis(nm, ".pic") ? "paint " : extis(nm, ".pt3") ? "compose " : 0) != 0) { sb_init(&b); sb_s(&b, v); qname(&b, nm); return sb_done(&b); }
   t = sdup("EDITOR"); v = var_get(t);
   q = v && *v && !bi_find(v) && !strchr(v, ' ') ? find_cmd(v) : 0;
-  sb_init(&b); sb_s(&b, q || (v && strchr(v, ' ')) ? v : "edit"); xf(q); xf(t); sb_c(&b, ' '); qname(&b, nm);
+  sb_init(&b); sb_s(&b, q || (v && (strchr(v, ' ') || bi_find(v))) ? v : "edit"); xf(q); xf(t); sb_c(&b, ' '); qname(&b, nm);
   return sb_done(&b);
 }
 #endif

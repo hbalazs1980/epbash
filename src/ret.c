@@ -99,8 +99,10 @@ static void crlf(cc *p) {
   str_close(s); str_close(o); xf(t);
 }
 /* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
+struct Me *me;                         /* mcedit is open (mced.h) */
 i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0;
+  if (me) { errs(path ? path : "basic", 0, "no program can run while mcedit is open"); return 126; }      /* (the text would be lost) */
   if (bas && path) crlf(path);
   sb_init(&k);
   if (bas) {
