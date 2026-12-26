@@ -119,16 +119,16 @@ static u8 cur_(char *p) {               /* the file is open already: its window 
   return 0;
 }
 static u8 load(cc *nm, u16 line) {      /* line: 0 = where the cursor was the last time. 1 = done */
-  char *p = fs_abs(nm); Ent *e; u8 r, x, d;
+  char *p = fs_abs(nm); Ent *e; u8 r, x, d, h;
   if (strlen(p) > 69) { say(D_ERR, "The name is too long"); xf(p); return 0; }
   if (cur_(p)) { xf(p); goto pos_; }
-  e = xm(sizeof(Ent)); x = fs_stat(p, e); d = e->attr & A_DIR; xf(e);
+  e = xm(sizeof(Ent)); x = fs_stat(p, e); d = e->attr & A_DIR; h = !x && e->size > MAXT; xf(e);
   if (!x && d) { say(D_ERR, "This is a directory"); xf(p); return 0; }
   if (x && fs_err != 0xCF) { saye(p); xf(p); return 0; }
   if (!fresh()) { xf(p); return 0; }
   if (!x) {
     r = rdfile(p, 0);
-    if (r) { drop(); if (r == 1) saye(p); else say(D_ERR, "The file does not fit into the memory"); xf(p); return 0; }
+    if (r) { drop(); if (r == 1) saye(p); else say(D_ERR, h ? "The file is too big: 65000 bytes at most" : "The file does not fit into the memory"); xf(p); return 0; }
     OP(O_GOTO, 0, 0, 0);
   }
   setname(p); xf(p);
@@ -218,17 +218,18 @@ static void sortb(void) {
     if (status || !o->wp) { str_close(o); emsg(); return; }
     OP(O_KEY, 0, 0, 0); if (me->w.mk & 4) { OP(O_REM, 0, 0, 0); me_scr(S_COLPUT, (u16)o); } else { OP(O_GOTO, a, 0, 0); OP(O_DEL, me->w.cu, 0, z - a); insstr(o, 0); } }
 }
+static u8 mhead(cc *l) { return *l && !isws((u8)*l) && *l != '#' && *l != '+' && *l != '='; }
 static void umenu(void) {               /* mcedit.mnu: a line "X title" and below, with blanks before them, its commands; %b the file of the block, %f the text, %w the word */
   char *t = own(fmnu), *l, *f; Str *s = str_open(t, 0); Vec v; u16 k; Sb b; u8 blk, i; u16 a, z;
   xf(t); if (!s) { say(D_ERR, "There is no mcedit.mnu beside bash.com"); return; }
-  vec_init(&v); while ((l = sgets_(s)) != 0) if (*l && *l != '#' && !isws((u8)*l) && v.n < 40) vec_add(&v, l); else xf(l);
+  vec_init(&v); while ((l = sgets_(s)) != 0) if (mhead(l) && v.n < 40) vec_add(&v, l); else xf(l);
   str_close(s); strcpy(me->in, "User menu"); k = v.n ? me_dlg(D_PICK, &v) : 0xFFFF; vec_free(&v); if (k == 0xFFFF) return;
   t = own(fmnu); s = str_open(t, 0); xf(t); if (!s) return;
   f = blkfile(); blk = OP(O_BLK, 0, 0, 0) != 0; a = me->w.m1; z = me->w.m2;
   if (blk) { if (blkout(f)) { str_close(s); xf(f); return; } } else fs_unlink(f);
   sb_init(&b); k++;
   while ((l = sgets_(s)) != 0) {
-    if (*l && *l != '#' && !isws((u8)*l)) k--;
+    if (mhead(l)) k--;
     else if (!k && *l && isws((u8)*l)) { char *q = l; while (isws((u8)*q)) q++; for (; *q; q++) if (*q == '%' && q[1] == 'b') { sb_s(&b, f); q++; } else if (*q == '%' && q[1] == 'f') { sb_s(&b, me->w.name); q++; } else sb_c(&b, *q); sb_c(&b, '\n'); }
     xf(l);
   }

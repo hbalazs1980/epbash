@@ -1,0 +1,19 @@
+# The user menu of mcedit (S-F8). A line that begins at its first column is
+# an item: a hotkey and a title; the lines below, with blanks before them, are
+# its commands. %f: the file, %b: a file with the marked block. What the
+# commands leave in %b takes the place of the block.
+s   Sort the block
+	sort %b >/tmp$$.txt
+	mv -f /tmp$$.txt %b
+u   Block to capital letters
+	tr a-z A-Z <%b >/tmp$$.txt
+	mv -f /tmp$$.txt %b
+n   Number the lines of the block
+	nl %b >/tmp$$.txt
+	mv -f /tmp$$.txt %b
+c   Count the lines, words and bytes of the block
+	wc %b >/tmp$$.txt
+	cat /tmp$$.txt >>%b
+	rm -f /tmp$$.txt
+d   Insert the date
+	date >%b

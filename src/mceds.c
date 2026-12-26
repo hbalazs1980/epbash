@@ -25,6 +25,41 @@ static u8 uch(u8 *q, u8 n) {            /* the sign for a character of UTF-8 (80
   return '?';
 }
 #define NUMW (me->o.nums ? 8 : 0)
+static u8 cn, cv;                       /* for the two below: at most so many bytes (1 or more), the value */
+static u8 cpr(u8 *d, u8 *s) __naked {   /* the plain characters at the beginning of s go to d. How many */
+  (void)d; (void)s; __asm
+	ld	a, (_cn)
+	ld	c, a
+	ld	b, a
+1$:	ld	a, (de)
+	cp	#32
+	jr	c, 2$
+	cp	#127
+	jr	nc, 2$
+	ld	(hl), a
+	inc	hl
+	inc	de
+	djnz	1$
+2$:	ld	a, c
+	sub	b
+	ret
+  __endasm;
+}
+static u8 spn(u8 *s) __naked {          /* the bytes cv at the beginning of s. How many */
+  (void)s; __asm
+	ld	a, (_cn)
+	ld	c, a
+	ld	b, a
+	ld	a, (_cv)
+1$:	cp	(hl)
+	jr	nz, 2$
+	inc	hl
+	djnz	1$
+2$:	ld	a, c
+	sub	b
+	ret
+  __endasm;
+}
 /* one line: the text from o on goes to the row y; the beginning of the next line */
 static u16 row(u8 y, u16 o, u16 ln) {
   u8 *q, *cell = (u8 *)me->cell, *ink = me->ink; u8 c, ts = me->o.tabsp, t, st = 0, bw, k5, sp = 0, end = 0, bkm = 0; u16 k, x = 0, b0 = 0, ma = 0xFFFF, mb = 0xFFFF; u16 p = o; u8 vw = 80 - NUMW; u16 lf = w.left; u16 ka, kb, kk = 0, fa_;
@@ -50,6 +85,11 @@ static u16 row(u8 y, u16 o, u16 ln) {
         if (w.lang && me->o.syn) st = hline((char *)cell, ink, bw, w.lang, st);
         b0 += bw; bw = b0 >= lf ? vw : 80; memset(cell, ' ', 81); memset(ink, 1, 81);
       }
+      if (c >= 32 && c < 127) {         /* as many plain ones as possible at once */
+        u8 xi = (u8)(x - b0); u16 z; cn = k > 80 ? 80 : (u8)k; if (bw - xi < cn) cn = bw - xi;
+        if (kk < ka && (z = ka - kk) < cn) cn = (u8)z; if (kk < kb && (z = kb - kk) < cn) cn = (u8)z;
+        t = cpr(&cell[xi], q); x += t; q += t; p += t; kk += t; k -= t; continue;
+      }
       t = 1;
       if (c == '\t') {
         t = ts - x % ts;
@@ -65,7 +105,6 @@ static u16 row(u8 y, u16 o, u16 ln) {
       }
       { u8 xi = (u8)(x - b0);
         if (c < 32) { cell[xi] = '^'; cell[(u8)(xi + 1)] = c + 64; t = 2; }
-        else if (c < 127) cell[xi] = c;
         else if (c < 0xC0) cell[xi] = '.';
         else { u8 l = utl(c); if (l > k && k < 5 && p + k < w.size) { k = rd(p, me->tb, 128); q = me->tb; } cell[xi] = uch(q, (u8)(k > 4 ? 4 : k)); if (l > k) l = (u8)k; for (k5 = 1; k5 < l && cont(q[k5]); k5++) ; x++; q += k5; p += k5; kk += k5; k -= k5; continue; }
       }
@@ -77,10 +116,15 @@ static u16 row(u8 y, u16 o, u16 ln) {
   if (b0 < lf) { memset(cell, ' ', 81); memset(ink, 1, 81); b0 = lf; }
   else if (w.lang && me->o.syn) { hline((char *)cell, ink, bw, w.lang, st); }
   if (mb == 0xFFFF && ma != 0xFFFF && !col) mb = kk == kb ? x : 0xFFFE;
+  if (end == 1 && me->o.vtr && cell[vw - 1] == ' ' && ink[vw - 1] == 1) {        /* only blanks behind the edge? then they are trailing ones */
+    u16 z = p; do { k = rd(z, me->tb, 128); q = me->tb; z += k; for (; k && (*q == ' ' || *q == '\t'); k--) q++; } while (!k && z < w.size);
+    if (!k || *q == '\n') { end = 3; x = lf + vw; }
+  }
   if (end != 2) { if (end) p = eol(p) + 1; else p = w.size + 1; }
   /* what the signs become */
   if (me->o.vtr && end != 1 && x > lf) for (k = x - lf; k; k--) { t = (u8)(k - 1); if (t >= vw || cell[t] != ' ') break; if (ink[t] == 1 || ink[t] == 5) { if (ma == 0xFFFF || t + lf < ma || t + lf >= mb) cell[t] = '.'; ink[t] = 7; } }
-  for (t = 0; t < vw; t++) {
+  for (t = 0; ; t++) {
+    cn = vw - t; if (!cn) break; cv = 1; t += spn(&ink[t]); if (t >= vw) break;
     c = ink[t];
     if (c >= 0x10 && c < 0x13) { if (me->o.vtab) { cell[t] = c == 0x10 ? '<' : c == 0x11 ? '-' : '>'; ink[t] = 7; } else ink[t] = 1; }
     else if (c == 5) ink[t] = 7; else if (c == 0x41) ink[t] = 3;
@@ -92,7 +136,10 @@ static u16 row(u8 y, u16 o, u16 ln) {
   at(y + 1, 0);
   if (NUMW) { char n[8]; u8 i; ik(5); if (o <= w.size) { ltoa10(ln + 1, n); if (bkm) oc('*'); for (i = strlen(n) + bkm; i < 7; i++) oc(' '); os(n); oc(' '); } else os("        "); }
   for (k5 = vw; k5 && cell[k5 - 1] == ' ' && ink[k5 - 1] != 5; k5--) ;
-  for (t = 0; t < k5; t++) { if (cell[t] != ' ' || ink[t] == 5) ik(ink[t]); else if (li == 5 || !li) ik(1); oc(cell[t]); }
+  for (t = 0; t < k5; ) {
+    if (cell[t] == ' ' && ink[t] != 5) { if (li == 5 || !li) ik(1); oc(' '); t++; continue; }
+    ik(ink[t]); cv = ink[t]; cn = k5 - t; if (on > 32) of(); c = spn(&ink[t]); memcpy(&me->ob[on], &cell[t], c); on += c; t += c;
+  }
   if (k5 < vw) { if (!li) ik(1); oc(25); }
   return p;
 }
@@ -110,6 +157,7 @@ static void bar(void) {                 /* the line above the text */
     n = (u8)rd(w.cu, b, 2); c = b[0]; if (c >= 0xC0 && c < 0xE0 && n > 1) c = (c & 31) << 6 | b[1] & 63;
     ltoa10(c, (char *)b); for (i = strlen((char *)b); i < 4; i++) oc('0'); os((char *)b); os(" 0x"); oc(hx[(c >> 8) & 15]); oc(hx[(c >> 4) & 15]); oc(hx[c & 15]);
   }
+  if ((u8)(on - bs_) > 74) on = bs_ + 74;
   for (i = on - bs_; i < 74; i++) oc(' '); os("[*][X]"); of();
 }
 static void keysl(void) {
@@ -122,9 +170,25 @@ static void draw(void) {                /* what dr says */
   u8 y; u16 o, d, l, *rs = me->rs;
   if (!dr) return;
   if (dr == 1) {                        /* the line of the cursor; the ones below it only have other places in the text */
-    y = (u8)(w.cl - w.tl); o = row(y, w.ls, w.cl); d = o - rs[++y]; if (d) for (; y <= WH0; y++) rs[y] += d;
+    y = (u8)(w.cl - w.tl); o = row(y, w.ls, w.cl); d = o - rs[++y]; if (d) { if (me->bk != 0xFFFF && me->bk >= rs[y]) me->bk += d; for (; y <= WH0; y++) rs[y] += d; }
   } else if (dr == 2) {
     for (y = 0, l = w.tl; y < WH0; y++, l++) if (l >= me->da && l <= me->db) row(y, rs[y], l);
+  } else if (dr > 3) {                  /* a line came behind the line da, or the next one was joined to it */
+    y = (u8)(me->da - w.tl);
+    if (dr == 4) {
+      if (w.tl != me->stl) { me->stl++; memmove(rs, rs + 1, WH0 * 2); scr_roll(1, WH0, 1); l = rs[WH0 - 1]; }      /* (y = WH0 - 2: Enter on the last row) */
+      else { l = rs[y + 1]; memmove(&rs[y + 2], &rs[y + 1], (WH0 - 1 - y) * 2); scr_roll(y + 2, WH0, 0); }
+      rs[y + 1] = row(y, rs[y], me->da); o = row(y + 1, rs[y + 1], me->da + 1); d = o - l;
+      for (y += 2; y <= WH0; y++) rs[y] += d;
+    } else {
+      o = row(y, rs[y], me->da);
+      if (y == WH0 - 1) rs[WH0] = o;
+      else {
+        d = o - rs[y + 2]; memmove(&rs[y + 1], &rs[y + 2], (WH0 - 1 - y) * 2); scr_roll(y + 2, WH0, 1);
+        for (y++; y < WH0; y++) rs[y] += d;
+        rs[WH0] = row(WH0 - 1, rs[WH0 - 1], w.tl + WH0 - 1);
+      }
+    }
   } else {
     for (y = 0, l = w.tl, o = w.tp; y < WH0; y++, l++) { rs[y] = o; o = row(y, o, l); of(); }
     rs[WH0] = o; me->stl = w.tl;
@@ -142,6 +206,13 @@ static void show(void) {                /* the cursor must be on the screen */
   u16 v = 80 - NUMW, k; u8 up, own_ = 0;
   w.cc = colat(w.ls, w.cu);
   if (w.cc < w.left) { w.left = w.cc; dr = 3; } else if (w.cc >= w.left + v) { w.left = w.cc - v + 1; dr = 3; }
+  if (dr > 3) {                         /* a line more or less: only when the rest of the screen stays */
+    k = me->da - w.tl;
+    if (w.tl != me->stl || me->bk != 0xFFFF || w.f1 < w.f2 || w.nb || NUMW || k >= WH0) dr = 3;
+    else if (dr == 4) { if (k == WH0 - 1) { if (w.cl == w.tl + WH0) { w.tl++; w.tp = me->rs[1]; return; } dr = 3; } }
+    if (dr > 3 && (w.cl < w.tl || w.cl >= w.tl + WH0)) dr = 3;
+    if (dr > 3) return;
+  }
   if (w.cl < w.tl || w.cl >= w.tl + WH0) {
     up = w.cl > w.tl; k = up ? w.cl - w.tl - WH0 + 1 : w.tl - w.cl;
     w.tl = up ? w.tl + k : w.cl; if (dr & 1 || me->stl == 0xFFFF) w.tp = op(O_NTH, w.tl, 0, 0); else own_ = 1;
@@ -224,6 +295,7 @@ static void copym(u8 mv) {              /* F5, F6 */
   }
   if (mv && c > a && c < b) return;
   if (mv && (n = op(O_LINEAT, a, 0, 0)) < w.tl) { w.tl = n; w.tp = op(O_NTH, n, 0, 0); }      /* (mcedit goes there and comes back) */
+  else if (mv && n >= w.tl + WH0 && w.cl < n - WH0 + 1) { w.tl = w.cl; w.tp = w.ls; }
   *(u16 *)me->cell2 = c;
   if (!op(O_INSR, a, me->cell2, b - a)) return;
   if (!mv) { if (g) { w.m1 = o >= c ? o + (b - a) : o; w.mk = 1; } else { if (c == b) w.m2 += b - a; if (c == a) w.m1 += b - a; } }        /* (a block that still grows goes on growing) */

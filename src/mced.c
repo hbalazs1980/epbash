@@ -8,10 +8,11 @@
 extern u8 banklk;
 #include "mcedt.h"
 /* ---- the text -------------------------------------------------------- */
+static void brk(void) { static u8 n; if (!(++n & 7)) con_brk(); }        /* (the keys that are pressed during a long work) */
 static void gapto(u16 o) {
   u16 k; u16 d;
-  while (o < w.gs) { d = w.gs - o; k = d > TBUF ? TBUF : (u16)d; w.gs -= k; fr_(w.gs, me->buf, k, 0); fr_(w.gs + w.gl, me->buf, k, 1); }
-  while (o > w.gs) { d = o - w.gs; k = d > TBUF ? TBUF : (u16)d; fr_(w.gs + w.gl, me->buf, k, 0); fr_(w.gs, me->buf, k, 1); w.gs += k; }
+  while (o < w.gs) { d = w.gs - o; k = d > TBUF ? TBUF : (u16)d; w.gs -= k; fr_(w.gs, me->buf, k, 0); fr_(w.gs + w.gl, me->buf, k, 1); brk(); }
+  while (o > w.gs) { d = o - w.gs; k = d > TBUF ? TBUF : (u16)d; fr_(w.gs + w.gl, me->buf, k, 0); fr_(w.gs, me->buf, k, 1); w.gs += k; brk(); }
 }
 static u8 need(u16 n) {                 /* the gap becomes at least n bytes long: another segment comes right behind the one where it begins */
   u8 i, s; u16 e, r, q, k;
@@ -147,6 +148,16 @@ static void bmadj(u16 l, i16 d) {       /* lines came or went behind the line l 
   w.nb = j;
 }
 static u16 lineat(u16 o) { return o >= w.ls ? w.cl + count(w.ls, o) : w.cl - count(o, w.ls); }
+static void drk(u16 o, u16 k, u8 what) {        /* k lines came (what = 4) or went (5) at o; 0: a change inside of a line */
+  u16 l;
+  if (dr == 1 ? k : dr == 2) dr = 3;
+  if (dr == 3 || w.mk && k) { dr = 3; return; }
+  if (!dr && !k) { dr = 1; return; }
+  if (dr == 1) return;
+  l = lineat(o);
+  if (!dr) { dr = k == 1 ? what : 3; me->da = l; }
+  else if (k || l != me->da && (dr != 4 || l != me->da + 1)) dr = 3;
+}
 static void grown(u16 o, u16 n) {       /* n bytes stand at o since now */
   u16 k = count(o, o + n);
   if (k) { if (w.nb) bmadj(lineat(o), k); w.nl += k; }
@@ -154,7 +165,7 @@ static void grown(u16 o, u16 n) {       /* n bytes stand at o since now */
   if (o < w.tp) { w.tp += n; w.tl += k; }
   ADJ(w.cu, o, n); if (w.mk) { ADJ(w.m1, o, n); ADJ(w.m2, o, n); }
   w.mod = 1;
-  if (k || o < w.ls || dr == 2) dr = 3; else if (!dr) dr = 1;
+  if (o < w.ls) dr = 3; else drk(o, k, 4);
 }
 static u8 ins(u16 o, u8 *b, u16 n) {    /* b: in the heap */
   if (!n) return 1;
@@ -184,7 +195,7 @@ static void del(u16 o, u16 n) {
   w.gl += n; w.size -= n;
   ADJD(w.cu, o, n); if (w.mk) { ADJD(w.m1, o, n); ADJD(w.m2, o, n); if ((w.mk & 3) == 2 && w.m1 == w.m2) w.mk = 0; }
   w.mod = 1;
-  if (k || dr == 2) dr = 3; else if (!dr) dr = 1;
+  if (k == 0x8000) dr = 3; else drk(o, k & 0x7FFF, 5);
 }
 static u8 insr(u16 s, u16 n, u16 d) {   /* a copy of s..s+n at d */
   u16 q = 0, a, k;
@@ -344,13 +355,13 @@ static void undo(u8 re) {               /* the changes since the last K, or (re)
     if (k == 'K') { if (re && !any) { any = 1; w.up = up; continue; } ul(s + 5, blk, 11, 0); c = o; if (!re) w.up = up;
       if (!chg && o == w.cu && !memcmp(blk, &w.m1, 9)) { if (re) w.up = up; continue; }       /* (a key that did nothing) */
       any = 2; break; }
-    chg = 1;
+    chg = 1; con_brk();
     w.nolog = 1;
     if ((k == 'I') == !re) del(o, n);
     else if (need(n)) for (p = 0; p < n; p += j) { j = n - p > TBUF ? TBUF : n - p; ul(s + 5 + p, me->tb, j, 0); ins(o + p, me->tb, j); }
     w.nolog = 0; w.up = up; w.ue = ue;
   }
-  w.ue = ue; to(c); if (any > 1) { memcpy(&w.m1, blk, 9); w.tl = *(u16 *)(blk + 9); w.tp = nth(w.tl); }
+  con_brk(); w.ue = ue; to(c); if (any > 1) { memcpy(&w.m1, blk, 9); w.tl = *(u16 *)(blk + 9); w.tp = nth(w.tl); }
   w.ug = 0; dr = 3;
 }
 static void bmk(u8 what) {              /* 0 on/off, 1 next, 2 previous, 3 all away */
@@ -418,7 +429,7 @@ static void cmd(u8 c, u8 ch) {
   if (c <= C_BSCR && c) { ukey(c); moved(c, 0, 0); return; }
   g = c == C_ENTER || c == C_TAB ? C_ENTER : c == C_DELL || c == C_CHAR ? c : 0;       /* a word is taken back at once */
   if (c < C_UNDO || (c > C_REDO && c < C_BRACK) || c == C_CHAR || c == C_LIT) { if (g == C_CHAR && !blk1(ch) && blk1(by(w.cu - 1))) w.ug = 0; ukey(g); }
-  if (shm && c != C_CHAR) { if ((w.mk & 3) == 1) fix(); shm = 0; }
+  if (shm && c != C_CHAR && c != C_NUMS && c != C_TWRAP && c != C_SYN) { if ((w.mk & 3) == 1) fix(); shm = 0; }
   if (c == C_ENTER || c == C_BS || c == C_DEL || c == C_CHAR || c == C_TAB) { if (shm) { fix(); shm = 0; } if (!me->o.pers && (w.mk & 3) == 2) { remove(); if (c == C_BS || c == C_DEL) return; } }
   k = lr; lr = 1;
   switch (c) {
@@ -480,7 +491,8 @@ u16 BANKED(me_op)(u8 op, u16 a, u8 *p, u16 n) {
   case O_BLK: { u16 x, y; fix(); r = bl(&x, &y); if (r) { w.m1 = x; w.m2 = y; } break; }
   case O_GOTO: to(a); lr = 1; break;
   case O_LINE: vert(a); lr = 1; break;
-  case O_CENT: if (n || w.cl < w.tl || w.cl >= w.tl + WH0) cent((u8)a); break;
+  case O_CENT: if (a == 16) { if (w.cl > w.tl + 16) cent(16); else if (w.cl < w.tl + 5) cent(5); break; }        /* a text that was found */
+    if (n || w.cl < w.tl || w.cl >= w.tl + WH0) cent((u8)a); break;
   case O_KEY: ukey((u8)a); break;
   case O_NEW: r = newwin(); break;
   case O_FREE: freewin(); break;
@@ -495,6 +507,7 @@ u16 BANKED(me_op)(u8 op, u16 a, u8 *p, u16 n) {
   case O_MARK: w.mk = 0; dr = 3; break;
   case O_REM: remove(); break;
   }
+  con_brk();
   out(); banklk = ob;
   if (lowb && op == O_INS) r = 0;
   return r;

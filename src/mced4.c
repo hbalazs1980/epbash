@@ -94,6 +94,10 @@ static u8 find_(Fi *f, u16 o, u16 lo_, u16 hi, u8 back) {   /* from o; inside of
   }
 }
 static void lims(u16 *a, u16 *b) { *a = 0; *b = me->w.size; if (me->o.ssel && OP(O_BLK, 0, 0, 0)) { *a = me->w.m1; *b = me->w.m2; } }
+static u16 inb(u16 o, u16 a, u16 b) {   /* outside of the block the search begins at the block's end */
+  if ((a || b != me->w.size) && (o < a || o >= b)) o = me->o.sback ? b - 1 : a;
+  return o;
+}
 static void nofound(void) { if (intr) { intr = 0; say(D_MSG, "Stopped"); } else say(D_MSG, "Search string not found"); }
 static void go(Fi *f) { OP(O_GOTO, f->s, 0, 0); me->w.f1 = f->s; me->w.f2 = f->e; OP(O_SET, 0, 0, 0); OP(O_CENT, 16, 0, 0); }
 static void search(u8 again, u8 all) {
@@ -107,13 +111,13 @@ static void search(u8 again, u8 all) {
   }
   o = me->w.cu;
   if (again) { if (me->o.sback) { if (!o) { xf(f.p); nofound(); return; } o--; } else o++; } else if (me->o.sback && o) o--;
-  if (find_(&f, o, a, b, me->o.sback)) go(&f); else nofound();
+  if (find_(&f, inb(o, a, b), a, b, me->o.sback)) go(&f); else nofound();
   xf(f.p);
 }
 static void replace(u8 ask) {
   Fi f; u16 a, b, o; u16 n = 0, i, m; u8 k = 0, *rp; char *r; char t[60]; Sb sb; u8 cz = 0;
   if (!prep(&f)) return;
-  lims(&a, &b); o = me->w.cu; if (o < a || o > b) o = me->o.sback ? b : a; if (me->o.sback && o) o--;
+  lims(&a, &b); o = me->w.cu; if (me->o.sback && o) o--; o = inb(o, a, b);
   r = utfout(me->rep); OP(O_KEY, 0, 0, 0); (void)ask;
   while (find_(&f, o, a, b, me->o.sback)) {
     if (k != 1) {
@@ -128,8 +132,9 @@ static void replace(u8 ask) {
         else if (*q == '\\' && q[1]) { q++; sb_c(&sb, *q == 'n' ? '\n' : *q == 't' ? '\t' : *q); } else sb_c(&sb, *q);
       m = sb.n; rp = (u8 *)sb_done(&sb);
     } else { rp = (u8 *)r; m = strlen(r); }
-    OP(O_GOTO, f.s, 0, 0); OP(O_DEL, me->w.cu, 0, f.e - f.s); b -= f.e - f.s;
+    OP(O_GOTO, f.s, 0, 0);             /* first the new text: without memory for it the old one stays */
     if (m && !OP(O_INS, f.s, rp, m)) { cz = 1; if (f.re) xf(rp); break; }
+    OP(O_DEL, f.s + m, 0, f.e - f.s); b -= f.e - f.s;
     b += m; OP(O_GOTO, f.s + m, 0, 0); n++; if (f.re) xf(rp);
     if (me->o.sback) { if (!f.s) break; o = f.s - 1; } else o = f.s + m;
     con_brk(); if (intr) break;

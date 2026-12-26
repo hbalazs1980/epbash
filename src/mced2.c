@@ -59,7 +59,7 @@ static const It iopt[] = { { TXT, 1, 2, "Wrap mode", 0, 0 }, { RAD, 2, 3, "None"
   { TXT, 6, 2, "Tabulation", 0, 0 }, { CHK, 7, 3, "Fake half tabs", O(o.half), 0 }, { CHK, 8, 3, "Backspace through tabs", O(o.bstab), 0 }, { CHK, 9, 3, "Fill tabs with spaces", O(o.fill), 0 }, { TXT, 10, 3, "Tab spacing:", 0, 0 }, { NMB, 10, 16, 0, O(o.tabsp), 3 },
   { TXT, 1, 36, "Other options", 0, 0 }, { CHK, 2, 37, "Return does autoindent", O(o.autoi), 0 }, { CHK, 3, 37, "Confirm before saving", O(o.conf), 0 }, { CHK, 4, 37, "Save file position", O(o.savp), 0 }, { CHK, 5, 37, "Visible trailing spaces", O(o.vtr), 0 }, { CHK, 6, 37, "Visible tabs", O(o.vtab), 0 },
   { CHK, 7, 37, "Syntax highlighting", O(o.syn), 0 }, { CHK, 8, 37, "Cursor after inserted block", O(o.after), 0 }, { CHK, 9, 37, "Persistent selection", O(o.pers), 0 }, { CHK, 10, 37, "Group undo", O(o.group), 0 }, { TXT, 11, 37, "Word wrap line length:", 0, 0 }, { NMB, 11, 60, 0, O(o.wlen), 3 }, { 0 } };
-static const It ismo[] = { { RAD, 1, 1, "Quick save", O(o.smode), 0 }, { RAD, 2, 1, "Safe save", O(o.smode), 1 }, { RAD, 3, 1, "Do backups with following extension:", O(o.smode), 2 }, { EDT, 4, 1, 0, O(o.bext), 3 }, { 0 } };
+static const It ismo[] = { { RAD, 1, 1, "Quick save", O(o.smode), 0 }, { RAD, 2, 1, "Safe save", O(o.smode), 1 }, { RAD, 3, 1, "Do backups with following extension:", O(o.smode), 2 }, { EDT, 3, 42, 0, O(o.bext), 4 }, { 0 } };
 static const It irpt[] = { { TXT, 1, 1, "Repeat the macro how many times?", 0, 0 }, { EDT, 2, 1, 0, O(in), 34 }, { 0 } };
 static const It idlm[] = { { TXT, 1, 1, "Press the macro's hotkey (ESC: back)", 0, 0 }, { 0 } };
 static const It imac[] = { { TXT, 1, 1, "Press the macro's new hotkey (ESC: back)", 0, 0 }, { 0 } };
@@ -69,7 +69,7 @@ static const It iabo[] = { { TXT, 1, 3, "mcedit of EPBASH", 0, 0 }, { TXT, 3, 3,
 static const struct { const It *i; cc *t; u8 w, h; cc *b; } dl[] = {
   { isea, "Search", 56, 10, "OK\0Find all\0Cancel\0" }, { irep, "Replace", 56, 12, ok }, { icon, "Confirm replace", 56, 6, "Replace\0All\0Skip\0Cancel\0" }, { igot, "Goto line", 38, 5, ok }, { iqui, "Close file", 50, 5, "Yes\0No\0Cancel\0" },
   { isas, "Save As", 62, 11, ok }, { ivar, "Save file", 0, 4, "Save\0Cancel\0" }, { ifil, "Save block", 54, 5, ok }, { ifil, "Insert file", 54, 5, ok }, { ifil, "Load", 54, 5, ok }, { isor, "Run sort", 62, 5, ok }, { iext, "Paste output of external command", 62, 5, ok },
-  { iopt, "Editor options", 70, 14, ok }, { ismo, "Edit Save Mode", 42, 7, ok }, { ilit, "Insert literal", 21, 3, "" }, { ivar, "Search", 0, 4, dis }, { ivar, "Error", 0, 4, dis }, { imac, "Save macro", 46, 3, "" }, { idlm, "Delete macro", 42, 3, "" }, { irpt, "Repeat last commands", 40, 5, ok },
+  { iopt, "Editor options", 70, 14, ok }, { ismo, "Edit Save Mode", 50, 6, ok }, { ilit, "Insert literal", 21, 3, "" }, { ivar, "Search", 0, 4, dis }, { ivar, "Error", 0, 4, dis }, { imac, "Save macro", 46, 3, "" }, { idlm, "Delete macro", 42, 3, "" }, { irpt, "Repeat last commands", 40, 5, ok },
   { ibig, "Warning", 60, 4, "Continue\0Cancel\0" }, { ivar, "File exists", 0, 4, "Overwrite\0Cancel\0" }, { iabo, "About", 60, 9, "OK\0" }, { 0 } };
 static void item(const It *i, u8 f, u8 p, u8 s) {        /* f: it has the keys (p: the cursor of a line, s: its first character on the screen) */
   u8 *q = (u8 *)me + i->o, k; char t[6];
@@ -98,7 +98,7 @@ static u8 dialog(u8 d) {                /* the number of the button, 255: ESC */
   open(d == D_CONF && y == 13 ? 2 : 0); box(y, w, h, dl[d].t); if (*b) hbar(y + h - 3, LT, RT);
   for (n = 0, i = it; i->t; i++) { item(i, 0, 0, 0); n++; }
   nb = btn(b, -1); if (!nb) { of(); return 0; }
-  for (f = 0; f < n && it[f].t != EDT; f++) ;     /* the first line to type in, else the first button */
+  for (f = 0; f < n && it[f].t != EDT && (f || it[f].t != RAD); f++) ;     /* the first line to type in, else the first button */
   if (f == n) for (f = 0; f < n && (it[f].t == TXT || it[f].t == VAR || it[f].t == SEP); f++) ;
   c = 0; la = 0;
   for (;; ) {
