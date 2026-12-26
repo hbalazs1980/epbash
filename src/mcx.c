@@ -106,7 +106,7 @@ u16 BANKED(mc_pzl)(Pane *p) {           /* the list is read again: what is not t
   u8 i, n = 1, k, c = p->pz; Fe *f = xm(ESZ); char *b = xm(72), *t;
   for (i = 1; i < c; i++) {
     far_rd(p->seg, i * ESZ, f, ESZ); far_rd(p->seg, PZI + i, &k, 1); pdir(p, i * ESZ, b); t = joinpath(b, f->e.name);
-    if (!fs_stat(t, &f->e)) { f->tag = 0; mc_put(p, n * ESZ, f); far_wr(p->seg, PZI + n, &k, 1); n++; }
+    if (!fs_stat(t, &f->e)) { mc_put(p, n * ESZ, f); far_wr(p->seg, PZI + n, &k, 1); n++; }
     xf(t);
   }
   xf(f); xf(b); p->pz = n; return n;
