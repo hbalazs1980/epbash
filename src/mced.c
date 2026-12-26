@@ -109,7 +109,7 @@ static u8 uroom(u16 n) {                /* n more bytes */
   if (w.nolog) return 0;
   if (n > US * NUS - 50) goto no;
   while (w.up + n > w.nu * US) {
-    if (w.nu < NUS && (s = (u8)seg_get()) != 0) { w.us[w.nu++] = s; continue; }
+    if (w.nu < NUS && (s = (u8)(w.nu ? seg_get() : seg_mc())) != 0) { w.us[w.nu++] = s; continue; }
     if (w.nu < 2 || n > (w.nu - 1) * US) { w.up = w.ue = 0; w.ug = 0; if (n <= w.nu * US) return 1; no: w.up = w.ue = 0; w.nolog = 1; return 0; }
     s = w.us[0]; memmove(w.us, &w.us[1], w.nu - 1); w.us[w.nu - 1] = s; w.up = w.up > 0x4000 ? w.up - 0x4000 : 0;        /* the oldest part is forgotten */
   }
