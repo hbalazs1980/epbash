@@ -87,13 +87,17 @@ tramp:	push	af			; 28
 	.db	0, 0, 0, 0, 0, 0, 0, 0
 orig:	.db	0xF3, 0x32, 0x5A, 0x00, 0xB7, 0xE3, 0x18, 0x07
 ; Everything here runs with DI: the ROM of a German machine (brd.rom) calls the EXOS from the interrupt, too, with this page 0.
-; Such a call (the segment FFh is in page 2) only goes on to the EXOS.
+; Such a call only goes on to the EXOS. Its mark: the segment FFh is in page 2 and the EXOS is at work (3F79h in it is not 0).
 hook:	di
 	push	hl
 	push	de
 	in	a, (0xB2)
 	inc	a
-	jr	z, pass
+	jr	nz, 2$
+	ld	a, (0xBF79)
+	or	a
+	jr	nz, pass
+2$:
 	ld	hl, #5
 	add	hl, sp
 	ld	d, (hl)			; the caller's page 3
