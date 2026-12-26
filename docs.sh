@@ -25,4 +25,5 @@ if command -v pdftotext >/dev/null 2>&1; then
   pdf $O/pages.txt
 fi
 [ -s $O/EPBASH_kezikonyv.pdf ] || { echo "docs.sh: Chrome did not make the PDF"; exit 1; }
+python3 tools/pdflinks.py $O/EPBASH_kezikonyv.pdf
 echo "== $O/EPBASH_kezikonyv.pdf"
