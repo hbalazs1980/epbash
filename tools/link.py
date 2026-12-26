@@ -87,6 +87,7 @@ def asm(base):
     return m
 r0, r1 = asm(0), asm(0x1111)
 rn = max(r0) + 1; RET = rn + 6139               # the code and the empty store
+assert RET <= 0x4000 - 0x2400, 'ret.s + STORE too big: at 128 KB EPZ80 keeps its texts in 0000-23FF of this segment, below the resident part'
 bits = ''; i = 0
 while i < rn:                                   # 0 byte; 100 word (+ its address)
     w = r0[i] | r0.get(i + 1, 0) << 8

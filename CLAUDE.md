@@ -92,7 +92,7 @@
 - 1.12: NBK is 34. 32 asm + z80asm (z80asm.c/.h is the common core with EPZ80: keep it the same there), 33 hexe (hexedit) + edit; sync is in 31. Bank 32 has its variables in the bank (`--dataseg` in link.py):
   `banklk` keeps it in memory while asm works, and nothing in it may be given to far_rd/far_wr or another bank. With banklk and the resident part at 128 KB even bank 10 may be dropped (bank_load).
 - asm: labels are in RAM segments. A program without EXOS 1 gets the start part (tools/stub.asm, bytes in sync.c): made with `asm -b tools/stub.asm`, 128 bytes at most, it runs at 0080h.
-  `asm -e` sets ASMERR (file, line, message), `asm -E` goes back to the editor with it. EPVI/EPZ80 write "RUNB", "DBUG", "EDIT" into the store (want() in ret.c).
+  `asm -e` sets ASMERR (file, line, message), `asm -E` goes back to the editor with it. EPVI/EPZ80 write "RUNB", "DBUG", "EDIT" into the store (want() in ret.c). At 128 KB EPZ80 (1.7.2 on) uses 0000h-23FFh of the segment of the resident part: that must stay at the top of the segment, with 9 KB free below (link.py checks the size).
 - diff.c: a line = 4 bytes (hash) in RAM segments, linear-space Myers with a cost limit. Tests: test/asmtest.py [RAM], test/hexed.py [RAM], test/diffbig.py SEED N [hostbash] [big].
 - hexedit opens files with mode 4 (read and write, the length stays) and compares the old bytes before it writes.
 - 1.13: the compiler of the releases is SDCC 4.6.0 (4.2 has no room). NBK is 35: bank 34 = dasm + z80dis (variables in the bank, like asm); hl.c (colours of .bas/.asm/.sh, bank 14, word lists hlw.inc from tools/mkhl.py), qv.c (quick view of mc, bank 28, nearly full), bank 9 is full.
