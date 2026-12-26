@@ -5,10 +5,11 @@
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
 /* ---- colours. A line of the screen has a palette of its own in the line parameter table, so every file can have any colour: on the left panel it is the
    ink 3, on the right one the ink 7 of its line. mccol: three colours (file, directory, program), then 3 letters and a colour for each extension, 0 */
-static u8 *mccol; static u8 *lc;        /* lc: 2 * 24 colours, what the lines have now */
+u8 *mccol; static u8 *lc;        /* lc: 2 * 24 colours, what the lines have now */
 #define LPB(y, k) (0x3910u + 8 + ((u16)(y) << 4) + ((k) ? 7 : 3))
 static cc std[] = "<file>:lightgray\n<dir>:white\n<exe>:brightgreen\nzip tar tgz gz img dsk ima lzh arj:brightmagenta\ntxt doc me man 1st htm md diz:brown\nasm z80 inc s c h pas awk py prj bat mnu ini cfg ext rc:cyan\n"
   "pt3 psg ym vtx stc ay wav epa m3u mp3:green\npic scr bmp gif png:brightcyan\ncsv dat db lst:brightred\ntmp bak org rej:gray\n";
+static const u8 stdc[] = { 199, 255, 186, 'z', 'i', 'p', 253, 't', 'a', 'r', 253, 't', 'g', 'z', 253, 'g', 'z', ' ', 253, 'i', 'm', 'g', 253, 'd', 's', 'k', 253, 'i', 'm', 'a', 253, 'l', 'z', 'h', 253, 'a', 'r', 'j', 253, 't', 'x', 't', 11, 'd', 'o', 'c', 11, 'm', 'e', ' ', 11, 'm', 'a', 'n', 11, '1', 's', 't', 11, 'h', 't', 'm', 11, 'm', 'd', ' ', 11, 'd', 'i', 'z', 11, 'a', 's', 'm', 134, 'z', '8', '0', 134, 'i', 'n', 'c', 134, 's', ' ', ' ', 134, 'c', ' ', ' ', 134, 'h', ' ', ' ', 134, 'p', 'a', 's', 134, 'a', 'w', 'k', 134, 'p', 'y', ' ', 134, 'p', 'r', 'j', 134, 'b', 'a', 't', 134, 'm', 'n', 'u', 134, 'i', 'n', 'i', 134, 'c', 'f', 'g', 134, 'e', 'x', 't', 134, 'r', 'c', ' ', 134, 'p', 't', '3', 130, 'p', 's', 'g', 130, 'y', 'm', ' ', 130, 'v', 't', 'x', 130, 's', 't', 'c', 130, 'a', 'y', ' ', 130, 'w', 'a', 'v', 130, 'e', 'p', 'a', 130, 'm', '3', 'u', 130, 'm', 'p', '3', 130, 'p', 'i', 'c', 190, 's', 'c', 'r', 190, 'b', 'm', 'p', 190, 'g', 'i', 'f', 190, 'p', 'n', 'g', 190, 'c', 's', 'v', 249, 'd', 'a', 't', 249, 'd', 'b', ' ', 249, 'l', 's', 't', 249, 't', 'm', 'p', 7, 'b', 'a', 'k', 7, 'o', 'r', 'g', 7, 'r', 'e', 'j', 7, 0 };   /* the same as mc_cols makes it of std (test: the panel looks the same when mc.col has the text of std) */
 static cc names[] = "black\0" "gray\0" "lightgray\0" "white\0" "red\0" "brightred\0" "green\0" "brightgreen\0" "brown\0" "yellow\0" "blue\0" "brightblue\0" "magenta\0" "brightmagenta\0" "cyan\0" "brightcyan\0";
 static const u8 vals[][3] = { { 0, 0, 0 }, { 4, 4, 2 }, { 5, 5, 2 }, { 7, 7, 3 }, { 6, 1, 0 }, { 7, 3, 1 }, { 0, 5, 0 }, { 2, 7, 1 }, { 6, 4, 0 }, { 7, 7, 1 }, { 1, 1, 3 }, { 3, 4, 3 }, { 5, 1, 2 }, { 7, 3, 3 }, { 0, 5, 2 }, { 2, 7, 3 } };
 static u8 nick(u8 r, u8 g, u8 b) {
@@ -43,7 +44,7 @@ void BANKED(mc_cols)(void) {            /* reads the colours again (mc begins, a
   t = joinpath(sdir, "mc.col"); s = str_open(t, 0); xf(t); own = s != 0;
   if (!own) {                           /* our own colours only on a dark paper with a light grey text */
     p = mcpal[0]; if (red(p) + green(p) > 5) return; p = mcpal[1]; if (red(p) < 5 || green(p) < 5 || !(p & 0x24)) return;
-    s = str_text(std);
+    mccol = xkeep(xm(sizeof(stdc))); memcpy(mccol, stdc, sizeof(stdc)); return;
   }
   mccol = xm(CMAX * 4 + 4); mccol[0] = mccol[1] = mccol[2] = mcpal[1];
   while ((l = sgets_(s)) != 0) { for (i = 0, p = 1; l[i]; i++) if (!isws((u8)l[i])) { if (l[i] != ',') p++; } if (n + p / 1 < CMAX || strlen(l) < 40 && n + 14 < CMAX) n += line_(l, mccol + 3 + ((u16)n << 2)); xf(l); }

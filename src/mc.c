@@ -79,20 +79,21 @@ static void date(Fe *e) {               /* as in Linux: Dec 25 17:01, or the yea
   if (m > 36) m = 0; oc(mo[m]); oc(mo[m + 1]); oc(mo[m + 2]); oc(' '); m = d & 31; if (m < 10) { oc(' '); oc('0' + m); } else n2(m); oc(' ');
   if ((d ^ today) & 0xFE00) { oc(' '); n2(y > 99 ? 20 : 19); n2(y > 99 ? y - 100 : y); } else { n2(t >> 11); oc(':'); n2(t >> 5 & 63); }
 }
+static u8 vl;                           /* 1: the lines between the columns get the colour of the file, mc_vl makes them right (four pieces of text less in every line) */
 static void row(u8 k, u8 r) {           /* a line of the list */
-  Pane *p = pn + k; u16 i = p->top + r; u8 c; char nm[14];
+  Pane *p = pn + k; u16 i = p->top + r; u8 c, sep = 1; char nm[14];
   if (qv) { if (k != act) return; qv = 2; }
-  at(mcmb + 2 + r, k ? 40 : 0); ik(1); oc(B_V);
-  if (i >= p->n) { rep(' ', 15); oc(B_V); rep(' ', 9); oc(B_V); rep(' ', 12); oc(B_V); of(); return; }
+  at(mcmb + 2 + r, k ? 40 : 0);
+  if (i >= p->n) { ik(1); oc(B_V); rep(' ', 15); oc(B_V); rep(' ', 9); oc(B_V); rep(' ', 12); oc(B_V); of(); return; }
   get(p, i, &f1);
   { u8 x = isx(f1.e.name) && !(f1.e.attr & A_DIR); c = mc_fcol(k, r, &f1); nm[13] = x; }
-  if (i == p->cur && k == act) c = 5;
-  ik(c);
+  if (i == p->cur && k == act) c = 5; else if (vl) sep = c;
+  ik(sep); oc(B_V); ik(c);
   oc(f1.tag ? '+' : f1.e.attr & A_DIR ? '/' : nm[13] ? '*' : ' ');
   strcpy(nm, f1.e.name); op(nm, 14);
-  if (c != 5) ik(1); oc(B_V); if (c != 5) ik(c);
-  info(&f1); if (c != 5) ik(1); oc(B_V); if (c != 5) ik(c); date(&f1);
-  ik(1); oc(B_V); of();
+  ik(c == 5 ? 5 : sep); oc(B_V); ik(c);
+  info(&f1); ik(c == 5 ? 5 : sep); oc(B_V); ik(c); date(&f1);
+  ik(sep); oc(B_V); of();
 }
 static void mini(u8 k) {                /* the lines below the list: what is selected, the current file */
   Pane *p = pn + k; char t[12]; u8 n;
@@ -121,7 +122,7 @@ static void frame(u8 k) {
   at(20, x); oc(B_V); at(20, x + 39); oc(B_V);
   at(21, x); oc(B_BL); rep(B_H, 38); oc(B_BR); of();
 }
-static void list(u8 k) { u8 r; if (k == act) late = 0; for (r = 0; r < ROWS; r++) row(k, r); mini(k); }
+static void list(u8 k) { u8 r; if (k == act) late = 0; vl = mccol && !qv; for (r = 0; r < ROWS; r++) row(k, r); if (vl) mc_vl(k); vl = 0; mini(k); }
 static void cmdline(void) {             /* the inverse character is the cursor */
   u8 w = strlen(pn[act].path), s, k = mccp;
   con_brk(); if (keysw) return;
