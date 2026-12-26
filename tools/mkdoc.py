@@ -77,7 +77,7 @@ class Doc:
         t = re.split(r'(?m)^## \d+\. Változások\n', open(H + '/README.md', encoding='utf8').read())[1]; t = re.split(r'(?m)^## ', t)[0]
         t = re.sub(r' \(\d+\. fejezet\)', '', t)     # (those are chapters of the README)
         t = re.sub(r'(?m)^\*\*(\d[\d.]*)\*\* \(([^)]*)\):? *(.*)$', lambda m: '\n## %s (%s)\n\n%s\n' % (m[1], m[2], m[3][:1].upper() + m[3][1:]), t)
-        t = re.sub(r'(?m)^ +- ', '- ', t)       # (md knows no lists in lists)
+        t = re.sub(r'(?m)^ +(?=- |\|)', '', t)       # (md knows no lists and tables in lists)
         a = s.app; s.app = True; s.md(t); s.app = a
     def man(s):
         P = []
