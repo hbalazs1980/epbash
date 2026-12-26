@@ -6,6 +6,14 @@ set -e
 cd "$(dirname "$0")"; K=kiadas
 command -v zip >/dev/null || { echo "zip kell hozza (Manjaro: sudo pacman -S zip)"; exit 1; }
 [ -z "$(git status --porcelain -- src tools man demo pics)" ] || { echo "Elobb commitold a forrast."; exit 1; }
+# A file copied here as epz80.com is another file than EPZ80.COM on Linux: the one with the small letters is the new one, it takes the place of the old one
+for f in "$K"/*; do
+  n=$(basename "$f"); u=$(printf %s "$n" | tr a-z A-Z)
+  case $u in EPVI.COM|EPZ80.COM|EPZ80.DAT|EPZ80.CFG|JATEK.INC|GAME.INC|KIGYO.ASM|KIGYO.COM|SNAKE.ASM|RAJZ.ASM|DRAW.ASM|HANGOK.ASM|SOUNDS.ASM|OLVASS.TXT|GAMES.DAT) ;; *) continue;; esac
+  [ "$n" = "$u" ] || { mv -f "$f" "$K/$u"; echo "== $K/$n -> $K/$u (az uj fajl a regi helyere kerult)"; }
+done
+c=$(git status --porcelain -- $K/EPZ80.COM); d=$(git status --porcelain -- $K/EPZ80.DAT)
+[ -n "$c" ] && [ -z "$d" ] && echo "== FIGYELEM: az EPZ80.COM uj, az EPZ80.DAT a regi. A ketto csak egyutt jo, masold be a .DAT-ot is."
 ./build.sh; SIZE=720 ./mkdisk.sh; ./mkdisk.sh $K/EPVI.COM
 cp build/BASH.COM build/BASH.MAN build/epbash.img build/epbash720.img $K/
 if ./docs.sh; then cp build/docs/EPBASH_kezikonyv.pdf $K/; else echo "(the PDF manual stays the old one)"; fi

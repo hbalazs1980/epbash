@@ -1066,7 +1066,8 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - **Változás:** a `mc.ext` mintában a `.csv` sora kimaradt, mert ezeket most a `sheet` nyitja meg. Ha a saját `mc.ext` fájlodban benne van a `csv : sort %f | less` sor, töröld ki.
 - A 720 KB-os lemezképről helyhiány miatt az `mcview`, a `patch` és a `sheet` is kimaradt, ott az F3 a `less`.
 - Javítás: a `printf -- "..."` a `--` jelet írta ki.
-- A mellékelt EPZ80 1.7-es: hangszerkesztő, profilozó, kihívások; új mintaprogramja a `demo/hangok.asm`.
+- Javítás: a `release.sh` a kisbetűs néven a `kiadas/` mappába másolt programot (`epz80.com`) nem vette észre, és a régit csomagolta. Most az új kerül a régi helyére.
+- A mellékelt EPZ80 1.7.1-es: hangszerkesztő, profilozó, kihívások; új mintaprogramja a `demo/hangok.asm`.
 
 **1.17** (2026-12-26)
 - Új: **`mcedit`, szövegszerkesztő a linuxos `mcedit` mintájára.** A képernyő, a menük, a billentyűk és a működés azt követi; véletlen billentyűsorozatokkal, lépésenként hasonlítottam az igazihoz. Az `edit` és az EPVI megmaradt, az `mc` F4 gombjához: `EDITOR=mcedit`. 256 KB memória kell hozzá.

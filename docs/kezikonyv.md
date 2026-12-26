@@ -307,7 +307,7 @@ Ezt végzi el sorban:
 | képek és zenék | `demo/`, `hang/` | `DEMO` |
 | a játékok képei | `pics/` | `PICS` |
 
-Az EPVI-t és az EPZ80-at a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd futtasd újra a `release.sh`-t:
+Az EPVI-t és az EPZ80-at a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd futtasd újra a `release.sh`-t. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
 
 ```
 cp ../epvi/build/epvi.com kiadas/EPVI.COM
