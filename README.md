@@ -1031,7 +1031,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas && git commit -m "Kiadás"
 
-A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez) és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
+A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
 
 ### A PDF-kézikönyv
 
@@ -1056,6 +1056,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - **Változás:** a `mc.ext` mintában a `.csv` sora kimaradt, mert ezeket most a `sheet` nyitja meg. Ha a saját `mc.ext` fájlodban benne van a `csv : sort %f | less` sor, töröld ki.
 - A 720 KB-os lemezképről helyhiány miatt az `mcview`, a `patch` és a `sheet` is kimaradt, ott az F3 a `less`.
 - Javítás: a `printf -- "..."` a `--` jelet írta ki.
+- A mellékelt EPZ80 1.7-es: hangszerkesztő, profilozó, kihívások; új mintaprogramja a `demo/hangok.asm`.
 
 **1.17** (2026-12-26)
 - Új: **`mcedit`, szövegszerkesztő a linuxos `mcedit` mintájára.** A képernyő, a menük, a billentyűk és a működés azt követi; véletlen billentyűsorozatokkal, lépésenként hasonlítottam az igazihoz. Az `edit` és az EPVI megmaradt, az `mc` F4 gombjához: `EDITOR=mcedit`. 256 KB memória kell hozzá.
