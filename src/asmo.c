@@ -390,7 +390,7 @@ B(c_asm) {
   if (c->o) { str_close(c->o); if (werr) st = 1; if (st || c->nerr || intr) fs_unlink(of); }
   if (c->nerr) { st = 1; if (c->nerr > 10) { outn(c->nerr); outln(" errors"); } }
   if (!st && !q && !intr) { outs(of); outs(": "); outn(c->len); outs(" bytes, "); outn(c->nsym); outln(" labels"); }
-  if (c->eset && !intr) elist(c, f, (u8)st);
+  if ((c->eset || !st) && !intr) elist(c, f, (u8)st);
 end:
   xf(c->oa); xf(c->ob); k = c->raw; ln = c->len; xf(f); xf(lf); xf(c->prj); xf(c);
   chkint();
