@@ -279,6 +279,8 @@ cd epbash
 
 Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC 4.6-os legyen.
 
+A program szinte az utolsó bájtig kitölti a helyét a memóriában. Egyes Linuxok SDCC csomagja kicsit hosszabb kódot készít, ilyenkor a `build.sh` `TOO BIG` üzenettel megáll. A `./sdcc.sh` letölti a hivatalos SDCC 4.6.0-t a forrás `.sdcc` mappájába (21 MB). A `build.sh` és a `release.sh` ezután magától azt használja, a rendszeredre nem kerül semmi.
+
 ## Kiadás készítése: release.sh
 
 A `kiadas/` mappa kész fájljait, köztük az SD-kártyára való `epbash_sdkartya.zip`-et, a `release.sh` állítja elő. Ehhez a `zip` és az `mtools` is kell, a kézikönyvhöz pedig Chromium vagy Chrome (Manjaro: `sudo pacman -S zip mtools chromium poppler`).
@@ -292,7 +294,7 @@ git commit -m "Kiadás"
 
 Ezt végzi el sorban:
 
-1. A `build.sh` lefordítja a shellt.
+1. A `build.sh` lefordítja a shellt. Ha a fordítás nem sikerül, de a `kiadas/BASH.COM` ugyanebből a forrásból készült, akkor azt használja.
 2. A `mkdisk.sh` elkészíti a két lemezképet. A nagyobbikra a `kiadas/EPVI.COM` is rákerül.
 3. A `docs.sh` elkészíti ezt a kézikönyvet. Chromium nélkül a régi PDF marad.
 4. Összeállítja az `epbash_sdkartya.zip`-et az alábbiakból.
@@ -307,13 +309,15 @@ Ezt végzi el sorban:
 | képek és zenék | `demo/`, `hang/` | `DEMO` |
 | a játékok képei | `pics/` | `PICS` |
 
-Az EPVI-t és az EPZ80-at a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd futtasd újra a `release.sh`-t. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
+Az EPVI-t és az EPZ80-at a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd rakd össze újra a csomagot. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
 
 ```
 cp ../epvi/build/epvi.com kiadas/EPVI.COM
 cp /az/uj/EPZ80.COM /az/uj/EPZ80.DAT kiadas/        # ez a kettő mindig együtt
-./release.sh
+./release.sh csomag
 ```
+
+A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet a kész `BASH.COM` köré. Ehhez SDCC sem kell.
 
 # Indítás és kilépés
 

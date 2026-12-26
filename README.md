@@ -1001,7 +1001,8 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
    - Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`
    - Debian/Ubuntu: `sudo apt install sdcc gcc python3 git mtools`
 
-   Az `sdcc` 4.6-os legyen (a régebbi, nagyobb kódot készítő változatokkal a program már nem fér el a helyén).
+   Az `sdcc` 4.6-os legyen. Ha a `build.sh` `TOO BIG` üzenettel megáll, a telepített SDCC hosszabb kódot készít: a `./sdcc.sh` letölti a
+   hivatalos 4.6.0-t a `.sdcc` mappába, és a `build.sh` ezután azt használja.
 2. A forrás kicsomagolása a git bundle-ből, majd fordítás:
 
        git clone epbash.bundle epbash
@@ -1039,6 +1040,8 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas && git commit -m "Kiadás"
 
+Ha csak az EPVI-t vagy az EPZ80-at cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`.
+
 Lépésenként, a zip tartalmával: a PDF kézikönyv 3. fejezete.
 
 A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
@@ -1067,6 +1070,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - A 720 KB-os lemezképről helyhiány miatt az `mcview`, a `patch` és a `sheet` is kimaradt, ott az F3 a `less`.
 - Javítás: a `printf -- "..."` a `--` jelet írta ki.
 - Javítás: a `release.sh` a kisbetűs néven a `kiadas/` mappába másolt programot (`epz80.com`) nem vette észre, és a régit csomagolta. Most az új kerül a régi helyére.
+- Új: `./release.sh csomag`, a csomag fordítás nélkül; `./sdcc.sh`, a hivatalos fordító letöltése, ha a telepítettel nem fér el a program.
 - A mellékelt EPZ80 1.7.1-es: hangszerkesztő, profilozó, kihívások; új mintaprogramja a `demo/hangok.asm`.
 
 **1.17** (2026-12-26)

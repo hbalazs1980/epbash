@@ -2,3 +2,4 @@ build/
 hostbash
 *.pyc
 __pycache__/
+.sdcc/
