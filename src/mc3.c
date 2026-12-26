@@ -92,6 +92,7 @@ char *BANKED(mc_tar)(cc *nm, u8 f3) {          /* files with a command of their 
   if (x) return x;
   if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (in3("pt3 psg ym  vtx stc ay  wav epa m3u ", nm)) c = "play %s";
   else if (in3("asm z80 ", nm)) c = "epz80 %s 2>/dev/null || epvi %s || edit %s";   /* the tutor, the editor */
+  else if (!f3 && in3("csv tsv ", nm)) c = "sheet %s";
   if (!c && !g && !extis(nm, ".tar") && !extis(nm, ".tgz")) return 0;
   sb_init(&b);
   if (c) subst(&b, c); else { sb_s(&b, g ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less"); }

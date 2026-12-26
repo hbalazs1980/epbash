@@ -339,6 +339,7 @@ void ret_exit(void);                    /* (ret.c) */
 #define B47 47
 #define B48 48
 #define B49 49
+#define B50 50
 i16 copy_tree(cc *a, cc *b);
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
