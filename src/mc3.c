@@ -86,13 +86,14 @@ u8 BANKED(mc_ren)(char *pat) {          /* F6 with * or # in the new name: ren. 
   sb_init(&b); sb_s(&b, "ren "); qname(&b, pat); sb_c(&b, ' '); t = sdup("%s"); subst(&b, t); xf(t);
   mcmd = sb_done(&b); return 0;
 }
+extern struct { u32 off; u16 size; } banktab[];
 char *BANKED(mc_tar)(cc *nm, u8 f3) {          /* files with a command of their own: archives, pictures, music; 0: the viewer */
   Sb b; cc *c = 0; u8 g = extis(nm, ".gz") && !extis(nm, ".tgz");
   char *x = byext(nm, f3);
   if (x) return x;
   if (extis(nm, ".pic") || extis(nm, ".scr")) c = "pic %s"; else if (in3("pt3 psg ym  vtx stc ay  wav epa m3u ", nm)) c = "play %s";
   else if (in3("asm z80 ", nm)) c = "epz80 %s 2>/dev/null || epvi %s || edit %s";   /* the tutor, the editor */
-  else if (!f3 && in3("csv tsv ", nm)) c = "sheet %s";
+  else if (!f3 && banktab[49].size && in3("csv tsv ", nm)) c = "sheet %s";
   if (!c && !g && !extis(nm, ".tar") && !extis(nm, ".tgz")) return 0;
   sb_init(&b);
   if (c) subst(&b, c); else { sb_s(&b, g ? "zcat " : "tar tvf "); qname(&b, nm); sb_s(&b, " | less"); }

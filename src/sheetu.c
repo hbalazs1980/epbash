@@ -25,7 +25,7 @@ u8 BANKED(sh_load)(Str *s, Sh *x) {     /* the file into the cells (SO_OPEN was 
     if (c < 0 && nl0) break;
     if (b.n || was) {
       if (row >= 1024 || col >= 64) x->cut = 1;
-      else { if (b.n) memcpy(x->t, b.p, b.n); x->t[b.n] = 0; wd = *x->t == '=' ? 8 : b.n > 28 ? 28 : (u8)b.n; if (x->wid[col] < wd + 1) x->wid[col] = wd + 1; x->r = row; x->c = col; x->fl = was ? 8 : 0; full = sh_op(SO_PUT, x); }
+      else { if (b.n) memcpy(x->t, b.p, b.n); x->t[b.n] = 0; wd = *x->t == '=' ? 8 : b.n > 28 ? 28 : (u8)b.n; if (x->wid[col] < wd + 1) x->wid[col] = wd + 1; x->r = row; x->c = col; x->fl = was && *x->t != '=' ? 8 : 0; full = sh_op(SO_PUT, x); }
     }
     b.n = 0; was = 0; if (full) { x->cut = 1; break; }
     if (c == sep) { if (col < 255) col++; nl0 = 0; continue; }
