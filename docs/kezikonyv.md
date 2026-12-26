@@ -1832,6 +1832,12 @@ A `mcedit` és a `sheet` kivételével minden parancs működik, de a program r�
 - Nincs `<(parancs)`.
 - Sebesség: egy ciklus egy köre 4 MHz-en kb. 0,04 másodperc, 2000 sor rendezése kb. egy perc.
 
+# Változások verziónként
+
+A legfrissebb változat van elöl. Az újdonságok használatát a korábbi fejezetek írják le.
+
+@changes
+
 # A. függelék: minden parancs és téma
 
 Ugyanez olvasható a gépen a `man` paranccsal. Szögletes zárójelben az elhagyható részek állnak.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # docs.sh: the PDF manual -> build/docs/EPBASH_kezikonyv.pdf
-#   from docs/kezikonyv.md, docs/kezikonyv.css, kepek/ and the pages of man/ (tools/mkdoc.py)
+#   from docs/kezikonyv.md, the list of changes in README.md, docs/kezikonyv.css, kepek/ and the pages of man/ (tools/mkdoc.py)
 # Needs Python 3, Chrome or Chromium (BROWSER=... to choose) and the DejaVu fonts;
 # pdftotext (poppler) only for the page numbers in the contents, without it the links are still there.
 set -e

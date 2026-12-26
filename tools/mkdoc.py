@@ -2,7 +2,8 @@
 """The PDF manual, step one: docs/kezikonyv.md and the pages of man/ -> one HTML file (docs.sh prints it with Chrome).
 mkdoc.py OUT.html [PAGES.txt]     PAGES.txt: the text of the PDF of the first run (pdftotext); from this come the page numbers of the contents.
 Of Markdown it knows: # ## ###, paragraphs, - and 1. lists, tables, ``` blocks, > boxes, pictures (several in a line: beside each other),
-**bold**, `code`, [text](link). A line @man puts the pages of man/bash1.txt and man/bash2.txt there."""
+**bold**, `code`, [text](link). A line @man puts the pages of man/bash1.txt and man/bash2.txt there,
+@changes the list of the versions (the last chapter of README.md)."""
 import html, os, re, sys
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -41,6 +42,7 @@ class Doc:
             m = re.match(r'(#{1,3}) (.*)', l)
             if m: s.head(len(m[1]), m[2]); i += 1; continue
             if l == '@man': s.man(); i += 1; continue
+            if l == '@changes': s.changes(); i += 1; continue
             if l.startswith('```'):
                 i += 1; b = []
                 while not L[i].startswith('```'): b.append(L[i]); i += 1
@@ -69,8 +71,14 @@ class Doc:
                     i += 1
                 s.out.append('<%s%s>%s</%s>' % (tag, st, ''.join('<li>%s</li>' % inline(x) for x in it), tag)); continue
             b = []
-            while L[i].strip() and not re.match(r'(#{1,3} |```|!\[|\||> |- |\d+\. |@man)', L[i]): b.append(L[i].strip()); i += 1
+            while L[i].strip() and not re.match(r'(#{1,3} |```|!\[|\||> |- |\d+\. |@man|@changes)', L[i]): b.append(L[i].strip()); i += 1
             s.out.append('<p>%s</p>' % inline(' '.join(b)))
+    def changes(s):                     # every version is a heading without a number: 1.18 (2026-12-26)
+        t = re.split(r'(?m)^## \d+\. Változások\n', open(H + '/README.md', encoding='utf8').read())[1]; t = re.split(r'(?m)^## ', t)[0]
+        t = re.sub(r' \(\d+\. fejezet\)', '', t)     # (those are chapters of the README)
+        t = re.sub(r'(?m)^\*\*(\d[\d.]*)\*\* \(([^)]*)\):? *(.*)$', lambda m: '\n## %s (%s)\n\n%s\n' % (m[1], m[2], m[3][:1].upper() + m[3][1:]), t)
+        t = re.sub(r'(?m)^ +- ', '- ', t)       # (md knows no lists in lists)
+        a = s.app; s.app = True; s.md(t); s.app = a
     def man(s):
         P = []
         for f in ('bash1.txt', 'bash2.txt'):
