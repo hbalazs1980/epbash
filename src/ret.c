@@ -109,7 +109,7 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
-    vi = n && (extis(path, "epvi.com") || extis(path, "epz80.com"));     /* the ones that can take a name */
+    vi = n && (extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"));     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
   sim = ret_sm; ret_sm = 0;
@@ -137,7 +137,7 @@ u8 ret_init(cc *cwd) {
   return ret_st;
 }
 /* What EPVI or EPZ80 wants, in t: "RUNB", the path, 0, keys, 0 = run this BASIC program or assembler source; "DBUG" = the same source in
-   EPZ80; "EDIT" = this file in EPVI. m = the lines which are waiting; new lines come before them */
+   EPZ80, a .bas in EPBA (all three may ask: EPVI, EPBA for the machine code of a program, EPZ80 to go back from it); "EDIT" = this file in EPVI. m = the lines which are waiting; new lines come before them */
 static char *want(char *t, char *m) {
   char *q, *vi = 0, *k = t + strlen(t) + 1, *f = t + 4; Sb b; u8 a;
   a = !memcmp(t, "RUNB", 4) ? 1 : !memcmp(t, "DBUG", 4) ? 2 : !memcmp(t, "EDIT", 4) ? 3 : 0;
@@ -156,9 +156,15 @@ static char *want(char *t, char *m) {
   sb_init(&b);
   if (a == 1) { sb_s(&b, "basic '"); sb_s(&b, f); sb_s(&b, "'\n#v '"); }
   else if (!a) { sb_s(&b, "asm -epr '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
-  else if (a == 2) { sb_s(&b, "epz80 '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "' || ASMERR='"); sb_s(&b, f); sb_s(&b, "\t0\tEPZ80.COM is not found'\nasm -E '"); }
+  else if (a == 2) {
+    cc *d = extis(f, ".bas") ? "epba" : "epz80";
+    sb_s(&b, d); sb_s(&b, " '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_c(&b, '\'');
+    if (!vi) { sb_c(&b, '\n'); goto end; }          /* started from the prompt: no editor waits for the end of it */
+    sb_s(&b, " || ASMERR='"); sb_s(&b, f); sb_s(&b, "\t0\t"); sb_s(&b, d); sb_s(&b, ".com is not found'\nasm -E '");
+  }
   else sb_c(&b, '\'');
   sb_s(&b, vi ? vi : "epvi"); sb_s(&b, "' '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_s(&b, "'\n");
+end:
   sb_s(&b, q); xf(m); return sb_done(&b);
 }
 /* After bash.rc: everything as it was. The last text in the store: a line for each program that has to come back (the last one: mc).
