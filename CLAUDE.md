@@ -140,3 +140,12 @@
 - A 720 KB floppy has no room for these banks: tools/cut720.py takes them out (mkdisk.sh does it).
 - run_safe (recov.c): mc runs its commands through it, an error or Ctrl-C comes back there and not to the main loop (test/mced/mcabort.py). `ron` = 2 while mc or mcedit runs in a script: the script's run_top is under it, but errors must not go to its rj.
 - The clock of the container can jump back: then link.py takes old objects for new. Remove build/ and build again.
+- 1.18: NBK is 51, HEAP0 C7C0h, the core has about 30 bytes left. Banks: 29 fatc + mcx (file colours, panelize, viewer choice; full), 30 vdiff + start (start and end work of main.c) + mcinf, 46 mcv, 47 mcv2, 48 patch, 49 sheet, 50 sheetu. tools/cut720.py takes 41-50 out for a 720 KB floppy (mc asks banktab / bi_find before it uses them).
+- mcvd.h holds the screen and dialog primitives; mcv2.c and sheetu.c include it as source. `mc_scr(3)` = the screen of mc without the replaced glyphs, frames are the characters 92h-99h.
+- File colours: every line of the screen has its own palette in the LPT (3910h, 16 bytes a line, palette at +8); `lc` in mcx.c must have room for all 24 lines (with 18 it broke the heap when more than 15 files were shown).
+- quick() in expand.c is the fast way for `$name`, `"$name"`, `$((sum))`: not for PIPESTATUS and not with an unusual IFS.
+- sheet keeps its variables in its bank (banklk): nothing in it may be given to far_rd/far_wr or to another bank. The first segments come from seg_mc(), so that 256 KB is enough.
+- sgets_ drops the CR at the end of a line: patch writes CR LF again when the file has it.
+- Tests of 1.18: test/epsame.py RAM SEED N (sheet and patch, EP against ./hostbash), test/monkey.py RAM SEED N sheet|mcview (random keys, FULL=1: full disk), test/patchfuzz.py, test/sheet/fuzz.py, test/sheet/ops.py, test/mcv/cmp.py (needs the real mcview and tmux), test/cases/v118.txt, v118h.txt (REF=host).
+- bench.py and prof.py need `IMG=/path/card.img EPHX=<runner with SD card>`.
+- A wrong clock of the container makes git signing and TLS fail; the date is in the header of http://pypi.org/.
