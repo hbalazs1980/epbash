@@ -201,6 +201,50 @@ bash epbash.sh JATEK.COM jatekok/   # fájlok és mappák a lemezre
 
 A gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr), a RESET az F11.
 
+## Saját programok az emulátor lemezképére
+
+Az emulátor hajlékonylemeze egyetlen fájl, az `epbash.img`. Amit az Enterprise-on használni szeretnél, azt ebbe kell bemásolni. Kétféleképpen teheted; mindkettőhöz az `mtools` csomag kell (Manjaro: `sudo pacman -S mtools`).
+
+**1. Új lemezkép a forrás mappájában, a programjaiddal együtt.** A példa az EPVI-t és a HAMI játékot teszi rá:
+
+```
+SIZE=1440 ./mkdisk.sh ../epvi/build/epvi.com ../hami/build/HAMI.COM ../hami/build/HAMI.DAT
+cp ./epbash.sh ~/ep128emu/games/epbash/
+cp ./build/epbash.img ~/ep128emu/games/epbash/
+bash ~/ep128emu/games/epbash/epbash.sh
+```
+
+- Az első sor elkészíti a `build/epbash.img` fájlt. Rajta van a shell, az automatikus indítás, a minták és minden, amit felsoroltál. A `SIZE=1440` el is hagyható, ez az alapméret.
+- A következő kettő az emulátor mappájába másolja az indítót és a lemezképet, az utolsó elindítja.
+- Másolás nélkül is megy: a forrás mappájában a `./epbash.sh` a `build/epbash.img`-et indítja.
+
+| Amit megadsz | Hova kerül |
+|---|---|
+| fájl, például `HAMI.COM` | a lemez `BIN` könyvtárába |
+| mappa, például `~/ep128emu/games/hami` | a gyökérbe, mindennel, ami benne van: `/hami` |
+
+A `BIN` programjai bármelyik könyvtárból elindulnak. Az a játék viszont, amelyiknek adatfájlja is van, ezt az aktuális könyvtárban keresi, ezért előbb be kell lépni oda:
+
+```
+cd /bin
+hami
+```
+
+Játékot ezért kényelmesebb mappaként feltenni: `./mkdisk.sh ../epvi/build/epvi.com ~/ep128emu/games/hami`. Így a `games` listájában is megjelenik, és onnan ENTER-rel indul.
+
+> A `mkdisk.sh` mindig új lemezképet készít, és a `cp` felülírja a régit. Amit az emulátorban a lemezre mentettél (játékállás, saját fájl), az ilyenkor elvész. Ha kell, előbb tedd el a régi `epbash.img` fájlt.
+
+**2. A meglévő lemezkép bővítése.** Ilyenkor minden megmarad, ami a lemezen van. Előbb lépj ki az emulátorból:
+
+```
+bash epbash.sh JATEK.COM JATEK.DAT ~/ep128emu/games/hami     # bemásolja, és el is indítja
+mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN ::      # csak a shell cseréje újabbra
+mdir -i epbash.img ::/BIN                                    # mi van a BIN könyvtárban
+mcopy -i epbash.img ::/DEMO/HELLO.SH .                       # fájl kimásolása a PC-re
+```
+
+A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ezért csak az SD-csomagban van benne. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
+
 ## Frissítés régebbi változatról
 
 Elég a `BASH.COM` és a `BASH.MAN` cseréje, 1.7-es vagy régebbi változatnál a `GAMES.DAT` is kell. A három fájl mindig ugyanabból a kiadásból legyen. A beállításaid, a játéklistád és a teendőid megmaradnak.
@@ -228,12 +272,48 @@ echo "LOAD BASH.COM" > /exdos.ini
 ```
 git clone epbash.bundle epbash
 cd epbash
-./build.sh          # build/BASH.COM és build/BASH.MAN
-./mkdisk.sh         # build/epbash.img
-./docs.sh           # ez a kézikönyv: build/docs/EPBASH_kezikonyv.pdf
+./build.sh                     # build/BASH.COM és build/BASH.MAN
+./mkdisk.sh kiadas/EPVI.COM    # build/epbash.img, rajta az EPVI is
+./docs.sh                      # ez a kézikönyv: build/docs/EPBASH_kezikonyv.pdf
 ```
 
 Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC 4.6-os legyen.
+
+## Kiadás készítése: release.sh
+
+A `kiadas/` mappa kész fájljait, köztük az SD-kártyára való `epbash_sdkartya.zip`-et, a `release.sh` állítja elő. Ehhez a `zip` és az `mtools` is kell, a kézikönyvhöz pedig Chromium vagy Chrome (Manjaro: `sudo pacman -S zip mtools chromium poppler`).
+
+```
+git commit -a -m "..."          # előbb a forrás: a program ennek az azonosítóját írja ki
+./release.sh
+git add kiadas
+git commit -m "Kiadás"
+```
+
+Ezt végzi el sorban:
+
+1. A `build.sh` lefordítja a shellt.
+2. A `mkdisk.sh` elkészíti a két lemezképet. A nagyobbikra a `kiadas/EPVI.COM` is rákerül.
+3. A `docs.sh` elkészíti ezt a kézikönyvet. Chromium nélkül a régi PDF marad.
+4. Összeállítja az `epbash_sdkartya.zip`-et az alábbiakból.
+
+| Mi kerül a zipbe | Honnan | Hova |
+|---|---|---|
+| az `epbash.img` teljes tartalma: shell, `BASH.MAN`, beállítások, minták, EPVI | `build/epbash.img` | gyökér, `BIN`, `DEMO` |
+| `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG` | `kiadas/` | `BIN` |
+| `JATEK.INC`, `GAME.INC` | `kiadas/` | `BIN` és `DEMO` |
+| `KIGYO`, `SNAKE`, `RAJZ`, `DRAW`, `HANGOK`, `SOUNDS`, `PROJEKT` minták | `kiadas/` | `DEMO` |
+| `OLVASS.TXT`, `GAMES.DAT` | `kiadas/` | gyökér |
+| képek és zenék | `demo/`, `hang/` | `DEMO` |
+| a játékok képei | `pics/` | `PICS` |
+
+Az EPVI-t és az EPZ80-at a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd futtasd újra a `release.sh`-t:
+
+```
+cp ../epvi/build/epvi.com kiadas/EPVI.COM
+cp /az/uj/EPZ80.COM /az/uj/EPZ80.DAT kiadas/        # ez a kettő mindig együtt
+./release.sh
+```
 
 # Indítás és kilépés
 
@@ -1740,7 +1820,7 @@ tools/hang.py -w elo.wav dal.mp3       # előbb a PC-n meghallgatható
 SIZE=720 ./mkdisk.sh                        # 720 KB-os lemez: build/epbash720.img
 ```
 
-Minden alkalommal új lemezképet készít.
+Minden alkalommal új lemezképet készít. Részletesen, emulátoros példával a 3. fejezetben.
 
 # Német Enterprise 128
 

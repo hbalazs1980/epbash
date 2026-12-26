@@ -1014,6 +1014,14 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
        ./mkdisk.sh ~/letoltes/EPVI.COM ~/ep128emu/games/hami ~/ep128emu/games/thedeep
 
+   Az emulátor mappájába másolva, például az EPVI-vel és a HAMI-val:
+
+       SIZE=1440 ./mkdisk.sh ../epvi/build/epvi.com ../hami/build/HAMI.COM ../hami/build/HAMI.DAT
+       cp ./epbash.sh ~/ep128emu/games/epbash/
+       cp ./build/epbash.img ~/ep128emu/games/epbash/
+
+   Az adatfájlos játékot (mint a HAMI) a saját könyvtárából indítsd: `cd /bin`, majd `hami`. Mappaként feltéve a `games` listájában is ott van.
+
    A lemezkép 1,44 MB-os. Valódi hajlékonylemezhez 720 KB-os készül így (`build/epbash720.img`):
 
        SIZE=720 ./mkdisk.sh
@@ -1030,6 +1038,8 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     git commit ...                # előbb a forrás, mert a program ennek az azonosítóját írja ki
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas && git commit -m "Kiadás"
+
+Lépésenként, a zip tartalmával: a PDF kézikönyv 3. fejezete.
 
 A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
 
