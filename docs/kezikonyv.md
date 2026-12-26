@@ -183,7 +183,7 @@ Két dolog, amitől kényelmes lesz:
 
 ## Kilépés és visszatérés
 
-Részletesen a 9. fejezetben.
+Részletesen a 11. fejezetben.
 
 | Hol vagy | Mit írj be | Hova jutsz |
 |---|---|---|
@@ -246,20 +246,7 @@ ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, SH
 
 A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. A fájlnevekben és az EPVI-ben nincs ékezet.
 
-## Német Enterprise 128
-
-Az EPBASH a német gépen (EXOS 2.1, 2.3 vagy 2.4 a BRD bővítővel) ugyanúgy működik, mint az angolon. A német betűkészletben a `[ ] { } \ | ~ @` jelek helyén umlautos betűk vannak,
-ezért a shell ezeket a saját alakjukkal rajzolja: a parancsok és az útvonalak ugyanúgy néznek ki, mint az angol gépen. Begépelni azokkal a billentyűkkel lehet, amelyekre a német gép a jel helyén álló betűt tette:
-
-| Jel | Német billentyű | Jel | Német billentyű |
-|---|---|---|---|
-| `{` | ä | `[` | SHIFT + ä |
-| `}` | ü | `]` | SHIFT + ü |
-| `\|` | ö | `\` | SHIFT + ö |
-| `~` | ß | `@` | SHIFT + 3 (§) |
-
-A többi jel ott van, ahová a német billentyűzeten írták. A Z és az Y a feliratuk szerint működik; a `compose` zongorája viszont a billentyűk helyét nézi, ezért ott az alsó sor `y x c v b n m`.
-Az `mc` gyorslistája (CTRL+\) a német gépen CTRL és a `<` billentyű, vagy ESC után `\`.
+Német billentyűzeten a jelek helye: 18. fejezet.
 
 ## Előzmények
 
@@ -475,7 +462,7 @@ A szűrő (F9, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mu
 | a | a kurzor alatti program assembly forrása (`dasm`), megnyitva az EPVI-ben |
 | k | a meghajtó ellenőrzése |
 
-Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (14. fejezet).
+Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (16. fejezet).
 
 ## Gyorsnézet
 
@@ -1144,7 +1131,7 @@ Szabványos ProTracker 3 fájl készül. Visszatölteni csak az ezzel készült 
 
 ## Hangfelvétel MP3-ból
 
-MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (15. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
+MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (17. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
 
 # Tömörítés és lemezképek
 
@@ -1470,6 +1457,66 @@ SIZE=720 ./mkdisk.sh                        # 720 KB-os lemez: build/epbash720.i
 ```
 
 Minden alkalommal új lemezképet készít.
+
+# Német Enterprise 128
+
+A német gép abban más, hogy az EXOS mellett egy német bővítő ROM (BRD) is van benne: ez adja a német betűkészletet és a német billentyűzetet. Az EPBASH ugyanaz a program mindkét gépre, nem kell külön változat, és nem kell beállítani semmit. A telepítés is ugyanaz (2. fejezet).
+
+![EPBASH a német gépen: a zárójelek és a csövek a saját alakjukkal](kepek/nemet.png)
+
+## Melyik ROM-okkal próbáltuk
+
+| EXOS | Német ROM | Memória |
+|---|---|---|
+| 2.1 (az eredeti német gép) | BRD | 128 KB, 256 KB, 1,6 MB |
+| 2.3 | BRD | 256 KB, 640 KB |
+| 2.4, német változat | BRD | 640 KB, 1,6 MB |
+
+A próbák emulátorban készültek, valódi német gépen még nem. Az 1.16.1-es vagy újabb EPBASH kell hozzá, az EPVI-ből az 1.19.2-es, az EPZ80-ból az 1.6.1-es. A régebbi EPBASH-ban a `basic` parancs után lefagyott a német IS-BASIC.
+
+## Hol vannak a jelek?
+
+A német betűkészletben a `[ ] { } \ | ~ @` jelek kódján Ä, Ü, ä, ü, Ö, ö, ß és § van. Ezek a shellben mindennap kellenek, ezért az EPBASH a saját alakjukkal rajzolja őket. Begépelni azzal a billentyűvel lehet, amelyikre a német betű van írva:
+
+| Jel | Német billentyű | Jel | Német billentyű |
+|---|---|---|---|
+| `{` | ä | `[` | SHIFT + ä |
+| `}` | ü | `]` | SHIFT + ü |
+| `\|` | ö | `\` | SHIFT + ö |
+| `~` | ß | `@` | SHIFT + 3 (§) |
+
+Példa: a `ls | grep sh` csövéhez az ö-t nyomd meg, az `echo ${nev}` kapcsos zárójeleihez az ä-t és az ü-t.
+
+A többi jel ott van, ahová a billentyűre írták:
+
+| Jel | Német billentyű | Jel | Német billentyű |
+|---|---|---|---|
+| `/` | SHIFT + 7 | `&` | SHIFT + 6 |
+| `"` | SHIFT + 2 | `$` | SHIFT + 4 |
+| `(` | SHIFT + 8 | `)` | SHIFT + 9 |
+| `=` | SHIFT + 0 | `?` | SHIFT + ß |
+| `+` | + | `*` | SHIFT + + |
+| `#` | # | `^` | SHIFT + # |
+| `>` | < > | `<` | SHIFT + < > |
+| `-` | - | `_` | SHIFT + - |
+| `;` | SHIFT + , | `:` | SHIFT + . |
+| `'` | ´ (a ß mellett) | `` ` `` | SHIFT + ´ |
+
+## Z, Y és a CTRL
+
+- A **Z** és az **Y** a feliratuk szerint működik, CTRL-lel is: a CTRL+Y az Y feliratú billentyű.
+- **Az `mc` gyorslistája** (CTRL+\) a német gépen CTRL és a `< >` billentyű együtt. Az ESC, majd `\` (SHIFT + ö) ugyanezt nyitja meg.
+- **A `compose` zongorája** a billentyűk helyét nézi, nem a feliratát. Az alsó sor ezért `y x c v b n m`, a felső `q w e r t z u`. A képernyőn is így látszik.
+
+## Ékezetes és német betűk
+
+- Az ALT + magánhangzó a német gépen is a magyar ékezetes betűket adja, köztük az ö-t és az ü-t (4. fejezet). Az ä, ö, ü feliratú billentyűk maguk nem betűt, hanem a fenti jeleket írják.
+- Az UTF-8 kódolású szövegben az ä és a ß helyén `?` látszik, az angol gépen is. A fájl tartalma ettől nem változik.
+- A német gép saját programjaival írt szövegben az umlautos betűk kódja ugyanaz, mint a zárójeleké, ezért az EPBASH-ban zárójelként látszanak: a `f}r` a német programban „für”. Ezek a fájlok sem változnak meg.
+
+## Az IS-BASIC
+
+A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (11. fejezet). A BASIC-ben a német betűkészlet látszik: amit a shell `\` jelnek mutat, az ott Ö.
 
 # Ha baj van
 
