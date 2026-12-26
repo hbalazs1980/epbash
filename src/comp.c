@@ -165,7 +165,7 @@ static void side(void) {
   at(11, 46); ik(3); os("Volume     "); ik(1); num(g->vol); oc(' '); of();
 }
 static void keysh(void) {
-  li = 0; at(13, 46); ik(7); os(" 2 3   5 6 7      S D   G H J"); at(14, 46); os("Q W E R T Y U    Z X C V B N M"); at(15, 46); ik(1); os("C D E F G A B +1 C D E F G A B");
+  li = 0; at(13, 46); ik(7); os(" 2 3   5 6 7      S D   G H J"); at(14, 46); os("Q W E R T "); oc((char)pkey('y') - 32); os(" U    "); oc((char)pkey('z') - 32); os(" X C V B N M"); at(15, 46); ik(1); os("C D E F G A B +1 C D E F G A B");
   at(17, 46); ik(1); os("SPACE this pattern  ENTER the tune"); at(18, 46); os("A silence   DEL empty   , . octave");
   at(20, 0); ik(1); os(" I O K instrument, chord, volume (SHIFT: back)   < > position   P other pattern "); at(21, 0); os(" F position in, SHIFT-F out   8 copy  9 put  0 clear  + - higher, lower   4 step"); 
   at(23, 0); { static cc *const f[] = { "Help", "Save", "Slower", "Faster", "Rows", "Loop", "Title", "Undo", "New", "Quit" }; u8 i; for (i = 0; i < 10; i++) { ik(1); if (i > 8) num(10); else oc('1' + i); ik(5); op(f[i], 6); if (i < 9) { ik(1); oc(' '); } } } of();
@@ -260,7 +260,7 @@ static void help(void) {
   mc_scr(0); outs("\033[2J\033[H\033[36mcompose: music for the three voices of the Dave\033[0m\n"
     " The tune is a list of positions, each of them plays a pattern of 16-64 rows.\n"
     " A cell:  C#4 1 2 F  = note, instrument, chord, volume (F is the loudest)\n\n"
-    " Z S X D C V G B H N J M     an octave of the piano, the next one: Q 2 W ... U\n"
+    " Two lower rows of keys: an octave of the piano, upper two: the next\n"
     " , .   octave                I O K  instrument, chord, volume (SHIFT: back)\n"
     " A     silence               DEL    empties the cell\n"
     " 4     how many rows a note steps down\n"
@@ -295,7 +295,7 @@ i16 BANKED(c_comp)(i16 n, char **v) {   /* compose [tune.pt3] */
   mc_scr(1); all_(); if (!g->sb) ply_pre(); msg(n == 2 && i ? "A new tune. F1: help" : "F1: help");
   for (;;) {
     if (g->view) { con_brk(); if (!keysw) grid(); }
-    c = key(); con_brk();
+    c = pkey(key()); con_brk();
     if (c > 32 && c < 127 && (q = strchr(nk, (char)c)) != 0) {
       i = (g->oct - 1) * 12 + (u8)(q - nk) + 1; if (i > 96) continue;
       mark(); rd(pat(), g->row); g->c[g->ch].n = i; g->c[g->ch].iv = g->ins << 4 | g->vol; g->c[g->ch].o = g->orn; wrt(pat(), g->row); line(g->row, 1); play_(2, 0); down(); continue;

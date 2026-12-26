@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.16)
+## Mit tud? (1.16.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -39,6 +39,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik, a `check` ezeket is ellenőrzi (az emulátorban kipróbálva).
 - **Végleg törölt fájl visszahozása (`undelete`):** megmutatja, mi hozható még vissza, és kimenti. A törölt helyhez nem nyúl, csak olvas.
 - **Kuka (`trash`):** a törölt fájl visszahozható, az `mc` F8 is felajánlja.
+- **Angol és német gépen is** ugyanúgy működik, a `[ ] { } \ | ~ @` jelek a német gépen is olvashatók.
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Képernyővédő (`saver`):** nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk; magától is elindul.
 - **Fájlnéző (`less`, az `mc`-ben F3):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
@@ -86,7 +87,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
 **Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `kiadas/` mappában is; a `./docs.sh` készíti el).
-Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.14.1_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.16_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -712,6 +713,21 @@ Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a cs
 Alapból 5 perc után indul a parancssorban, az `mc`-ben, a nézőkben és a szerkesztőben. Bármelyik billentyűre visszajön az előző kép, és az a billentyű nem számít beírt betűnek.
 A tartós beállítást a `bash.rc`-be írd. 192 KB memória alatt alapból ki van kapcsolva. Az elindított programokban, a BASIC-ben és futó parancs közben nem indul el. Az óra a gép óráját mutatja (`date -s`).
 
+**Német Enterprise 128**
+
+Az EPBASH a német gépen (EXOS 2.1, 2.3 vagy 2.4 a BRD bővítővel) ugyanúgy működik, mint az angolon. A német betűkészletben a `[ ] { } \ | ~ @` jelek helyén umlautos betűk vannak,
+ezért a shell ezeket a saját alakjukkal rajzolja: a parancsok és az útvonalak ugyanúgy néznek ki, mint az angol gépen. Begépelni azokkal a billentyűkkel lehet, amelyekre a német gép a jel helyén álló betűt tette:
+
+| Jel | Német billentyű | Jel | Német billentyű |
+|---|---|---|---|
+| `{` | ä | `[` | SHIFT + ä |
+| `}` | ü | `]` | SHIFT + ü |
+| `\|` | ö | `\` | SHIFT + ö |
+| `~` | ß | `@` | SHIFT + 3 (§) |
+
+A többi jel ott van, ahová a német billentyűzeten írták. A Z és az Y a feliratuk szerint működik; a `compose` zongorája viszont a billentyűk helyét nézi, ezért ott az alsó sor `y x c v b n m`.
+Az `mc` gyorslistája (CTRL+\) a német gépen CTRL és a `<` billentyű, vagy ESC után `\`.
+
 **A kézikönyv (`man`)**
 
 `man grep` vagy `help grep` egy parancs leírása példákkal, `man` az összes téma, `man -k rendez` keresés. Általános témák is vannak: `man bash`, `valtozok`, `idezojel`,
@@ -934,6 +950,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.16.1** (2026-12-26)
+- **Német Enterprise 128:** a `[ ] { } \ | ~ @` jelek a német gépen is a saját alakjukkal látszanak (eddig Ä Ü ä ü Ö ö ß § volt a helyükön), a `compose` zongorája követi a német kiosztást.
+- Javítás: a német gépen a `basic` parancs után lefagyott az IS-BASIC. Most ott is működik oda és a `:bash`-sel vissza is.
+- A mellékelt EPVI 1.19.2-es, az EPZ80 1.6.1-es; ezek is a német gépre készült javításokat hozzák.
 
 **1.16** (2026-12-25)
 - A lemezkép (`epbash.img`) 1,44 MB-os lett, mert a shell és az EPVI együtt már nem fér el 720 KB-on. Valódi hajlékonylemezre az új `epbash720.img` való, EPVI nélkül.

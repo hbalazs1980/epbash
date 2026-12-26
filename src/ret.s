@@ -66,9 +66,6 @@ hookin:	push	bc
 	ld	de, #0x28
 	ld	bc, #16
 	ldir
-	ld	de, #0
-	ld	c, #8
-	ldir
 	in	a, (0xB3)
 	ld	(0x2D), a
 	jr	3$
@@ -87,14 +84,16 @@ tramp:	push	af			; 28
 	out	(0xB3), a
 	jp	hook
 	nop
-	out	(0xB3), a		; 0: on to the EXOS
-	.db	0x18, 0x3B		; jr 3F
-	out	(0xB3), a		; 4: back to the BASIC
-	xor	a
-	ret
+	.db	0, 0, 0, 0, 0, 0, 0, 0
 orig:	.db	0xF3, 0x32, 0x5A, 0x00, 0xB7, 0xE3, 0x18, 0x07
-hook:	push	hl
+; Everything here runs with DI: the ROM of a German machine (brd.rom) calls the EXOS from the interrupt, too, with this page 0.
+; Such a call (the segment FFh is in page 2) only goes on to the EXOS.
+hook:	di
+	push	hl
 	push	de
+	in	a, (0xB2)
+	inc	a
+	jr	z, pass
 	ld	hl, #5
 	add	hl, sp
 	ld	d, (hl)			; the caller's page 3
@@ -133,12 +132,13 @@ pass:	pop	de
 	pop	af
 	ld	(tmp), a
 	pop	af
-	di
 	ld	(0x5A), a
 	ex	(sp), hl
-	ld	a, (tmp)
-	or	a
-	jp	0x0000
+	ld	(tmp2), hl
+	ld	hl, #0x0000		; out (0B3h), a / jp 3Fh: on to the EXOS
+	push	hl
+	ld	hl, #0x3FC3
+	jr	leave
 give:	ld	hl, #feed
 	ld	b, (hl)
 	push	bc			; the text moves down
@@ -152,9 +152,9 @@ give:	ld	hl, #feed
 	or	a
 	jr	nz, done
 	push	bc
-	ld	hl, #orig		; that was the last one
-	ld	de, #0x30
-	ld	bc, #8
+	ld	hl, #orig - 8		; that was the last one: 28h-2Fh are empty again, too
+	ld	de, #0x28
+	ld	bc, #16
 	ldir
 	pop	bc
 done:	pop	de
@@ -165,9 +165,25 @@ done:	pop	de
 	ex	(sp), hl
 	inc	hl
 	ex	(sp), hl
+	ld	(tmp2), hl
+	ld	hl, #0x00C9		; out (0B3h), a / xor a / ei / ret: back to the BASIC
+	push	hl
+	ld	hl, #0xFBAF
+; the last steps cannot be here, this segment goes away: they run below the stack pointer. (They were at 0-7 in page 0, but the
+; BASIC of a German machine keeps something at 5-6.)
+leave:	push	hl
+	ld	hl, #0xB3D3
+	push	hl
+	ld	(leap + 1), sp
+	pop	hl
+	pop	hl
+	pop	hl
+	ld	hl, (tmp2)
 	ld	a, (tmp)
-	jp	0x0004
+	or	a
+leap:	jp	0
 tmp:	.db	0
+tmp2:	.dw	0
 FEED	= 100
 cmd:	ld	a, b
 	cp	#4

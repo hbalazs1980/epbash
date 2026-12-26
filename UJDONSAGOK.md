@@ -1,4 +1,10 @@
-# Az EPBASH 1.16 újdonságai
+# Az EPBASH 1.16.1 újdonságai
+
+- **Német Enterprise 128.** A `[ ] { } \ | ~ @` jelek a német gépen is a saját alakjukkal látszanak, nem umlautos betűként. A README és a kézikönyv táblázata megmutatja, melyik billentyűn vannak. A `compose` zongorája a német kiosztást követi.
+- **Javítás:** a német gépen a `basic` parancs után lefagyott az IS-BASIC, most oda és vissza is működik.
+- **EPVI 1.19.2 és EPZ80 1.6.1 a csomagban**, a német géphez igazítva.
+
+## Az 1.16 újdonságai
 
 - **Az `mc` olyan, mint Linuxon.** Menüsor és legördülő menük (F9), gombos ablakok, és az ismert billentyűk: ESC (ALT helyett) és CTRL+X után egy betű. CTRL+O megmutatja a parancsok képernyőjét, CTRL+\ a kedvenc könyvtáraidat, ESC `h` a korábbi parancsokat. Szűrő, hatféle rendezés, rejtett fájlok, attribútumok, könyvtárméretek.
 - **Másolásnál több választás.** Ha már van ilyen nevű fájl, látod mindkettő méretét és dátumát, és dönthetsz: mind, csak az újabb, egyik sem, vagy megáll.

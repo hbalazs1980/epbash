@@ -54,10 +54,9 @@ void BANKED(p_mix)(u8 one) {               /* k: a colour of all the lines, K: o
   xf(old);
 }
 void BANKED(p_letters)(char *s) {          /* a brush of 4 or more: twice as big */
-  u8 y, i, b, k = w->br > 3 ? 2 : 1, j, l; i16 x = w->cx;
-  for (; *s && x < (i16)w->pw; s++, x += 8 * k) for (y = 0; y < 9; y++) {
-    far_rd(0xFF, 0x3480 + y * 128 + (u8)*s, &b, 1); b &= 0x7E;
-    for (i = 0; b; i++, b <<= 1) if (b & 128) { l = i; while (b & 128) { b <<= 1; i++; } for (j = 0; j < k; j++) hl(w->cy + y * k + j, x + l * k, x + i * k - 1); if (!b) break; }
+  u8 y, i, b, g[9], k = w->br > 3 ? 2 : 1, j, l; i16 x = w->cx;
+  for (; *s && x < (i16)w->pw; s++, x += 8 * k) for (fontc((u8)*s, g), y = 0; y < 9; y++) {
+    for (b = g[y], i = 0; b; i++, b <<= 1) if (b & 128) { l = i; while (b & 128) { b <<= 1; i++; } for (j = 0; j < k; j++) hl(w->cy + y * k + j, x + l * k, x + i * k - 1); if (!b) break; }
   }
   hf(); w->cx = x < (i16)w->pw ? x : w->pw - 1;
 }
@@ -183,7 +182,7 @@ i16 BANKED(c_paint)(i16 n, char **v) {  /* paint [-2 -4 -8 -16] [-s WxH] [file.p
 use: errs("usage", v[0], "[-2|-4|-8|-16] [-s WxH] [picture.pic]   (-8: 16 colours, two in 8 points)"); return 2; }
   if (!tty(1) || !tty(0)) { errs(v[0], 0, "needs the screen"); return 1; }
   if (heap_big() < 5100) { errs(v[0], 0, "out of memory"); return 1; }
-  w = xm(sizeof(Pw)); memset(w, 0, sizeof(Pw)); lp = xm(16 + 16 + 2 * BW * 2 + 8); w->t = lp + 16; w->q = xm(2 * BW + 4 + 96); rb_ = xm(512); pn2 = rn_ = 0; nv = 0; hs = str_mem(); hs->segs = xm(4); w->fn = xm(9 * 96); for (k = 0; k < 9; k++) far_rd(0xFF, 0x34A0 + k * 128, w->fn + k * 96, 96);
+  w = xm(sizeof(Pw)); memset(w, 0, sizeof(Pw)); lp = xm(16 + 16 + 2 * BW * 2 + 8); w->t = lp + 16; w->q = xm(2 * BW + 4 + 96); rb_ = xm(512); pn2 = rn_ = 0; nv = 0; hs = str_mem(); hs->segs = xm(4); w->fn = xm(9 * 96); for (k = 0; k < 96; k++) { u8 g[9], r; char *q = w->fn + k; fontc(k + 32, g); for (r = 0; r < 9; r++, q += 96) *q = g[r]; }
   if (i < n) { if (strlen(v[i]) > 70) { errs(v[0], v[i], "too long"); goto out; } strcpy(w->file, v[i]); }
   if (i < n && (h = fs_open(v[i], 0)) >= 0) {
     g = w->t; rd((u8)h, g, 17); k = g[11] ? g[11] : 1;

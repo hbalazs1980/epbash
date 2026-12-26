@@ -246,6 +246,21 @@ ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, SH
 
 A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. A fájlnevekben és az EPVI-ben nincs ékezet.
 
+## Német Enterprise 128
+
+Az EPBASH a német gépen (EXOS 2.1, 2.3 vagy 2.4 a BRD bővítővel) ugyanúgy működik, mint az angolon. A német betűkészletben a `[ ] { } \ | ~ @` jelek helyén umlautos betűk vannak,
+ezért a shell ezeket a saját alakjukkal rajzolja: a parancsok és az útvonalak ugyanúgy néznek ki, mint az angol gépen. Begépelni azokkal a billentyűkkel lehet, amelyekre a német gép a jel helyén álló betűt tette:
+
+| Jel | Német billentyű | Jel | Német billentyű |
+|---|---|---|---|
+| `{` | ä | `[` | SHIFT + ä |
+| `}` | ü | `]` | SHIFT + ü |
+| `\|` | ö | `\` | SHIFT + ö |
+| `~` | ß | `@` | SHIFT + 3 (§) |
+
+A többi jel ott van, ahová a német billentyűzeten írták. A Z és az Y a feliratuk szerint működik; a `compose` zongorája viszont a billentyűk helyét nézi, ezért ott az alsó sor `y x c v b n m`.
+Az `mc` gyorslistája (CTRL+\) a német gépen CTRL és a `<` billentyű, vagy ESC után `\`.
+
 ## Előzmények
 
 A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A `history` kilistázza őket. Ha nem kell mentés: `HISTFILE=` a `bash.rc`-ben.
@@ -1123,7 +1138,7 @@ A Spectrum hangchipje és a Dave nem egyforma, ezért néhány basszus másképp
 
 ![compose](kepek/compose.png)
 
-`compose dal.pt3`. A `z x c v b n m` sor egy oktáv, felette a félhangok; a `q w e r t y u` sor a következő oktáv. `i` hangszer, `o` akkord, `k` hangerő, `,` és `.` oktáv, `a` csend, DEL törlés.
+`compose dal.pt3`. A `z x c v b n m` sor (német gépen `y x c v b n m`) egy oktáv, felette a félhangok; a `q w e r t y u` sor a következő oktáv. `i` hangszer, `o` akkord, `k` hangerő, `,` és `.` oktáv, `a` csend, DEL törlés.
 SPACE a mintát, ENTER a zenét játssza, közben a `V` a `play` színes nézete. A zene mintákból áll (16–64 sor); `f` új hely új mintával, `p` másik minta ide, `8`, `9` másolás és lerakás, `+`, `-` hangolás, F8 visszavonás.
 Szabványos ProTracker 3 fájl készül. Visszatölteni csak az ezzel készült zenét lehet. 128 KB-nál 10 minta fér el, különben 24.
 

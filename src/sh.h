@@ -68,7 +68,7 @@ void con_write(cc *p, u16 n);
 void scr_put(char *p, u8 n);            /* (scrn.c) */
 void scr_out(char *p, u8 n);
 void scr_cur(u8 on);
-void scr_sync(u8 w);
+void scr_sync(u8 w); void fontc(u8 c, u8 *b); i16 pkey(i16 c);
 i16 con_key(void);
 void con_brk(void);                     /* sets intr, the keys are kept */
 void bank_reset(void);

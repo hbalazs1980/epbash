@@ -82,12 +82,15 @@ int main(int argc, char **argv) {
   audio.setParameters(0, 44100.0f);
   Ep128::Ep128VM vm(disp, audio);
   { const char *er = std::getenv("EP_RAM"); vm.resetMemoryConfiguration(er ? std::atoi(er) : 1024); }
-  std::string exos = romdir + "/exos24uk.rom";
-  for (int i=0;i<4;i++) vm.loadROMSegment(i, exos.c_str(), i*16384);
-  std::string basic = romdir + "/basic21.rom"; vm.loadROMSegment(4, basic.c_str(), 0);
+  // EP_EXOS, EP_EXDOS: other files; EP_BRD: brd.rom in this segment (hexadecimal); 4: then BASIC is in 05 (the German machine with EXOS 2.1)
+  const char *eo = std::getenv("EP_EXOS"), *ed = std::getenv("EP_EXDOS"); const char *eb = std::getenv("EP_BRD"); int brd = eb ? int(std::strtol(eb, nullptr, 16)) : 0;
+  std::string exos = romdir + "/" + (eo ? eo : "exos24uk.rom"), exdos = romdir + "/" + (ed ? ed : "exdos14isdos10uk.rom");
+  { std::FILE *f = std::fopen(exos.c_str(), "rb"); long n = 0; if (f) { std::fseek(f, 0, SEEK_END); n = std::ftell(f); std::fclose(f); }
+    for (int i=0;i<4 && i*16384L<n;i++) vm.loadROMSegment(i, exos.c_str(), i*16384); }
+  std::string basic = romdir + "/basic21.rom", gr = romdir + "/brd.rom"; vm.loadROMSegment(brd == 4 ? 5 : 4, basic.c_str(), 0); if (brd) vm.loadROMSegment(brd, gr.c_str(), 0);
   std::string fio = romdir + "/epfileio.rom"; if (!std::getenv("EP_NOFIO")) vm.loadROMSegment(0x10, fio.c_str(), 0);
   if (const char *dk = std::getenv("EP_DISK")) {   // EXDOS + a 720K disk image
-    std::string ex = romdir + "/exdos14isdos10uk.rom";
+    std::string ex = exdos;
     vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
     vm.setDiskImageFile(0, dk, -1, 2, -1);
     if (const char *db = std::getenv("EP_DISKB")) vm.setDiskImageFile(1, db, -1, 2, -1);
@@ -98,7 +101,7 @@ int main(int argc, char **argv) {
       for (int i = 0; i < 3; i++) vm.loadROMSegment(4 + i, fl, i * 16384);
       vm.configureSDCard(true, std::string(fl) + ".64k");
     } else {
-    std::string ex = romdir + "/exdos14isdos10uk.rom";
+    std::string ex = exdos;
     vm.loadROMSegment(0x20, ex.c_str(), 0); vm.loadROMSegment(0x21, ex.c_str(), 16384);
     vm.configureSDCard(true, romdir + "/sdext05.rom");
     }

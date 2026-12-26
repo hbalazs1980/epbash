@@ -111,8 +111,8 @@ static void gap(u8 n) { lpb(n, 0x12, 63, 0); }
 static void text(u16 a, u8 x, cc *s) {
   u8 i, *b = xm(9);
   for (; *s && x < W; s++, x++) {
-    for (i = 0; i < 9; i++) far_rd(0xFF, 0x3480 + i * 128 + (u8)*s, b + i, 1);
-    for (i = 0; i < 9; i++) poke(a + i * W + x, b[i] & 0x7E);
+    fontc((u8)*s, b);
+    for (i = 0; i < 9; i++) poke(a + i * W + x, b[i]);
   }
   xf(b); flushp();
 }

@@ -110,8 +110,8 @@ static u8 now_(void) {                  /* 1: a new second */
   hal_time(t); memcpy(sv.t, t, 6); sv.sec = sv.t[0]; return o != sv.sec;
 }
 static void text(u16 a, cc *s) {        /* 9 lines, a byte for each character */
-  u8 i, b; u16 q;
-  for (; *s; s++, a++) for (i = 0, q = a; i < 9; i++, q += W) { far_rd(0xFF, 0x3480 + i * 128 + (u8)*s, &b, 1); b &= 0x7E; far_wr(vs[0], q, &b, 1); }
+  u8 i, b[9]; u16 q;
+  for (; *s; s++, a++) { fontc((u8)*s, b); for (i = 0, q = a; i < 9; i++, q += W) far_wr(vs[0], q, b + i, 1); }
 }
 static void date(u16 a) {
   Sb b; char *t, *f = sdup("%Y-%m-%d"); sb_init(&b); date_text(f, &b, 0, 0xFFFF); xf(f); t = sb_done(&b); text(a, t); xf(t);

@@ -12,6 +12,7 @@ u16 plain(cc *p, u16 max);
 static u8 fast, cy, cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: the address of the line cy */
 u8 csi; static u16 cpar[2]; static u8 cpn;
 extern u8 con_x;
+extern u8 de;                           /* 1: the font, and so the keyboard, is a German one (getfont) */
 extern u8 fok;                          /* FNT is filled (the bank may have been loaded again) */
 /* n characters (one per byte) to the Nick address va; m: the colour bits. No line may cross a segment */
 static void draw(u16 va, cc *s, u8 n, u8 m) __naked {
@@ -120,6 +121,7 @@ dl3:	djnz	dl1
 	pop	ix
 	ret
 _fok:	.db	0
+_de:	.db	0
   __endasm;
 }
 /* zeros from va, inside a segment */
@@ -311,8 +313,26 @@ static void getfont(void) {
     u8 *q = FNT + i, *f = FNT + (u8)ab[i], r, k = i > 8 ? 1 : 0;        /* (a capital loses two of its rows) */
     for (r = 0; r < 9; r++, q += 128) *q = r < 2 ? top[mark[i - (k ? 9 : 0)] + r] : f[(u16)(k ? cut[r] : r) << 7];
   }
+  de = FNT[128 + '@'] != 0x66;
+  for (i = 0; i < 9; i++) {             /* on a German machine (BRD ROM) the font has umlauts and the like in the place of these: here they are what a shell needs */
+    static const u8 code[] = "@[\\]`{|}~", g[63] = {
+    0x3C, 0x66, 0x6E, 0x6E, 0x6E, 0x60, 0x3E,
+    0x7E, 0x70, 0x70, 0x70, 0x70, 0x70, 0x7E,
+    0x00, 0x60, 0x30, 0x18, 0x0C, 0x06, 0x00,
+    0x7E, 0x0E, 0x0E, 0x0E, 0x0E, 0x0E, 0x7E,
+    0x38, 0x18, 0x30, 0x00, 0x00, 0x00, 0x00,
+    0x0C, 0x18, 0x18, 0x30, 0x18, 0x18, 0x0C,
+    0x18, 0x18, 0x18, 0x00, 0x18, 0x18, 0x18,
+    0x30, 0x18, 0x18, 0x0C, 0x18, 0x18, 0x30,
+    0x06, 0x3C, 0x60, 0x00, 0x00, 0x00, 0x00 };
+    u8 *q = FNT + code[i], r; cc *f = (cc *)g + i * 7;
+    if (FNT[1024 + '|'] && i && i < 8) continue;        /* (mc has its lines in the place of these now) */
+    for (r = 0; r < 9; r++, q += 128) *q = r < 7 ? *f++ : 0;
+  }
   fok = 1;
 }
+void BANKED(fontc)(u8 c, u8 *b) { u8 i, *q = FNT + c; if (!fok) getfont(); for (i = 0; i < 9; i++, q += 128) *b++ = *q; }     /* the 9 rows of a character; b: not in a bank */
+i16 BANKED(pkey)(i16 c) { if (!fok) getfont(); return !de ? c : c == 'y' ? 'z' : c == 'z' ? 'y' : c; }     /* the key by its place: on a German keyboard Y and Z are the other way round */
 static void run(cc *s, u8 n) {          /* printable characters */
   u8 k, m; u16 a;
   if (!fast) { con_write(s, n); a = cx + n; while (a >= 80) { a -= 80; if (cy < 23) cy++; } cx = (u8)a; wrapped = !cx; return; }
