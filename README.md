@@ -5,12 +5,13 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.16.1)
+## Mit tud? (1.17)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
 - **Midnight Commander-szerű fájlkezelő (`mc`), saját fejlesztés, a linuxos `mc` kezelését követi:** két panel, menüsor legördülő menükkel (F9), gombos ablakok, az ismert ESC és CTRL+X billentyűk, gyorslista, CTRL+O, szűrő, rendezés, könyvtárfa, kilenc színtéma, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
   Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
+- **Szövegszerkesztő a linuxos `mcedit` mintájára (`mcedit`):** ugyanaz a kék képernyő, menüsor és billentyűzet. Blokkok és oszlopos blokkok, keresés és csere reguláris kifejezéssel is, visszavonás és újra, színes `.sh`, `.bas` és `.asm` forrás, több fájl egyszerre, makrók, könyvjelzők, saját menü. 65 000 bájtos szövegekig, 256 KB memóriától.
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
 - **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+X CTRL+D):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
@@ -47,11 +48,12 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **BASIC, oda és vissza:** a `basic` az IS-BASIC-be visz, a `:bash` a shellbe. Az EPVI-ben a `:run` futtatja a szerkesztett BASIC-programot, onnan az `:epvi` a szövegbe visz vissza.
-- **Beépített szövegszerkesztő (`edit`)**.
+- **Három szerkesztő:** a kis `edit` a shellben, az `mcedit`, és külön programként az EPVI (vim).
 - **Gépigény:** Enterprise 128 EXDOS-szal; 128 KB is elég, a bővített memóriát (1,6 MB-tal kipróbálva) kihasználja.
 
 ![Shell](kepek/shell.png)
 ![Az mc, a Midnight Commander-szerű fájlkezelő](kepek/mc.png)
+![Az mcedit, színes assembly forrással](kepek/mcedit.png)
 ![awk, select, trap](kepek/awk.png)
 ![A kézikönyv](kepek/man.png)
 ![ZIP az mc-ben](kepek/mc_zip.png)
@@ -67,7 +69,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 |---|---|
 | `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI és az EPZ80 egyben |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI nélkül |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI és az `mcedit` nélkül |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
@@ -87,7 +89,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
 **Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `kiadas/` mappában is; a `./docs.sh` készíti el).
-Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.16_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.17_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -126,7 +128,7 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 - Ha a shellben állva nyomsz RESET-et, a BASIC indul, nem a shell. Onnan `load "bash.com"` hozza vissza.
 - A shell valódi gépen, SD-kártyáról is működik. Az automatikus indítást emulátorban próbáltam, lemezről és SD-kártyáról: ha a gépeden nem indul el magától, az `EXDOS.INI`-t valószínűleg más meghajtón keresi.
 
-A mellékelt lemezképen (`epbash.img`, 1,44 MB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `csendes.ym` karácsonyi ének, a `zene.m3u` lista és az EPZ80 csak az SD-csomagban van. A shell az 1.16-ban már akkora, hogy 720 KB-ba az EPVI nem fér mellé, ezért lett nagyobb a lemezkép; valódi lemezre az `epbash720.img` való, azon az EPVI nincs rajta.
+A mellékelt lemezképen (`epbash.img`, 1,44 MB) az automatikus indítás már be van állítva; rajta van néhány mintaparancsfájl (`/demo`) és az EPVI (`/bin`) is. A `csendes.ym` karácsonyi ének, a `zene.m3u` lista és az EPZ80 csak az SD-csomagban van. A shell az 1.16-ban már akkora, hogy 720 KB-ba az EPVI nem fér mellé, ezért lett nagyobb a lemezkép; valódi lemezre az `epbash720.img` való, azon az EPVI és az `mcedit` nincs rajta.
 
 Ha van `bash.rc` az indulási könyvtárban, az induláskor lefut. Ide kerülhetnek az aliasok és a beállítások (`PATH`, `PS1`).
 
@@ -875,9 +877,43 @@ A nevek idézőjelben kerülnek a parancsba. A lemezképen van egy minta (`/mc.m
 Az első két sor az ENTER-re szól, az `F3` kezdetű az F3 gombra. A `-` a kiterjesztés nélküli fájl. A `%` jelek ugyanazok, mint a saját menüben. Az itt megadott parancs erősebb a beépítettnél. Minta: `/mc.ext`.
 
 **Szerkesztő (F4).** Ha az EPVI rajta van a lemezen (`/bin/epvi.com`), az F4 abban nyitja meg a fájlt, kilépés után visszajön az `mc`. Különben, és 192 KB memória alatt, a beépített szerkesztő nyílik meg.
-Mást a `bash.rc`-ben állíthatsz be, például `EDITOR=edit`: mindig a beépített.
+Mást a `bash.rc`-ben állíthatsz be: `EDITOR=mcedit` az `mcedit`-et nyitja meg, `EDITOR=edit` mindig a kis beépítettet.
 
-## 7. Szövegszerkesztő (`edit fájl`)
+## 7. Szövegszerkesztők (`mcedit`, `edit`)
+
+### `mcedit fájl`
+
+![Az mcedit](kepek/mcedit.png)
+![Legördülő menü](kepek/mcedit_menu.png)
+![Csere](kepek/mcedit_csere.png)
+
+A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője, a menüi és a billentyűi azt követik. Az ALT helyett itt is ESC, majd a betű. `mcedit +20 fájl` vagy `mcedit fájl:20` a 20. sorra áll, több fájl is megadható.
+
+| Billentyű | Hatás |
+|---|---|
+| F2; ESC F2 | mentés; mentés másként |
+| F9 (SHIFT+F1); F10 (SHIFT+F2, ESC ESC); F1 | menük; kilépés; súgó |
+| F3, SHIFT + nyilak; SHIFT+F3, ESC + nyilak | kijelölés; oszlopos kijelölés |
+| F5, F6, F8 | a blokk másolása, mozgatása, törlése |
+| CTRL+INS, SHIFT+DEL, SHIFT+INS | vágólap (az `mcedit.clp` fájl) |
+| F7, SHIFT+F7; F4 | keresés, tovább; csere: egyszerű, reguláris, hexa vagy `*` `?` |
+| CTRL+U; ESC `r` | visszavonás; újra |
+| CTRL+F; SHIFT+F5; ESC `u` | blokk fájlba; fájl beszúrása; parancs kimenete a szövegbe |
+| ESC `l`, ESC `n`, ESC `b` | ugrás sorra; sorszámok; a zárójel párja |
+| ESC `k`, `j`, `i`, `o` | könyvjelző; következő; előző; mind törlése |
+| ESC TAB; ESC ENTER | szó kiegészítése; a szó deklarációja |
+| ESC `p`, ESC `t` | bekezdés tördelése; blokk rendezése |
+| CTRL+R, CTRL+Q, CTRL+O | makró; jel a kódjával; a shell képernyője |
+| CTRL+N, ESC `w`; SHIFT+F8 | új fájl, a következő nyitott; saját menü (`mcedit.mnu`) |
+
+- **Memória:** 256 KB kell hozzá. Egy szöveg legfeljebb 65 000 bájt, 256 KB-os gépen 32 KB. Nagyobb fájlhoz az EPVI való.
+- **Mentés:** alapból előbb ideiglenes fájlba ír, és csak a kész fájllal cseréli ki a régit. Betelt lemeznél a régi fájl marad meg.
+- A beállítások (F9, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
+- Amíg nyitva van, `.com` program nem indítható belőle, a shell saját parancsai igen.
+- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt.
+- Ami nincs meg: levélküldés, helyesírás-ellenőrzés, kódlapválasztás, átméretezhető ablakok.
+
+### `edit fájl`
 
 ![edit](kepek/edit.png)
 
@@ -952,6 +988,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.17** (2026-12-26)
+- Új: **`mcedit`, szövegszerkesztő a linuxos `mcedit` mintájára.** A képernyő, a menük, a billentyűk és a működés azt követi; véletlen billentyűsorozatokkal, lépésenként hasonlítottam az igazihoz. Az `edit` és az EPVI megmaradt, az `mc` F4 gombjához: `EDITOR=mcedit`. 256 KB memória kell hozzá.
+- Új minta: `MCEDIT.MNU`, az `mcedit` saját menüje.
+- A 720 KB-os lemezképről helyhiány miatt az `mcedit` is kimaradt, minden más rajta van.
 
 **1.16.1** (2026-12-26)
 - **Német Enterprise 128:** a `[ ] { } \ | ~ @` jelek a német gépen is a saját alakjukkal látszanak (eddig Ä Ü ä ü Ö ö ß § volt a helyükön), a `compose` zongorája követi a német kiosztást.

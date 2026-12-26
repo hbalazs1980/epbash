@@ -262,7 +262,7 @@ Külön program (/bin/epvi.com). A vi billentyűit ismeri.
   u            visszavonás
   :run         a szerkesztett BASIC-program futtatása (EPVI 1.12); a BASIC-ből :epvi hoz vissza
 Az mc F4 is ezt nyitja meg, ha a /bin könyvtárban van.
-A beépített szerkesztőhöz a bash.rc-be: EDITOR=edit
+Más szerkesztőhöz a bash.rc-be: EDITOR=mcedit vagy EDITOR=edit
 #Példák
   $ epvi level.txt
 
@@ -289,6 +289,29 @@ Kibontani az unzip tudja, nézelődni benne az mc: ENTER a képfájlon, oda F5-t
 #Példák
   $ dsk new jatek.dsk 720; dsk add jatek.dsk hami.com hami.dat
   $ dsk read a: regi.dsk
+
+@ mcedit
+mcedit - szövegszerkesztő a linuxos mcedit mintájára
+  mcedit [+sor] [fájl[:sor] ...]
+Kék képernyő, legördülő menük (F9), színes .sh, .bas és .asm forrás, visszavonás. 256 KB memória kell hozzá. Egy szöveg legfeljebb 65000 bájt lehet (256 KB-on 32 KB). Az ALT helyett ESC, majd a betű.
+  F1 súgó   F2 mentés   F3 kijelölés eleje, vége   F4 csere
+  F5 a blokk másolása   F6 mozgatása   F8 törlése   F7 keresés
+  F9 (SHIFT+F1) menü    F10 (SHIFT+F2), ESC ESC kilépés
+  SHIFT+nyilak  kijelölés     SHIFT+F3, ESC+nyilak  oszlopos kijelölés
+  SHIFT+F7  a következő találat   SHIFT+F5 fájl beszúrása   CTRL+F a blokk fájlba
+  CTRL+INS, SHIFT+DEL, SHIFT+INS   másolás, kivágás, beillesztés (mcedit.clp)
+  CTRL+U  visszavonás  ESC r  újra      CTRL+Y sor, CTRL+K a sor végének törlése
+  ESC l ugrás sorra    ESC n sorszámok     ESC k, j, i, o  könyvjelzők
+  ESC b a zárójel párja    ESC p bekezdés    ESC t rendezés   ESC u parancs kimenete
+  ESC TAB szó kiegészítése   ESC ENTER a szó deklarációja   ESC - vissza
+  CTRL+R makró felvétele    CTRL+Q egy jel kódja    CTRL+O parancsok
+  ESC w a következő nyitott fájl   CTRL+N új fájl   ESC F2 mentés másként
+  ALT+fel, le lapozás   ALT+balra, jobbra a sor eleje, vége   ESC <, ESC > a szöveg eleje, vége
+Beállítások: F9, Options. A Save setup az mcedit.ini fájlba írja őket. Az mcedit.mnu a saját menüd (SHIFT+F8). Az mc F4 gombjához a bash.rc-be: EDITOR=mcedit
+Amíg nyitva van, .com program nem indítható belőle, a shell saját parancsai igen.
+#Példák
+  $ mcedit bash.rc
+  $ mcedit +20 hello.asm
 
 @ mc commander
 mc - Midnight Commander-szerű, kétpaneles fájlkezelő

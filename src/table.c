@@ -15,6 +15,9 @@ typedef struct { cc *name; Bfn fn; u8 bank; } Bi;     /* bank + 128: errors in i
 static const Bi bis[] = {
 #include "table.h"
   { 0, 0, 0 } };
+#ifndef HOST
+extern struct { u32 off; u16 size; } banktab[];
+#endif
 #ifdef HOST
 Bfn bc_fn;                              /* (crt.s) */
 #endif
@@ -23,7 +26,12 @@ u8 BANKED(bi_find)(cc *name) {
   u8 a = 0, z = sizeof(bis) / sizeof(bis[0]) - 1, m; i16 r;     /* the table is sorted (build_host.sh checks it) */
   while (a < z) {
     m = (u8)(a + z) >> 1; r = strcmp(bis[m].name, name);
-    if (!r) { bc_fn = bis[m].fn; return bis[m].bank; }
+    if (!r) {
+#ifndef HOST
+      if (!banktab[bis[m].bank & 0x7F].size) return 0;  /* (a part that was left out: tools/cut720.py) */
+#endif
+      bc_fn = bis[m].fn; return bis[m].bank;
+    }
     if (r < 0) a = m + 1; else z = m;
   }
   return 0;

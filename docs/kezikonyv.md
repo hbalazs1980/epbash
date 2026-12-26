@@ -23,7 +23,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Törölt fájlok visszahozása:** `undelete`.
 - **Játékindító:** a kártya játékai címmel, évvel, kiadóval, képpel, kedvencekkel.
 - **Programok:** `.com` és BASIC-programok indítása, kilépés után a shell visszajön.
-- **Szöveg:** fájlnéző, szerkesztő, `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett.
+- **Szövegszerkesztő, mint a linuxos `mcedit`:** menük, blokkok, csere, visszavonás, színes forráskód, makrók.
+- **Szöveg:** fájlnéző, `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett.
 - **Képek, zene, hang:** EP128-as és Spectrum képek, Spectrum és Atari ST zenék színes nézettel, MP3-ból készített hangfelvételek.
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
@@ -39,8 +40,8 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 | | |
 |---|---|
 | Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
-| Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 512 KB-tól a legkényelmesebb |
-| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 600 KB |
+| Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 256 KB-tól van `mcedit`; 512 KB-tól a legkényelmesebb |
+| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 680 KB |
 | Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
 
 Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
@@ -59,7 +60,7 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 |---|---|
 | `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő és az EPZ80 |
 | `kiadas/epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz, az EPZ80 nélkül |
-| `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI és az EPZ80 nélkül |
+| `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az EPVI és az EPZ80 nélkül |
 | `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 ## SD-kártyára
@@ -67,7 +68,7 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 A csomag a forrásban, így a git bundle-ben is benne van: **`kiadas/epbash_sdkartya.zip`**. A külön letölthető `epbash_@VER@_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az **első** partícióját. Linuxon az `lsblk` mutatja meg, melyik az.
-2. Ha már van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
+2. Ha már van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU`, `MC.EXT` vagy `MCEDIT.MNU`, mentsd el, mert a csomag ezeket felülírja.
 3. Csomagold ki a ZIP-et a partíció gyökerébe. Az első sor csak akkor kell, ha a git bundle-ből indulsz:
 
 ```
@@ -88,13 +89,14 @@ A kicsomagolás után ez van a kártyán:
 | `EXDOS.INI` | az automatikus indítás |
 | `BASH.RC` | induláskor lefutó beállítások |
 | `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
+| `MCEDIT.MNU` | az `mcedit` saját menüje |
 | `BIN` | programok, benne az EPVI szerkesztő és az EPZ80 Z80 oktató- és hibakereső program |
 | `DEMO` | minta parancsfájlok, assembly programok, köztük egy kígyó játék (`KIGYO.ASM`), képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
 ## Hajlékonylemezre
 
-Az `epbash720.img` egy 720 KB-os lemez képe. Az EPVI erre már nem fér rá, a beépített szerkesztő (`edit`) viszont a shell része. Valódi lemezre PC-n írhatod ki, vagy egy már működő EPBASH-ból:
+Az `epbash720.img` egy 720 KB-os lemez képe. Az EPVI és az `mcedit` erre már nem fér rá, a kis beépített szerkesztő (`edit`) viszont igen. Valódi lemezre PC-n írhatod ki, vagy egy már működő EPBASH-ból:
 
 ```
 dsk write epbash720.img a:
@@ -550,6 +552,83 @@ Jelölj ki két fájlt, vagy állj egy fájlra, amelynek a párja a másik panel
 ![edit](kepek/edit.png)
 
 Rövid parancsfájlokhoz és jegyzetekhez, kb. 7 KB-ig. CTRL+S mentés, CTRL+X vagy ESC kilépés, CTRL+F keresés, CTRL+G a következő találat, CTRL+K sor kivágása, CTRL+Y beillesztés, CTRL+D sor megkettőzése.
+
+## Szerkesztő, mint a linuxos: `mcedit`
+
+Az `mcedit` a linuxos Midnight Commander szerkesztőjének mintájára készült, saját megvalósítás: a képernyője, a menüi, a billentyűi és a működése azt követi. Az `edit` és az EPVI mellett van, mindhárom megmaradt.
+
+- **Indítás:** `mcedit fajl.txt`, egy sorra ugorva `mcedit +20 fajl.asm` vagy `mcedit fajl.asm:20`. Több fájlt is megadhatsz.
+- **Az `mc` F4 gombja** alapból az EPVI-t nyitja meg. Ha az `mcedit`-et szeretnéd, írd a `bash.rc`-be: `EDITOR=mcedit`.
+- **Memória:** 256 KB kell hozzá, 128 KB-os gépen az `edit` használható. Egy szöveg legfeljebb 65 000 bájt lehet, 256 KB-os gépen 32 KB. Nagyobb fájlhoz az EPVI való.
+
+![Kijelölt blokk egy assembly forrásban](kepek/mcedit.png) ![A legördülő menük (F9)](kepek/mcedit_menu.png)
+
+A felső sorban a fájl neve, a blokk (`B`), a módosítás (`M`), a makrófelvétel (`R`) és a felülíró mód (`O`) jele, az oszlop, a képernyő első sora + a sor a képernyőn, a sor és a sorok száma, a hely bájtban, végül a kurzor alatti jel kódja áll. A tabulátorok és a sorvégi szóközök láthatók, a kijelzésüket az ESC `_` kapcsolja.
+
+### Billentyűk
+
+Az ALT szerepét az **ESC** veszi át: előbb az ESC, aztán a betű.
+
+| Billentyű | Hatás |
+|---|---|
+| **F2**; ESC F2 | mentés; mentés más néven, más sorvéggel (LF, CR LF, CR) |
+| F1, F9 (SHIFT+F1), F10 (SHIFT+F2, ESC ESC) | súgó; menük; kilépés |
+| **F3**; SHIFT + nyilak | a kijelölés eleje, vége; kijelölés mozgás közben |
+| SHIFT+F3; ESC, majd nyilak | **oszlopos** (téglalap alakú) kijelölés |
+| **F5, F6, F8** | a blokk másolása, mozgatása a kurzorhoz, törlése |
+| CTRL+INS, SHIFT+DEL, SHIFT+INS | másolás, kivágás, beillesztés; a fájlok között is, és az `mcedit` következő indításakor is megvan |
+| CTRL+F; SHIFT+F5 | a blokk fájlba; fájl beszúrása |
+| **F7**, SHIFT+F7; **F4** | keresés, a következő találat; csere |
+| **CTRL+U**; ESC `r` | visszavonás; újra |
+| CTRL+Y; CTRL+K; ESC `d`, ESC ERASE | a sor törlése; a sor végéig; egy szó előre, vissza |
+| ALT + fel, le; ALT + balra, jobbra | lapozás; a sor eleje, vége |
+| CTRL + balra, jobbra; CTRL + fel, le | szavanként; a képernyő görgetése |
+| ESC `<`, ESC `>`; ESC `l` | a szöveg eleje, vége; ugrás egy sorra |
+| ESC `n`; CTRL+S | sorszámok; színezés ki és be |
+| ESC `k`; ESC `j`, ESC `i`; ESC `o` | könyvjelző; a következő, az előző; mind törlése |
+| ESC `b` | a zárójel párja (a pár magától is kiemelve látszik) |
+| ESC TAB | a szó kiegészítése a szöveg szavaiból |
+| ESC ENTER; ESC `-`, ESC `+` | a szó deklarációja (címke, függvény) itt vagy a könyvtár hasonló fájljaiban; vissza, előre |
+| ESC `p`; ESC `t`; ESC `u` | a bekezdés tördelése; a blokk rendezése; **egy parancs kimenete a szövegbe** |
+| CTRL+R; CTRL+Q | makró felvétele; egy jel beírása a kódjával |
+| CTRL+N; ESC `w`; ESC `E` | új fájl; a következő nyitott fájl; a legutóbbi fájlok |
+| CTRL+O | a shell képernyője, üres sorra visszatér |
+
+Az ESC, majd számjegy itt is a funkcióbillentyűt jelenti (ESC `7` = F7).
+
+### Keresés és csere
+
+![F4: csere](kepek/mcedit_csere.png) ![Találatonként kérdez](kepek/mcedit_kerdes.png)
+
+A keresés módja lehet egyszerű, reguláris kifejezés (a cserében `\1` ... `\9` a zárójeles részek), hexa bájtsor (`41 42 "szoveg"`) vagy helyettesítő jeles (`*`, `?`). A jelölőnégyzetek: kis- és nagybetű számít, visszafelé, csak a blokkban, csak egész szó. A `Find all` minden találat sorára könyvjelzőt tesz. A cserénél a `Replace` egyet cserél, az `All` az összes továbbit, a `Skip` kihagyja.
+
+### Oszlopok, sorszámok, könyvjelzők
+
+![Oszlopos kijelölés, sorszámok, két könyvjelző](kepek/mcedit_oszlop.png)
+
+Az oszlopos blokkot ugyanazok a gombok másolják, mozgatják, törlik, és a vágólap is megőrzi az alakját.
+
+### Makrók
+
+CTRL+R, a billentyűk, majd újra CTRL+R, és egy gomb, amelyik ezután lejátssza. Az `mcedit.mac` fájlban megmarad. A `Record/Repeat actions` (Command menü) megadott számú ismétlésre való.
+
+### Beállítások
+
+![F9, Options, General](kepek/mcedit_opts.png) ![SHIFT+F8: a saját menüd](kepek/mcedit_mnu.png)
+
+Itt van a sortörés, a tabulátorok, az automatikus behúzás. A `Save mode` alatt választható a biztonságos mentés (ez az alap: előbb ideiglenes fájl készül, csak utána cseréli ki a régit), a gyors, vagy a régi fájl megőrzése `.bak` névvel. Az Options menü `Save setup` pontja írja az `mcedit.ini`-be.
+
+**Saját menü (SHIFT+F8).** Az `mcedit.mnu` fájlban egy sor elején egy betű és a cím áll, alatta behúzva a parancsok. A `%b` a kijelölt blokk fájlja, a `%f` a szerkesztett fájl. Amit a parancs a `%b`-be ír, az a blokk helyére kerül:
+
+```
+s   A blokk rendezve
+	sort %b >x.tmp
+	mv -f x.tmp %b
+```
+
+Amíg az `mcedit` nyitva van, `.com` program nem indítható belőle, mert felülírná a szöveget; a shell saját parancsai igen.
+
+**Ami más, mint a linuxosban:** nincs levélküldés, helyesírás-ellenőrzés, kódlapválasztás és átméretezhető ablak; a több megnyitott fájl közül mindig egy látszik. A csupa CR LF végű fájl sorvégeit nem mutatja `^M`-ként, de mentéskor megtartja.
 
 ## EPVI
 
@@ -1365,7 +1444,7 @@ A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvény
 ```
 alias l='ls -l'
 alias rm=trash
-EDITOR=edit              # az mc F4 mindig a beépített szerkesztőt nyissa meg
+EDITOR=mcedit            # az mc F4 az mcedit-et nyissa meg
 SAVER="10 clock"         # képernyővédő 10 perc után
 todo -t                  # a mai teendők
 mc                       # rögtön az mc induljon
@@ -1419,6 +1498,7 @@ Az első két sor az ENTER-re, az `F3` kezdetű az F3 gombra szól. Ami itt áll
 | `bash.his` | előzmények |
 | `games.lst`, `games.usr`, `games.fav`, `games.rec` | a játéklista, a saját adataid, a kedvencek, az utoljára indítottak |
 | `locate.db` | a kártya fájljainak listája |
+| `mcedit.ini`, `mcedit.mac`, `mcedit.pos`, `mcedit.clp` | az `mcedit` beállításai, makrói, a kurzor helye a legutóbbi fájlokban, a vágólap |
 | `todo.txt` | teendők |
 | `/trash` könyvtár | a kuka, meghajtónként |
 

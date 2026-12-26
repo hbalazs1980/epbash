@@ -1,4 +1,4 @@
-EPBASH 1.16.1: bash-szerű shell Enterprise 128-ra
+EPBASH 1.17: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -10,6 +10,7 @@ BASH.RC     induláskor lefutó beállítások
 EXDOS.INI   automatikus indítás bekapcsoláskor
 MC.MNU      az mc saját menüje (F2)
 MC.EXT      melyik fájlt mi nyissa meg az mc-ben
+MCEDIT.MNU  az mcedit saját menüje (SHIFT+F8)
 BIN         ide jöhetnek a programok; EPVI szerkesztő
             (:run futtatja a BASIC- és az assembly
             programot) és EPZ80, Z80 oktató, hibakereső
@@ -22,6 +23,7 @@ Az első parancsok:
   help        a beépített parancsok
   man ls      egy parancs leírása
   mc          fájlkezelő, CTRL+L: partíciók
+  mcedit f    szerkesztő, mint a linuxos (F9 menü)
   games       játékok listája, ENTER indít
   paint kep.pic  rajzolás
   compose dal.pt3  zeneszerkesztés
@@ -43,5 +45,5 @@ Az első parancsok:
   df          partíciók és szabad hely
   exit        vissza a BASIC-be
 
-Ha már van EXDOS.INI, BASH.RC, MC.MNU vagy MC.EXT fájlod
-a kártyán, előbb mentsd el, mert a csomag felülírja.
+Ha már van EXDOS.INI, BASH.RC, MC.MNU, MC.EXT
+vagy MCEDIT.MNU fájlod a kártyán, előbb mentsd el, mert a csomag felülírja.

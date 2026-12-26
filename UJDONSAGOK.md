@@ -1,4 +1,13 @@
-# Az EPBASH 1.16.1 újdonságai
+# Az EPBASH 1.17 újdonságai
+
+- **Új szerkesztő: `mcedit`.** A linuxos `mcedit` mintájára készült, saját megvalósítás. Kék képernyő, állapotsor, F1 ... F10 gombsor, legördülő menük (F9), ugyanazok a billentyűk; az ALT helyett ESC, majd a betű.
+- **Blokkok:** F3 vagy SHIFT + nyilak kijelöl, F5 másol, F6 mozgat, F8 töröl. Oszlopos blokk is van (ESC, majd nyilak), és vágólap a fájlok között.
+- **Keresés és csere:** egyszerű, reguláris kifejezés, hexa és `*` `?` minta, blokkon belül is, találatonkénti kérdezéssel.
+- **Visszavonás és újra** (CTRL+U, ESC `r`), színes `.sh`, `.bas` és `.asm` forrás, sorszámok, könyvjelzők, makrók, szókiegészítés, ugrás a deklarációhoz, bekezdések tördelése, egy parancs kimenete a szövegbe, saját menü (`mcedit.mnu`).
+- **Az `mc` F4 gombjához** írd a `bash.rc`-be: `EDITOR=mcedit`. Az `edit` és az EPVI megmaradt.
+- 256 KB memória kell hozzá, egy szöveg 65 000 bájtig terjedhet (256 KB-os gépen 32 KB).
+
+## Az 1.16.1 újdonságai
 
 - **Német Enterprise 128.** A `[ ] { } \ | ~ @` jelek a német gépen is a saját alakjukkal látszanak, nem umlautos betűként. A README és a kézikönyv táblázata megmutatja, melyik billentyűn vannak. A `compose` zongorája a német kiosztást követi.
 - **Javítás:** a német gépen a `basic` parancs után lefagyott az IS-BASIC, most oda és vissza is működik.

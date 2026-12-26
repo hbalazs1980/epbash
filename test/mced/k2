@@ -1,0 +1,20 @@
+
+def marks(n):
+    t=T('capture-pane','-t',n,'-p','-e').split('\n'); cy=[]; bg=0; 
+    for y,l in enumerate(t[:23]):
+        x=0; i=0
+        while i<len(l):
+            if l[i]=='\x1b':
+                j=i+1
+                if l[j]!='[': i+=2; continue
+                while not l[j].isalpha(): j+=1
+                if l[j]=='m':
+                    for a in l[i+2:j].split(';'):
+                        a=int(a or 0)
+                        if a in(0,49): bg=0
+                        elif 40<=a<48: bg=a-40
+                i=j+1; continue
+            if l[i] in '\x0e\x0f': i+=1; continue
+            if y and bg==6: cy.append((y,x))
+            x+=1; i+=1
+    return cy
