@@ -280,7 +280,7 @@ cd epbash
 
 Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`. Debian, Ubuntu: `sudo apt install sdcc gcc python3 git mtools`. Az SDCC 4.6-os legyen.
 
-A program szinte az utolsó bájtig kitölti a helyét a memóriában. Egyes Linuxok SDCC csomagja kicsit hosszabb kódot készít, ilyenkor a `build.sh` `TOO BIG` üzenettel megáll. A `./sdcc.sh` letölti a hivatalos SDCC 4.6.0-t a forrás `.sdcc` mappájába (21 MB). A `build.sh` és a `release.sh` ezután magától azt használja, a rendszeredre nem kerül semmi.
+A program szinte az utolsó bájtig kitölti a helyét a memóriában. Egyes Linuxok SDCC csomagja kicsit hosszabb kódot készít, ilyen a Manjaróé is, és a program nem fér be (`TOO BIG`). Ekkor a `build.sh` magától letölti a hivatalos SDCC 4.6.0-t a forrás `.sdcc` mappájába (21 MB, ezt végzi a `./sdcc.sh`), és azzal fordít újra. Ezután mindig azt használja, a rendszeredre nem kerül semmi.
 
 ## Kiadás készítése: release.sh
 

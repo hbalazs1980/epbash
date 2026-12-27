@@ -7,7 +7,12 @@ N=$(git rev-list --count HEAD 2>/dev/null || echo 0); H=$(git rev-parse --short=
 git diff --quiet HEAD -- src tools 2>/dev/null || H="$H+"
 echo "cc version[] = \"EPBASH 1.19 build $N git $H\";" > build/version.inc
 python3 tools/themes.py
-python3 tools/link.py || { echo "A forditas nem sikerult. Ha TOO BIG az oka: ./sdcc.sh letolti a hivatalos SDCC 4.6.0-t, azzal belefer."; exit 1; }
+r=0; python3 tools/link.py || r=$?
+if [ $r = 3 ] && [ ! -x .sdcc/bin/sdcc ]; then       # too big: the official compiler makes shorter code than some others
+  echo "== A telepitett SDCC hosszabb kodot keszit, nem fer be. Letoltom a hivatalosat a .sdcc/ mappaba, es ujraforditom azzal."
+  ./sdcc.sh; PATH="$PWD/.sdcc/bin:$PATH"; r=0; python3 tools/link.py || r=$?
+fi
+[ $r = 0 ] || { echo "A forditas nem sikerult."; exit 1; }
 python3 tools/mkman.py
 python3 test/bankstr.py                  # calls which would run in a wrong code bank
 ls -l build/BASH.COM

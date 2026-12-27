@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compiles the shell with SDCC and puts the core and the code banks into build/BASH.COM."""
-import subprocess, re, os, sys, hashlib
+import subprocess, re, os, sys, hashlib, shutil
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = ['hal', 'util', 'stream', 'var', 'exec', 'main']
@@ -20,7 +20,8 @@ def deps(p, seen=None):                  # the file and what it includes
         q = ('src/' if not m.endswith('.inc') else 'build/') + os.path.basename(m)
         deps(q, seen)
     return seen
-VER = [run(['sdcc', '--version']).split('\n')[0]]      # another compiler: everything again
+SD = os.path.realpath(shutil.which('sdcc') or 'sdcc')
+VER = [run(['sdcc', '--version']).split('\n')[0], SD, os.path.getsize(SD) if os.path.exists(SD) else 0]      # another compiler: everything again (the one of Manjaro tells the same version as the official one, but its code is longer)
 def cc(a):
     f, b = a; o = 'build/%s.rel' % f; st = 'build/%s.ok' % f
     seg = ['--codeseg', 'BANK%d' % b, '--constseg', 'BANK%d' % b] if b else []
@@ -101,4 +102,4 @@ open('build/ret.ext', 'wb').write(ret)
 open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
 print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8 + len(ret)))
 if sym['_heap_beg'] > 0xC7C0: print('DATA TOO BIG')
-if sym['_heap_beg'] > 0xC7C0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(1)
+if sym['_heap_beg'] > 0xC7C0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(3)      # (build.sh: too big)

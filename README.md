@@ -1004,8 +1004,8 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
    - Manjaro: `sudo pacman -S --needed sdcc gcc python git mtools`
    - Debian/Ubuntu: `sudo apt install sdcc gcc python3 git mtools`
 
-   Az `sdcc` 4.6-os legyen. Ha a `build.sh` `TOO BIG` üzenettel megáll, a telepített SDCC hosszabb kódot készít: a `./sdcc.sh` letölti a
-   hivatalos 4.6.0-t a `.sdcc` mappába, és a `build.sh` ezután azt használja.
+   Az `sdcc` 4.6-os legyen. Egyes Linuxok (a Manjaro is) olyan SDCC-t adnak, amely hosszabb kódot készít, és a program nem fér be (`TOO BIG`).
+   Ilyenkor a `build.sh` magától letölti a hivatalos 4.6.0-t a `.sdcc` mappába (`./sdcc.sh`, 21 MB), és azzal fordít újra.
 2. A forrás kicsomagolása a git bundle-ből, majd fordítás:
 
        git clone epbash.bundle epbash
@@ -1069,6 +1069,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Javítás: 640 KB alatt, tele lemeznél a programok nem indultak el (`pipe: Disk full`).
 - Javítás: a hibátlan `asm` mindig törli a régi `ERRORS.ERR` fájlt, nem csak a `:run`.
 - A mellékelt EPZ80 1.7.2-es: 128 KB-on a `:debug` és az `epz80 fájl` már nem lép ki szó nélkül.
+- Ha a telepített SDCC-vel nem fér be a program (`TOO BIG`, például Manjarón), a `build.sh` magától letölti a hivatalos fordítót, és mindent újrafordít vele. Eddig a `./sdcc.sh` után a régi fordító részei megmaradhattak.
 - Új minták: `demo/kod.bas`, `szorzo.bas`, `hiba.bas`, `fakt.bas`, `jatek.bas`, `game.bas`.
 
 **1.18** (2026-12-26)
