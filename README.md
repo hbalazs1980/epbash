@@ -1065,7 +1065,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 ## 10. Változások
 
 **1.19.1** (2026-12-27)
-- **Gyorsabb `mcedit`.** A kijelölés, a másolás, a törlés, a visszavonás és a keresés eddig az egész képernyőt újrarajzolta, most csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. A menük, az ablakok és a lapozás is gyorsabb. A mért időket az `mcedit` leírása mutatja (7. fejezet).
+- **Gyorsabb `mcedit`.** A kijelölés, a másolás, a törlés, a visszavonás és a keresés eddig az egész képernyőt újrarajzolta, most csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. A menük, az ablakok és a lapozás is gyorsabb. A mért időket az `mcedit` leírása mutatja.
 - A mellékelt EPZ80 1.7.3-as. A tudása ugyanaz, a forrása könnyebben lefordul más gépeken.
 
 **1.19** (2026-12-27)
