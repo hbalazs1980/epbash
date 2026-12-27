@@ -1,9 +1,10 @@
 /* Coming back from a program: the resident part (ret.s) is loaded from the end of BASH.COM when the first
    program starts. It answers to "BASIC" while it is armed. What the shell has to know again is written
-   to its store as shell commands. */
+   to its store: the variables (snap_put in start.c) and shell commands. */
 #include "sh.h"
 #include "hal.h"      /* this is in bank 8 (see install) */
 #ifndef HOST
+void snap_put(Sb *b, u16 max); cc *snap_get(cc *p);
 #define STORE 6144u                     /* also in tools/link.py */
 #define FEED 100                        /* also in ret.s; the head of the store: armed, back, inb, fch, feed */
 #define HEAD (4 + FEED)
@@ -65,14 +66,12 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim) {       /* vp: the path of E
   if (!seg) { xf(p); return 2; }
   sb_init(&b); n = strlen(p) - 9;
   lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, "LOAD ", p + n + 1, 8); sb_c(&b, 0);
-  t = sdup("declare -p; alias"); q = cmdsub(t); xf(t);
-  if (b.n + strlen(q) < STORE - HEAD - 500) { sb_s(&b, q); sb_c(&b, '\n'); }
-  xf(q);
-  q = xm(80); fs_getcwd(q); sb_s(&b, "cd '"); sb_s(&b, q); sb_s(&b, "'\n"); xf(q);
-  sb_c(&b, 0);                          /* (apart: the big text is freed before mc starts) */
+  n = b.n; sb_c(&b, 0); sb_c(&b, 0);    /* here comes the length of the rest */
+  snap_put(&b, STORE - HEAD - 500);
   if (aft) sb_s(&b, aft); else if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
   if (vp) { q = fs_abs(vp); sb_s(&b, "\n#e "); sb_s(&b, q); xf(q); }
   sb_c(&b, 0);
+  *(u16 *)(b.p + n) = b.n - n - 2;
   far_wr(seg, a + HEAD, b.p, b.n);
   memset(pc, 0, HEAD); pc[0] = !bas && !noret && !(v && *v == '0'); pc[2] = bas; pc[3] = bas ? 0 : 2;   /* (EPVI has the keyboard on channel 2) */
   strcpy(pc + 4, keys ? keys : ""); far_wr(seg, a, pc, HEAD);
@@ -177,10 +176,11 @@ void BANKED(ret_back)(void) {
   seg = query(&a); b = a + HEAD;
   for (i = 0; i < 3; i++) { far_rd(seg, b, &c, 1); b += c + 1; }
   b++;
-  t = xm(STORE); far_rd(seg, b, t, STORE - HEAD - 200); t[STORE - HEAD - 200] = 0;
-  m = t + strlen(t) + 1;
-  m = m < t + STORE - HEAD - 200 ? sdup(m) : 0;
-  run_string(t); xf(t); if (flow) return;
+  far_rd(seg, b, pc, 2);                /* the length (0 after ret_exit) */
+  if (*(u16 *)pc) {
+    t = xm(*(u16 *)pc + 1); far_rd(seg, b + 2, t, *(u16 *)pc);
+    m = sdup(snap_get(t)); xf(t);
+  } else m = sdup("");
   heap_pack();                          /* (everything was made behind t) */
   t = xm(96); far_rd(seg, a + 5, t, 95); t[95] = 0;
   if (m) m = want(t, m);
