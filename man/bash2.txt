@@ -930,7 +930,7 @@ epz80 - Z80 assembly oktató- és hibakereső program
 Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
 #Lásd még
   man asm, man epba
-@ epba oktato
+@ epba basicoktato
 epba - IS-BASIC oktató- és hibakereső program
   epba [program.bas]
 Külön program (EPBA.COM és EPBA.DAT a BIN könyvtárban). Név nélkül a leckékkel indul, névvel a BASIC program soronként léptethető: F5 egy sor előre, F4 vissza, F7 fut, F1 súgó. Az EPVI-ből :debug egy .bas fájlban. A program gépi kódját (USR) az EPZ80 mutatja.
