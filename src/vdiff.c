@@ -17,7 +17,7 @@ u16 plain(cc *p, u16 max);
 #define HW 39                           /* the width of a side */
 #define RAW 420
 typedef struct { cc *nm; i16 h; u32 size, bo, lo; u32 *ix; u16 n, ll; u8 crlf; char b[512]; } Vf;     /* ix: where each 16th line begins; ll, lo: a line and its place; bo: the block in b */
-typedef struct { u8 lg; Vf f[2]; Dh *d; u16 nd, rows, top, cur; u8 hs, mod; char cell[80]; u8 ink[80]; char raw[2][RAW]; u8 rl[2]; char msg[70]; } Vd;
+typedef struct { u8 lg; Vf f[2]; Dh *d; u16 nd, rows, top, cur, sh, sc; u8 hs, mod; char cell[80]; u8 ink[80]; char raw[2][RAW]; u8 rl[2]; char msg[70]; } Vd;       /* sh, sc: the first row and the current difference of the picture on the screen, sh FFFFh: draw it all */
 static Vd *w;
 static u8 on, li;
 static void of(void) { if (on) scr_put(ob, on); on = 0; }
@@ -73,7 +73,7 @@ static void getl(u8 s, u16 l) {         /* a line of the side s as one-byte char
     o += m;
   }
   if (n && q[n - 1] == '\r') n--;
-  q[n] = 0; for (k = 0; k < n; k++) if (!q[k]) q[k] = 1;
+  q[n] = 0; if (strlen(q) < n) for (k = 0; k < n; k++) if (!q[k]) q[k] = 1;
   utfin(q);
 }
 static void put(u8 s, u8 side, u8 in, u16 lo_, u16 hi) {        /* the line in raw[s] on a side, its characters lo_ ... hi - 1 stand out */
@@ -81,14 +81,14 @@ static void put(u8 s, u8 side, u8 in, u16 lo_, u16 hi) {        /* the line in r
   memset(w->ink + k, in, HW); k -= w->hs;
   for (i = 0; q[i] && x < e; i++) {
 #ifndef HOST
-    if (lo_ >= hi && x >= w->hs && (n = (u8)plain(q + i, e - x)) > 3) { memcpy(w->cell + (u8)(k + (u8)x), q + i, n); x += n; i += n - 1; continue; }
+    if ((lo_ >= hi || i >= hi || i < lo_) && x >= w->hs && (n = (u8)plain(q + i, i < lo_ && lo_ - i < e - x ? lo_ - i : e - x)) > 3) { y = k + (u8)x; memcpy(w->cell + y, q + i, n); x += n; i += n - 1; continue; }
 #endif
     c = q[i]; n = 1; if (c == '\t') { n = 8 - ((u8)x & 7); c = ' '; } else if ((u8)c < 32) c = '.'; else if ((u8)c > 0x91 || c == 127) c = '?';
     for (; n && x < e; n--, x++) if (x >= w->hs) { y = k + (u8)x; w->cell[y] = c; if (i >= lo_ && i < hi) w->ink[y] = 7; }
   }
 }
 static void show1(u16 r, u8 y) {        /* the row r of the comparison in the line y of the screen */
-  u16 a = 0, b = w->nd, m, d, p, s, x, z; Dh *h; char *u, *v; u8 i;
+  u16 a = 0, b = w->nd, m, d, p, s, x, z; Dh *h; char *u, *v; u8 i, j, k, n;
   memset(w->cell, ' ', 80); memset(w->ink, 1, 80); w->cell[39] = '|';
   if (r < w->rows) {
     while (a < b) { m = (a + b) >> 1; if (w->d[m].r <= r) a = m + 1; else b = m; }     /* a - 1: the last difference which begins at r or before it */
@@ -117,9 +117,10 @@ static void show1(u16 r, u8 y) {        /* the row r of the comparison in the li
     }
   }
   at(y, 0);
-  for (i = 0; i < 80; i = z) {          /* pieces with the same colour */
-    x = w->ink[i]; for (z = i + 1; z < 80 && w->ink[z] == x; z++) ;
-    ik((u8)x); of(); scr_put(w->cell + i, (u8)z - i);
+  u = w->cell; v = (char *)w->ink;
+  for (i = 0; i < 80; i = j) {          /* pieces with the same colour */
+    k = v[i]; for (j = i + 1; j < 80 && v[j] == k; j++) ;
+    n = j - i; ik(k); if (on + n > 118) of(); memcpy(ob + on, u + i, n); on += n;
   }
 }
 static void nam(u8 s) {
@@ -138,10 +139,19 @@ static void bar(void) {
   }
   ik(1); oc(25); of(); (void)i;
 }
-static void draw(void) { u8 y; for (y = 0; y < VH; y++) { con_brk(); if (keysw && y) return; show1(w->top + y, y + 1); } }
 static void drawh(u16 k) {              /* only the difference k, when it is on the screen */
   Dh *h = w->d + k; u16 r = h->r, e = r + (h->nx > h->ny ? h->nx : h->ny);
   for (; r < e; r++) if (r >= w->top && r < w->top + VH) show1(r, (u8)(r - w->top) + 1);
+}
+static void draw(void) {
+  u8 y, up = w->top > w->sh;
+#ifndef HOST
+  if (w->sh != 0xFFFF && (w->top == w->sh + 1 || w->top + 1 == w->sh)) {        /* one line further: the picture moves */
+    of();
+    if (!scr_roll(1, VH, up)) { w->sh = w->top; if (w->sc != w->cur) { drawh(w->sc); drawh(w->cur); } y = up ? VH - 1 : 0; show1(w->top + y, y + 1); return; }
+  }
+#endif
+  w->sh = 0xFFFF; for (y = 0; y < VH; y++) { con_brk(); if (keysw && y) return; show1(w->top + y, y + 1); } w->sh = w->top; (void)up;
 }
 static void maxtop(void) { u16 m = w->rows > VH ? w->rows - VH : 0; if (w->top > m) w->top = m; }
 static u8 go(u16 k) {                   /* to the difference k. 1: the screen is right already */
@@ -237,11 +247,11 @@ i16 BANKED(c_mcdiff)(i16 n, char **v) {
   if (r) { if (r == 3) errs(v[0], a, "not a text file"); else errfs(v[0], r == 1 ? a : b); r = 2; goto end; }
   if (!w->nd) { outln("The files are the same"); goto end; }
   li = 0; on = 0; os("\033o\033s\033C"); { static const char pal[] = { 0, 0377, 0044, 0377, 0220, 0377, 0333, 0 }; u8 k; for (k = 0; k < 8; k++) oc(pal[k]); } ik(1); oc(26); of();
-  go(0);
+  go(0); w->sh = 0xFFFF;
   for (;;) {
     draw();
   same:
-    con_brk(); if (!keysw) bar();
+    w->sc = w->cur; con_brk(); if (!keysw) bar();
     c = key(); t = w->top;
     switch (c) {
     case 0xB4: case 13: case 'j': w->top++; break;
@@ -280,7 +290,8 @@ i16 BANKED(c_mcdiff)(i16 n, char **v) {
     }
     maxtop(); vis();
     if (w->top == t) goto same;
-  all: ;
+    continue;
+  all: w->sh = 0xFFFF;
   }
 quit:
   at(23, 0); ik(1); oc(26); os("\033S\033O\033C"); { static const char pal[] = { 0, 0377, 0, 0222, 0, 0266, 0, 0333 }; u8 k; for (k = 0; k < 8; k++) oc(pal[k]); } of(); con_x = 0;

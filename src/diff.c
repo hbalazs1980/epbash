@@ -12,7 +12,7 @@ static u16 lfs(cc *p, u16 n) { u16 i; for (i = 0; i < n; i++) if (p[i] == '\n') 
 #define NMAXL 16000
 typedef struct { Str *s; cc *nm; u16 n; u8 *ch; u16 at; u8 nolf; } Fl;      /* ch: the bits; the one before the first line and the one after the last are 0 */
 typedef struct { u8 *pa, *pb, sa, sb; u16 n; u8 t; } Rn;
-typedef struct { Str *hs; u8 *m[4]; u8 sg[4][NS]; u8 far_, cs; u16 lim; Rn r; union { u16 h; u8 b[4]; } a, b; } Wk;     /* m, sg: a, b, and both without the lines the other one does not have */
+typedef struct { Str *hs; u8 *m[4]; u8 sg[4][NS]; u8 far_, cs; u16 lim; Rn r; union { u16 h; u8 b[4]; } a, b;  u8 *qa, *qb; } Wk;       /* qa, qb: one byte of the hash of every line, 0 without memory for them: most lines differ there already */     /* m, sg: a, b, and both without the lines the other one does not have */
 static Fl *fa, *fb; static Wk *wk;
 static i16 *fd_, *bd_; static u16 vmax;
 static const u8 bit_[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
@@ -281,31 +281,200 @@ static void rdall(Fl *f) {              /* counts and hashes the lines */
 }
 static void rdone(Fl *f) { xf(f->ch); f->ch = 0; str_close(f->s); f->s = 0; }
 /* the middle of a shortest way from (x0, y0) to (x1, y1); when it would be very long: the end of the best part of a way */
+#ifndef HOST
+/* the inner loop of middle(), some five times as fast as in C: goes over the diagonals until the next lines there have the same hash or the two ways
+   may meet, C does that one. The operands are written into the code (mf_: forwards, mb_: backwards) */
+extern u16 mf_a, mf_b, mf_o, mb_a, mb_b, mb_o; extern u8 mf_n, mb_n, mf_j[2], mb_j[2], mf_z, mb_z;
+static u16 mfwd(i16 *p) __naked {           /* p: the diagonal below the first one; mf_n: how many */
+  (void)p; __asm
+mf1:	ld	e, (hl)			; t = p[-1], u = p[1]
+	inc	hl
+	ld	d, (hl)
+	inc	de			; t + 1
+	inc	hl
+	inc	hl
+	inc	hl
+	ld	c, (hl)
+	inc	hl
+	ld	b, (hl)
+	ld	a, e
+	sub	c
+	ld	a, d
+	sbc	a, b
+	jp	p, mf2
+	ld	e, c
+	ld	d, b
+mf2:	dec	hl
+	dec	hl
+	ld	(hl), d			; p[0] = x
+	dec	hl
+	ld	(hl), e
+	push	hl
+_mf_j::	jr	mf3			; (or two NOPs: do the two ways meet here?)
+_mf_o == . + 1
+	ld	bc, #0
+	add	hl, bc
+	ld	a, e
+	sub	(hl)
+	inc	hl
+	ld	a, d
+	sbc	a, (hl)
+	jp	p, mf4
+mf3:
+_mf_a == . + 1
+	ld	hl, #0			; the hashes of the two lines
+	add	hl, de
+	ld	a, (hl)
+_mf_b == . + 1
+	ld	hl, #0
+	add	hl, de
+	cp	(hl)
+_mf_z::	jp	z, mf4
+	ld	hl, (_mf_b)
+	inc	hl
+	inc	hl
+	ld	(_mf_b), hl
+	pop	hl
+	ld	bc, #-6
+	add	hl, bc
+	ld	bc, #_mf_n
+	ld	a, (bc)
+	dec	a
+	ld	(bc), a
+	jp	nz, mf1
+	ret
+mf4:	pop	hl			; C looks at this one
+	ret
+_mf_n::	.db	0
+  __endasm;
+}
+static u16 mbwd(i16 *p) __naked {           /* p: the diagonal below the first one; mb_n: how many */
+  (void)p; __asm
+mb1:	ld	e, (hl)			; t = p[-1], u = p[1]
+	inc	hl
+	ld	d, (hl)
+	inc	hl
+	inc	hl
+	inc	hl
+	ld	c, (hl)
+	inc	hl
+	ld	b, (hl)
+	dec	bc			; u - 1
+	ld	a, e
+	sub	c
+	ld	a, d
+	sbc	a, b
+	jp	m, mb2
+	ld	e, c
+	ld	d, b
+mb2:	dec	hl
+	dec	hl
+	ld	(hl), d			; p[0] = x
+	dec	hl
+	ld	(hl), e
+	push	hl
+_mb_j::	jr	mb3			; (or two NOPs: do the two ways meet here?)
+_mb_o == . + 1
+	ld	bc, #0
+	add	hl, bc
+	ld	a, (hl)
+	sub	e
+	inc	hl
+	ld	a, (hl)
+	sbc	a, d
+	jp	p, mb4
+mb3:
+_mb_a == . + 1
+	ld	hl, #0			; the hashes of the two lines
+	add	hl, de
+	ld	a, (hl)
+_mb_b == . + 1
+	ld	hl, #0
+	add	hl, de
+	cp	(hl)
+_mb_z::	jp	z, mb4
+	ld	hl, (_mb_b)
+	inc	hl
+	inc	hl
+	ld	(_mb_b), hl
+	pop	hl
+	ld	bc, #-6
+	add	hl, bc
+	ld	bc, #_mb_n
+	ld	a, (bc)
+	dec	a
+	ld	(bc), a
+	jp	nz, mb1
+	ret
+mb4:	pop	hl			; C looks at this one
+	ret
+_mb_n::	.db	0
+  __endasm;
+}
+#endif
 static u16 mx, my;
 static void middle(u16 x0, u16 x1, u16 y0, u16 y1) {
   i16 *f, *b; i16 dmin = (i16)(x0 - y1), dmax = (i16)(x1 - y0), fm = (i16)(x0 - y0), bm = (i16)(x1 - y1), fmin = fm, fmax = fm, bmin = bm, bmax = bm, d, t, u; u8 odd = (u8)(fm - bm) & 1; i16 x, y, a0 = x0, a1 = x1, b0 = y0, b1 = y1;       /* (signed: a diagonal can begin before the first line) */
-  u16 c = wk->lim;
+  u16 c = wk->lim; u8 *qa = wk->qa, *qb = wk->qb;
+#ifndef HOST
+  u16 n; u8 k;
+#define JR3 0x0C18                      /* JR mf3, JR mb3 */
+#endif
   if (x1 - x0 + (y1 - y0) <= vmax) { f = fd_ - (dmin - 1); b = bd_ - (dmin - 1); }
   else { t = vmax / 2; f = fd_ + (t - fm); b = bd_ + (t - bm); if (c > (u16)t - 1) c = t - 1; }       /* (only the diagonals which can be reached) */
+#ifndef HOST
+  t = x1 - x0 + (y1 - y0); if ((u16)t > vmax) t = vmax;  /* (what was not reached yet never meets) */
+  t += 2; fd_[0] = -1; bd_[0] = 32767; memcpy(fd_ + 1, fd_, t * 2); memcpy(bd_ + 1, bd_, t * 2);
+#endif
   f[fm] = (i16)x0; b[bm] = (i16)x1;
   for (;;) {
     chkint();
     if (fmin > dmin) f[--fmin - 1] = -1; else ++fmin;
     if (fmax < dmax) f[++fmax + 1] = -1; else --fmax;
+#ifdef HOST
     for (d = fmax; d >= fmin; d -= 2) {
       t = f[d - 1]; u = f[d + 1]; x = t < u ? u : t + 1; y = x - d;
-      if (x < a1 && y < b1) { t = a1 - x; u = b1 - y; x += fwd(x, y, t < u ? t : u); }
+      if (x < a1 && y < b1 && (!qa || qa[x] == qb[y])) { t = a1 - x; u = b1 - y; x += fwd(x, y, t < u ? t : u); }
       f[d] = x;
       if (odd && bmin <= d && d <= bmax && b[d] <= x) { mx = x; my = x - d; return; }
     }
+#else
+    d = fmax; if ((n = (fmax - fmin + 2) >> 1) != 0) {
+      mf_a = (u16)qa; mf_b = (u16)qb - d; mf_o = (u16)b - (u16)f; mf_z = qa ? 0xCA : 0xC3; *(u16 *)mf_j = odd ? 0 : JR3;
+      do {
+        k = n > 255 ? 255 : (u8)n; mf_n = k; x = mfwd(f + d - 1); k -= mf_n; n -= k; d -= k; d -= k;
+        if (!mf_n) continue;
+        y = x - d;
+        if (x < a1 && y < b1 && (!qa || qa[x] == qb[y])) { t = a1 - x; u = b1 - y; x += fwd(x, y, t < u ? t : u); }
+        f[d] = x;
+        if (odd && bmin <= d && d <= bmax && b[d] <= x) { mx = x; my = x - d; return; }
+        n--; d -= 2; mf_b += 2;
+      } while (n);
+    }
+#endif
     if (bmin > dmin) b[--bmin - 1] = 32767; else ++bmin;
     if (bmax < dmax) b[++bmax + 1] = 32767; else --bmax;
+#ifdef HOST
     for (d = bmax; d >= bmin; d -= 2) {
       t = b[d - 1]; u = b[d + 1]; x = t < u ? t : u - 1; y = x - d;
-      if (a0 < x && b0 < y) { t = x - a0; u = y - b0; x -= bwd(x, y, t < u ? t : u); }
+      if (a0 < x && b0 < y && (!qa || qa[x - 1] == qb[y - 1])) { t = x - a0; u = y - b0; x -= bwd(x, y, t < u ? t : u); }
       b[d] = x;
       if (!odd && fmin <= d && d <= fmax && x <= f[d]) { mx = x; my = x - d; return; }
     }
+#else
+    d = bmax; if ((n = (bmax - bmin + 2) >> 1) != 0) {
+      mb_a = (u16)qa - 1; mb_b = (u16)qb - 1 - d; mb_o = (u16)f - (u16)b; mb_z = qa ? 0xCA : 0xC3; *(u16 *)mb_j = !odd ? 0 : JR3;
+      do {
+        k = n > 255 ? 255 : (u8)n; mb_n = k; x = mbwd(b + d - 1); k -= mb_n; n -= k; d -= k; d -= k;
+        if (!mb_n) continue;
+        y = x - d;
+        if (a0 < x && b0 < y && (!qa || qa[x - 1] == qb[y - 1])) { t = x - a0; u = y - b0; x -= bwd(x, y, t < u ? t : u); }
+        b[d] = x;
+        if (!odd && fmin <= d && d <= fmax && x <= f[d]) { mx = x; my = x - d; return; }
+        n--; d -= 2; mb_b += 2;
+      } while (n);
+    }
+#endif
     if (!--c) break;
   }
   /* it costs too much: the way which has got the furthest, forwards or backwards */
@@ -462,7 +631,8 @@ static void work(void) {                /* finds the differences of fa and fb */
   vmax = VMX;
 #endif
   fd_ = xm(vmax * 2 + 2); bd_ = xm(vmax * 2 + 2); vmax -= 3;
-  comp(0, na, 0, nb); xf(bd_); xf(fd_);
+  if (na + nb < 4000 && heap_big() > na + nb + 2000) { u8 t[4]; u8 *qa = wk->qa = xm(na + nb + 1), *qb = wk->qb = qa + na; for (k = 0; k < na; k++) { rdh(wk->cs, k, t); qa[k] = t[0]; } for (k = 0; k < nb; k++) { rdh(wk->cs + 1, k, t); qb[k] = t[0]; } }
+  comp(0, na, 0, nb); xf(wk->qa); xf(bd_); xf(fd_);
   if (ka) { fat(fb, kb, cb); fat(fa, ka, ca); }
   if (wk->m[2] == wk->m[0] && ka && !wk->far_) {
     xf(wk->m[1]); xf(wk->m[0]); wk->m[2] = wk->m[3] = 0; ca = fa->ch; cb = fb->ch; rdall(fa); xf(fa->ch); fa->ch = ca; rdall(fb); xf(fb->ch); fb->ch = cb;

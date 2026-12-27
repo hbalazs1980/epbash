@@ -14,7 +14,7 @@ i16 BANKED(c_less)(i16 n, char **v) {   /* not on a screen: cat */
 u8 viewer(Str *s, u32 size, cc *title, u8 hex) { (void)size; (void)title; (void)hex; str_copy(s, fd[1]); return 0; }
 #else
 #include "mc.h"
-u8 b_hline(char *q, u8 *in, u8 n, u8 k, u8 st); u8 b_hlang(cc *f);
+u8 b_hline(char *q, u8 *in, u8 n, u8 k, u8 st); u8 b_hlang(cc *f); u8 rtrim(char *q);
 #define ob mc_ob
 #define VB 512
 #define VH 23
@@ -129,15 +129,14 @@ static u32 row(u32 o) {
 }
 static u32 rowc(u32 o) {                /* a line with the colours of the language */
   o = row(o);
-  if (w->lg && !hx) { w->st = b_hline(w->cell, w->ink, 80, w->lg, w->st); if (nlf) w->st = 0; col = 1; }
+  if (w->lg && !hx) { w->st = b_hline(w->cell, w->ink, rtrim(w->cell), w->lg, w->st); if (nlf) w->st = 0; col = 1; }
   return o;
 }
 static void paint(u8 y) {
-  u8 i, n = 80;
-  while (n && w->cell[n - 1] == ' ') n--;
+  u8 i, j, k, n = rtrim(w->cell); char *q = w->cell; u8 *iq = w->ink;
   at(y, 0);
   if (!col) { ik(1); of(); if (n) scr_put(w->cell, n); }
-  else for (i = 0; i < n; i++) { if (w->cell[i] != ' ') ik(w->ink[i]); oc(w->cell[i]); }
+  else for (i = 0; i < n; i = j) { k = iq[i]; for (j = i + 1; j < n && (iq[j] == k || q[j] == ' '); j++) ; if (on + (j - i) > 115) of(); ik(k); memcpy(ob + on, q + i, j - i); on += j - i; }
   if (n < 80) oc(25);
   of();
 }

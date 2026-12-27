@@ -1,8 +1,8 @@
 /* output and dialogs of mcview (mcv2.c) and sheet (sheetu.c): each has its own copy, in its bank */
 #define ob mc_ob
 extern u8 banklk;
-static Mv *w; static u8 on, li;
-static void of(void) { if (on) scr_put(ob, on); on = 0; con_brk(); }
+extern u8 ofn; static Mv *w; static u8 on, li;
+static void of(void) { u8 k = on + 16; if (on) scr_put(ob, on); on = 0; ofn += k; if (ofn < k) con_brk(); }        /* (as in mceds.c) */
 static void oc(char c) { if (on >= 118) of(); ob[on++] = c; }
 static void os(cc *s) { while (*s) oc(*s++); }
 static void at(u8 y, u8 x) { if (on > 110) of(); oc(27); oc('='); oc(y + 33); oc(x + 33); }

@@ -225,4 +225,65 @@ B(c_env) {
   for (x = vars; x; x = x->next) if ((x->fl & VF_X) && x->val) { outs(x->name); outc('='); outln(x->val); }
   return 0;
 }
-
+B(c_read) {
+  i16 i = 1, c, max = -1; u8 raw = 0, sil = 0, w; char *pr = 0, *arr = 0, *s, *p, *e; Sb b; i16 k = 0; cc *ifs; char *q; char delim = '\n'; u8 esc;
+  for (; i < n && v[i][0] == '-' && v[i][1]; i++)
+    for (p = v[i] + 1; *p; p++) {
+      if (*p == 'r') raw = 1; else if (*p == 's') sil = 1;
+      else if (strchr("panudt", *p)) {
+        char o = *p; char *a = p[1] ? p + 1 : i + 1 < n ? v[++i] : "";
+        if (o == 'p') pr = a; else if (o == 'a') arr = a; else if (o == 'n') max = (i16)atol_(a); else if (o == 'd') delim = *a;
+        break;
+      } else { errs("read", v[i], "invalid option"); return 2; }
+    }
+  sb_init(&b);
+  if (tty(0) && max < 0) {
+    con_flush();
+    s = readline_(pr, sil ? 2 : 0);
+    if (!s) return 1;
+    sb_s(&b, s); xf(s); c = '\n';
+  } else {
+    if (tty(0)) { if (pr) { Str *o = fd[1]; fd[1] = con; outs(pr); fd[1] = o; } con_flush(); }
+    for (;;) {
+      if (tty(0)) { c = con_key(); if (c == 13) c = '\n'; if (c != '\n' && !sil) { sputc(con, (char)c); con_flush(); } }
+      else c = sgetc(fd[0]);
+      if (c < 0 || c == (u8)delim) break;
+      if (c == '\r' && delim == '\n') continue;
+      if (c == '\\' && !raw) { c = tty(0) ? con_key() : sgetc(fd[0]); if (c == '\n') continue; if (c < 0) break; sb_c(&b, 1); }
+      sb_c(&b, (char)c);
+      if (max > 0 && !--max) break;
+    }
+  }
+  s = sb_done(&b);
+  { Var *x = var_find("IFS"); ifs = x && x->val ? x->val : " \t\n"; }
+  p = s;
+  if (i >= n && !arr) { for (p = q = s; *p; p++) if (*p != 1) *q++ = *p; *q = 0; var_set("REPLY", s); }
+  else {
+    if (arr) { Var *x = var_make(arr); var_clear(x); x->fl |= VF_ARR; }
+    while (*p && isws((u8)*p) && strchr(ifs, *p)) p++;
+    for (; arr ? *p != 0 : i < n; i++) {
+      w = arr || i + 1 < n;             /* a single word, or the rest */
+      e = p;
+      if (w) { esc = 0; while (*e && (esc || !strchr(ifs, *e))) { esc = *e == 1; e++; } }
+      else {
+        cc *z; e = p + strlen(p);
+        while (e > p && isws((u8)e[-1]) && strchr(ifs, e[-1])) e--;
+        /* one trailing separator goes too */
+        for (z = p; z < e && !strchr(ifs, *z); z++) ;
+        if (z + 1 == e && !isws((u8)*z)) e--;
+      }
+      { char sv = *e; char *t, *g; cc *y; *e = 0; t = sdup(p); *e = sv;
+        for (y = g = t; *y; y++) if (*y != 1) *g++ = *y;
+        *g = 0;
+        if (arr) var_seti(arr, k++, t); else var_set(v[i], t);
+        xf(t); }
+      p = e;
+      if (w && *p) {
+        while (*p && isws((u8)*p) && strchr(ifs, *p)) p++;
+        if (*p && !isws((u8)*p) && strchr(ifs, *p)) { p++; while (*p && isws((u8)*p) && strchr(ifs, *p)) p++; }
+      }
+    }
+  }
+  xf(s);
+  return c < 0;
+}

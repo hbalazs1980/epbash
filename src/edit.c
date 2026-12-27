@@ -5,7 +5,8 @@ extern u8 ed_on;
 #define H 23
 #define LM 250
 static char **tx; static u16 nl_, cap, cy, tp, left; static u8 cx, ln, dirty, chg; static char *lb, *clip; static char ob[90]; static u8 on; static char *name_, *msg; static char pat[24];
-static void of(void) { if (on) scr_put(ob, on); on = 0; con_brk(); }
+u8 ofn;       /* counts what was put out (mcvd.h too) */
+static void of(void) { u8 k = on + 16; if (on) scr_put(ob, on); on = 0; ofn += k; if (ofn < k) con_brk(); }        /* (as in mceds.c) */
 static void oc(char c) { if (on >= 88) of(); ob[on++] = c; }
 static void os(cc *s) { while (*s) oc(*s++); }
 static void at(u8 y, u8 x) { if (on > 80) of(); oc(27); oc('='); oc(y + 33); oc(x + 33); }
@@ -33,6 +34,11 @@ static void bar(void) {
   if (msg) { ik(7); os(msg); ik(1); oc(25); msg = 0; hint = 0; }
   else if (!hint) { ik(1); os("^S save ^X quit ^F find ^K cut ^Y paste ^D dup"); oc(25); hint = 1; }
   ik(1);
+}
+static void shft(u16 y, u8 up) {        /* the lines from y on moved by one: the line y went away (up) or is new */
+  u16 o;
+  of(); if (y >= tp + H) return;
+  if (y < tp || scr_roll((u8)(y - tp), H - 1, up)) for (o = y; o < tp + H; o++) row(o); else row(up ? tp + H - 1 : y);
 }
 static void draw(void) { u16 i; for (i = 0; i < H; i++) row(tp + i); }
 static void fetch(void) { ln = strlen(tx[cy]); memcpy(lb, tx[cy], ln + 1); chg = 0; if (cx > ln) cx = ln; }
@@ -150,7 +156,7 @@ i16 BANKED(c_edit)(i16 n, char **v) {
       cy++; fetch();
       if (i && i + ln < LM) { memmove(lb + i, lb, ln + 1); memset(lb, ' ', i); ln += i; chg = 1; } else i = 0;
       cx = i; o = cy; dirty = 1;
-      if (cy < tp + H) for (o = cy - 1; o < tp + H; o++) row(o);
+      row(cy - 1); shft(cy, 0);
       break;
     case 0xA4: case 8:
       if (cx) { cx--; goto del; }
@@ -159,18 +165,18 @@ i16 BANKED(c_edit)(i16 n, char **v) {
       if (o + ln >= LM) { msg = "the line would be too long"; break; }
       store(); l = sdup(tx[cy]); dell(cy); cy--; cx = (u8)o; fetch();
       memcpy(lb + ln, l, strlen(l) + 1); ln += strlen(l); xf(l); chg = 1;
-      if (cy >= tp) for (o = cy; o < tp + H; o++) row(o);
+      row(cy); if (cy >= tp) shft(cy + 1, 1);
       break;
     case 0xA0: case 4:
-      if (c == 4) { store(); insl(cy + 1, tx[cy]); dirty = 1; for (o = cy + 1; o < tp + H; o++) row(o); break; }
-      if (cx >= ln) { if (cy + 1 >= nl_) break; if (ln + strlen(tx[cy + 1]) >= LM) break; l = sdup(tx[cy + 1]); dell(cy + 1); memcpy(lb + ln, l, strlen(l) + 1); ln += strlen(l); xf(l); chg = 1; for (o = cy; o < tp + H; o++) row(o); break; }
+      if (c == 4) { store(); insl(cy + 1, tx[cy]); dirty = 1; shft(cy + 1, 0); break; }
+      if (cx >= ln) { if (cy + 1 >= nl_) break; if (ln + strlen(tx[cy + 1]) >= LM) break; l = sdup(tx[cy + 1]); dell(cy + 1); memcpy(lb + ln, l, strlen(l) + 1); ln += strlen(l); xf(l); chg = 1; row(cy); shft(cy + 1, 1); break; }
     del:
       for (i = cx; i < ln; i++) lb[i] = lb[i + 1];
       ln--; chg = 1; row(cy); break;
     case 11: case 0xF8:
-      store(); xf(clip); clip = sdup(tx[cy]); if (nl_ > 1) { dell(cy); if (cy >= nl_) cy--; } else { xf(tx[0]); tx[0] = sdup(""); dirty = 1; }
+      store(); xf(clip); clip = sdup(tx[cy]); if (nl_ > 1) { dell(cy); if (cy < nl_) { cx = 0; fetch(); shft(cy, 1); break; } cy--; } else { xf(tx[0]); tx[0] = sdup(""); dirty = 1; }
       cx = 0; fetch(); for (o = cy; o < tp + H; o++) row(o); break;
-    case 25: if (clip) { store(); if (insl(cy, clip)) { dirty = 1; cx = 0; fetch(); for (o = cy; o < tp + H; o++) row(o); } } break;
+    case 25: if (clip) { store(); if (insl(cy, clip)) { dirty = 1; cx = 0; fetch(); shft(cy, 0); } } break;
     case 6: case 0xF7: find(0); break;
     case 7: find(1); break;
     case 12: draw(); break;

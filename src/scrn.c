@@ -124,6 +124,312 @@ _fok:	.db	0
 _de:	.db	0
   __endasm;
 }
+/* the same for 8 characters or more, a third faster: SP reads them two at a time (interrupts are off for one row of points, below 1 ms).
+   Four loops: with and without the colour bits (or ixl), and with bit 7 set for the planes at xx80h. One round is four pairs, the first one starts in the middle */
+static void draw8(u16 va, cc *s, u8 n, u8 m) __naked {
+  (void)va; (void)s; (void)n; (void)m;
+  __asm
+	ld	(d8s+1), de
+	pop	de
+	pop	bc
+	push	de
+	push	ix
+	.db	0xDD, 0x68		; ld ixl, b
+	in	a, (0xB1)
+	push	af
+	ld	a, h
+	rlca
+	rlca
+	or	#0xFC
+	out	(0xB1), a
+	res	7, h
+	set	6, h
+	ld	(d8d+1), hl
+	ld	a, c
+	and	#1
+	ld	(d8o+1), a
+	srl	c			; pairs
+	ld	a, c
+	add	a, #3
+	srl	a
+	srl	a
+	ld	(d8r+1), a
+	xor	a
+	sub	c
+	and	#3
+	ld	c, a			; so many are left out in the first round
+	ld	a, b
+	or	a
+	ld	hl, #d8a
+	ld	de, #(d8b - d8a - 6) / 4
+	jr	z, 1$
+	ld	hl, #d8c
+	ld	de, #(d8e - d8c - 6) / 4
+1$:	push	bc
+	call	3$
+	ld	(d8j+1), hl		; the planes at xx80h come first
+	pop	bc
+	ld	a, b
+	or	a
+	ld	hl, #d8b
+	ld	de, #(d8c - d8b - 6) / 4
+	jr	z, 2$
+	ld	hl, #d8e
+	ld	de, #(d8t - d8e - 6) / 4
+2$:	call	3$
+	ld	(d8n), hl
+	ld	(d8q+1), sp
+	ld	a, #0x80
+	ld	(d8x+1), a
+	ld	a, #0xBB
+	ld	(d8f+1), a
+	ld	a, #9
+	ld	(d8k+1), a
+	jr	d8p
+3$:	inc	c			; HL + C * DE
+4$:	dec	c
+	ret	z
+	add	hl, de
+	jr	4$
+d8p:	di
+d8s:	ld	sp, #0
+d8d:	ld	hl, #0
+d8f:	ld	b, #0
+d8r:	ld	a, #0
+	.db	0xDD, 0x67		; ld ixh, a
+d8j:	jp	0
+d8a:
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	.db	0xDD, 0x25
+	jp	nz, d8a
+	jp	d8t
+d8b:
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	ld	(hl), a
+	inc	hl
+	.db	0xDD, 0x25
+	jp	nz, d8b
+	jp	d8t
+d8c:
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	set	7, c
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	.db	0xDD, 0x25
+	jp	nz, d8c
+	jp	d8t
+d8e:
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	pop	de
+	ld	c, e
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	ld	c, d
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+	inc	hl
+	.db	0xDD, 0x25
+	jp	nz, d8e
+	jp	d8t
+d8t:
+d8o:	ld	a, #0
+	or	a
+	jr	z, d8q
+	pop	de
+	ld	a, e
+d8x:	xor	#0x80
+	ld	c, a
+	ld	a, (bc)
+	.db	0xDD, 0xB5
+	ld	(hl), a
+d8q:	ld	sp, #0
+	ei
+d8k:	ld	a, #0
+	dec	a
+	jr	z, 5$
+	ld	(d8k+1), a
+	ld	hl, (d8d+1)
+	ld	de, #80
+	add	hl, de
+	ld	(d8d+1), hl
+	ld	hl, (d8j+1)
+	ld	de, (d8n)
+	ld	(d8n), hl
+	ld	(d8j+1), de
+	ld	hl, #d8x+1
+	ld	a, (hl)
+	xor	#0x80
+	ld	(hl), a
+	jp	nz, d8p
+	ld	hl, #d8f+1		; (the odd planes start the next page)
+	inc	(hl)
+	jp	d8p
+5$:	pop	af
+	out	(0xB1), a
+	pop	ix
+	ret
+d8n:	.dw	0
+  __endasm;
+}
 /* zeros from va, inside a segment */
 static void zero(u16 va, u16 n) __naked {
   (void)va; (void)n;
@@ -359,7 +665,7 @@ static void run(cc *s, u8 n) {          /* printable characters */
   while (n) {
     k = 80 - cx; if (k > n) k = n;
     n -= k; a = la + cx; cx += k;
-    if ((a ^ (a + 640 + k)) & 0xC000) while (k--) { draw(a, s++, 1, m); if (ci & 0x40) bold(a, 1); a++; } else { draw(a, s, k, m); if (ci & 0x40) bold(a, k); s += k; }
+    if ((a ^ (a + 640 + k)) & 0xC000) while (k--) { draw(a, s++, 1, m); if (ci & 0x40) bold(a, 1); a++; } else { if (k > 7) draw8(a, s, k, m); else draw(a, s, k, m); if (ci & 0x40) bold(a, k); s += k; }
     wrapped = 0;
     if (cx == 80) { cx = 0; wrapped = 1; down(); }
   }

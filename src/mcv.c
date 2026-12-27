@@ -18,7 +18,7 @@ static char *nm;  static Vp vp; static Mv *w;
 static u8 on, li; static u8 *bp; static u16 bl;
 static void of(void); static void keys(void);
 static u8 dg(u8 k) { u8 r; of(); w->ss = ss; w->v = vp; w->left = left; r = mcv_dlg(k, w); vp = w->v; li = 0; if (w->all) { w->all = 0; nodraw = 1; mcv_dlg(V_KEYS, w); mcv_dlg(V_RULER, w); } return r; }
-static void of(void) { if (on) scr_put(ob, on); on = 0; con_brk(); }
+static void of(void) { static u8 n; u8 k = on + 16; if (on) scr_put(ob, on); on = 0; n += k; if (n < k) con_brk(); }        /* (as in mceds.c) */
 static void oc(char c) { if (on >= 118) of(); ob[on++] = c; }
 static void os(cc *s) { while (*s) oc(*s++); }
 static void at(u8 y, u8 x) { if (on > 110) of(); oc(27); oc('='); oc(y + 33); oc(x + 33); }
@@ -66,16 +66,18 @@ static const char hd[] = "0123456789ABCDEF";
 #define TL (vp.rul == 1 && !vp.hx ? 3 : 1)       /* the first row of the text, */
 #define TH (vp.rul && !vp.hx ? 20 : 22)          /* how many */
 static u32 hrow(u32 o) {
-  char *q = w->cell; u8 *iq = w->ink, k, j, r = 28, x, c, tx = txt; i16 b;
+  char *q = w->cell; u8 *iq = w->ink, k, j, r = 28, x, c, tx = txt, ka, kb, kc; i16 b;
+#define IN16(v) (v <= o ? 0 : v - o > 16 ? 16 : (u8)(v - o))
+  ka = IN16(m0); kb = IN16(m1); kc = cur - o < 16 ? (u8)(cur - o) : 16;
   for (k = 0; k < 8; k++, r -= 4) { q[k] = hd[(u8)(o >> r) & 15]; iq[k] = 3; }
   for (k = 0, x = 9; k < 16; k++) {
     if ((b = nx()) < 0) break;
     c = (u8)b; r = 1;
     if (nch) for (j = 0; j < nch; j++) if (ch[j].o == o + k) { c = ch[j].v; r = 7; }
-    if (o + k >= m0 && o + k < m1) r = 5;
+    if (k >= ka && k < kb) r = 5;
     q[x] = hd[c >> 4]; q[x + 1] = hd[c & 15]; q[63 + k] = c < 32 || c > 126 ? '.' : (char)c;
     iq[x] = iq[x + 1] = iq[63 + k] = r;
-    if (o + k == cur) { if (tx) { iq[63 + k] = 5; iq[x] = iq[x + 1] = 7; } else { iq[63 + k] = 7; iq[x + (nib != 0)] = 5; } }
+    if (k == kc) { if (tx) { iq[63 + k] = 5; iq[x] = iq[x + 1] = 7; } else { iq[63 + k] = 7; iq[x + (nib != 0)] = 5; } }
     x += 3; if ((k & 3) == 3 && k < 15) { q[x] = B_V; x += 2; }
   }
   return o + 16;

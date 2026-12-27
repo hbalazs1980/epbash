@@ -70,20 +70,20 @@ static u8 colx(u8 c) { u8 i, s = 5; for (i = lc; i < c; i++) s = s + x->wid[i] >
 static u8 inm(u16 r, u8 c, u16 cr, u8 cc_) { /* in the mark? */
   u16 a = x->r2, b = cr; u8 d = x->c2, e = cc_; if (!mark) return 0; if (a > b) { b = a; a = cr; } if (d > e) { e = d; d = cc_; } return r >= a && r <= b && c >= d && c <= e;
 }
-static void cellat(u16 r, u8 c, u16 cr, u8 cc_) {      /* one cell; the cursor is at cr, cc_ */
-  u8 a = colx(c), n = x->wid[c], l, k; char *s = x->s;
-  if (a >= 80 || r < tr || r >= tr + ROWS || c < lc) return; k = n; if (a + n > 80) n = 80 - a;
+static void cell(u16 r, u8 c, u16 cr, u8 cc_, u8 a) {  /* one cell at the column a, where the output is already; the cursor of the table is at cr, cc_ */
+  u8 n = x->wid[c], l, k; char *s = x->s; k = n; if (a + n > 80) n = 80 - a;
   x->r = r; x->c = c; sh_op(SO_GET, x); for (; *s; s++) if (*s == '\r' || *s == '\n' || *s == '\t') *s = ' '; s = x->s; if ((u8)*s && strlen(s)) utfin(s);
-  at((u8)(r - tr) + 3, a); l = strlen(s);
+  l = strlen(s);
   ik((r == cr && c == cc_) != inm(r, c, cr, cc_) ? 5 : x->fl & 4 ? 7 : x->fl & 1 ? 3 : 1);
   if (x->fl & 6 && !(x->fl & 8)) { if (l > k - 1) { if (n) { rep('#', n - 1); oc(' '); } } else { if (n < k) { op(s, n); } else { rep(' ', k - 1 - l); os(s); oc(' '); } } } else op(s, n - 1), oc(' ');
   x->r = cr; x->c = cc_;
 }
+static void cellat(u16 r, u8 c, u16 cr, u8 cc_) { u8 a = colx(c); if (a >= 80 || r < tr || r >= tr + ROWS || c < lc) return; at((u8)(r - tr) + 3, a); cell(r, c, cr, cc_, a); }
 static void rowat(u16 r) {
-  u8 c, a; char t[8]; u16 cr = x->r; u8 cc_ = x->c;
+  u8 c, a = 5, n; char t[8]; u16 cr = x->r; u8 cc_ = x->c;
   con_brk(); at((u8)(r - tr) + 3, 0); ik(5); if (r < 1024) ltoa10(r + 1, t); else t[0] = 0; rep(' ', 4 - strlen(t)); os(t); oc(' ');
-  for (c = lc; c < 64 && (a = colx(c)) < 80; c++) cellat(r, c, cr, cc_);
-  if (colx(c) < 80) { ik(1); at((u8)(r - tr) + 3, colx(c)); oc(25); }
+  for (c = lc; c < 64 && a < 80; c++) { cell(r, c, cr, cc_, a); n = x->wid[c]; a = n > 80 - a ? 80 : a + n; }
+  if (a < 80) { ik(1); oc(25); }
 }
 static void head(void) {                /* the first lines */
   char t[8]; u8 c, a, n; cc *f = x->nm ? x->nm : "(new)";
