@@ -1,5 +1,5 @@
 alias unalias|17428|193|alias - rövid név egy parancsnak
-asm assembler z80|51280|2547|asm - Z80 assembler
+asm assembler z80|51280|2573|asm - Z80 assembler
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
 awk|17621|890|awk - táblázatos szövegek feldolgozása
 basename dirname|18881|218|basename, dirname - a név és a könyvtár egy útvonalból
@@ -20,7 +20,7 @@ command builtin type which|22733|244|type, which, command - mi ez a parancs?
 compose zeneszerkeszto|22977|1236|compose - zeneszerkesztő a Dave három hangjára
 cp|24213|229|cp - másolás
 cut|24442|235|cut - oszlopok kivágása
-dasm visszafejto|53827|1204|dasm - visszafejtő: programból assembly forrás
+dasm visszafejto|53853|1204|dasm - visszafejtő: programból assembly forrás
 date|24677|220|date - dátum és idő
 df du|24897|249|df, du - szabad hely és foglalt hely
 dsk lemezkep floppy|11309|707|dsk - lemezkép készítése, írása; floppy másolása
@@ -28,8 +28,9 @@ echo printf|25146|308|echo, printf - kiírás
 edit|10936|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
 env export set unset|25454|487|env, export, set, unset - a környezet
+epba basicoktato|55934|421|epba - IS-BASIC oktató- és hibakereső program
 epvi vi|10297|639|epvi - az EPVI szövegszerkesztő
-epz80 oktato|55634|264|epz80 - Z80 assembly oktató- és hibakereső program
+epz80 oktato|55660|274|epz80 - Z80 assembly oktató- és hibakereső program
 eval exec exit logout . source|25941|361|eval, exec, exit, source - futtatás másképp
 exos|26302|132|exos - EXOS-változó olvasása és írása
 expr|26434|335|expr - számolás és szövegek régi módra
@@ -44,7 +45,7 @@ getopts|29108|222|getopts - kapcsolók feldolgozása parancsfájlban
 grep egrep fgrep|29330|820|grep - sorok keresése szövegben
 gunzip zcat gzip gz|30150|205|gunzip, zcat - .gz fájl kibontása
 head tail|30355|357|head, tail - az első vagy az utolsó sorok
-hexedit|55031|603|hexedit - fájl bájtjainak átírása
+hexedit|55057|603|hexedit - fájl bájtjainak átírása
 history|30712|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
 join|31729|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
@@ -1149,7 +1150,7 @@ A :run és a :debug a projekt bármelyik fájljából az egészet fordítja. A p
 #Az EPVI-ben
   :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll,
             a hibák a forrás melletti errors.err fájlban is ott vannak
-  :debug    megnyitja az EPZ80 oktató- és hibakereső programban
+  :debug    megnyitja az EPZ80 oktató- és hibakereső programban (.bas fájlt az EPBA-ban)
 #Példák
   $ asm -r demo/hello.asm
   $ asm -l hello.lst hello.asm
@@ -1185,4 +1186,11 @@ epz80 - Z80 assembly oktató- és hibakereső program
   epz80 [forrás.asm]
 Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
 #Lásd még
-  man asm
+  man asm, man epba
+epba - IS-BASIC oktató- és hibakereső program
+  epba [program.bas]
+Külön program (EPBA.COM és EPBA.DAT a BIN könyvtárban). Név nélkül a leckékkel indul, névvel a BASIC program soronként léptethető: F5 egy sor előre, F4 vissza, F7 fut, F1 súgó. Az EPVI-ből :debug egy .bas fájlban. A program gépi kódját (USR) az EPZ80 mutatja.
+#Példák
+  $ epba demo/szorzo.bas
+#Lásd még
+  man basic, man epz80
