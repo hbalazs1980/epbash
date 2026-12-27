@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.18)
+## Mit tud? (1.19)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -20,6 +20,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
 - **Több fájlból álló program (projekt):** a `PROJECT.PRJ` felsorolja a forrásokat; az `asm`, a `:run` és a `:debug` bármelyik fájlból a teljes programot fordítja, hiba esetén a hibás fájl nyílik meg.
 - **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg.
+- **BASIC tanulás és hibakeresés:** az **EPBA** leckékkel tanítja az IS-BASIC-et, és soronként előre-hátra léptet egy `.bas` programot (`epba jatek.bas`, az EPVI-ben `:debug`). A benne lévő gépi kódot az EPZ80 mutatja, az eredmény visszakerül a BASIC-be.
 - **Visszafejtő (`dasm`):** egy `.com` programból olvasható assembly forrást készít címkékkel, amelyet átírhatsz, és az `asm` újra lefordít. A nézőben a `d` gomb azonnal utasításként mutatja a bájtokat.
 - **Gyorsnézet az `mc`-ben (CTRL+Q):** a másik panel mindig azt mutatja, amin a kurzor áll: szöveg eleje, ZIP tartalma, játék címe és éve, zene szerzője, kép mérete.
 - **Színes forráskód a nézőben:** a `.bas`, `.asm` és `.sh` fájlokban a kulcsszavak vastagok, a megjegyzések kékek (`less`, gyorsnézet).
@@ -70,7 +71,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI és az EPZ80 egyben |
+| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI, az EPZ80 és az EPBA egyben |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI, az `mcedit`, az `mcview`, a `patch` és a `sheet` nélkül |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -79,7 +80,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.15_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -92,7 +93,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 **Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
 
 **Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `kiadas/` mappában is; a `./docs.sh` készíti el).
-Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 óta bekerült összes újdonsággal: `epbash_1.18_bemutato.mp4` (a kiadás mellett, nem a repóban).
+Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 és az 1.18 közötti újdonságokkal: `epbash_1.18_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
 
@@ -727,6 +728,8 @@ Gyors ránézéshez nem kell fájlt készíteni: a `less`-ben a **`d`** gomb azo
 
 Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a csomagban a `BIN` könyvtárban van. Az `epz80 prog.asm` parancs és az `mc`-ben az ENTER egy `.asm` fájlon szintén ezt indítja; ha nincs a kártyán, az EPVI nyílik meg.
 
+**BASIC programok (`.bas`):** a `:run` az IS-BASIC-ben futtatja (onnan `:epvi` hoz vissza), a `:debug` pedig az **EPBA** oktató- és hibakereső programban nyitja meg, ugyanannál a sornál. Az EPBA az `epba` paranccsal is indul: név nélkül a leckékkel, névvel a debuggerrel (TAB a `.bas` neveket kínálja). Az `mc`-ben F2, majd `d`. Ha a kurzor gépi kódos soron áll (`CODE`, `USR`), a `:debug` az EPZ80-at hozza be a program valódi állapotával; onnan az **E** az EPVI-be visz, a következő `:debug` pedig az EPBA-ban folytatja. Az EPBA is külön program (`EPBA.COM`, `EPBA.DAT`), saját kézikönyvvel.
+
 **Táblázatkezelő: `sheet fájl.csv`, az `mc`-ben ENTER a `.csv` fájlon**
 
 ![sheet](kepek/sheet.png)
@@ -1040,11 +1043,11 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas && git commit -m "Kiadás"
 
-Ha csak az EPVI-t vagy az EPZ80-at cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`.
+Ha csak az EPVI-t, az EPZ80-at vagy az EPBA-t cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`.
 
 Lépésenként, a zip tartalmával: a PDF kézikönyv 3. fejezete.
 
-A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI vagy az EPZ80 frissítéséhez elég ezeket a fájlokat lecserélni.
+A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/EPBA.*`, a `kiadas/*.BAS` minták, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI, az EPZ80 vagy az EPBA frissítéséhez elég ezeket a fájlokat lecserélni.
 
 ### A PDF-kézikönyv
 
@@ -1059,6 +1062,14 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.19** (2026-12-27)
+- Új a csomagban: **EPBA 1.0, IS-BASIC oktató- és hibakereső program.** Az `epba` parancs indítja, az EPVI-ben a `:debug` egy `.bas` fájlban ezt nyitja meg, az `mc`-ben F2, majd `d`. A BASIC programba épített gépi kódot az EPZ80 lépteti, az eredménnyel a BASIC folytatódik.
+- **Gyorsabb váltás a programok között.** 128 KB-on az EPVI `:debug` parancsától a következő program indulásáig 58 helyett 8 másodperc telik el, nagyobb memóriával minden váltás kb. 2 másodperccel rövidebb. A csak megjegyzésekből, `NÉV=érték` és `alias` sorokból álló `bash.rc` is gyorsabban lefut.
+- Javítás: 640 KB alatt, tele lemeznél a programok nem indultak el (`pipe: Disk full`).
+- Javítás: a hibátlan `asm` mindig törli a régi `ERRORS.ERR` fájlt, nem csak a `:run`.
+- A mellékelt EPZ80 1.7.2-es: 128 KB-on a `:debug` és az `epz80 fájl` már nem lép ki szó nélkül.
+- Új minták: `demo/kod.bas`, `szorzo.bas`, `hiba.bas`, `fakt.bas`, `jatek.bas`, `game.bas`.
 
 **1.18** (2026-12-26)
 - Új: **`mcview`, fájlnéző a linuxos `mcview` mintájára**, szerkeszthető hexa nézettel. Mostantól az `mc` F3 ezt nyitja meg. A `less` megmaradt: F9, Options, vagy `VIEWER=less` a `bash.rc`-ben; `VIEWER=epvi` és bármilyen más parancs is lehet.

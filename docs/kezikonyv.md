@@ -31,6 +31,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
 - **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
+- **BASIC:** az EPBA leckékkel tanítja az IS-BASIC-et, és soronként lépteti a programjaidat.
 - **Visszafejtés:** kész programból újrafordítható assembly forrás (`dasm`), és a néző utasításként is mutatja a bájtokat.
 - **Gyorsnézet és színes forráskód:** az `mc` másik panelje mutatja, mi van a kurzor alatti fájlban; a `.bas`, `.asm` és `.sh` fájlok színesek.
 - **Hexa szerkesztő:** bármilyen fájl bájtjainak átírása (`hexedit`).
@@ -141,9 +142,9 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 
 | Fájl | Mire való |
 |---|---|
-| `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő és az EPZ80 |
-| `kiadas/epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz, az EPZ80 nélkül |
-| `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az EPVI és az EPZ80 nélkül |
+| `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő, az EPZ80 és az EPBA |
+| `kiadas/epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz, az EPZ80 és az EPBA nélkül |
+| `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az EPVI, az EPZ80 és az EPBA nélkül |
 | `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 ## SD-kártyára
@@ -173,7 +174,7 @@ A kicsomagolás után ez van a kártyán:
 | `BASH.RC` | induláskor lefutó beállítások |
 | `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
 | `MCEDIT.MNU` | az `mcedit` saját menüje |
-| `BIN` | programok, benne az EPVI szerkesztő és az EPZ80 Z80 oktató- és hibakereső program |
+| `BIN` | programok, benne az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program |
 | `DEMO` | minta parancsfájlok, assembly programok, köztük egy kígyó játék (`KIGYO.ASM`), képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
@@ -243,7 +244,7 @@ mdir -i epbash.img ::/BIN                                    # mi van a BIN kön
 mcopy -i epbash.img ::/DEMO/HELLO.SH .                       # fájl kimásolása a PC-re
 ```
 
-A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ezért csak az SD-csomagban van benne. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
+A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ezért csak az SD-csomagban van benne, az EPBA-val (520 KB) együtt. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
 
 ## Frissítés régebbi változatról
 
@@ -303,17 +304,20 @@ Ezt végzi el sorban:
 |---|---|---|
 | az `epbash.img` teljes tartalma: shell, `BASH.MAN`, beállítások, minták, EPVI | `build/epbash.img` | gyökér, `BIN`, `DEMO` |
 | `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG` | `kiadas/` | `BIN` |
+| `EPBA.COM`, `EPBA.DAT`, `EPBA.CFG` | `kiadas/` | `BIN` |
+| `KOD`, `SZORZO`, `HIBA`, `FAKT`, `JATEK`, `GAME` BASIC-minták | `kiadas/` | `DEMO` |
 | `JATEK.INC`, `GAME.INC` | `kiadas/` | `BIN` és `DEMO` |
 | `KIGYO`, `SNAKE`, `RAJZ`, `DRAW`, `HANGOK`, `SOUNDS`, `PROJEKT` minták | `kiadas/` | `DEMO` |
 | `OLVASS.TXT`, `GAMES.DAT` | `kiadas/` | gyökér |
 | képek és zenék | `demo/`, `hang/` | `DEMO` |
 | a játékok képei | `pics/` | `PICS` |
 
-Az EPVI-t és az EPZ80-at a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd rakd össze újra a csomagot. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
+Az EPVI-t, az EPZ80-at és az EPBA-t a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd rakd össze újra a csomagot. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
 
 ```
 cp ../epvi/build/epvi.com kiadas/EPVI.COM
 cp /az/uj/EPZ80.COM /az/uj/EPZ80.DAT kiadas/        # ez a kettő mindig együtt
+cp /az/uj/EPBA.COM /az/uj/EPBA.DAT kiadas/          # ez is
 ./release.sh csomag
 ```
 
@@ -1342,6 +1346,8 @@ asm          lefordítja a projektet
 asm -r       le is futtatja
 ```
 
+> BASIC-programot ugyanígy léptethetsz, abban az EPBA segít: lásd „BASIC léptetése és tanulása: EPBA” a következő fejezetben.
+
 > A teljes leírás az EPZ80 kézikönyvében van: leckék az alapoktól a Nick és Dave chipig, a debugger minden gombja és a saját `.COM` fájl készítése.
 
 # Programok, BASIC és az EPVI
@@ -1380,6 +1386,30 @@ Az EPVI-ben írt programot közvetlenül futtathatod, nem kell a BASIC-et külö
 ![A program az EPVI-ben](kepek/epvi_run.png) ![:run után az IS-BASIC-ben](kepek/basic_run.png)
 
 > Ehhez az EPVI-t a shellből vagy az `mc`-ből kell indítani, és legalább 1.12-esnek kell lennie. A mellékelt EPVI ilyen.
+
+## BASIC léptetése és tanulása: EPBA
+
+Az **EPBA** az IS-BASIC oktató- és hibakereső programja. Leckéi az első PRINT-től a saját játékig vezetnek, a debugger pedig soronként mutatja meg, mit csinál a programod. A gép igazi IS-BASIC-je fut benne.
+
+| Honnan | Hogyan |
+|---|---|
+| shell, leckék | `epba` |
+| shell, egy program | `epba szorzo.bas` (TAB a `.bas` neveket kínálja) |
+| EPVI | `:debug` egy `.bas` fájlban, a kurzor soránál |
+| `mc` | F2, majd `d` a fájlon |
+
+![Az EPBA debuggere](kepek/epba.png) ![Gépi kód a BASIC-programból, az EPZ80-ban](kepek/epba_kod.png)
+
+Próbáld ki a `demo` könyvtárban:
+
+1. `epvi kod.bas`, majd **`:debug`**: megnyílik az EPBA. Az **F5** egy sort lép, az **F4** vissza, az **F7** futtat, az **F1** a súgó. Jobbra a változók, alul a program képernyője.
+2. Az **E** gomb visszavisz az EPVI-be, ugyanahhoz a sorhoz. A következő `:debug` onnan folytatja, ahol abbahagytad.
+3. Állj az 50-es, `USR`-t tartalmazó sorra, és add ki újra a `:debug` parancsot. Most az **EPZ80** jön be: a BASIC már lefutott idáig, a gépi kód a program valódi adataival léptethető.
+4. A kód végén az **E** az EPVI-be visz, a `:debug` pedig az EPBA-ba, ahol a BASIC a gépi kód eredményével folytatódik.
+
+Ha a programot a shellből indítottad (`epba fájl`), kilépés után a shell jön vissza. 128 KB memória elég, a váltás ilyenkor kb. 10 másodperc.
+
+> Az EPBA minden gombja és a leckék listája az EPBA kézikönyvében van, a három program teljes köre képekkel az EPVI kézikönyvében.
 
 ## EXDOS- és EXOS-parancsok
 

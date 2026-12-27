@@ -1,4 +1,14 @@
-# Az EPBASH 1.18 újdonságai
+# Az EPBASH 1.19 újdonságai
+
+- **EPBA 1.0 a csomagban: IS-BASIC oktató és debugger.** 33 lecke az első PRINT-től a saját játékig, 41 feladat, és egy debugger, ami soronként előre és vissza is léptet, közben magyarul elmondja, mi történik. Indítás: `epba` a leckékhez, `epba demo/szorzo.bas` egy programhoz.
+- **`:debug` a BASIC-hez is.** Az EPVI-ben egy `.bas` fájlban a `:debug` az EPBA-ban nyitja meg a programot, ugyanannál a sornál. Az **E** gomb visszahoz a szöveghez, a következő `:debug` onnan folytatja, ahol abbahagytad.
+- **BASIC és gépi kód együtt.** Ha a sor `CODE` vagy `USR`, az EPZ80 jön be a program valódi állapotával; végigléptetheted a gépi kódot, és az eredménnyel a BASIC folytatódik. Minta: `demo/kod.bas`.
+- **Gyorsabb váltás a programok között.** 128 KB-on 58 helyett 8 másodperc az EPVI-től a következő programig, nagyobb memóriával kb. 2 másodperccel rövidebb minden váltás.
+- **EPZ80 1.7.2 a csomagban:** 128 KB-on is elindul a `:debug`-gal.
+- **Az `mc` menüjében (F2) új pont, a `d`:** léptetés, a `.bas` az EPBA-ban, az `.asm` az EPZ80-ban.
+- **Javítások:** tele lemeznél is elindulnak a programok; a hibátlan `asm` törli a régi `ERRORS.ERR` fájlt.
+
+## Az 1.18 újdonságai
 
 - **Új fájlnéző: `mcview`.** A linuxos `mcview` mintájára készült, saját megvalósítás. Az `mc`-ben az F3 nyitja meg. F4 a hexa nézet, ahol F2 után át is írhatod a bájtokat; F7 keres (szöveg, reguláris kifejezés, hexa, `*` `?`), F5 ugrik, számmal és `m` betűvel könyvjelzőt tesz.
 - **Te választasz nézőt.** Az EPBASH korábbi nézője, a `less` megmaradt. F9, Options alatt válthatsz, vagy a `bash.rc`-ben: `VIEWER=less`, `VIEWER=epvi`, vagy bármilyen parancs.

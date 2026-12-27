@@ -6,6 +6,8 @@ v  Open with EPVI
 	epvi %f
 b  Run in the BASIC
 	basic %f
+d  Step by step: EPBA (.bas) or EPZ80 (.asm)
+	case %f in *.bas) epba %f;; *) epz80 %f;; esac
 h  Look at the bytes (hex)
 	xxd %f | more
 w  Count lines, words, characters
