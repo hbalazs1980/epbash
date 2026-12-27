@@ -58,7 +58,8 @@ void fs_getcwd(char *buf);              /* buf: 80 bytes, a:/dir */
 u8 fs_df(u8 drive, u32 *total, u32 *freeb);
 void fs_errstr(u8 code, char *buf);     /* buf: 65 bytes */
 extern u8 dwr;                          /* set by everything that changes a disk */
-void ixsort(u8 seg, char *m, u16 *ix, u16 n); u8 scr_sav(u8 seg, u8 back);
+void ixsort(u8 seg, char *m, u16 *ix, u16 n); u8 scr_sav(u8 seg, u16 back);
+#define SAVL(y, n) ((u16)(y) << 8 | (n) << 3)
 u16 seg_get(void);                      /* a RAM segment (0 = none) */
 u16 seg_mc(void);                       /* the same, but a code bank may have to go for it (from 256 KB up) */
 void seg_put(u8 s);
@@ -67,7 +68,7 @@ void far_wr(u8 seg, u16 off, const void *buf, u16 n);
 void con_write(cc *p, u16 n);
 void scr_put(char *p, u8 n);            /* (scrn.c) */
 void scr_out(char *p, u8 n);
-void scr_cur(u8 on); void scr_roll(u8 a, u8 b, u8 up);
+void scr_cur(u8 on); u8 scr_roll(u8 a, u8 b, u8 up);
 void scr_sync(u8 w); void fontc(u8 c, u8 *b); i16 pkey(i16 c);
 i16 con_key(void);
 void con_brk(void);                     /* sets intr, the keys are kept */

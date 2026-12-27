@@ -20,6 +20,10 @@ typedef struct {
 typedef struct {                        /* the options, as they are in the file */
   u8 wrap, half, bstab, fill, tabsp, autoi, conf, savp, vtr, vtab, syn, after, pers, beyond, group, wlen, smode, nums, scase, sback, ssel, sword, stype; char bext[4];
 } Opt;
+#define WH0 22                          /* lines of text on the screen */
+typedef struct {                        /* what the text on the screen was drawn from; row() needs nothing else */
+  u16 a, b, c1, c2, f1, f2, left, size, nl; u8 col, nb, lang, op[5];   /* the block (from, to, columns), what was found, the options */
+} Pic;
 typedef struct Me {
   Opt o; char pat[64], rep[64], in[76];     /* in: what was typed in a dialog */
   Win w;                                /* a copy of the window for the other banks, me_op and me_x make it */
@@ -30,10 +34,10 @@ typedef struct Me {
   u16 rv, rc; u8 quit, redr, kl, lowb_; u16 rs[23], da, db, stl, bk; u8 lbn, arow; jmp_buf keep; u16 bs0; Str *f0[3]; struct Me *up; Str *em; u8 cell2[84]; u16 so[20]; u16 bs, be;     /* em: where the error messages of commands go */
   u8 nj, ji; char *jv[9]; u8 nm, mk_[NMAC], *mp[NMAC], reps;     /* the places of ESC -, the macros */
   u8 sd, spl, ssl, sin; Src *sz; Args sp, *spt; Sub *ssub;          /* the shell before a command was run */
+  Pic pc, pn; u8 todo[WH0]; u16 lo_, sf;                 /* since the text was drawn: its first lo_ and its last sf bytes are the same */
 } Me;
 extern Me *me;
 /* the functions of mced.c for the others */
-#define WH0 22                           /* lines of text on the screen */
 enum { O_RD, O_BOL, O_EOL, O_LINEAT, O_NTH, O_INS, O_DEL, O_INSR, O_PUT, O_STRIP, O_BLK, O_GOTO, O_LINE, O_CENT, O_KEY, O_NEW, O_FREE, O_LOADSEG, O_SET, O_SWITCH, O_CMD, O_MOVE, O_NOFND, O_MARK, O_REM };
 u16 me_op(u8 op, u16 a, u8 *p, u16 n);
 /* mceds.c: the screen, the loop of the keys, columns */
@@ -41,7 +45,7 @@ enum { S_LOOP, S_DRAW, S_COPY, S_COLDEL, S_COLGET, S_COLPUT, S_BRACK, S_REFR };
 u16 me_scr(u8 s, u16 a);
 u16 me_y(u8 c, u16 a);                  /* mced4.c: search, replace, declarations, paragraphs, macros, options */
 /* the dialogs of mced2.c */
-enum { D_SEARCH, D_REPL, D_CONF, D_GOTO, D_QUIT, D_SAVEAS, D_SAVE, D_BLK, D_INSF, D_LOAD, D_SORT, D_EXT, D_GEN, D_SMODE, D_LIT, D_MSG, D_ERR, D_MACRO, D_DELM, D_REPT, D_BIG, D_EXIST, D_ABOUT, D_HELP, D_MENU, D_PICK, D_WLIST, D_OPEN, D_SHUT, D_UNDER };
+enum { D_SEARCH, D_REPL, D_CONF, D_GOTO, D_QUIT, D_SAVEAS, D_SAVE, D_BLK, D_INSF, D_LOAD, D_SORT, D_EXT, D_GEN, D_SMODE, D_LIT, D_MSG, D_ERR, D_MACRO, D_DELM, D_REPT, D_BIG, D_EXIST, D_ABOUT, D_HELP, D_MENU, D_PICK, D_WLIST, D_OPEN, D_SHUT, D_UNDER, D_PLAN };
 u16 me_dlg(u8 d, void *p);
 u8 me_x(u8 c, u16 a);                   /* mced3.c: a command. 1: the text is to be drawn */
 /* the commands. The first ones are done by mced.c */

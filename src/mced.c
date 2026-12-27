@@ -167,13 +167,14 @@ static void grown(u16 o, u16 n) {       /* n bytes stand at o since now */
   w.mod = 1;
   if (o < w.ls) dr = 3; else drk(o, k, 4);
 }
+static void same(u16 a, u16 z) { if (a < me->lo_) me->lo_ = a; if (z < me->sf) me->sf = z; }    /* only the first a and the last z bytes are as they were */
 static u8 ins(u16 o, u8 *b, u16 n) {    /* b: in the heap */
   if (!n) return 1;
   if (n > MAXT - w.size) { lowb = 1; return 0; }
   if (w.gl < n && !need(n)) return 0;
   gapto(o);
   { u16 g = w.gs; fr_(g, b, n, 1); }
-  w.gs += n; w.gl -= n; w.size += n;
+  w.gs += n; w.gl -= n; w.size += n; same(o, w.size - o - n);
   urec('I', o, n); grown(o, n);
   return 1;
 }
@@ -192,7 +193,7 @@ static void del(u16 o, u16 n) {
   }
   if (o < w.gs && e > w.gs) gapto(o); else gapto(e <= w.gs ? e : o);
   if (e == w.gs) w.gs = o;              /* (it stands right before the gap: nothing to move) */
-  w.gl += n; w.size -= n;
+  w.gl += n; w.size -= n; same(o, w.size - o);
   ADJD(w.cu, o, n); if (w.mk) { ADJD(w.m1, o, n); ADJD(w.m2, o, n); if ((w.mk & 3) == 2 && w.m1 == w.m2) w.mk = 0; }
   w.mod = 1;
   if (k == 0x8000) dr = 3; else drk(o, k & 0x7FFF, 5);
@@ -213,7 +214,7 @@ static u8 insr(u16 s, u16 n, u16 d) {   /* a copy of s..s+n at d */
 static void out(void) { memcpy(&me->w, &w, sizeof(Win)); }
 static void in(void) { memcpy(&w, &me->w, sizeof(Win)); banklk = B41; }
 static u16 scr(u8 s, u16 a) { u16 r; out(); r = me_scr(s, a); in(); return r; }
-static void call(u8 c, u16 a) { u8 r; out(); r = me_x(c, a); in(); if (r & 1) dr = 3; if (r & 2) me->kl = 1; }       /* a command of mced3.c */
+static void call(u8 c, u16 a) { u8 r; out(); r = me_x(c, a); in(); if (r & 1) dr = 3; if (r & 2) { me->kl = 1; me->stl = 0xFFFF; } }       /* a command of mced3.c */
 static void cent(u8 c) {                /* the line of the cursor comes to the row c of the screen */
   u16 l = w.cl > c ? w.cl - c : 0;
   u16 m = w.nl + 1 > WH0 ? w.nl + 1 - WH0 : 0;

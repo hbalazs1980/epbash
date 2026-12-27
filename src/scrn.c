@@ -206,12 +206,15 @@ static void fill(u16 va, u16 n) {
 }
 /* 22 lines of the screen <-> the segment s (for mc: drawing them again takes ten times longer); 0 = done */
 void vcpy(u16 va, u16 n); extern u16 vco; extern u8 vcs, vcd;
-u8 BANKED(scr_sav)(u8 s, u8 back) {     /* 22 lines go into the segment s, or (1) back; +2: the lower ones, not the upper ones; +4: all but the first and the last */
-  u8 y, o = back & 2 ? 2 : back >> 2; u16 a, n, k;
+static u16 lad(u8 y) { far_rd(0xFF, LPT + ((u16)y << 4), &la, 2); return la; }  /* the address of the line y */
+/* 22 lines go into the segment s, or (1) back; +2: the lower ones, not the upper ones; +4: all but the first and the last; SAVL(y, n): only n lines from y on */
+u8 BANKED(scr_sav)(u8 s, u16 back) {
+  u8 y, m = (u8)back >> 3, o = back & 2 ? 2 : (back >> 2 & 1) + (back >> 8); u16 a, n, k;
+  if (!m) m = 22;
   if (!fast) return 1;
   vcs = s; vcd = back & 1; vco = 0x8000;
-  for (y = 0; y < 22; y++) {
-    far_rd(0xFF, LPT + ((u16)(y + o) << 4), &la, 2); a = la;
+  for (y = 0; y < m; y++) {
+    a = lad(y + o);
     for (n = 720; n; n -= k) { k = 0x4000 - (a & 0x3FFF); if (k > n) k = n; vcpy(a, k); a += k; vco += k; }
   }
   return 0;
@@ -254,15 +257,16 @@ static void turn(void) __naked {
 	ret
   __endasm;
 }
-static void line(void) { far_rd(0xFF, LPT + ((u16)cy << 4), &la, 2); }
+static void line(void) { lad(cy); }
 /* the lines a..b of the screen move up by one (or down); the line that comes in is empty. Without fast: nothing moves (mcedit draws what it has to anyway) */
-void BANKED(scr_roll)(u8 a, u8 b, u8 up) {
+u8 BANKED(scr_roll)(u8 a, u8 b, u8 up) {        /* 1: nothing can be moved (that is all it says when a > b) */
   u16 x, y; u8 i = up ? a : b, e = up ? b : a;
-  if (!fast) return;
+  if (!fast) return 1;
+  if (a > b) return 0;
 #define LP(i) LPT + ((u16)(i) << 4)
-  far_rd(0xFF, LP(i), &x, 2);
-  for (; i != e; ) { u8 j = up ? i + 1 : i - 1; far_rd(0xFF, LP(j), &y, 2); far_wr(0xFF, LP(i), &y, 2); i = j; }
-  far_wr(0xFF, LP(e), &x, 2); fill(x, 720); line();
+  x = lad(i);
+  for (; i != e; ) { u8 j = up ? i + 1 : i - 1; y = lad(j); far_wr(0xFF, LP(i), &y, 2); i = j; }
+  far_wr(0xFF, LP(e), &x, 2); fill(x, 720); line(); return 0;
 }
 /* n characters at va become bold: every point gets a second one on its right (bits 6-1; 7 and 0 are the colour) */
 static void bold(u16 va, u16 n) __naked {
@@ -360,8 +364,44 @@ static void run(cc *s, u8 n) {          /* printable characters */
     if (cx == 80) { cx = 0; wrapped = 1; down(); }
   }
 }
+/* 80h-99h (accented letters, frames) become 0-19h, where FNT has them, up to a sign that cannot be drawn; how many signs */
+static u8 frm(char *p, u16 n) __naked {
+  (void)p; (void)n;
+  __asm
+	ld	b, e
+	ld	c, e
+1$:	ld	a, (hl)
+	cp	#32
+	jr	c, 3$
+	cp	#128
+	jr	c, 2$
+	cp	#154
+	jr	nc, 3$
+	and	#31
+	ld	(hl), a
+2$:	inc	hl
+	djnz	1$
+3$:	ld	a, c
+	sub	b
+	ret
+  __endasm;
+}
+static void unf(char *p, u16 n) __naked {       /* and back */
+  (void)p; (void)n;
+  __asm
+	ld	b, e
+1$:	ld	a, (hl)
+	cp	#32
+	jr	nc, 2$
+	or	#128
+	ld	(hl), a
+2$:	inc	hl
+	djnz	1$
+	ret
+  __endasm;
+}
 static void acc(u8 g) { char c = fast ? g : g > 17 ? "|-++++++"[g - 18] : ab[g]; run(&c, 1); }        /* an accented letter */
-static void eol(void) { u8 i; u16 a = la + cx; if (!fast) { c1(25); return; } for (i = 0; i < 9; i++, a += 80) fill(a, 80 - cx); }
+static void eol(void) { u8 i; u16 a = la + cx; if (!fast) { c1(25); return; } if (!cx) { fill(a, 720); return; } for (i = 0; i < 9; i++, a += 80) fill(a, 80 - cx); }
 static void cls(void) {
   u16 a, m = 0xFFFF; u8 i;
   wrapped = 0; cy = cx = 0;
@@ -387,7 +427,11 @@ void BANKED(scr_put)(char *p, u8 n) {
     }
     else if (*p == 25) { eol(); p++; }
     else if (*p == 26) { cls(); p++; }
-    else { k = plain(p, e - p); if (!k) { if ((u8)*p >= 128 && (u8)*p < 154) { acc(*p++ & 31); continue; } *p = '?'; k = 1; } run(p, k); p += k; }
+    else {
+      k = fast ? frm(p, e - p) : (u8)plain(p, e - p);
+      if (!k) { if ((u8)*p >= 128 && (u8)*p < 154) { acc(*p++ & 31); continue; } *p = '?'; k = 1; }
+      run(p, k); if (fast) unf(p, k); p += k;
+    }
   }
 }
 static void csi_(char c) {              /* a part of the ANSI escape sequences */

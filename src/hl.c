@@ -12,8 +12,9 @@ u8 BANKED(hline)(char *q, u8 *in, u8 n, u8 k, u8 st) {
   u8 i, j, m; char c, p = st ? 'x' : ' '; cc *w;
   for (i = 0; i < n; i++) {
     c = q[i];
-    if (st == 2) { if (in[i] == 1) in[i] = 5; continue; }
-    if (st > 2) { if (c == '\\' && k == 3 && st == '"') i++; else if (c == (char)st) st = 1; p = 'x'; continue; }
+    if (st < 2) ;
+    else if (st == 2) { for (; i < n; i++) if (in[i] == 1) in[i] = 5; break; }
+    else { if (c == '\\' && k == 3 && st == '"') i++; else if (c == (char)st) st = 1; p = 'x'; continue; }
     if (c == ' ') { p = c; continue; }
     if (k == 1 ? c == '!' : k == 2 ? c == ';' : c == '#' && (p == ' ' || p == ';')) { st = 2; i--; continue; }
     if (c == '"' || (c == '\'' && k > 1 && (k == 3 || (i + 2 < n && q[i + 2] == '\'')))) { st = c; p = c; continue; }

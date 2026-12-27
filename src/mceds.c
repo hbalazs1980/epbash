@@ -4,8 +4,10 @@
 #include "mced.h"
 extern u8 banklk, ed_on; extern u16 bsp;
 #include "mcedt.h"
+static u8 clr;                          /* row(): the row is emptied first, the blanks are not drawn */
 static u8 on, li;                       /* the bytes in me->ob, the last colour */
-static void of(void) { if (on) scr_put(me->ob, on); on = 0; con_brk(); }        /* (the keys that are pressed while it draws) */
+/* the keys that are pressed while it draws are looked for after about 200 characters: often enough to lose none, and a look costs as much as ten */
+static void of(void) { static u8 n; u8 k = on + 16; if (on) scr_put(me->ob, on); on = 0; n += k; if (n < k) con_brk(); }
 static void in(void) { memcpy(&w, &me->w, sizeof(Win)); banklk = B44; }
 static u16 op(u8 o, u16 a, u8 *p, u16 n) {      /* a function of mced.c */
   u16 r; of(); memcpy(&me->w, &w, HOT); r = me_op(o, a, p, n); in(); on = li = 0; return r;
@@ -114,7 +116,7 @@ static u16 row(u8 y, u16 o, u16 ln) {
   }
   if (kk == ka) ma = x; if (kk == kb) mb = x;
   if (b0 < lf) { memset(cell, ' ', 81); memset(ink, 1, 81); b0 = lf; }
-  else if (w.lang && me->o.syn) { hline((char *)cell, ink, bw, w.lang, st); }
+  else if (w.lang && me->o.syn) { hline((char *)cell, ink, x - b0 < bw ? (u8)(x - b0) : bw, w.lang, st); }
   if (mb == 0xFFFF && ma != 0xFFFF && !col) mb = kk == kb ? x : 0xFFFE;
   if (end == 1 && me->o.vtr && cell[vw - 1] == ' ' && ink[vw - 1] == 1) {        /* only blanks behind the edge? then they are trailing ones */
     u16 z = p; do { k = rd(z, me->tb, 128); q = me->tb; z += k; for (; k && (*q == ' ' || *q == '\t'); k--) q++; } while (!k && z < w.size);
@@ -135,12 +137,15 @@ static u16 row(u8 y, u16 o, u16 ln) {
   if (me->bk >= o && me->bk < p) { fa_ = colat(o, me->bk) - lf; if (fa_ < vw) ink[(u8)fa_] = 0x43; }     /* the other one of the brackets */
   at(y + 1, 0);
   if (NUMW) { char n[8]; u8 i; ik(5); if (o <= w.size) { ltoa10(ln + 1, n); if (bkm) oc('*'); for (i = strlen(n) + bkm; i < 7; i++) oc(' '); os(n); oc(' '); } else os("        "); }
-  for (k5 = vw; k5 && cell[k5 - 1] == ' ' && ink[k5 - 1] != 5; k5--) ;
+  k5 = vw; if (ma == 0xFFFF && (x > lf ? x - lf : 0) < vw) k5 = x > lf ? (u8)(x - lf) : 0;
+  if (clr) oc(25);
+  for (; k5 && cell[k5 - 1] == ' ' && ink[k5 - 1] != 5; k5--) ;
   for (t = 0; t < k5; ) {
-    if (cell[t] == ' ' && ink[t] != 5) { if (li == 5 || !li) ik(1); oc(' '); t++; continue; }
+    if (clr && cell[t] == ' ' && ink[t] != 5) { cv = ' '; cn = k5 - t; c = spn((u8 *)&cell[t]); if (c > 2 && ma == 0xFFFF) { t += c; at(y + 1, t + NUMW); continue; } }
+    if (cell[t] == ' ' && ink[t] != 5) { if (li == 5 || !li) ik(1); if (on > 30) of(); do { me->ob[on++] = ' '; t++; } while (t < k5 && cell[t] == ' ' && ink[t] != 5); continue; }
     ik(ink[t]); cv = ink[t]; cn = k5 - t; if (on > 32) of(); c = spn(&ink[t]); memcpy(&me->ob[on], &cell[t], c); on += c; t += c;
   }
-  if (k5 < vw) { if (!li) ik(1); oc(25); }
+  if (k5 < vw && !clr) { if (!li) ik(1); oc(25); }
   return p;
 }
 static void num(i32 v, u8 wd, u8 left) { char t[12]; u8 n; ltoa10(v, t); n = strlen(t); if (!left) for (; n < wd; n++) oc(' '); os(t); if (left) for (; n < wd; n++) oc(' '); }
@@ -166,34 +171,29 @@ static void keysl(void) {
   for (i = 0; i < 10; i++) { ik(1); if (i == 9) os("10"); else { oc(' '); oc('1' + i); } ik(5); s = k[i]; for (n = 0; *s; n++) oc(*s++); for (; n < 6 && i < 9; n++) oc(' '); }
   ik(1); oc(25); of();
 }
+static void pic(Pic *p) {               /* what the rows look like depends on this and on the text */
+  u16 z; memset(p, 0, sizeof(Pic));
+  if (w.mk) {
+    p->a = w.m1; p->b = (w.mk & 3) == 1 ? w.cu : w.m2; if (p->a > p->b) { z = p->a; p->a = p->b; p->b = z; }
+    if ((p->col = w.mk & 4) != 0) { p->c1 = w.mc1; p->c2 = (w.mk & 3) == 1 ? w.cc : w.mc2; if (p->c1 > p->c2) { z = p->c1; p->c1 = p->c2; p->c2 = z; } }
+  }
+  p->f1 = w.f1; p->f2 = w.f2; p->left = w.left; p->size = w.size; p->nl = w.nl; p->nb = w.nb; p->lang = w.lang;
+  p->op[0] = me->o.tabsp; p->op[1] = me->o.vtr; p->op[2] = me->o.vtab; p->op[3] = me->o.syn; p->op[4] = me->o.nums;
+}
+/* The whole text: but a line that stands on the screen already, there or in another row, is not drawn again (plan() in mced2.c) */
+static void whole(void) {
+  u8 y; of(); memcpy(&me->w, &w, HOT); me_dlg(D_PLAN, 0); in(); li = 0;
+  clr = !NUMW; for (y = 0; y < WH0; y++) if (me->todo[y]) { row(y, me->rs[y], w.tl + y); of(); } clr = 0;
+}
 static void draw(void) {                /* what dr says */
   u8 y; u16 o, d, l, *rs = me->rs;
-  if (!dr) return;
+  pic(&me->pn);
   if (dr == 1) {                        /* the line of the cursor; the ones below it only have other places in the text */
     y = (u8)(w.cl - w.tl); o = row(y, w.ls, w.cl); d = o - rs[++y]; if (d) { if (me->bk != 0xFFFF && me->bk >= rs[y]) me->bk += d; for (; y <= WH0; y++) rs[y] += d; }
   } else if (dr == 2) {
     for (y = 0, l = w.tl; y < WH0; y++, l++) if (l >= me->da && l <= me->db) row(y, rs[y], l);
-  } else if (dr > 3) {                  /* a line came behind the line da, or the next one was joined to it */
-    y = (u8)(me->da - w.tl);
-    if (dr == 4) {
-      if (w.tl != me->stl) { me->stl++; memmove(rs, rs + 1, WH0 * 2); scr_roll(1, WH0, 1); l = rs[WH0 - 1]; }      /* (y = WH0 - 2: Enter on the last row) */
-      else { l = rs[y + 1]; memmove(&rs[y + 2], &rs[y + 1], (WH0 - 1 - y) * 2); scr_roll(y + 2, WH0, 0); }
-      rs[y + 1] = row(y, rs[y], me->da); o = row(y + 1, rs[y + 1], me->da + 1); d = o - l;
-      for (y += 2; y <= WH0; y++) rs[y] += d;
-    } else {
-      o = row(y, rs[y], me->da);
-      if (y == WH0 - 1) rs[WH0] = o;
-      else {
-        d = o - rs[y + 2]; memmove(&rs[y + 1], &rs[y + 2], (WH0 - 1 - y) * 2); scr_roll(y + 2, WH0, 1);
-        for (y++; y < WH0; y++) rs[y] += d;
-        rs[WH0] = row(WH0 - 1, rs[WH0 - 1], w.tl + WH0 - 1);
-      }
-    }
-  } else {
-    for (y = 0, l = w.tl, o = w.tp; y < WH0; y++, l++) { rs[y] = o; o = row(y, o, l); of(); }
-    rs[WH0] = o; me->stl = w.tl;
-  }
-  of(); dr = 0;
+  } else if (dr) whole();
+  of(); dr = 0; memcpy(&me->pc, &me->pn, sizeof(Pic)); me->lo_ = me->sf = 0xFFFF;
 }
 static void roll(u8 up) {               /* the text on the screen moves by one line */
   u16 *rs = me->rs;
@@ -204,15 +204,8 @@ static void roll(u8 up) {               /* the text on the screen moves by one l
 }
 static void show(void) {                /* the cursor must be on the screen */
   u16 v = 80 - NUMW, k; u8 up, own_ = 0;
-  w.cc = colat(w.ls, w.cu);
+  w.cc = colat(w.ls, w.cu); if (dr > 3) dr = 3;
   if (w.cc < w.left) { w.left = w.cc; dr = 3; } else if (w.cc >= w.left + v) { w.left = w.cc - v + 1; dr = 3; }
-  if (dr > 3) {                         /* a line more or less: only when the rest of the screen stays */
-    k = me->da - w.tl;
-    if (w.tl != me->stl || me->bk != 0xFFFF || w.f1 < w.f2 || w.nb || NUMW || k >= WH0) dr = 3;
-    else if (dr == 4) { if (k == WH0 - 1) { if (w.cl == w.tl + WH0) { w.tl++; w.tp = me->rs[1]; return; } dr = 3; } }
-    if (dr > 3 && (w.cl < w.tl || w.cl >= w.tl + WH0)) dr = 3;
-    if (dr > 3) return;
-  }
   if (w.cl < w.tl || w.cl >= w.tl + WH0) {
     up = w.cl > w.tl; k = up ? w.cl - w.tl - WH0 + 1 : w.tl - w.cl;
     w.tl = up ? w.tl + k : w.cl; if (dr & 1 || me->stl == 0xFFFF) w.tp = op(O_NTH, w.tl, 0, 0); else own_ = 1;
@@ -318,7 +311,7 @@ static void loop_(void) {               /* the keys (me and the first text are r
   memcpy(me->keep, top, sizeof(jmp_buf)); me->bs0 = bsp; memcpy(me->f0, fd, sizeof(me->f0)); lon = 0; ron = ron ? 2 : 0; topbk = B44;
   if (setjmp(top)) {                    /* out of memory or Ctrl-C somewhere: the text is still here */
     bsp = me->bs0; memcpy(fd, me->f0, sizeof(me->f0)); in(); on = li = 0; ron = orn ? 2 : 0;
-    lowb = 0; me->play = me->rec = 0; intr = 0; me_x(C_FREE, 0); in(); me->kl = 1; dr = 3; esc = 0;
+    lowb = 0; me->play = me->rec = 0; intr = 0; me_x(C_FREE, 0); in(); me->kl = 1; dr = 3; me->stl = 0xFFFF; esc = 0;
   }
   while (!me->quit) {
     con_brk();
@@ -349,16 +342,16 @@ static void loop_(void) {               /* the keys (me and the first text are r
 }
 u16 BANKED(me_scr)(u8 s, u16 a) {
   u16 r = 0; u8 ob = banklk;
-  in(); on = li = 0;
+  in(); on = li = clr = 0;
   switch (s) {
   case S_LOOP: loop_(); break;
-  case S_DRAW: if (a & 2) dr = 3; if (a & 1) keysl(); show(); draw(); pair(); bar(); at((u8)(w.cl - w.tl) + 1, (u8)(w.cc - w.left + NUMW)); break;
+  case S_DRAW: if (a & 2) { dr = 3; me->stl = 0xFFFF; } if (a & 1) keysl(); show(); draw(); pair(); bar(); at((u8)(w.cl - w.tl) + 1, (u8)(w.cc - w.left + NUMW)); break;
   case S_COPY: copym((u8)a); break;
   case S_COLDEL: coldel(); break;
   case S_COLGET: r = (u16)colget(); break;
   case S_COLPUT: r = colput((Str *)a); break;
   case S_BRACK: r = brack(0, 0xFFFF); break;
-  case S_REFR: os("\033o\033s"); ik(1); oc(26); me->kl = 1; dr = 3; break;
+  case S_REFR: os("\033o\033s"); ik(1); oc(26); me->kl = 1; dr = 3; me->stl = 0xFFFF; break;
   }
   of(); memcpy(&me->w, &w, HOT); banklk = ob; return r;
 }
