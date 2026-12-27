@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.19)
+## Mit tud? (1.19.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -80,7 +80,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.1_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -967,6 +967,7 @@ A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője
 | CTRL+R, CTRL+Q, CTRL+O | makró; jel a kódjával; a shell képernyője |
 | CTRL+N, ESC `w`; SHIFT+F8 | új fájl, a következő nyitott; saját menü (`mcedit.mnu`) |
 
+- **Sebesség:** gépelés és kurzormozgás kb. 0,15 másodperc, egy képernyőnyi lapozás 0,8. Az 1.19.1 óta a többi is gyorsabb: F3 1,2 helyett 0,2, F5 1,4 helyett 0,5, F8 1,2 helyett 0,5, CTRL+U 1,2 helyett 0,3–0,5, keresés 1,6 helyett 0,4, menü nyitása 0,6 helyett 0,3 másodperc. Emulátorban mérve, 4 MHz-en, színes assembly forrással.
 - **Memória:** 256 KB kell hozzá. Egy szöveg legfeljebb 65 000 bájt, 256 KB-os gépen 32 KB. Nagyobb fájlhoz az EPVI való.
 - **Mentés:** alapból előbb ideiglenes fájlba ír, és csak a kész fájllal cseréli ki a régit. Betelt lemeznél a régi fájl marad meg.
 - A beállítások (F9, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
@@ -1062,6 +1063,10 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.19.1** (2026-12-27)
+- **Gyorsabb `mcedit`.** A kijelölés, a másolás, a törlés, a visszavonás és a keresés eddig az egész képernyőt újrarajzolta, most csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. A menük, az ablakok és a lapozás is gyorsabb. A mért időket az `mcedit` leírása mutatja (7. fejezet).
+- A mellékelt EPZ80 1.7.3-as. A tudása ugyanaz, a forrása könnyebben lefordul más gépeken.
 
 **1.19** (2026-12-27)
 - Új a csomagban: **EPBA 1.0, IS-BASIC oktató- és hibakereső program.** Az `epba` parancs indítja, az EPVI-ben a `:debug` egy `.bas` fájlban ezt nyitja meg, az `mc`-ben F2, majd `d`. A BASIC programba épített gépi kódot az EPZ80 lépteti, az eredménnyel a BASIC folytatódik.

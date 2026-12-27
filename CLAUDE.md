@@ -133,7 +133,10 @@
 ## mcedit (1.17, banks 41-45, 256 KB up)
 - mced.c (41): text in up to 4 segments with a gap, undo log, moving, typing: `me_op(O_...)`. mceds.c (44): screen, key loop, columns, brackets: `me_scr(S_...)`. mced2.c (42): dialogs and menus. mced3.c (43): files, clip file, shell commands, `c_mced`. mced4.c (45): search, replace, declaration, paragraph, macros, options.
 - mced.h: `Win` is the state of a text; the hot part up to `us` is copied into the banks 41 and 44 when their code begins (`in`) and back (`out`). A bank's own statics last only while its code runs; everything that must last is in `*me`.
-- `dr` says what to draw: 1 the cursor's line, 2 the lines da..db, 3 all, 4 / 5 one line came behind / was joined to the line da (the rest is rolled with `scr_roll`).
+- `dr` says what to draw: 1 the cursor's line, 2 the lines da..db, 3 (and 4, 5) the whole text. Since 1.19.1 "whole" goes through `plan()` (mced2.c): ins/del keep `lo_`, `sf` (the first and last bytes that are the same since the last picture), `Pic` has everything else that row() depends on (block, found text, options). A row that looks the same is not drawn, or only its address in the LPT moves. Whoever spoils the screen sets `me->stl = 0xFFFF`. A new thing that changes how a row looks belongs into `Pic` and `other()`.
+- Tests of that: test/mced/pix.py SEED N old|new [RAM], pictures after random keys against an older shell.
+- of() looks for keys (con_brk) after about 200 characters: rarer looks lose keys that are typed while a dialog is drawn.
+- scr_put draws the characters 80h-99h (accents, frames) in one piece with the plain ones; it changes them in the caller's buffer for that time.
 - The behaviour was taken from the real mcedit 4.8.30: test/mced/cmp.py SEED N sends the same random keys to both (tmux + emulator) and compares the screens after each. The real one has a drawing fault when the top line of the screen is joined to the one above (seeds 40, 64, 71), columns against the diagonal and the redo differ on purpose. und.py SEED N [RAM]: undo and redo of random changes. f1.py, f2.py, f4.py K N: the functions one by one. The paths in them are /tmp/me.
 - Keys get lost when nobody asks for longer than about 0.1 s: long loops call con_brk().
 - `run_prog` refuses while `me` is set. HEAP0 is C7A0h since then (crt.s, sh.h, link.py, test/heap.py).

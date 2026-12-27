@@ -845,6 +845,23 @@ s   A blokk rendezve
 
 Amíg az `mcedit` nyitva van, `.com` program nem indítható belőle, mert felülírná a szöveget; a shell saját parancsai igen.
 
+**Milyen gyors?** Az 1.19.1 óta az `mcedit` egy művelet után csak azokat a sorokat rajzolja újra, amelyek tényleg változtak. Emulátorban mérve, 4 MHz-en, 1,6 MB memóriával, egy 340 soros, színes assembly forrásban, a billentyű lenyomásától a kész képig:
+
+| Művelet | Korábban | Most |
+|---|---|---|
+| gépelés, kurzormozgás | 0,1–0,16 mp | 0,1–0,16 mp |
+| ALT + le: lapozás | 1,2 mp | 0,8 mp |
+| F3: a kijelölés kezdete | 1,2 mp | 0,2 mp |
+| F5: a blokk másolása | 1,4 mp | 0,5 mp |
+| F8: a blokk törlése | 1,2 mp | 0,5 mp |
+| CTRL+U: visszavonás | 1,2 mp | 0,3–0,5 mp |
+| F9, ENTER: menü nyitása | 0,6 mp | 0,3 mp |
+| lépés a menük között | 0,4–1 mp | 0,2–0,5 mp |
+| F7: a keresés ablaka | 1 mp | 0,5 mp |
+| keresés | 1,6 mp | 0,4 mp |
+
+Bekapcsolt könyvjelzőkkel, és ha sorszámok mellett a sorok száma is változik, továbbra is az egész képernyő rajzolódik újra, ez kb. 0,8 másodperc. A CTRL+S kikapcsolja a színeket, akkor a lapozás 0,6 másodperc.
+
 **Ami más, mint a linuxosban:** nincs levélküldés, helyesírás-ellenőrzés, kódlapválasztás és átméretezhető ablak; a több megnyitott fájl közül mindig egy látszik. A csupa CR LF végű fájl sorvégeit nem mutatja `^M`-ként, de mentéskor megtartja.
 
 ## EPVI

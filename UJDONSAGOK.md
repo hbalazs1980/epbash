@@ -1,4 +1,9 @@
-# Az EPBASH 1.19 újdonságai
+# Az EPBASH 1.19.1 újdonságai
+
+- **Gyorsabb `mcedit`.** Csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. Az F3 kijelölés 1,2 helyett 0,2 másodperc, az F5 másolás 1,4 helyett 0,5, a CTRL+U 1,2 helyett 0,3–0,5, a keresés 1,6 helyett 0,4, a menük és az ablakok kb. kétszer gyorsabbak, a lapozás 1,2 helyett 0,8.
+- **EPZ80 1.7.3 a csomagban.** A tudása ugyanaz, a forrása könnyebben lefordul más gépeken.
+
+## Az 1.19 újdonságai
 
 - **EPBA 1.0 a csomagban: IS-BASIC oktató és debugger.** 33 lecke az első PRINT-től a saját játékig, 41 feladat, és egy debugger, ami soronként előre és vissza is léptet, közben magyarul elmondja, mi történik. Indítás: `epba` a leckékhez, `epba demo/szorzo.bas` egy programhoz.
 - **`:debug` a BASIC-hez is.** Az EPVI-ben egy `.bas` fájlban a `:debug` az EPBA-ban nyitja meg a programot, ugyanannál a sornál. Az **E** gomb visszahoz a szöveghez, a következő `:debug` onnan folytatja, ahol abbahagytad.
