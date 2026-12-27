@@ -936,6 +936,8 @@ Az `mcdiff` billentyűi:
 
 Egy-egy fájl 16 000 soros lehet, 128 KB-os gépen kb. 700, a `diff`-nél is. Nagyobbnál üzenetet ír, hogy nem fér a memóriába. Két 3000 soros (100 KB-os) fájl összehasonlítása floppyról kb. 70 másodperc.
 
+**Milyen gyors?** Egy sorral lejjebb 0,1 másodperc, egy képernyőnyi lapozás kb. 1,5. Az összevetés ideje az eltérések számától függ: két 171 soros, 31 helyen eltérő fájlnál 9 másodperc, 342 soros, szinte teljesen különböző fájloknál 15. (Emulátorban mérve, 4 MHz-en, 1,6 MB memóriával.)
+
 > Az EPVI-ben is van kétpaneles összehasonlítás (`:diffsplit fájl`), ott közben szerkesztheted is a szöveget. Az `mcdiff` nagyobb fájlokkal is működik, és az eltéréseket egyenként veszi át.
 
 ## Foltok: `patch`

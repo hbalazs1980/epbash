@@ -130,6 +130,10 @@
 - mkdisk.sh: 1.44 MB with EPVI, SIZE=720 without; release.sh makes both.
 - seg_get takes the big buffer of a file back when there is no free segment (str_yield: the writer is flushed, the reader's file pointer goes back). seg_mc may also push out a code bank: for work that cannot go on without memory (mc, diff, long asm sources, paint). Test: test/cases/v116m.txt (REF=host, 512 KB and up; at 256 KB 1.15 and 1.16 both run out of memory in #1, #2, #4, #5).
 
+- Speed since 1.19.2: draw8() in scrn.c (runs of 8 characters and more) reads the text with SP, DI for one row of points, and patches its own operands. mfwd()/mbwd() in diff.c are the inner loops of middle(), they stop where C has to look (same byte of the hash, or the two ways may meet); the arrays are filled with -1 / 32767 for that. HOST uses the C loops. vdiff.c moves the picture with scr_roll when `sh` (the first row on the screen) is one line away; `sh` = FFFFh: draw all.
+- SDCC loses the cast in `p + (u8)(k + (u8)x)`: go through a u8 variable (mcdiff showed gaps for this).
+- c_read lives in b1.c (bank 3): bank 10 must stay below 3B80h.
+
 ## mcedit (1.17, banks 41-45, 256 KB up)
 - mced.c (41): text in up to 4 segments with a gap, undo log, moving, typing: `me_op(O_...)`. mceds.c (44): screen, key loop, columns, brackets: `me_scr(S_...)`. mced2.c (42): dialogs and menus. mced3.c (43): files, clip file, shell commands, `c_mced`. mced4.c (45): search, replace, declaration, paragraph, macros, options.
 - mced.h: `Win` is the state of a text; the hot part up to `us` is copied into the banks 41 and 44 when their code begins (`in`) and back (`out`). A bank's own statics last only while its code runs; everything that must last is in `*me`.

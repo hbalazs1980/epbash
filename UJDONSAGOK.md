@@ -1,4 +1,11 @@
-# Az EPBASH 1.19.1 újdonságai
+# Az EPBASH 1.19.2 újdonságai
+
+- **Gyorsabb `mcdiff`.** A soronkénti görgetés 1,7 helyett 0,1 másodperc. Két 171 soros, 31 helyen eltérő fájl összevetése 21 helyett 9 másodperc, a `diff` parancs ugyanennyit gyorsult.
+- **Gyorsabb `edit`, `sheet` és `less`.** Az ENTER és a sortörlés az `edit`-ben 0,5 helyett 0,15 másodperc, a `sheet` lapozása 1,8 helyett 1,2, a `less` lapozása 1,05 helyett 0,85.
+- **Gyorsabb szövegkiírás mindenhol.** A `cat`, az `ls -l`, a `sort` és az `mcview` 5–10 százalékot gyorsult.
+- **Javítás:** a jobbra görgetett `mcdiff` bal oldaláról szövegrészek hiányoztak.
+
+## Az 1.19.1 újdonságai
 
 - **Gyorsabb `mcedit`.** Csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. Az F3 kijelölés 1,2 helyett 0,2 másodperc, az F5 másolás 1,4 helyett 0,5, a CTRL+U 1,2 helyett 0,3–0,5, a keresés 1,6 helyett 0,4, a menük és az ablakok kb. kétszer gyorsabbak, a lapozás 1,2 helyett 0,8.
 - **EPZ80 1.7.3 a csomagban.** A tudása ugyanaz, a forrása könnyebben lefordul más gépeken.

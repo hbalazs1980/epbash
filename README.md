@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.19.1)
+## Mit tud? (1.19.2)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -80,7 +80,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.1_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.2_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -1063,6 +1063,24 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.19.2** (2026-12-28)
+- **A többi program is gyorsabb.** Emulátorban mérve, 4 MHz-en, 1,6 MB memóriával:
+
+| Művelet | Az 1.19.1-ben | Most |
+|---|---|---|
+| `mcdiff`: egy sorral lejjebb | 1,6–1,8 mp | 0,1 mp |
+| `mcdiff`: két 171 soros fájl összevetése, 31 eltérés | 21 mp | 9 mp |
+| `mcdiff`: lapozás | 1,5–1,9 mp | 1,4–1,6 mp |
+| `edit`: ENTER, sor törlése | 0,5 mp | 0,15 mp |
+| `sheet`: lapozás | 1,8 mp | 1,2 mp |
+| `less`: lapozás | 1,05 mp | 0,85 mp |
+| `mcview`: hexa lapozás | 1,25 mp | 1,1 mp |
+| `mcview`: lapozás | 1,05 mp | 1 mp |
+| `cat`, 200 sor | 2,4 mp | 2,2 mp |
+
+- A gyorsulás oka: a szövegkirajzolás legbelső része gyorsabb lett, ezt minden program használja. Az `mcdiff` és az `edit` a képet mozgatja, és csak az új sort rajzolja ki. A `diff` és az `mcdiff` legtöbbet futó része assembly.
+- Javítás: a jobbra görgetett `mcdiff` bal oldaláról szövegrészek hiányoztak.
 
 **1.19.1** (2026-12-27)
 - **Gyorsabb `mcedit`.** A kijelölés, a másolás, a törlés, a visszavonás és a keresés eddig az egész képernyőt újrarajzolta, most csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. A menük, az ablakok és a lapozás is gyorsabb. A mért időket az `mcedit` leírása mutatja.
