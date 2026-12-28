@@ -1083,7 +1083,8 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
   | az EPVI-ből vissza a shellbe | 5,3 mp | 4,5 mp | 3,4 mp | 2,6 mp |
 
 - A shell ezek előtt nem írja ki az előzményeket a lemezre (a memóriában viszi át őket), nem dobja el feleslegesen a memóriában lévő részeit, és nem törli többször a képernyőt.
-- EPVI 1.20.4, EPZ80 1.8.2 és EPBA 1.3 a csomagban, mindhárom gyorsabban indul. Az EPBA leckéi ott folytatódnak, ahol abbahagytad.
+- EPVI 1.20.4, EPZ80 1.8.3 és EPBA 1.3 a csomagban, mindhárom gyorsabban indul. Az EPZ80 és az EPBA leckéi ott folytatódnak, ahol abbahagytad.
+- Javítás az EPZ80-ban: 128 KB-os gépen az `epz80 fájl.asm` után az F1 (súgó) felülírta a shell memóriáját, és kilépéskor lefagyott a gép.
 - A leírásban: hogyan kapcsolható ki az emulátor sebességkorlátja.
 
 **1.19.4** (2026-12-28)
