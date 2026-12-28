@@ -164,3 +164,4 @@
 - memtest: the segments in use are tested without interrupts byte by byte (value, inverse, value back); free ones come from EXOS 24 and are given back at the end. Never probe segments that EXOS did not give or that are not ours: the SD card adapter has its registers in 07h from 3C00h on. fver() of sysi.c only reads there up to 3BFFh.
 - runner: test/ephx.cpp takes EP_EXOS=exos21.rom; codes 70h-77h and 78h-7Fh are the two external joysticks.
 - The Enterprise has F1 ... F8 only (Balázs, 2026-12-28): no program and no text may name F9 or F10. SHIFT+F1 and SHIFT+F2 give the codes F9h, FAh; the bars show them as S-F1, S-F2.
+- Video signal: every picture must have 312 lines. Two heights in a line table that belong together are changed in one go, in the vertical blank (clock() in saver.c polls bit 4 of B4h); hal_wait() may also return in the middle of a picture (1 Hz interrupt). Measured by counting the lines between two vsyncs in the runner (`hist`).

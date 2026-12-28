@@ -18,7 +18,7 @@
 struct Disp : public Ep128Emu::VideoDisplay {
   DisplayParameters dp;
   std::vector<uint8_t> frame, last;
-  int line = 0; bool invs = false; int frames = 0;
+  std::map<int,int> hist; int line = 0; bool invs = false; int frames = 0;
   Disp() : frame(768*300, 0), last(768*300, 0) {}
   void setDisplayParameters(const DisplayParameters& d) override { dp = d; }
   const DisplayParameters& getDisplayParameters() const override { return dp; }
@@ -42,7 +42,7 @@ struct Disp : public Ep128Emu::VideoDisplay {
     line++;
   }
   void vsyncStateChange(bool s, unsigned int) override {
-    if (s && !invs) { if (line > 100) { last = frame; frames++; } line = 0; }
+    if (s && !invs) { if (line > 100) { last = frame; frames++; } hist[line]++; line = 0; }
     invs = s;
   }
 };
@@ -117,7 +117,7 @@ int main(int argc, char **argv) {
   std::istream &sc = std::cin; setvbuf(stdout,NULL,_IONBF,0); std::string ln;
   while (std::getline(sc, ln)) {
     std::istringstream is(ln); std::string cmd; is >> cmd;
-    if (cmd == "sync") std::printf("OK\n"); else if (cmd == "wait") { int n; is >> n; runFrames(n); }
+    if (cmd == "hist") { for (auto &h : disp.hist) std::printf("%d:%d ", h.first, h.second); std::printf("\n"); disp.hist.clear(); } else if (cmd == "sync") std::printf("OK\n"); else if (cmd == "wait") { int n; is >> n; runFrames(n); }
     else if (cmd == "type") { std::string rest; std::getline(is, rest); if (!rest.empty()) rest = rest.substr(1);
       for (char &c : rest) if (c=='|') c='\n';
       for (char c : rest) { auto k = keymap[c]; if (k.second) vm.setKeyboardState(0x07, true);

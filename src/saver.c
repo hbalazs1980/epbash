@@ -30,7 +30,7 @@ typedef struct {
   } u;
 } Sv;
 static __at (0xBA00) Sv sv;             /* behind the code (tools/link.py keeps the room) */
-__sfr __at (0xB1) P_1;
+__sfr __at (0xB1) P_1; __sfr __at (0xB4) P_4;
 #define MAP u8 p1 = P_1; P_1 = vs[0]
 #define UNMAP P_1 = p1
 static u16 rnd(void) { u16 r = sv.rnd; r ^= r << 7; r ^= r >> 9; r ^= r << 8; return sv.rnd = r; }
@@ -137,9 +137,11 @@ static void clock(void) {
       n = 8 + x;
       { u8 *q; MAP; q = (u8 *)((tab + 2) | 0x4000); for (i = CH; i; i--) { if (q[-1] == 0x1E) { q[0] = n; q[1] = n + 39; } q += 16; } UNMAP; }
     }
-    hal_wait(); hal_wait(); hal_wait();
+    hal_wait(); hal_wait();
     y += d; if (y < 3 || y > H - CH - 3) d = -d;
-    { MAP; *(u8 *)(up_ | 0x4000) = -y; *(u8 *)(dn_ | 0x4000) = y - (H - CH); UNMAP; }
+    /* the two heights belong together: changed in the middle of a picture they make one of 311 or 313 lines, and a monitor may lose it.
+       Bit 4 of the port B4h changes at both ends of the block 92h of the table, before the synchron signal: that is the moment */
+    { u8 o; MAP; __asm__("di"); o = P_4 & 16; while ((P_4 & 16) == o) ; *(u8 *)(up_ | 0x4000) = -y; *(u8 *)(dn_ | 0x4000) = y - (H - CH); __asm__("ei"); UNMAP; }
   }
 }
 /* ---- a flight between the stars */

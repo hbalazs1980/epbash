@@ -1,4 +1,9 @@
-# Az EPBASH 1.20 újdonságai
+# Az EPBASH 1.20.1 újdonságai
+
+- **Javítás a képernyővédőben:** a nagy óra (`saver clock`) mozgás közben szabálytalan videojelet adott, emiatt egy érzékeny monitor elveszíthette a képet. Most a jel végig szabályos.
+- **EPBA 1.3.1 a csomagban:** a leckék billentyűjének neve SHIFT+F1.
+
+## Az 1.20 újdonságai
 
 - **Nincs többé F9 és F10.** A gépen nyolc funkcióbillentyű van, ezért az alsó sorok, a menük és a súgók a valódi billentyűket írják: SHIFT+F1 a menü, SHIFT+F2 a kilépés (`mc`, `mcedit`, `mcview`, `sheet`, `compose`).
 - **`top`:** élő kép a memóriáról és a processzorról. Megmutatja, a shell mely részei vannak betöltve, mennyi a szabad memória, és mennyit visznek el a megszakítások. A `k` kidob egy részt a memóriából.

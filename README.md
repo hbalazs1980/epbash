@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.20)
+## Mit tud? (1.20.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -1084,6 +1084,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.20.1** (2026-12-28)
+
+- Javítás: a `saver clock` (nagy óra) mozgatása közben a videojel sok képnél egy sorral rövidebb vagy hosszabb lett (311 vagy 313 sor 312 helyett). Emiatt egy érzékeny monitor elveszíthette a képet. Most minden kép 312 soros.
+- EPBA 1.3.1 a csomagban: a leckék billentyűjének neve SHIFT+F1.
 
 **1.20** (2026-12-28)
 - **Nincs többé F9 és F10.** Az Enterprise 128-on nyolc funkcióbillentyű van, ezért az `mc`, az `mcedit`, az `mcview`, a `sheet` és a `compose` alsó sora, menüi és súgója a valódi billentyűket írja: SHIFT+F1 a menü, SHIFT+F2 a kilépés. A billentyűk maguk ugyanazok, mint eddig.
