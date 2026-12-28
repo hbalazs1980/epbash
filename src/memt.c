@@ -180,7 +180,7 @@ B(c_memtest) {
   xf(p); xf(g); banklk = 0;
   if (intr) { outs("Stopped.\n"); return 130; }
   outn((u16)(nu + nf) << 4); outs(" of "); outn((u16)m[5] << 4); outs(" KB tested in "); outn(hal_ticks() - u0); outs(" s, ");
-  if (bad) { outn(bad); outs(" faulty segments\n"); return 1; }
+  if (bad) { outn(bad); outs(bad == 1 ? " fault\n" : " faults\n"); return 1; }
   outs("no fault\n"); return 0;
 }
 #endif

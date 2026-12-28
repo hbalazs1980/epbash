@@ -6,6 +6,9 @@ u8 BANKED(hlang)(cc *f) {               /* the language of a file by its name: 0
   for (i = 0; i < 7; i++) if (i == 6 ? extis(f, ".rc") : extis(f, e[i])) return l[i];
   return 0;
 }
+#ifdef HOST
+u8 rtrim(char *q) { u8 n = 80; while (n && q[n - 1] == ' ') n--; return n; }
+#else
 u8 rtrim(char *q) __naked {             /* 80 characters: how many without the blanks at the end */
   (void)q; __asm
 	ld	de, #79
@@ -20,6 +23,7 @@ u8 rtrim(char *q) __naked {             /* 80 characters: how many without the b
 	ret
   __endasm;
 }
+#endif
 /* one line of the screen, q[n], has the ink 1 where something is to be done: 5 for a comment, 41h for a word. st: 0 at the beginning of a
    line of the text, else what this function gave for the part before it: 1 nothing special, 2 comment, a quote = inside of a string */
 u8 BANKED(hline)(char *q, u8 *in, u8 n, u8 k, u8 st) {
