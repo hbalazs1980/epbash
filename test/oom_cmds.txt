@@ -257,3 +257,6 @@ bash -c 'echo $0 $1' x y; type if ls nofile; type -t if f; unalias nofile; mapfi
 echo x | sed -n "//!l"; seq 9 | sed "1N;2,4s/$/!/"
 seq 5 | sed '5,$c Y'; seq 5 | sed -n '$!N;3,4p;//p'; echo x | sed '//d'
 IFS=,; echo ${v:+a,b c} ${zz:-a b,c}; ab=(1 "" 2); echo ${ab[*]} ${ab[@]}y; unset IFS ab
+sysinfo
+top -b
+memtest

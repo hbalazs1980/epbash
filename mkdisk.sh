@@ -2,7 +2,7 @@
 # build/epbash.img: an EXDOS disk that starts the shell (needs mtools)
 #   ./mkdisk.sh [file | directory ...]     files go to /BIN, a directory goes to the root with everything in it;
 #                                          no .YM and .M3U (SD package only), the pictures of the demo go last, if there is room
-#   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for EPVI, mcedit, mcview, patch and sheet)
+#   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for EPVI, mcedit, mcview, patch, sheet and top)
 #   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80, EPBA and a game fit together; the samples of the SD package go to DEMO, too
 set -e
 command -v mformat >/dev/null || { echo "mtools kell hozza (Manjaro: sudo pacman -S mtools)"; exit 1; }

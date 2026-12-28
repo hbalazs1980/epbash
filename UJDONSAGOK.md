@@ -1,4 +1,13 @@
-# Az EPBASH 1.19.5 újdonságai
+# Az EPBASH 1.20 újdonságai
+
+- **`top`:** élő kép a memóriáról és a processzorról. Megmutatja, a shell mely részei vannak betöltve, mennyi a szabad memória, és mennyit visznek el a megszakítások. A `k` kidob egy részt a memóriából.
+- **`sysinfo`:** a gép adatai egy képernyőn: processzor, memória, EXOS, a ROM-ok a verziójukkal, a meghajtók szabad hellyel.
+- **`memtest`:** végignézi a teljes memóriát, a használt részeket is, adatvesztés nélkül. Hibánál kiírja a szegmenst, a címet és a rossz biteket. 1,6 MB kb. egy perc.
+- **`bench`:** megméri a processzort, a memóriamásolást, a képernyőt és a lemezolvasást.
+- **`keytest`:** a képernyőn a gép billentyűzete, a lenyomott gombok világítanak. A két külső botkormányt is mutatja.
+- **Javítás:** az óra beállítása (`date -s`) után a futási idő nem ugrik el.
+
+## Az 1.19.5 újdonságai
 
 - **Gyorsabban indul az EPVI, az EPBA és az EPZ80 a shellből.** Floppyról, 512 KB memóriával: `epvi kod.bas` 8,3 helyett 6,2 másodperc, a `:debug` az EPBA-ba 12,4 helyett 8,3, `epz80 hello.asm` 9,7 helyett 5,7, vissza a shellbe 5,3 helyett 4,5. SD-kártyáról ugyanezek: 5,5 helyett 4,2, 8,3 helyett 5,6, 6,1 helyett 3,5, és 3,4 helyett 2,6.
 - **EPVI 1.20.4, EPZ80 1.8.4 és EPBA 1.3 a csomagban.** Mindhárom gyorsabban indul. Az EPZ80 és az EPBA leckéi ott folytatódnak, ahol abbahagytad. 128 KB-os gépen az EPZ80 súgója után már nem fagy le a gép.

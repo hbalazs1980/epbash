@@ -7,7 +7,7 @@ u8 ed_on;                               /* waiting for the user (the tests look 
 #define K_LF 0xB8
 #define K_RT 0xBC
 /* ---- history: entries <text> 0 in a ring; a RAM segment, or the heap -- */
-static u8 hseg, hdirty;                 /* hdirty: so many lines are not in the file yet, 255: write it anyway */
+u8 hseg, hdirty;                 /* hdirty: so many lines are not in the file yet, 255: write it anyway */
  static char *hmem; static u16 hsz, hbeg, hend, hcnt;
 static char hget(u16 o) { char c; if (!hseg) return hmem[o]; far_rd(hseg, o, &c, 1); return c; }
 static void hput(u16 o, char c) { if (!hseg) hmem[o] = c; else far_wr(hseg, o, &c, 1); }

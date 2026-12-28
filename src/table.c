@@ -23,9 +23,9 @@ Bfn bc_fn;                              /* (crt.s) */
 #endif
 /* the bank of a command, 0 = there is no such command; its function in bc_fn */
 u8 BANKED(bi_find)(cc *name) {
-  u8 a = 0, z = sizeof(bis) / sizeof(bis[0]) - 1, m; i16 r;     /* the table is sorted (build_host.sh checks it) */
+  u8 a = 0, z = (u8)(sizeof(bis) / sizeof(bis[0]) - 1), m; i16 r;     /* the table is sorted (build_host.sh checks it) */
   while (a < z) {
-    m = (u8)(a + z) >> 1; r = strcmp(bis[m].name, name);
+    m = a + ((u8)(z - a) >> 1); r = strcmp(bis[m].name, name);
     if (!r) {
 #ifndef HOST
       if (!banktab[bis[m].bank & 0x7F].size) return 0;  /* (a part that was left out: tools/cut720.py) */

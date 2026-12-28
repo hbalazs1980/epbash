@@ -28,6 +28,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Szöveg:** két fájlnéző (`mcview`, `less`), `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett, foltok (`diff`, `patch`).
 - **Képek, zene, hang:** EP128-as és Spectrum képek, Spectrum és Atari ST zenék színes nézettel, MP3-ból készített hangfelvételek.
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
+- **A gép vizsgálata:** adatlap, élő memóriakép, memóriateszt, sebességmérés, billentyűzetpróba (`sysinfo`, `top`, `memtest`, `bench`, `keytest`).
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
 - **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
@@ -1954,6 +1955,91 @@ A többi jel ott van, ahová a billentyűre írták:
 
 A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (12. fejezet). A BASIC-ben a német betűkészlet látszik: amit a shell `\` jelnek mutat, az ott Ö.
 
+# A gép vizsgálata
+
+Öt parancs mutatja meg, mi van a gépben, mennyire gyors, és minden része működik-e. Egyik sem ír a lemezre.
+
+| Parancs | Mire való |
+|---|---|
+| `sysinfo` | a gép adatai egy képernyőn |
+| `top` | élő kép a memóriáról és a processzorról |
+| `memtest` | hibás memória keresése |
+| `bench` | sebességmérés |
+| `keytest` | billentyűk és botkormányok próbája |
+
+## A gép adatai: `sysinfo`
+
+![sysinfo és memtest 1,6 MB memóriával, SD-kártyával](kepek/sysinfo.png)
+
+A **ROM** sorban minden bővítő szerepel, amit az EXOS elindít: elöl a szegmens száma hexában, utána a neve és a verziója, ahogyan a ROM saját magát nevezi. A **Drives** a partíciók nevét, méretét és szabad helyét adja. A floppymeghajtókat csak felsorolja, nem indítja el őket.
+
+Ha segítséget kérsz valakitől, a `sysinfo > gepem.txt` fájlba menti az egészet.
+
+## Mi van a memóriában: `top`
+
+![top az mc-ből indítva](kepek/top.png)
+
+Az Enterprise 128-on egyszerre egy program fut, ezért a lista nem a futó programokat, hanem a shell betöltött részeit mutatja.
+
+| Sor vagy oszlop | Jelentése |
+|---|---|
+| `Tasks` | a shell 50 részéből hány van a memóriában, hány fájl van nyitva, melyik EXOS-csatornák élnek |
+| `%Cpu` | mennyit dolgozik a `top`, mennyit visznek el a megszakítások (óra, billentyűzet, képernyő), és mennyi marad szabadon |
+| `KB Mem` | a gép teljes, szabad és foglalt memóriája |
+| `Heap` | a változóknak, soroknak jutó hely |
+| `PID` | a rész száma |
+| `SEG` | melyik memóriaszegmensben van (hexában) |
+| `S` | `R` most fut, `S` nemrég kellett, `I` régen kellett, ezt dobja el legelőször, ha kevés a memória |
+| `COMMAND` | a rész feladata és a benne lévő parancsok |
+
+| Billentyű | Mit csinál |
+|---|---|
+| `q`, ESC | kilépés |
+| SPACE | azonnali frissítés |
+| `s` | rendezés méret vagy szám szerint |
+| `d` | hány másodpercenként frissüljön |
+| `k` | egy rész eldobása: írd be a PID-et. Ha újra kell, a lemezről visszajön. |
+| fel, le | görgetés, ha nem fér ki a lista |
+
+Csőben is használható: `top -b | grep free`. A `top -n 5 -d 10` tízmásodpercenként ötször mér.
+
+## Hibás memória keresése: `memtest`
+
+A szabad memóriát mintákkal írja tele, majd visszaolvassa. A használt részeket (a shellt, a képernyőt, az EXOS-t) bájtonként próbálja ki, és mindegyiket azonnal visszaírja, ezért semmi nem vész el. Közben a kép rövid időre megvillanhat.
+
+512 KB kb. 20 másodperc, 1,6 MB kb. egy perc. Ha hibát talál, kiírja a szegmenst, a helyet és a rossz biteket:
+
+```
+FAULT  segment A7, offset 12C0, wrong bits 04h
+```
+
+A szegmens megmutatja, melyik memóriabővítő hibás, a rossz bit pedig azt, melyik memóriachip vagy adatvezeték. Melegedéstől függő hibához futtasd többször: `memtest -n 20`. A STOP bármikor leállítja.
+
+Az `mc`-ből indítva egy-két szegmens kimaradhat, mert azokat az `mc` tartja fenn. A parancssorból a teljes memóriát végignézi.
+
+## Milyen gyors a gép: `bench`
+
+![bench SD-kártyáról](kepek/bench.png)
+
+| Sor | Jelentése |
+|---|---|
+| `Z80` | a processzor tényleges sebessége. Régebbi EXOS-szal (2.0, 2.1) 3,6 MHz látszik 4 helyett, mert az EXOS lassabb memóriaelérést állít be. |
+| `Sieve` | prímszámok keresése, ismert próbaprogram: minél kevesebb, annál jobb |
+| `Taken by the interrupts` | amit az EXOS órája és billentyűzete elvisz |
+| `Copying` | másolás a rendes és a lassabb videomemóriában |
+| `Text with scrolling` | szövegkiírás görgetéssel |
+| `Reading` | olvasás a lemezről, alapból a `BASH.MAN` fájllal |
+
+Másik meghajtót egy rajta lévő fájllal mérhetsz: `bench a:/nagy.zip`. A mérés nagyjából egy percig tart.
+
+## Billentyűk és botkormány: `keytest`
+
+![keytest: sárga, ami már működött](kepek/keytest.png)
+
+Nyomd végig a billentyűket: a lenyomott világít, a már kipróbált sárga marad. Alul a két külső botkormány irányai és gombjai látszanak. A gép beépített botkormánya ugyanaz, mint a nyilak.
+
+A HOLD megállítja a gépet, ezért kétszer kell megnyomni. Kilépéshez tartsd lenyomva az ESC-et kb. 2 másodpercig. Utána kiírja, melyik billentyű maradt ki. Német gépen a feliratok az angol billentyűzetét követik, a helyük azonos.
+
 # Ha baj van
 
 | Jelenség | Mit tegyél |
@@ -1969,6 +2055,7 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 | Üres a játékok címe | A `GAMES.DAT` hiányzik a `BASH.COM` mellől, vagy a fájlnév nem ismerhető fel. F4-gyel beírhatod. |
 | A `locate` nem talál egy új fájlt | `locate -u` frissíti a listát. |
 | Rossz a dátum | `date -s 2026-12-24`, majd `date -s 18:30`. |
+| Gyanús, hogy a gép hibás | `memtest` a memóriát, `keytest` a billentyűzetet, `check` a kártyát ellenőrzi (20. fejezet). |
 | Zavar a képernyővédő | `SAVER=0` a `bash.rc`-ben. |
 | „The file is open” | A shell éppen írja ezt a fájlt (például `exec 3>fájl` után), vagy ez a futó `BASH.COM`, és kevés a memória. Zárd le (`exec 3>&-`), vagy cseréld a fájlt a PC-n. |
 | Furcsa fájlnevek, elveszett fájlok | `check` megmutatja a kártya hibáit. |

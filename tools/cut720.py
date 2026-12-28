@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BASH.COM without mcedit, mcview, patch and sheet, for a 720 KB floppy: tools/cut720.py build/BASH.COM build/bash.map OUT
+"""BASH.COM without mcedit, mcview, patch, sheet and top, for a 720 KB floppy: tools/cut720.py build/BASH.COM build/bash.map OUT
 The code banks of these (41-50) are the last ones in the file; their entries in the bank table become empty, bi_find (src/table.c) then does not know the commands."""
 import re, sys
 A, B = 41, 50
@@ -11,4 +11,4 @@ assert ent(B)[0] + ent(B)[1] == end and tab + 6 * (B + 1) <= 16 + n
 o = bytearray(d[:cut] + d[end:])
 o[tab:tab + 6] = cut.to_bytes(4, 'little') + bytes(2)
 for b in range(A, B + 1): o[tab + 6 * b:tab + 6 * b + 6] = cut.to_bytes(4, 'little') + bytes(2)
-open(sys.argv[3], 'wb').write(o); print('%s: %d -> %d bytes, without mcedit, mcview, patch, sheet' % (sys.argv[3], len(d), len(o)))
+open(sys.argv[3], 'wb').write(o); print('%s: %d -> %d bytes, without mcedit, mcview, patch, sheet, top' % (sys.argv[3], len(d), len(o)))

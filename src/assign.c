@@ -91,3 +91,9 @@ void BANKED(assign_text)(cc *w) {
   assign(t, app, sdup(p + 1));
   xf(t);
 }
+char *BANKED(caseconv)(cc *v, u8 m) {    /* 1 ^  2 ^^  3 ,  4 ,, */
+  char *t = sdup(v), *p;
+  for (p = t; *p; p++) { *p = m < 3 ? up(*p) : lo(*p); if (m & 1) break; }
+  return t;
+}
+

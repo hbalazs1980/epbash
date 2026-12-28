@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.19.5)
+## Mit tud? (1.20)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -15,6 +15,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Fájlnéző a linuxos `mcview` mintájára (`mcview`, az `mc`-ben F3):** szöveg és szerkeszthető hexa nézet, keresés reguláris kifejezéssel is, ugrás, könyvjelzők. Az EPBASH saját nézője, a `less` is megmaradt; a `VIEWER` változóval választhatsz, az EPVI vagy bármilyen parancs is lehet.
 - **Táblázatkezelő (`sheet`, az `mc`-ben ENTER a `.csv` fájlon):** cellák, képletek (`SUM`, `AVG`, `IF`, `ROUND` és társaik), rendezés, sorok és oszlopok beszúrása, a PC-vel közös `.csv` formátum.
 - **Foltok (`patch`):** a `diff` kimenetét alkalmazza a fájlokra, elcsúszott soroknál is, visszafelé is.
+- **A gép vizsgálata:** `sysinfo` (a gép adatai: ROM-ok, memória, meghajtók), `top` (élő kép a memóriáról és a processzorról), `memtest` (hibás memória keresése), `bench` (sebességmérés), `keytest` (billentyűk és botkormányok próbája).
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
 - **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+X CTRL+D):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
@@ -48,7 +49,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Képernyővédő (`saver`):** nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk; magától is elindul.
 - **Saját fájlnéző (`less`):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 100 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Magyar kézikönyv a gépen (`man`):** 110 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **BASIC, oda és vissza:** a `basic` az IS-BASIC-be visz, a `:bash` a shellbe. Az EPVI-ben a `:run` futtatja a szerkesztett BASIC-programot, onnan az `:epvi` a szövegbe visz vissza.
@@ -80,7 +81,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.5_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.20_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -815,6 +816,18 @@ Az EPVI és a fájlnevek nem kezelik őket.
 
 **Gép:** `date` (kiírás formátummal, `date -s` beállítás), `sleep`, `clear`, `uname`, `exos szám [érték]` (EXOS-változó olvasása, írása), `edit`, `mc`.
 
+**A gép vizsgálata** (egyik sem ír a lemezre):
+
+![top](kepek/top.png)
+
+| Parancs | Mit csinál |
+|---|---|
+| `sysinfo` | processzor, memória, óra, EXOS, ROM-ok a verziójukkal, meghajtók szabad hellyel egy képernyőn |
+| `top [-b] [-n ennyiszer] [-d másodperc]` | a shell betöltött részei, szabad memória, a processzor terhelése, élőben. `q` kilépés, `s` rendezés, `k` egy rész eldobása, `d` a frissítés ideje. |
+| `memtest [-n ennyiszer]` | a teljes memória ellenőrzése, a használt részeké is, adatvesztés nélkül. 512 KB kb. 20 másodperc, 1,6 MB egy perc. |
+| `bench [fájl]` | a processzor, a memóriamásolás, a képernyő és a lemezolvasás sebessége |
+| `keytest` | a 73 billentyű és a két külső botkormány próbája; kilépés: ESC nyomva tartása |
+
 A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, a `man` a részletes leírást.
 
 ## 6. Az `mc`, a Midnight Commander-szerű fájlkezelő
@@ -974,7 +987,7 @@ A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője
 - **Mentés:** alapból előbb ideiglenes fájlba ír, és csak a kész fájllal cseréli ki a régit. Betelt lemeznél a régi fájl marad meg.
 - A beállítások (F9, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
 - Amíg nyitva van, `.com` program nem indítható belőle, a shell saját parancsai igen.
-- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch` és a `sheet`.
+- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch`, a `sheet` és a `top`.
 - Ami nincs meg: levélküldés, helyesírás-ellenőrzés, kódlapválasztás, átméretezhető ablakok.
 
 ### `edit fájl`
@@ -1071,6 +1084,10 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.20** (2026-12-28)
+- Új: `top`, `sysinfo`, `memtest`, `bench`, `keytest`, a gép vizsgálatára (5. fejezet, a kézikönyvben a 20. fejezet).
+- Javítás: a `date -s` után a shell futási ideje (`SECONDS`, `time`) nem ugrik el.
 
 **1.19.5** (2026-12-28)
 - Gyorsabban indul az `epvi`, az `epz80` és az `epba`, és gyorsabb a visszatérés is (512 KB memóriával, emulátorban mérve):

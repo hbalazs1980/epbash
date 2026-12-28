@@ -190,8 +190,10 @@ void BANKED(hal_time)(u8 *t) {
   exos(34); t[5] = bcd((u8)fr.bc); t[4] = bcd(fr.de >> 8); t[3] = bcd((u8)fr.de);
 }
 u8 BANKED(hal_settime)(u8 *t) {
+  u32 n = now(), k; if (n < t0) n += 86400; k = n - t0;         /* (the time since the start goes on) */
   fr.bc = tobcd(t[2]); fr.de = (u16)tobcd(t[1]) << 8 | tobcd(t[0]);
   if (exos(31)) return 1;
+  n = now(); if (n < k) n += 86400; t0 = n - k;
   fr.bc = tobcd(t[5]); fr.de = (u16)tobcd(t[4]) << 8 | tobcd(t[3]);
   return exos(33);
 }

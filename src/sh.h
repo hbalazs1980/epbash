@@ -249,6 +249,7 @@ u8 setmatch(cc *p, u8 c, cc **end);     /* [set] */
 void glob(char *pat, Vec *out);         /* takes pat */
 char *unesc(char *s);
 char *cmdsub(cc *text);
+char *caseconv(cc *v, u8 m);             /* ${v^} ${v^^} ${v,} ${v,,} (assign.c) */
 
 /* ---- execution ---------------------------------------------------- */
 extern i16 status;

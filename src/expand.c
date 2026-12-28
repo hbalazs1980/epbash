@@ -184,12 +184,6 @@ static char *subst(cc *v, char *pat, cc *rep, u8 mode) { /* 0 first, 1 all, 2 at
   xf(t);
   return sb_done(&b);
 }
-static char *caseconv(cc *v, u8 m) {    /* 1 ^  2 ^^  3 ,  4 ,, */
-  char *t = sdup(v), *p;
-  for (p = t; *p; p++) { *p = m < 3 ? up(*p) : lo(*p); if (m & 1) break; }
-  return t;
-}
-
 static void pst_make(void) {            /* PIPESTATUS exists only when somebody asks for it */
   u8 i = 0, n = npst; char b[8];
   var_unset("PIPESTATUS");
