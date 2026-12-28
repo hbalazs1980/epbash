@@ -1066,7 +1066,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.19.3** (2026-12-28)
 - Új, gyorsabb programok a csomagban, a shell nem változott:
-  - EPVI 1.20.1: nagy fájlokban gyorsabb a `:s`, a `:g`, a `:>` és a keresés; ha a `:s` közben elfogy a memória, nem vész el szöveg, és nem fagy le.
+  - EPVI 1.20.2: nagy fájlokban gyorsabb a `:s`, a `:g`, a `:>` és a keresés; ha a `:s` közben elfogy a memória, nem vész el szöveg, és nem fagy le.
   - EPZ80 1.8.1: szerkesztés után gyorsabban indul az F5, a szerkesztő is gyorsabb.
   - EPBA 1.1.1: egy 300 soros program 63 helyett 17 másodperc alatt nyílik meg, az indulás 256 KB-tól 2,8 helyett 1,5 másodperc.
 - Az 1.19.2 második csomagjában lévő EPBA 1.1 és EPZ80 1.8 hibás volt (az EPBA szerkesztőjében sor tűnhetett el, az EPZ80 nem nyitotta meg a több fájlból álló projekteket). Aki azt tette fel, cserélje le.

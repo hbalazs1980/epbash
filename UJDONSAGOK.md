@@ -1,6 +1,6 @@
 # Az EPBASH 1.19.3 újdonságai
 
-- **Gyorsabb programok a csomagban:** EPVI 1.20.1, EPZ80 1.8.1, EPBA 1.1.1. Az EPVI-ben a `:s` akkor sem veszít szöveget, ha közben elfogy a memória. Az EPBA egy 300 soros programot 63 helyett 17 másodperc alatt nyit meg.
+- **Gyorsabb programok a csomagban:** EPVI 1.20.2, EPZ80 1.8.1, EPBA 1.1.1. Az EPVI-ben a `:s` akkor sem veszít szöveget, ha közben elfogy a memória. Az EPBA egy 300 soros programot 63 helyett 17 másodperc alatt nyit meg.
 
 ## Az 1.19.2 újdonságai
 
