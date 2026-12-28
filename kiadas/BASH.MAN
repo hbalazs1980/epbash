@@ -1,108 +1,113 @@
-alias unalias|17428|193|alias - rövid név egy parancsnak
-asm assembler z80|51280|2573|asm - Z80 assembler
+alias unalias|17435|193|alias - rövid név egy parancsnak
+asm assembler z80|51315|2573|asm - Z80 assembler
 atiranyitas csovek redirection pipe|3217|655|atiranyitas - átirányítás és csövek
-awk|17621|890|awk - táblázatos szövegek feldolgozása
-basename dirname|18881|218|basename, dirname - a név és a könyvtár egy útvonalból
+awk|17628|890|awk - táblázatos szövegek feldolgozása
+basename dirname|18888|218|basename, dirname - a név és a könyvtár egy útvonalból
 bash sh shell|771|959|bash - a shell, vagyis a parancsértelmező
-basic|19099|298|basic - az IS-BASIC indítása
-baslist|18511|370|baslist - BASIC program listája
-bc szamologep|19397|588|bc - számológép tetszőleges pontossággal
-cal naptar|19985|185|cal - naptár
-cat|20170|306|cat - fájlok kiírása egymás után
-cd pwd|20476|213|cd, pwd - az aktuális könyvtár
-check ellenorzes|20689|824|check - kártya, lemez és lemezkép ellenőrzése
-chmod attrib|21513|211|chmod - a fájl tulajdonságai
+basic|19106|298|basic - az IS-BASIC indítása
+baslist|18518|370|baslist - BASIC program listája
+bc szamologep|19404|588|bc - számológép tetszőleges pontossággal
+bench|56586|319|bench - milyen gyors a gép
+cal naptar|19992|185|cal - naptár
+cat|20177|306|cat - fájlok kiírása egymás után
+cd pwd|20483|213|cd, pwd - az aktuális könyvtár
+check ellenorzes|20696|824|check - kártya, lemez és lemezkép ellenőrzése
+chmod attrib|21520|211|chmod - a fájl tulajdonságai
 ciklus for while until loop break continue|3872|441|ciklus - for, while, until
-clear|21724|64|clear - törli a képernyőt
-cmp diff|21788|736|cmp, diff - fájlok és könyvtárak összehasonlítása
-comm|22524|209|comm - két rendezett fájl közös és eltérő sorai
-command builtin type which|22733|244|type, which, command - mi ez a parancs?
-compose zeneszerkeszto|22977|1236|compose - zeneszerkesztő a Dave három hangjára
-cp|24213|229|cp - másolás
-cut|24442|235|cut - oszlopok kivágása
-dasm visszafejto|53853|1204|dasm - visszafejtő: programból assembly forrás
-date|24677|220|date - dátum és idő
-df du|24897|249|df, du - szabad hely és foglalt hely
+clear|21731|64|clear - törli a képernyőt
+cmp diff|21795|736|cmp, diff - fájlok és könyvtárak összehasonlítása
+comm|22531|209|comm - két rendezett fájl közös és eltérő sorai
+command builtin type which|22740|244|type, which, command - mi ez a parancs?
+compose zeneszerkeszto|22984|1242|compose - zeneszerkesztő a Dave három hangjára
+cp|24226|229|cp - másolás
+cut|24455|235|cut - oszlopok kivágása
+dasm visszafejto|53888|1204|dasm - visszafejtő: programból assembly forrás
+date|24690|220|date - dátum és idő
+df du|24910|249|df, du - szabad hely és foglalt hely
 dsk lemezkep floppy|11309|707|dsk - lemezkép készítése, írása; floppy másolása
-echo printf|25146|308|echo, printf - kiírás
+echo printf|25159|308|echo, printf - kiírás
 edit|10936|373|edit - egyszerű, beépített szövegszerkesztő
 ekezet ekezetek|8083|478|ekezet - ékezetes betűk írása
-env export set unset|25454|487|env, export, set, unset - a környezet
-epba basicoktato|55934|421|epba - IS-BASIC oktató- és hibakereső program
+env export set unset|25467|487|env, export, set, unset - a környezet
+epba basicoktato|58191|421|epba - IS-BASIC oktató- és hibakereső program
 epvi vi|10297|639|epvi - az EPVI szövegszerkesztő
-epz80 oktato|55660|274|epz80 - Z80 assembly oktató- és hibakereső program
-eval exec exit logout . source|25941|361|eval, exec, exit, source - futtatás másképp
-exos|26302|132|exos - EXOS-változó olvasása és írása
-expr|26434|335|expr - számolás és szövegek régi módra
-false true :|26769|161|true, false - mindig sikerül, soha nem sikerül
+epz80 oktato|57917|274|epz80 - Z80 assembly oktató- és hibakereső program
+eval exec exit logout . source|25954|361|eval, exec, exit, source - futtatás másképp
+exos|26315|132|exos - EXOS-változó olvasása és írása
+expr|26447|335|expr - számolás és szövegek régi módra
+false true :|26782|161|true, false - mindig sikerül, soha nem sikerül
 felteteles feltetel if case test [ [[|4313|651|felteteles - if, case, test
-file|26930|130|file - milyen fájl ez?
-find|27060|457|find - fájlok keresése könyvtárakban
-fold|28931|177|fold - hosszú sorok tördelése
+file|26943|130|file - milyen fájl ez?
+find|27073|457|find - fájlok keresése könyvtárakban
+fold|28944|177|fold - hosszú sorok tördelése
 fuggveny function return local|4964|339|fuggveny - saját függvények
-games jatekok|27517|1414|games - játékindító
-getopts|29108|222|getopts - kapcsolók feldolgozása parancsfájlban
-grep egrep fgrep|29330|820|grep - sorok keresése szövegben
-gunzip zcat gzip gz|30150|205|gunzip, zcat - .gz fájl kibontása
-head tail|30355|357|head, tail - az első vagy az utolsó sorok
-hexedit|55057|603|hexedit - fájl bájtjainak átírása
-history|30712|211|history - a korábbi parancsok
+games jatekok|27530|1414|games - játékindító
+getopts|29121|222|getopts - kapcsolók feldolgozása parancsfájlban
+grep egrep fgrep|29343|820|grep - sorok keresése szövegben
+gunzip zcat gzip gz|30163|205|gunzip, zcat - .gz fájl kibontása
+head tail|30368|357|head, tail - az első vagy az utolsó sorok
+hexedit|57314|603|hexedit - fájl bájtjainak átírása
+history|30725|211|history - a korábbi parancsok
 idezojel idezes quoting|2812|405|idezojel - idézőjelek és különleges jelek
-join|31729|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
+join|31742|319|join - két rendezett fájl összekapcsolása egy közös mező szerint
+keytest|56905|409|keytest - billentyűk és botkormányok próbája
 lemez meghajto exdos|9448|482|lemez - meghajtók és könyvtárak
-less more|30923|806|less, more - szöveg lapozása
-locate keres|32048|602|locate - fájl keresése az egész kártyán, listából
-ls dir|32650|366|ls - a könyvtár tartalma
+less more|30936|806|less, more - szöveg lapozása
+locate keres|32061|602|locate - fájl keresése az egész kártyán, listából
+ls dir|32663|366|ls - a könyvtár tartalma
 man help kezikonyv sugo|0|771|man - a beépített kézikönyv
-mapfile readarray|33016|170|mapfile - sorok beolvasása tömbbe
-mc commander|13658|3770|mc - Midnight Commander-szerű, kétpaneles fájlkezelő
-mcdiff osszehasonlitas|33186|815|mcdiff - két szövegfájl egymás mellett, átvétellel
-mcedit|12016|1642|mcedit - szövegszerkesztő a linuxos mcedit mintájára
-mcview nezo|34001|1152|mcview - néző, a linuxos mcview mintájára (256 KB-os géptől kényelmes)
+mapfile readarray|33029|170|mapfile - sorok beolvasása tömbbe
+mc commander|13659|3776|mc - Midnight Commander-szerű, kétpaneles fájlkezelő
+mcdiff osszehasonlitas|33199|815|mcdiff - két szövegfájl egymás mellett, átvétellel
+mcedit|12016|1643|mcedit - szövegszerkesztő a linuxos mcedit mintájára
+mcview nezo|34014|1163|mcview - néző, a linuxos mcview mintájára (256 KB-os géptől kényelmes)
 memoria memory ram free|9930|367|memoria - a memória használata
+memtest|56114|472|memtest - a memória ellenőrzése
 mintak glob wildcard|6321|298|mintak - fájlnévminták
-mkdir rmdir|35153|277|mkdir, rmdir - könyvtár létrehozása és törlése
-mv|35430|167|mv - átnevezés és áthelyezés
-nl rev tac paste|35597|378|nl, rev, tac, paste - sorok átalakítása
-paint rajzolo|35975|1225|paint - rajzprogram, .pic képek készítése és javítása
-patch folt|37200|876|patch - a diff kimenetét alkalmazza a fájlokra
-pic kep kepek|38076|484|pic - képek megnézése
-play zene hang mp3|38560|1025|play - zene- és hanglejátszó
+mkdir rmdir|35177|277|mkdir, rmdir - könyvtár létrehozása és törlése
+mv|35454|167|mv - átnevezés és áthelyezés
+nl rev tac paste|35621|378|nl, rev, tac, paste - sorok átalakítása
+paint rajzolo|35999|1225|paint - rajzprogram, .pic képek készítése és javítása
+patch folt|37224|876|patch - a diff kimenetét alkalmazza a fájlokra
+pic kep kepek|38100|484|pic - képek megnézése
+play zene hang mp3|38584|1025|play - zene- és hanglejátszó
 programok program com bas|8561|887|programok - programok és BASIC indítása
-read|39585|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
+read|39609|328|read - egy sor beolvasása a billentyűzetről vagy fájlból
 regkif regex regexp|6619|612|regkif - reguláris kifejezések (grep, sed, awk, [[ =~ ]])
-ren atnevezes|39913|713|ren - több fájl átnevezése egy minta szerint
-rm|40626|269|rm - törlés
-saver kepernyovedo ora|40895|696|saver - képernyővédő és nagy óra
-sed|41591|477|sed - szöveg átírása soronként
-select|42068|229|select - egyszerű menü
-seq|42297|168|seq - számsor
-sheet tablazat csv|42465|1455|sheet - táblázatkezelő .csv fájlokhoz (256 KB-os géptől)
-shift|43920|147|shift - a paraméterek léptetése
-sleep|44067|72|sleep - várakozás
+ren atnevezes|39937|713|ren - több fájl átnevezése egy minta szerint
+rm|40650|269|rm - törlés
+saver kepernyovedo ora|40919|696|saver - képernyővédő és nagy óra
+sed|41615|477|sed - szöveg átírása soronként
+select|42092|229|select - egyszerű menü
+seq|42321|168|seq - számsor
+sheet tablazat csv|42489|1466|sheet - táblázatkezelő .csv fájlokhoz (256 KB-os géptől)
+shift|43955|147|shift - a paraméterek léptetése
+sleep|44102|72|sleep - várakozás
 sorszerkeszto billentyuk keys|7231|852|sorszerkeszto - billentyűk a parancssorban
-sort|44139|504|sort - sorok rendezése
-split|44643|320|split - egy nagy fájl darabolása
-sync mentes|44963|580|sync - egy könyvtár vagy partíció mentése
+sort|44174|504|sort - sorok rendezése
+split|44678|320|split - egy nagy fájl darabolása
+sync mentes|44998|580|sync - egy könyvtár vagy partíció mentése
+sysinfo|55861|253|sysinfo - a gép adatai egy képernyőn
 szamolas let arithmetic|5910|411|szamolas - számolás egész számokkal
-tar tgz|45543|520|tar - több fájl egy archívumban
-tee|46063|142|tee - a kimenet fájlba is és tovább is
-time|46205|81|time - mennyi ideig fut egy parancs
-todo teendok|46286|732|todo - teendők listája, dátummal is
+tar tgz|45578|520|tar - több fájl egy archívumban
+tee|46098|142|tee - a kimenet fájlba is és tovább is
+time|46240|81|time - mennyi ideig fut egy parancs
+todo teendok|46321|732|todo - teendők listája, dátummal is
 tomb array declare typeset readonly|5303|607|tomb - tömbök és a declare
-touch|47018|105|touch - új, üres fájl, vagy a mostani idő beállítása
-tr|47123|239|tr - betűk cseréje és törlése
-trap|47792|216|trap - teendő kilépéskor, STOP-ra vagy hibára
-trash kuka|47362|430|trash - törlés a kukába, ahonnan visszahozható
-uname|48008|60|uname - a rendszer neve és a shell változata
-undelete visszahozas|48068|1168|undelete - végleg törölt fájl visszahozása
-uniq|49236|209|uniq - egymás utáni egyforma sorokból egy
-unzip|49445|690|unzip - ZIP és lemezkép kibontása
+top|55092|769|top - mi van a memóriában, és mit csinál a processzor
+touch|47053|105|touch - új, üres fájl, vagy a mostani idő beállítása
+tr|47158|239|tr - betűk cseréje és törlése
+trap|47827|216|trap - teendő kilépéskor, STOP-ra vagy hibára
+trash kuka|47397|430|trash - törlés a kukába, ahonnan visszahozható
+uname|48043|60|uname - a rendszer neve és a shell változata
+undelete visszahozas|48103|1168|undelete - végleg törölt fájl visszahozása
+uniq|49271|209|uniq - egymás utáni egyforma sorokból egy
+unzip|49480|690|unzip - ZIP és lemezkép kibontása
 valtozok valtozo variables|1730|1082|valtozok - a shell változói
-wc|50135|100|wc - sorok, szavak, bájtok száma
-xargs|50235|247|xargs - a bemenet szavaiból paraméterek
-xxd hexa|50482|121|xxd - bájtok hexában
-zip|50603|677|zip - ZIP készítése és módosítása
+wc|50170|100|wc - sorok, szavak, bájtok száma
+xargs|50270|247|xargs - a bemenet szavaiból paraméterek
+xxd hexa|50517|121|xxd - bájtok hexában
+zip|50638|677|zip - ZIP készítése és módosítása
 
 man - a beépített kézikönyv
   man téma            help téma
@@ -358,10 +363,10 @@ Kibontani az unzip tudja, nézelődni benne az mc: ENTER a képfájlon, oda F5-t
   $ dsk read a: regi.dsk
 mcedit - szövegszerkesztő a linuxos mcedit mintájára
   mcedit [+sor] [fájl[:sor] ...]
-Kék képernyő, legördülő menük (F9), színes .sh, .bas és .asm forrás, visszavonás. 256 KB memória kell hozzá. Egy szöveg legfeljebb 65000 bájt lehet (256 KB-on 32 KB). Az ALT helyett ESC, majd a betű.
+Kék képernyő, legördülő menük (SHIFT+F1), színes .sh, .bas és .asm forrás, visszavonás. 256 KB memória kell hozzá. Egy szöveg legfeljebb 65000 bájt lehet (256 KB-on 32 KB). Az ALT helyett ESC, majd a betű.
   F1 súgó   F2 mentés   F3 kijelölés eleje, vége   F4 csere
   F5 a blokk másolása   F6 mozgatása   F8 törlése   F7 keresés
-  F9 (SHIFT+F1) menü    F10 (SHIFT+F2), ESC ESC kilépés
+  SHIFT+F1 menü    SHIFT+F2, ESC ESC kilépés
   SHIFT+nyilak  kijelölés     SHIFT+F3, ESC+nyilak  oszlopos kijelölés
   SHIFT+F7  a következő találat   SHIFT+F5 fájl beszúrása   CTRL+F a blokk fájlba
   CTRL+INS, SHIFT+DEL, SHIFT+INS   másolás, kivágás, beillesztés (mcedit.clp)
@@ -372,7 +377,7 @@ Kék képernyő, legördülő menük (F9), színes .sh, .bas és .asm forrás, v
   CTRL+R makró felvétele    CTRL+Q egy jel kódja    CTRL+O parancsok
   ESC w a következő nyitott fájl   CTRL+N új fájl   ESC F2 mentés másként
   ALT+fel, le lapozás   ALT+balra, jobbra a sor eleje, vége   ESC <, ESC > a szöveg eleje, vége
-Beállítások: F9, Options. A Save setup az mcedit.ini fájlba írja őket. Az mcedit.mnu a saját menüd (SHIFT+F8). Az mc F4 gombjához a bash.rc-be: EDITOR=mcedit
+Beállítások: SHIFT+F1, Options. A Save setup az mcedit.ini fájlba írja őket. Az mcedit.mnu a saját menüd (SHIFT+F8). Az mc F4 gombjához a bash.rc-be: EDITOR=mcedit
 Amíg nyitva van, .com program nem indítható belőle, a shell saját parancsai igen.
 #Példák
   $ mcedit bash.rc
@@ -385,7 +390,7 @@ A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = 
   INS, CTRL+T, SHIFT+fel, le      kijelölés    + - *  mintával, megfordít
   F1 súgó   F2 menü      F3 megnézés    F4 szerkesztés
   F5 másolás  F6 mozgatás, átnevezés  F7 új könyvtár  F8 törlés vagy kuka
-  F9 (SHIFT+F1) legördülő menük   F10 (SHIFT+F2) kilépés   ESC 1 ... ESC 0 = F1 ... F10
+  SHIFT+F1 legördülő menük   SHIFT+F2 kilépés   ESC 1 ... ESC 8 = F1 ... F8
   SHIFT+F4 új fájl    SHIFT+F5, SHIFT+F6 másolat, átnevezés ugyanitt
   CTRL+S  gyorsugrás névre      ESC ?, CTRL+F  fájlkeresés
   CTRL+W  keresés az egész kártyán (locate)
@@ -408,10 +413,10 @@ Az ablakokban TAB vagy a nyilak választanak gombot, ENTER megnyomja; a gomb nag
 ZIP és lemezkép (.img, .dsk): ENTER-rel könyvtárként nyílik meg. F3 megnézi, F5 kimásolja a fájlt vagy a kijelölteket. Írni is lehet bele: a másik panelről F5, benne F8 töröl (lemezképben F7 is). ZIP készítése a kijelöltekből: F2, 5. Floppy és képfájl között: F2, i és o. Lemezellenőrzés: F2, k. Egy program assembly forrása: F2, a (man dasm).
 ENTER vagy F3 egy képen (.pic, .scr) megmutatja, egy zenén vagy hangfájlon lejátssza (man play). F3 egy BASIC programon a listáját mutatja. F2, 8: a másik panel könyvtárát frissíti ebből (sync).
 F4 egy képet a paint, egy .pt3 zenét a compose programmal nyit meg. F2, u: végleg törölt fájl visszahozása (man undelete).
-Az F3 nézője az mcview (man mcview). Másik: F9, Options, vagy a bash.rc fájlban VIEWER=less, VIEWER=epvi vagy bármilyen parancs.
+Az F3 nézője az mcview (man mcview). Másik: SHIFT+F1, Options, vagy a bash.rc fájlban VIEWER=less, VIEWER=epvi vagy bármilyen parancs.
 Egy .csv fájlt ENTER a táblázatkezelőben nyit meg (man sheet).
-A fájlok színe a típusukat mutatja. F9, Options: ki és be, és az mc.col szerkesztése, soronként például  txt doc : brown
-A színek: F9, Options, Appearance (vagy F2, m). Kilenc színtéma közül választhatsz, a képernyő rögtön mutatja. A választás a BASH.COM mellé, az mc.ini fájlba kerül.
+A fájlok színe a típusukat mutatja. SHIFT+F1, Options: ki és be, és az mc.col szerkesztése, soronként például  txt doc : brown
+A színek: SHIFT+F1, Options, Appearance (vagy F2, m). Kilenc színtéma közül választhatsz, a képernyő rögtön mutatja. A választás a BASH.COM mellé, az mc.ini fájlba kerül.
 Több fájl átnevezése: jelöld ki őket, F6, és a névbe * vagy # kerüljön, például kep##.* (man ren).
 Melyik kiterjesztést mi nyissa meg: mc.ext, soronként például  txt doc : edit %f  Az F3-mal kezdődő sor az F3 gombra szól.
 A saját menüd az mc.mnu fájl (lásd a README 6. fejezetét).
@@ -557,7 +562,7 @@ compose - zeneszerkesztő a Dave három hangjára
   8 9 0      minta másolása, lerakása, törlése    + -  a szólam feljebb, lejjebb
   4          hány sort lép egy hang után
   F1 súgó  F2 mentés  F3 F4 lassabb, gyorsabb  F5 sorok száma  F7 cím
-  F8 visszavonás  F9 új zene  ESC vége
+  F8 visszavonás  SHIFT+F1 új zene  ESC vége
 A zene mintákból áll, egy mintában 16-64 sor és három szólam van. A lista a jobb oldalon mondja meg, milyen sorrendben szóljanak a minták.
 Szabványos ProTracker 3 fájl készül, a play és más gépek lejátszói is ismerik. Visszatölteni csak azt lehet, ami ezzel készült.
 128 KB memóriánál 10 minta fér el (különben 24), és zene közben a képernyő áll.
@@ -791,10 +796,10 @@ mcview - néző, a linuxos mcview mintájára (256 KB-os géptől kényelmes)
   F4     hexa vagy szöveg           F5   ugrás sorra, százalékra, helyre
   F7, /  keresés előre, ? hátra: szöveg, reguláris kifejezés, hexa bájtok vagy * ? minta
   n, N   a következő, ugyanaz a másik irányba         CTRL+S előre, CTRL+R hátra
-  F8     nyersen vagy értelmezve (BASIC lista)        F9   vastag és aláhúzott (nroff)
+  F8     nyersen vagy értelmezve (BASIC lista)        SHIFT+F1   vastag és aláhúzott (nroff)
   5 m    könyvjelző (0-9), 5 r  vissza oda            ESC r   vonalzó
   CTRL+F, CTRL+B   a könyvtár következő, előző fájlja
-  F3, F10, q, ESC ESC   kilépés
+  F3, SHIFT+F2, q, ESC ESC   kilépés
 Hexában: nyilak, TAB a szöveges oldalra visz, F2 szerkeszt, F6 menti a megváltozott bájtokat.
 A less is megmaradt (man less). Hogy az mc F3 gombja melyiket nyissa: man mc.
 #Példák
@@ -943,9 +948,9 @@ sheet - táblázatkezelő .csv fájlokhoz (256 KB-os géptől)
 Legfeljebb 64 oszlop, 1024 sor, 600 képlet, cellánként 250 karakter. Az elválasztó , ; vagy TAB lehet, magától felismeri, vagy -s adja meg.
   nyilak     mozgás     CTRL+nyilak  lapozás     ALT+nyilak  a szélére     SHIFT+nyilak  kijelölés
   Gépelni kezdve új tartalom kerül a cellába, F4 a régit javítja. ENTER lefelé, TAB jobbra lép tovább.
-  ERASE, DEL, F8   ürítés      F3   kijelölés be, ki      F2   mentés      F10   kilépés
+  ERASE, DEL, F8   ürítés      F3   kijelölés be, ki      F2   mentés      SHIFT+F2   kilépés
   F5, F6     másolás és beillesztés. Ha a beillesztés helye ki van jelölve, az egészet kitölti; a képletek hivatkozásai vele mozdulnak ($A$1 nem).
-  F7   keresés      F9   menü: rendezés, sor és oszlop beszúrása, törlése, oszlopszélesség, ugrás, mentés más néven, csak az értékek mentése, elválasztó
+  F7   keresés      SHIFT+F1   menü: rendezés, sor és oszlop beszúrása, törlése, oszlopszélesség, ugrás, mentés más néven, csak az értékek mentése, elválasztó
 Képlet: =B2*C2   =(A1+3)/2^4   =B2*27%   =A1&" Ft"   =A1>5
 Függvények: SUM AVG MIN MAX COUNT (tartománnyal: B2:B9), IF(feltétel;ha igen;ha nem), ROUND(szám;jegyek), ABS, INT
 Ha a fájl pontosvesszős, a tizedesvessző is jó: 1,5. Szövegként rögzített szám: '0036
@@ -1171,6 +1176,42 @@ Az asm a forrásból ugyanazokat a bájtokat adja vissza, ezért átírás előt
 Ha egy rész DB maradt, pedig utasítás (például ugrótáblából indul), add meg a címét a -c után. Az L0123 EQU $-1 sor azt jelzi, hogy a program egy utasítás belsejébe ír.
 Az mc-ben F2, majd a: elkészíti a forrást, és megnyitja a szerkesztőben. A less-ben és az F3-nál a d gomb azonnal utasításként mutatja a bájtokat.
 Lásd még: asm, hexedit, less
+top - mi van a memóriában, és mit csinál a processzor
+  top [-b] [-n ennyiszer] [-d másodperc]
+  -b   egyszerű szöveg képernyőtörlés nélkül (csőben magától ilyen)
+A gépen egyszerre egy program fut. A lista ezért a shell betöltött részeit mutatja: PID a rész száma, SEG a memóriaszegmens, S az állapot (R fut, S nemrég kellett, I régen kellett), KB a mérete.
+A %Cpu sor: a top munkája, a megszakítások (EXOS óra, billentyűzet), és ami szabad.
+  q, ESC   kilépés         k   egy rész eldobása a memóriából (PID)
+  s        rendezés        d   frissítés ideje       fel, le   görgetés
+Az eldobott rész a lemezről jön vissza, amikor megint kell.
+#Példák
+  $ top
+  $ top -b | grep free
+#Lásd még
+  man sysinfo, man bench
+sysinfo - a gép adatai egy képernyőn
+  sysinfo
+Processzor, memória, óra, EXOS-verzió, csatornák, a ROM-ok a szegmensükkel és a verziójukkal, meghajtók szabad hellyel. A floppykat nem indítja el.
+#Példák
+  $ sysinfo
+  $ sysinfo > gepem.txt
+memtest - a memória ellenőrzése
+  memtest [-n ennyiszer]
+A szabad memóriát mintákkal írja tele és olvassa vissza. A használt részeket bájtonként próbálja ki, és mindent visszaír, ezért a shell közben tovább él, és nem vész el semmi. 512 KB kb. 20 másodperc, 1,6 MB kb. egy perc. STOP megszakítja.
+Hibánál kiírja a szegmenst, a címet benne és a rossz biteket (hexában). A kilépési érték ilyenkor 1.
+#Példák
+  $ memtest
+  $ memtest -n 10
+bench - milyen gyors a gép
+  bench [fájl]
+Megméri a processzort, a memóriamásolást, a képernyőt és a lemezolvasást. Kb. egy percig tart. A fájl megadásával az a meghajtó mérhető, amelyiken a fájl van (legalább 50 KB-os legyen). Csak olvas, a lemezre nem ír.
+#Példák
+  $ bench
+  $ bench a:/nagy.zip
+keytest - billentyűk és botkormányok próbája
+  keytest
+A képernyőn a gép billentyűzete látszik. Amit lenyomsz, világít, ami már működött, sárga marad. Alul a két külső botkormány. A beépített botkormány a nyilakkal azonos.
+A HOLD megállítja a gépet, ezért kétszer nyomd meg. Kilépés: tartsd lenyomva az ESC-et kb. 2 másodpercig. A végén kiírja, melyik billentyű maradt ki.
 hexedit - fájl bájtjainak átírása
   hexedit fájl        (az mc-ben F3, h, majd e)
   nyilak       mozgás       SHIFT+fel, le   lapozás
