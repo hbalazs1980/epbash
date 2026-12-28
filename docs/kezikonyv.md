@@ -99,7 +99,7 @@ ENTER a fájl fajtája szerint indít: a programot és a parancsfájlt futtatja,
 
 ## Megírod az első parancsfájlodat
 
-1. Lépj ki az `mc`-ből (F10), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
+1. Lépj ki az `mc`-ből (F10, azaz SHIFT+F2), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
 2. Gépeld be:
 
 ```
@@ -109,7 +109,7 @@ do
 done
 ```
 
-3. **F2**, majd ENTER menti, **F10** kilép.
+3. **F2**, majd ENTER menti, **F10** (SHIFT+F2) kilép.
 4. Futtasd: `sh elso.sh`.
 
 ![mcedit: mentés](kepek/qs_edit.png) ![Futtatás](kepek/qs_run.png)
@@ -816,6 +816,21 @@ Az ALT szerepét az **ESC** veszi át: előbb az ESC, aztán a betű.
 | CTRL+O | a shell képernyője, üres sorra visszatér |
 
 Az ESC, majd számjegy itt is a funkcióbillentyűt jelenti (ESC `7` = F7).
+
+### Kilépés
+
+Az Enterprise 128-on nincs F9 és F10 billentyű, az emulátorban pedig ezek az emulátoré. Helyettük:
+
+| Mit szeretnél | Így | Vagy így |
+|---|---|---|
+| **kilépni** (F10) | **SHIFT+F2** | ESC, engedd el, majd `0`; vagy kétszer ESC |
+| a menüt megnyitni (F9) | **SHIFT+F1** | ESC, engedd el, majd `9` |
+
+Ha a szöveg nincs elmentve, az `mcedit` rákérdez: `Yes` = ment és kilép, `No` = mentés nélkül kilép, `Cancel` = marad a szövegben. A gombok között a TAB vagy a nyilak váltanak, az ENTER választ.
+
+![SHIFT+F2 mentetlen szöveggel](kepek/mcedit_kilepes.png)
+
+**Ha az emulátorban F10-et nyomtál, és minden megállt:** nem fagyott le, az ep128emu szünetel. Még egy F10-re folytatja, és utána a SHIFT+F2 kilép.
 
 ### Keresés és csere
 
@@ -1946,6 +1961,7 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 | Bekapcsoláskor a BASIC jön, nem a shell | Az `EXDOS.INI` valószínűleg nem az induló meghajtón van. Az induló meghajtó az, amelyiket a BASIC-ben a `:dir` kilistázza. Addig: `load "bash.com"`. |
 | `command not found` | Elírás, vagy a program nincs a `PATH` könyvtáraiban. Próbáld `./nev` alakban. |
 | Egy játék nem indul el | A `games`-ben F2, vagy `exec jatek`: visszatérés nélkül több memória marad. |
+| Az emulátorban F10-re megáll minden | Az F10 az ep128emu szünete. Még egy F10-re folytatja. Kilépni az `mc`-ből és az `mcedit`-ből **SHIFT+F2**-vel lehet, vagy ESC, majd `0`. |
 | Egy programból nem lehet kilépni | Egy RESET visszahoz a shellbe. Kétszer gyorsan: teljes újraindítás. |
 | `:bash` a BASIC-ben ismeretlen parancs | Kikapcsolás óta még nem futott a shell, vagy `BASHRET=0` van beállítva. `load "bash.com"`. |
 | `out of memory` | Egy sor vagy változó legfeljebb kb. 3 KB lehet. Nagy fájlt csővel dolgozz fel, ne változóban. |
