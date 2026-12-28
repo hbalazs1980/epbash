@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.20.1)
+## Mit tud? (1.20.2)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -28,6 +28,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Hexa szerkesztő (`hexedit`, az `mc` nézőjéből `e`):** bájtok átírása hexában vagy szövegként, keresés, visszavonás.
 - **Kártyaellenőrző (`check`):** megnézi a FAT hibáit, megkeresi a kétszer meglévő fájlokat, és megmutatja, mi foglalja a helyet. Partícióra, floppyra és lemezképre is jó.
 - **Tömeges átnevezés (`ren`, az `mc`-ben F6):** minta szerint, sorszámmal, cserével. Előre ellenőriz, meglévő fájlt nem ír felül.
+- **Külső botkormány:** a parancssor, az `mc`, a `games` és a többi beépített program joystickkal is kezelhető.
 - **Játékindító (`games`):** összegyűjti a kártya játékait, kezdőbetű szerint lecsukható csoportokba; a név elejét begépelve megtalálod, ENTER indítja, kilépés után ide jön vissza.
   Kiírja a játékok **címét, évét, kiadóját és irányítását** egy 3900 játékot ismerő adatbázisból, elöl a **kedvencek** és az utoljára indítottak. F7-re **a játék képe** is megjelenik.
 - **Keresés az egész kártyán (`locate`):** listából, szinte azonnal, az összes partíción.
@@ -294,6 +295,22 @@ exit expr logout false true getopts help man history let mapfile readarray print
 
 Az `ls` színei a képernyőn: könyvtár kék, program zöld, tömörített fájl sárga.
 
+**Külső botkormány**
+
+Az 1-es és a 2-es csatlakozóba dugott botkormány ugyanúgy működik, mint a gépbe épített: a parancssorban, az `mc`-ben, a `games` listájában, a menükben, a nézőkben és a szerkesztőkben.
+
+| Joystick | Billentyű | Hatás |
+|---|---|---|
+| fel, le, balra, jobbra | nyilak | mozgás, nyomva tartva ismétel |
+| tűzgomb röviden | ENTER | kiválasztás, indítás (a gomb elengedésekor) |
+| tűzgomb + fel, le | SHIFT + fel, le | lapozás; az `mc`-ben és az `mcedit`-ben kijelölés |
+| tűzgomb + balra | ESC | vissza, kilépés |
+| tűzgomb + jobbra | TAB | a másik panel az `mc`-ben |
+| tűzgomb nyomva tartva (kb. 1 másodperc) | SHIFT+F1 | a menü; a `games` listájában ugrás az elejére, onnan a végére |
+| 2. és 3. gomb, ha van | ESC és TAB | |
+
+Kikapcsolás: `JOY=0` (tartósan a `bash.rc`-be írva). Akkor kellhet, ha egér vagy más eszköz van a csatlakozóban, és magától mozog a kurzor. A botkormányt a `keytest` próbálja ki. A külön programok (EPVI, EPZ80, EPBA, játékok) maguk kezelik a botkormányt.
+
 **Játékindító (`games`)**
 
 Az első indításkor végignézi azokat a partíciókat, amelyeknek a neve `GAME`-mel kezdődik (ha nincs ilyen, az egész kártyát, SD-kártya nélkül az aktuális meghajtót), és összegyűjti a `.com` és `.bas` programokat.
@@ -315,6 +332,7 @@ Kilépve egy játékból annak a csoportja nyitva marad. Ha minden játék elfé
 | F4 | a játék adatai: cím, év, kiadó, játékosok, irányítás, jegyzet; itt át is írhatod |
 | F6 vagy INS | kedvenc be vagy ki |
 | F7 | a játék képe |
+| CTRL + fel, le | a lista eleje, vége |
 | F5 | új lista, ha játékokat másoltál a kártyára (ugyanez: `games -r`) |
 | ESC | kilépés |
 
@@ -1084,6 +1102,12 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.20.2** (2026-12-28)
+
+- **Külső botkormány:** az 1-es és a 2-es csatlakozóban lévő joystick is működik mindenhol, ahol a beépített. Tűzgomb: ENTER; a gomb és egy irány együtt: lapozás vagy kijelölés, ESC, TAB; nyomva tartva: menü. Kikapcsolás: `JOY=0`.
+- Javítás: a `games` alsó sora (`type: search ...`) 1000 játék felett eltűnt.
+- A `games` felső sorában látszik, hogyan lehet lapozni (SHIFT + fel, le) és az elejére, végére ugrani (CTRL + fel, le).
 
 **1.20.1** (2026-12-28)
 

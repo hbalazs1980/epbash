@@ -804,7 +804,61 @@ void BANKED(scr_out)(char *p, u8 n) {   /* the text of the commands */
   con_x = cx;
 }
 /* the cursor: the character in inverse green, only while we wait for a key */
-void BANKED(scr_cur)(u8 on) {
+void saver(cc *v); static void cur(u8 on);
+/* ---- the external joysticks, as keys: the directions are the arrows (they repeat), the button is ENTER when it is let go; button + up, down:
+   a page (SHIFT+up, down), left ESC, right TAB; the button held down: the menu (SHIFT+F1); the second and the third button ESC and TAB. JOY=0 turns it off.
+   Here because this bank is always loaded when somebody waits for a key; what it remembers is in the core (crt.s) */
+extern u8 jst, jn, jmn; extern u16 jfr;  /* jst: right left down up, 3 buttons (1 = pressed), 80h: the button was part of a pair */
+/* v goes to port B5 (its low 4 bits: a row); the joystick lines of the row, 0 = pressed */
+static u8 jrow(u8 v) __naked {
+  (void)v;
+  __asm
+	di
+	out	(0xB5), a
+	in	a, (0xB6)
+	ei
+	ret
+  __endasm;
+}
+static u8 jdir(u8 m) { return m & 8 ? 0xB0 : m & 4 ? 0xB4 : m & 2 ? 0xB8 : m & 1 ? 0xBC : 0; }
+static u8 joy(void) {                   /* once in a frame; the key or 0 */
+  u8 b5, r, m = 0, x, o = jst, d;
+  far_rd(0xFF, 0x3FFF, &b5, 1);         /* what EXOS keeps on the port */
+  for (r = 0; r < 10; r++) { x = ~jrow((b5 & 0xF0) | r); d = r < 5 ? r : r - 5; if (!d) m |= (x & 7) << 4; else if (x & 1) m |= 1 << (d - 1); }
+  jrow(b5);
+  if ((m & 3) == 3 || (m & 12) == 12) m = 0;      /* no joystick does that: a mouse */
+  if (m && !o && *vgets("JOY") == '0') m = 0;
+  d = jdir(m);
+  if (m && o & 0x80) m |= 0x80;         /* the rest of a pair, till everything is let go */
+  jst = m;
+  if (m & 0x10) {                       /* the button is down */
+    if (!(o & 0x10)) { jn = 0; return 0; }
+    if (m & ~o & 15) { jst = m | 0x80; jn = 0; }
+    else if (m & 0x80) { if (!(m & 12) || ++jn < 20) return 0; jn = 15; }
+    else { if (++jn < 40) return 0; jst = m | 0x80; return 0xF9; }
+    return m & 8 ? 0xB1 : m & 4 ? 0xB5 : m & 2 ? 27 : 9;
+  }
+  if ((m | o) & 0x80) return 0;
+  if (o & 0x10) { jn = 0; return 13; }
+  if (m & ~o & 0x20) return 27;
+  if (m & ~o & 0x40) return 9;
+  if (d != jdir(o)) { jn = 0; return d; }
+  if (d && ++jn == 18) { jn = 16; return d; }
+  return 0;
+}
+u8 BANKED(scr_cur)(u8 on) {             /* 0, 1: the cursor; 2: a frame of waiting for a key, 3: only a look at the joystick: the key or 0 */
+  cc *v; i16 n;
+  if (on > 1) {
+    if (on == 2 && ++jfr == 3000) {     /* SAVER = after so many minutes the screen saver comes */
+      jfr = 0; jmn++; v = vgets("SAVER"); n = (i16)atol_(v);
+      if (n > 0 && jmn >= n) { cur(0); saver(v); cur(1); jmn = 0; }
+    }
+    return joy();
+  }
+  if (on) { jfr = 0; jmn = 0; }
+  cur(on); return 0;
+}
+static void cur(u8 on) {
   static u8 sv[9]; u8 i, b; u16 a = la + cx;
   if (!fast || nocur) return;
   for (i = 0; i < 9; i++, a += 80) {

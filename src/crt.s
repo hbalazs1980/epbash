@@ -880,6 +880,10 @@ _isr::	push	hl
 	pop	hl
 	ret
 
+_jst::	.db	0			; joystick: what was pressed, frames, minutes (joy in scrn.c)
+_jn::	.db	0
+_jfr::	.dw	0
+_jmn::	.db	0
 _fr::	.ds	10
 _fiy::	.dw	0
 _fseg::	.db	0

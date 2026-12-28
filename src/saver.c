@@ -116,7 +116,7 @@ static void text(u16 a, cc *s) {        /* 9 lines, a byte for each character */
 static void date(u16 a) {
   Sb b; char *t, *f = sdup("%Y-%m-%d"); sb_init(&b); date_text(f, &b, 0, 0xFFFF); xf(f); t = sb_done(&b); text(a, t); xf(t);
 }
-static u8 wake(void) { con_brk(); if (keysw || intr) { while (keysw) con_poll(); intr = 0; return 1; } return 0; }
+static u8 wake(void) { con_brk(); if (keysw || intr || con_poll() >= 0) { while (keysw) con_poll(); intr = 0; return 1; } return 0; }
 /* ---- the clock: its lines come after an empty piece of the table, the height of that moves it */
 #define CH 90
 static void clock(void) {

@@ -307,6 +307,8 @@ Azokat a partíciókat nézi, amelyek neve GAME-mel kezdődik, ha nincs ilyen, a
 A játékok kezdőbetű szerint csoportokban vannak (a legelső a számoké):
   ENTER       a csoport kinyitása, becsukása   F3      mindet
   balra       becsukás                         jobbra  kinyitás
+  SHIFT+fel,le  lapozás                        CTRL+fel,le  eleje, vége
+Joystickkal: a gomb ENTER, a gomb és fel, le lapoz, nyomva tartva az elejére, végére ugrik.
 Elöl a Kedvencek és az utoljára indítottak csoportja áll.
 A címek, évek és kiadók a GAMES.DAT fájlból jönnek (a BASH.COM mellett kell lennie), a fájlnév alapján. A Spectrum-eredeti adatai ezek. Ami hibás vagy hiányzik, azt az F4-gyel írhatod át. A saját adataid a games.usr fájlba kerülnek, ezt egy frissítés nem írja felül, és másnak is odaadhatod.
 Kép (F7): a játék mellett vagy a BASH.COM melletti pics könyvtárban a játék nevével, .pic vagy .scr végződéssel, például pics/dizzy.scr.
@@ -950,6 +952,19 @@ Megméri a processzort, a memóriamásolást, a képernyőt és a lemezolvasást
 #Példák
   $ bench
   $ bench a:/nagy.zip
+
+@ joystick botkormany
+joystick - a külső botkormány
+Az 1-es és a 2-es csatlakozóban lévő botkormány úgy működik, mint a beépített:
+  irányok          nyilak             gomb             ENTER (elengedéskor)
+  gomb + fel, le   lapozás            gomb + balra     ESC
+  gomb + jobbra    TAB                gomb nyomva      menü (SHIFT+F1)
+  2. gomb          ESC                3. gomb          TAB
+A games listájában a nyomva tartott gomb az elejére, onnan a végére ugrik.
+Az mc-ben és az mcedit-ben a gomb + fel, le kijelöl, az mc-ben balra, jobbra lapoz.
+Kikapcsolás: JOY=0, például ha egér van a csatlakozóban. Próba: keytest.
+#Példa
+  $ echo 'JOY=0' >> /bash.rc
 
 @ keytest
 keytest - billentyűk és botkormányok próbája

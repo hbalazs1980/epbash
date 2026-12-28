@@ -26,21 +26,18 @@ static void kpoll(void) {
 i16 con_poll(void) {
   u8 c;
   kpoll();
-  if (!keysw) return -1;
+  if (!keysw) { c = bankseg[10] ? scr_cur(3) : 0; return c ? c : -1; }     /* (pictures may have taken the segment of that bank) */
   c = ta[tax]; tax = (tax + 1) & 31; keysw--;
   return c;
 }
-void saver(cc *v);
 i16 con_key(void) {
-  u8 c, mn = 0; u16 fr_ = 0; cc *v; i16 n;
+  u8 c;
   if (keysw) return con_poll();
   scr_cur(1);
-  while (!kready()) {                   /* SAVER = after so many minutes the screen saver comes */
-    hal_wait(); if (++fr_ < 3000) continue;
-    fr_ = 0; mn++; v = vgets("SAVER"); n = (i16)atol_(v);
-    if (n > 0 && mn >= n) { scr_cur(0); saver(v); scr_cur(1); mn = 0; }
-  }
-  c = kread(); scr_cur(0); return c;
+  while (!kready()) { hal_wait(); if ((c = scr_cur(2)) != 0) goto out; }      /* the joystick, the screen saver */
+  c = kread();
+out:
+  scr_cur(0); return c;
 }
 void con_brk(void) { kpoll(); }
 void con_getpos(u8 *y, u8 *x) {

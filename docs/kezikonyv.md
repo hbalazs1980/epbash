@@ -1008,6 +1008,22 @@ patch --dry-run regi.asm <valt.dif   # csak megmutatja, mi lenne
 
 A fájl hossza nem változik. Mentésig semmi sem kerül a lemezre. Mentés előtt a program megnézi, hogy a régi bájtok még ugyanazok-e a fájlban; ha nem, nem ír.
 
+# Külső botkormány
+
+Az 1-es és a 2-es csatlakozóba dugott botkormány ugyanúgy működik, mint a gépbe épített: a parancssorban, az `mc`-ben, a `games` listájában, a menükben, a nézőkben és a szerkesztőkben.
+
+| Joystick | Billentyű | Hatás |
+|---|---|---|
+| fel, le, balra, jobbra | nyilak | mozgás, nyomva tartva ismétel |
+| tűzgomb röviden | ENTER | kiválasztás, indítás (a gomb elengedésekor) |
+| tűzgomb + fel, le | SHIFT + fel, le | lapozás; az `mc`-ben és az `mcedit`-ben kijelölés |
+| tűzgomb + balra | ESC | vissza, kilépés |
+| tűzgomb + jobbra | TAB | a másik panel az `mc`-ben |
+| tűzgomb nyomva tartva (kb. 1 másodperc) | SHIFT+F1 | a menü; a `games` listájában ugrás az elejére, onnan a végére |
+| 2. és 3. gomb, ha van | ESC és TAB | |
+
+Kikapcsolás: `JOY=0` (tartósan a `bash.rc`-be írva). Akkor kellhet, ha egér vagy más eszköz van a csatlakozóban, és magától mozog a kurzor. A botkormányt a `keytest` próbálja ki. A külön programok (EPVI, EPZ80, EPBA, játékok) maguk kezelik a botkormányt.
+
 # Játékindító
 
 A `games` összegyűjti a kártya játékait, és egy listából indítja őket. Az első alkalommal végignézi azokat a partíciókat, amelyeknek a neve `GAME`-mel kezdődik; ha nincs ilyen, az egész kártyát.
@@ -1018,6 +1034,8 @@ A `games` összegyűjti a kártya játékait, és egy listából indítja őket.
 |---|---|
 | betűk | keresés a cím vagy a fájlnév elejére |
 | jobbra, balra | csoport kinyitása, becsukása; F3: mind |
+| SHIFT + fel, le | lapozás |
+| CTRL + fel, le | a lista eleje, vége |
 | ENTER | indítás; kilépés után ugyanide jössz vissza |
 | F2 | indítás visszatérés nélkül, ha egy játék másképp nem megy |
 | F4 | cím, év, kiadó, irányítás, jegyzet; át is írhatod |
@@ -1814,6 +1832,7 @@ mc                       # rögtön az mc induljon
 | `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
 | `VIEWER` | az `mc` F3 nézője: `mcview`, `less` vagy bármilyen parancs | `mcview` |
 | `SAVER` | a képernyővédő percei és képe | `5`, 192 KB alatt `0` |
+| `JOY` | `0`: a külső botkormány kikapcsolva | nincs beállítva |
 | `BASHRET` | visszatérés a programokból, 0 vagy 1 | a memória szerint |
 | `HISTFILE` | az előzmények fájlja, üresen nincs mentés | `bash.his` |
 | `TODO` | a teendők fájlja | `todo.txt` a shell mellett |

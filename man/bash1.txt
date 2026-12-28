@@ -57,6 +57,7 @@ valtozok - a shell változói
   PATH, HOME, PWD    keresési út, saját és aktuális könyvtár
   PS1                a prompt
   SAVER              ennyi perc után képernyővédő, 0 = soha: man saver
+  JOY                0 = a külső botkormány kikapcsolva: man joystick
   EDITOR, BASHRET    az mc F4 szerkesztője; visszatérés a programokból
 #Példák
   $ nev=Hami; echo "Szia, $nev!"

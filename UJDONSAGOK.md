@@ -1,4 +1,9 @@
-# Az EPBASH 1.20.1 újdonságai
+# Az EPBASH 1.20.2 újdonságai
+
+- **Működik a külső botkormány** a parancssorban, az `mc`-ben, a `games` listájában, a menükben, a nézőkben és a szerkesztőkben. Az irányok a nyilak, a tűzgomb az ENTER. Tűzgomb + fel, le: lapozás (az `mc`-ben kijelölés); + balra: ESC; + jobbra: TAB; nyomva tartva: menü. Kikapcsolás: `JOY=0`.
+- **`games`:** 1000 játék felett is látszik az alsó sor. A felső sor kiírja a lapozást (SHIFT + fel, le) és az ugrást a lista elejére, végére (CTRL + fel, le).
+
+## Az 1.20.1 újdonságai
 
 - **Javítás a képernyővédőben:** a nagy óra (`saver clock`) mozgás közben szabálytalan videojelet adott, emiatt egy érzékeny monitor elveszíthette a képet. Most a jel végig szabályos.
 - **EPBA 1.3.1 a csomagban:** a leckék billentyűjének neve SHIFT+F1.

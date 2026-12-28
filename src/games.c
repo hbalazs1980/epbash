@@ -367,8 +367,8 @@ static void gbar(cc *b) {
   ik(1); eol();
   at(23, 0); ik(5); oc(' ');
   ltoa10(ri == NOREC ? gn : ri + 1, t); os(t); if (ri != NOREC) { oc('/'); ltoa10(gn, t); op(t, 5); } else op(" games", 7);
-  if (*b) { os("Search: "); op(b, 13); op("ENTER start  F2 start alone  ESC clear", 47); }
-  else if (ri == NOREC) op("type: search  ENTER open, close  F3 all  F5 new list  ESC end", 68);
+  if (*b) { os("Search: "); op(b, 13); op("ENTER start  F2 start alone  ESC clear", 44); }
+  else if (ri == NOREC) op("type: search  ENTER open, close  F3 all  F5 new list  ESC end", 65);
   else op("type: search  ENTER start  F4 data  F6 favourite  F7 image  ESC end", 68);
   eol();
 }
@@ -447,7 +447,8 @@ show:
   gscr(1); b[0] = 0; k = 0;
   rows(); if (gn + gv <= GR) gall(1);                                   /* a short list is open */
   gcur = gpos < gn ? gshow(gpos, gpg) : 0;
-  at(0, 1); ik(3); os(" Games"); at(1, 1); os("   Name     Title                          Year Publisher         Place"); ik(1);
+  at(0, 1); ik(3); op(" Games", 19); os("SHIFT+up, down: a page   CTRL+up, down: first, last"); at(1, 1); os("   Name     Title                          Year Publisher         Place"); ik(1);
+  gbar(b);                              /* the help first: the list needs its time, and with a key held down the bar waits */
   top = gcur > GR / 2 ? gcur - GR / 2 : 0; dirty = 1;
   for (;;) {
     if (gcur < top) { top = gcur; dirty = 1; }
@@ -503,6 +504,7 @@ show:
       else if (c == 0xB5) gcur = gcur + GR < gv ? gcur + GR : gv - 1;
       else if (c == 0xB2) gcur = 0;
       else if (c == 0xB6) gcur = gv - 1;
+      else if (c == 0xF9) gcur = gcur ? 0 : gv - 1;     /* the button of the joystick held down */
       if (dirty) rows();
     }
     if (o != gcur && !dirty) {
