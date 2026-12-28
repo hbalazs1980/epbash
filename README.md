@@ -1081,6 +1081,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 - A gyorsulás oka: a szövegkirajzolás legbelső része gyorsabb lett, ezt minden program használja. Az `mcdiff` és az `edit` a képet mozgatja, és csak az új sort rajzolja ki. A `diff` és az `mcdiff` legtöbbet futó része assembly.
 - Javítás: a jobbra görgetett `mcdiff` bal oldaláról szövegrészek hiányoztak.
+- A mellékelt programok is gyorsabbak (2026-12-28-i csomag). EPVI 1.20: nagy fájlokban gyorsabb a `:s`, a `:g`, a `:>` és a keresés; ha a `:s` közben elfogy a memória, nem vész el szöveg, és nem fagy le. EPZ80 1.8: gyorsabb. EPBA 1.1: egy 300 soros program 63 helyett 17 másodperc alatt nyílik meg, az indulás 256 KB-tól 2,8 helyett 1,5 másodperc.
 
 **1.19.1** (2026-12-27)
 - **Gyorsabb `mcedit`.** A kijelölés, a másolás, a törlés, a visszavonás és a keresés eddig az egész képernyőt újrarajzolta, most csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. A menük, az ablakok és a lapozás is gyorsabb. A mért időket az `mcedit` leírása mutatja.

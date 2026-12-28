@@ -4,6 +4,7 @@
 - **Gyorsabb `edit`, `sheet` és `less`.** Az ENTER és a sortörlés az `edit`-ben 0,5 helyett 0,15 másodperc, a `sheet` lapozása 1,8 helyett 1,2, a `less` lapozása 1,05 helyett 0,85.
 - **Gyorsabb szövegkiírás mindenhol.** A `cat`, az `ls -l`, a `sort` és az `mcview` 5–10 százalékot gyorsult.
 - **Javítás:** a jobbra görgetett `mcdiff` bal oldaláról szövegrészek hiányoztak.
+- **Gyorsabb programok a csomagban:** EPVI 1.20, EPZ80 1.8, EPBA 1.1. Az EPVI-ben a `:s` akkor sem veszít szöveget, ha közben elfogy a memória.
 
 ## Az 1.19.1 újdonságai
 
