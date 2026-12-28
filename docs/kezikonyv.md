@@ -215,7 +215,7 @@ cp ./build/epbash.img ~/ep128emu/games/epbash/
 bash ~/ep128emu/games/epbash/epbash.sh
 ```
 
-- Az első sor elkészíti a `build/epbash.img` fájlt. Rajta van a shell, az automatikus indítás, a minták és minden, amit felsoroltál. A `SIZE=1440` el is hagyható, ez az alapméret.
+- Az első sor elkészíti a `build/epbash.img` fájlt. Rajta van a shell, az automatikus indítás, a minták és minden, amit felsoroltál. A `SIZE=1440` el is hagyható, ez az alapméret. Az EPVI, az EPZ80 és az EPBA együtt csak 2,88 MB-on fér el, ez a méret az emulátorhoz való: `SIZE=2880 ./mkdisk.sh kiadas/EPVI.COM kiadas/EPZ80.* kiadas/EPBA.*`
 - A következő kettő az emulátor mappájába másolja az indítót és a lemezképet, az utolsó elindítja.
 - Másolás nélkül is megy: a forrás mappájában a `./epbash.sh` a `build/epbash.img`-et indítja.
 

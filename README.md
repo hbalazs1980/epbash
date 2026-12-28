@@ -1027,7 +1027,13 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
    Az adatfájlos játékot (mint a HAMI) a saját könyvtárából indítsd: `cd /bin`, majd `hami`. Mappaként feltéve a `games` listájában is ott van.
 
-   A lemezkép 1,44 MB-os. Valódi hajlékonylemezhez 720 KB-os készül így (`build/epbash720.img`):
+   Mind a négy program (EPVI, EPZ80, EPBA és a HAMI) együtt nem fér el 1,44 MB-on. Az emulátorhoz készülhet 2,88 MB-os lemezkép is, valódi meghajtóba ez nem való:
+
+       SIZE=2880 ./mkdisk.sh ../epvi/build/epvi.com ../hami/build/HAMI.* ../epz80/build/EPZ80.{COM,DAT,CFG} ../epba/build/EPBA.{COM,DAT,CFG}
+
+   Lefordított példányok nélkül a repó kész fájljaival: `SIZE=2880 ./mkdisk.sh kiadas/EPVI.COM kiadas/EPZ80.* kiadas/EPBA.*`. Ennél a méretnél az SD-csomag mintái is felkerülnek a `DEMO` könyvtárba.
+
+   A lemezkép alapból 1,44 MB-os. Valódi hajlékonylemezhez 720 KB-os készül így (`build/epbash720.img`):
 
        SIZE=720 ./mkdisk.sh
 
@@ -1069,6 +1075,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
   - EPVI 1.20.2: nagy fájlokban gyorsabb a `:s`, a `:g`, a `:>` és a keresés; ha a `:s` közben elfogy a memória, nem vész el szöveg, és nem fagy le.
   - EPZ80 1.8.1: szerkesztés után gyorsabban indul az F5, a szerkesztő is gyorsabb.
   - EPBA 1.1.1: egy 300 soros program 63 helyett 17 másodperc alatt nyílik meg, az indulás 256 KB-tól 2,8 helyett 1,5 másodperc.
+- A `mkdisk.sh` 2,88 MB-os lemezképet is készít az emulátorhoz (`SIZE=2880`), ezen az EPVI, az EPZ80, az EPBA és egy játék együtt is elfér.
 - Az 1.19.2 második csomagjában lévő EPBA 1.1 és EPZ80 1.8 hibás volt (az EPBA szerkesztőjében sor tűnhetett el, az EPZ80 nem nyitotta meg a több fájlból álló projekteket). Aki azt tette fel, cserélje le.
 
 **1.19.2** (2026-12-28)

@@ -3,10 +3,11 @@
 #   ./mkdisk.sh [file | directory ...]     files go to /BIN, a directory goes to the root with everything in it;
 #                                          no .YM and .M3U (SD package only), the pictures of the demo go last, if there is room
 #   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for EPVI, mcedit, mcview, patch and sheet)
+#   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80, EPBA and a game fit together; the samples of the SD package go to DEMO, too
 set -e
 command -v mformat >/dev/null || { echo "mtools kell hozza (Manjaro: sudo pacman -S mtools)"; exit 1; }
 H="$(cd "$(dirname "$0")" && pwd)"; B="$H/build"; S=${SIZE:-1440}; I="$B/epbash.img"; [ "$S" != 720 ] || I="$B/epbash720.img"
-case $S in 720) C=2;; 1440) C=4;; *) echo "SIZE: 720 vagy 1440"; exit 1;; esac     # (small clusters make writing very slow)
+case $S in 720) C=2;; 1440|2880) C=4;; *) echo "SIZE: 720, 1440 vagy 2880"; exit 1;; esac     # (small clusters make writing very slow)
 [ -f "$B/BASH.COM" ] && [ -f "$B/BASH.MAN" ] || "$H/build.sh"
 dd if=/dev/zero of="$I" bs=1024 count=$S status=none; mformat -i "$I" -f $S -c $C ::
 printf 'LOAD BASH.COM\r\n' > "$B/EXDOS.INI"
@@ -16,7 +17,12 @@ mcopy -i "$I" "$B/720/BASH.COM" "$B/BASH.MAN" "$B/EXDOS.INI" "$H/demo/BASH.RC" "
 mmd -i "$I" ::DEMO ::BIN; mcopy -i "$I" "$H"/demo/*.SH "$H"/demo/*.AWK "$H/demo/SALES.TXT" "$H/demo/BOLT.CSV" "$H/demo/MINTA.ZIP" "$H"/demo/*.PT3 "$H"/demo/*.BAS "$H"/demo/*.ASM ::DEMO
 for f in "$@"; do
   if [ -d "$f" ]; then mcopy -s -i "$I" "${f%/}" ::; else mcopy -i "$I" "$f" ::BIN; fi ||
-    { echo "Nem fert ra: $f"; exit 1; }
+    { echo "Nem fert ra (vagy nincs meg): $f"
+      [ ! -e "$f" ] || [ "$S" = 2880 ] || echo "Az emulatorhoz keszulhet nagyobb lemez: SIZE=2880 ./mkdisk.sh ..."
+      exit 1; }
 done
+if [ "$S" = 2880 ]; then
+  for f in "$H"/kiadas/*.BAS "$H"/kiadas/*.INC "$H"/kiadas/*.ASM "$H/kiadas/PROJEKT"; do mcopy -s -o -i "$I" "$f" ::DEMO 2>/dev/null || true; done
+fi
 mcopy -i "$I" "$H"/demo/*.PIC ::DEMO 2>/dev/null || echo "(a DEMO/*.PIC kepeknek nem maradt hely)"
 mdir -i "$I" ::
