@@ -22,7 +22,8 @@ static u8 query(u16 *a) {               /* the segment and the address of the st
 }
 static u8 install(char *path, u16 *a) {
   u8 r; char *p;
-  for (r = 1; r < NBK; r++) if (r != 8 && bankseg[r]) { seg_put(bankseg[r]); bankseg[r] = 0; }   /* room for it; they are loaded again */
+  fr.de = (u16)pb; exos(20);
+  if ((u8)pb[1] < 3) for (r = 1; r < NBK; r++) if (r != 8 && bankseg[r]) { seg_put(bankseg[r]); bankseg[r] = 0; }   /* room for it; they are loaded again */
   strcpy(pb + 1, path); pb[0] = strlen(path);
   for (p = pb + 1; *p; p++) if (*p == '/') *p = BS;
   fr.a = CR; fr.de = (u16)pb;
@@ -52,7 +53,7 @@ static void lstr(Sb *b, cc *a, cc *s, u16 n) {
 }
 /* before a program starts: bas = the BASIC (back with :bash), keys = what it gets as typed.
    1 = it must not start (bash.rc after a return), 2 = the keys can't be given */
-static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim) {       /* vp: the path of EPVI; sim: a small program, it leaves enough memory */
+static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the path of EPVI; cm: one of our three programs, they surely come back; sim: a small program, it leaves enough memory */
   u16 a, n; u8 seg; char *p, *t, *q; Sb b; cc *v;
   if (ret_st) return 1;
   t = sdup("BASHRET"); v = var_get(t); xf(t);
@@ -70,6 +71,7 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim) {       /* vp: the path of E
   snap_put(&b, STORE - HEAD - 500);
   if (aft) sb_s(&b, aft); else if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
   if (vp) { q = fs_abs(vp); sb_s(&b, "\n#e "); sb_s(&b, q); xf(q); }
+  if (cm && !noret && !(v && *v == '0')) hist_tail(&b, STORE - HEAD - 8);
   sb_c(&b, 0);
   *(u16 *)(b.p + n) = b.n - n - 2;
   far_wr(seg, a + HEAD, b.p, b.n);
@@ -100,7 +102,7 @@ static void crlf(cc *p) {
 /* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
 struct Me *me;                         /* mcedit is open (mced.h) */
 i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
-  Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0;
+  Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0, cm = 0;
   if (me) { errs(path ? path : "basic", 0, "no program can run while mcedit is open"); return 126; }      /* (the text would be lost) */
   if (bas && path) crlf(path);
   sb_init(&k);
@@ -108,19 +110,18 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
-    vi = n && (extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"));     /* the ones that can take a name */
+    cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); vi = n && cm;     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
   sim = ret_sm; ret_sm = 0;
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
-  r = ret_arm(bas, *t ? t : 0, extis(path ? path : "", "epvi.com") ? path : 0, sim); xf(t);
+  r = ret_arm(bas, *t ? t : 0, extis(path ? path : "", "epvi.com") ? path : 0, sim, cm); xf(t);
   if (r == 1) return 0;
   if (r == 2 && (path && (bas || vi))) { errs("bash", 0, "not enough memory, or no BASH.COM on the disk"); return status = 126; }
   hist_save(); con_flush();
   sb_init(&l); if (bas) sb_s(&l, "BASIC"); else { sb_s(&l, "LOAD "); for (p = path; *p; p++) sb_c(&l, *p == '/' ? BS : *p); }
   t = sb_done(&l);
-  if (!bas) con_write("\x1a", 1);
   if (hal_ext(t)) errs(bas ? "basic" : t + 5, 0, "cannot load");
   xf(t);
   return status = 126;
@@ -181,6 +182,10 @@ void BANKED(ret_back)(void) {
     t = xm(*(u16 *)pc + 1); far_rd(seg, b + 2, t, *(u16 *)pc);
     m = sdup(snap_get(t)); xf(t);
   } else m = sdup("");
+  if (m && (q = strchr(m, 1)) != 0) {   /* the newest lines of the history (hist_tail) */
+    *q++ = 0;
+    do { t = strchr(q, 1); if (t) *t++ = 0; hist_add(q); q = t; } while (q);
+  }
   heap_pack();                          /* (everything was made behind t) */
   t = xm(96); far_rd(seg, a + 5, t, 95); t[95] = 0;
   if (m) m = want(t, m);

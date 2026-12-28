@@ -30,6 +30,9 @@
 - Typing for a program: `run_prog` (ret.c) puts keys into `feed` of the resident part. At EXOS action code 8 `hookin` redirects the EXOS entry (rst 30h; 28h-37h of page 0; the way back runs below the stack pointer, because the BASIC of a German machine writes 5-6), and `hook`
   answers functions 5 and 9 on channel `fch` until the keys are used up, then restores the entry. IS-BASIC reads channel 0 (`RUN "x"`), EPVI channel 2 (`:e x`). `:bash` in the BASIC = command string BASH.
   Memory reserved with .ds in ret.s is NOT zero after loading.
+- Start of EPVI/EPZ80/EPBA (1.19.5): no write of bash.his before them; hist_tail (ed.c) puts the unsaved lines (`hdirty` = their number) behind the state as \001line, ret_back adds them again.
+  An LF must stand before them: EPVI takes the text behind "#e " up to the next LF or 0 for its own path. install() throws the banks out only with less than 3 free segments.
+  Tried and dropped: code banks that stay in the memory while a program runs. EXOS 24 in a system extension still gives USER segments (only a device gets its own ones, BF79h), so the next program is given the same segments.
 - mc: `mc.h`, mc.c (bank 9, 120 bytes left), mc2.c (bank 13: lists, help, F2 menu, find, compare). After a call into mc2 set `li = 0` (the ink is not known).
 - view.c (bank 14): `viewer(stream, size, title, hex)`, `viewf(file, hex)`; reads 512-byte blocks of a file or of a S_MEM stream; `row()` = one screen line (word wrap, UTF-8, ANSI inks).
 - zip.c (15): inflate. The window is 1 or 2 RAM segments mapped into page 1 (`zcodes`, `crc_` in assembly, self-modifying), a full segment is written straight to the file (`fs_seg`).

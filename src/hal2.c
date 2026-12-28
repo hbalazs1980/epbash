@@ -207,7 +207,7 @@ static void capture(void) {
     far_rd(0xFC + (a >> 14), a & 0x3FFF, pc, 8); a += 80;
     for (j = 0; j < 8; j++) glyphs[j][i] = pc[j] & 0x7E;
   }
-  con_write("\032", 1);
+  con_write("\r\031", 2);              /* (clearing the whole screen would take 0.4 s) */
 }
 /* the first variables and aliases */
 static void dflt(cc *n, cc *v) { var_set(n, v); }

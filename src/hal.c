@@ -55,7 +55,7 @@ static void console(void) {
   hal_exosvar(1, 22, 2); hal_exosvar(1, 23, 0); hal_exosvar(1, 24, 40); hal_exosvar(1, 25, 24);
   hal_exosvar(1, 8, 1);                 /* STOP = Ctrl-C */
   if (vopen("VIDEO:", CV) || vopen("KEYBOARD:", CK)) hal_exit2();
-  con_write("\033C\0\377\0\222\0\266\0\333\033S\032\033O", 15);
+  con_write("\033C\0\377\0\222\0\266\0\333\033S\033O", 14);
   fr.a = CV; fr.bc = 0x0101; fr.de = 24 * 256 + 1; exos(11);
   for (i = 0; i < 16; i++) {            /* F1..F8 = F1h.., with SHIFT F9h.. */
     pb[0] = 1; pb[1] = 0xF1 + i; if (i == 15) pb[1] = 0xF0;

@@ -7,7 +7,8 @@ u8 ed_on;                               /* waiting for the user (the tests look 
 #define K_LF 0xB8
 #define K_RT 0xBC
 /* ---- history: entries <text> 0 in a ring; a RAM segment, or the heap -- */
-static u8 hseg, hdirty; static char *hmem; static u16 hsz, hbeg, hend, hcnt;
+static u8 hseg, hdirty;                 /* hdirty: so many lines are not in the file yet, 255: write it anyway */
+ static char *hmem; static u16 hsz, hbeg, hend, hcnt;
 static char hget(u16 o) { char c; if (!hseg) return hmem[o]; far_rd(hseg, o, &c, 1); return c; }
 static void hput(u16 o, char c) { if (!hseg) hmem[o] = c; else far_wr(hseg, o, &c, 1); }
 static u16 hinc(u16 o) { return ++o >= hsz ? 0 : o; }
@@ -26,7 +27,7 @@ void BANKED(hist_add)(cc *s) {
   if (hcnt) { p = hstr(hprev(hend)); same = eq(p, s); xf(p); if (same) return; }
   while (hcnt && hroom() <= n + 1) { hbeg = hnext(hbeg); hcnt--; }
   do { hput(hend, *s); hend = hinc(hend); } while (*s++);
-  hcnt++; hdirty = 1;
+  hcnt++; if (hdirty != 255) hdirty++;
 }
 static char *hfile(void) { return joinpath(vgets("HOME"), "bash.his"); }
 void BANKED(hist_init)(void) {
@@ -51,9 +52,20 @@ void BANKED(hist_save)(void) {
   fd[1] = o; str_close(s);
   hdirty = 0;
 }
+/* The new lines go along with the state of the shell, if they are few: EPVI, EPZ80 and EPBA come back, so writing the file (a second on a floppy) can wait */
+void BANKED(hist_tail)(Sb *b, u16 max) {
+  u8 k; char *l; u16 n = b->n;
+  if (hdirty > 24 || hdirty > hcnt) return;
+  sb_c(b, '\n');                        /* (EPVI takes the text behind #e up to here for its path) */
+  for (k = hdirty; k; k--) {
+    l = BANKED(hist_get)(k - 1); if (b->n + strlen(l) + 2 > max) { xf(l); b->n = n; return; }
+    sb_c(b, 1); sb_s(b, l); xf(l);
+  }
+  hdirty = 0;
+}
 i16 BANKED(c_history)(i16 n, char **v) {
   u16 h, k, m = 0; char *l; char t[12];
-  if (n > 1 && eq(v[1], "-c")) { hbeg = hend = hcnt = 0; hdirty = 1; return 0; }
+  if (n > 1 && eq(v[1], "-c")) { hbeg = hend = hcnt = 0; hdirty = 255; return 0; }
   if (n > 1 && eq(v[1], "-w")) { hdirty = 1; hist_save(); return 0; }
   if (n > 1) { m = (u16)atol_(v[1]); m = m < hcnt ? hcnt - m : 0; }
   for (h = hbeg, k = 0; k < hcnt; k++) {

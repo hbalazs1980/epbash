@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.19.4)
+## Mit tud? (1.19.5)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -80,7 +80,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.4_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.5_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -155,6 +155,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - A lemezre írt fájlok megmaradnak az `epbash.img`-ben. Új verzió letöltése előtt mentsd el a régi képet, ha kell belőle valami.
 - Az indító nélkül: File > Configuration > Load from ASCII file (`~/ep128emu/share/ep128emu/config/ep128uk/EP_128k_EXDOS.cfg`), Options > Disk > Configure (az A: meghajtóba az `epbash.img`), majd CTRL+F11.
 - **A RESET gomb az emulátorban az F11.**
+- **Lassú a betöltés?** Az ep128emu a lemez sebességét is valósághűen utánozza. A bal ALT+W kikapcsolja a sebességkorlátot, a bal ALT+E visszaállítja a rendes sebességet.
 - **Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` F9-e a **SHIFT+F1** (vagy ESC `9`), az F10-e a **SHIFT+F2** (vagy ESC `0`).
 
 ## 2. A legfontosabb tudnivalók
@@ -236,7 +237,7 @@ Könyvtárat mindig felajánl. Ha semmi sem illik, minden fájlt felsorol. Alias
 
 ![TAB](kepek/tab.png)
 
-Az előzmények a `bash.his` fájlban maradnak meg. A mentés kikapcsolása: `HISTFILE=` a `bash.rc`-ben.
+Az előzmények a `bash.his` fájlban maradnak meg. Az `epvi`, az `epz80` és az `epba` indulása előtt a shell nem ír a lemezre, mert úgy gyorsabb: a legújabb sorok ilyenkor a memóriában várnak, és csak a kikapcsolás viszi el őket, ha a programból már nem térsz vissza. A mentés kikapcsolása: `HISTFILE=` a `bash.rc`-ben.
 
 ## 4. A nyelv
 
@@ -1070,6 +1071,20 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.19.5** (2026-12-28)
+- Gyorsabban indul az `epvi`, az `epz80` és az `epba`, és gyorsabb a visszatérés is (512 KB memóriával, emulátorban mérve):
+
+  | | floppyról eddig | most | SD-kártyáról eddig | most |
+  |---|---|---|---|---|
+  | `epvi kod.bas` | 8,3 mp | 6,2 mp | 5,5 mp | 4,2 mp |
+  | `:debug` az EPVI-ből az EPBA-ba | 12,4 mp | 8,3 mp | 8,3 mp | 5,6 mp |
+  | `epz80 hello.asm` | 9,7 mp | 8,5 mp | 6,1 mp | 5,3 mp |
+  | az EPVI-ből vissza a shellbe | 5,3 mp | 4,5 mp | 3,4 mp | 2,6 mp |
+
+- A shell ezek előtt nem írja ki az előzményeket a lemezre (a memóriában viszi át őket), nem dobja el feleslegesen a memóriában lévő részeit, és nem törli többször a képernyőt.
+- EPVI 1.20.4 és EPBA 1.2 a csomagban, mindkettő gyorsabban indul.
+- A leírásban: hogyan kapcsolható ki az emulátor sebességkorlátja.
 
 **1.19.4** (2026-12-28)
 - Javítás: az `mcedit` szövegében nem látszott, hol áll a kurzor. Most sárga téglalap mutatja.

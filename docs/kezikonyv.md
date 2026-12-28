@@ -202,6 +202,8 @@ bash epbash.sh JATEK.COM jatekok/   # fájlok és mappák a lemezre
 
 A gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr).
 
+**Lassú a betöltés?** Az ep128emu a lemez sebességét is valósághűen utánozza. A bal ALT+W kikapcsolja a sebességkorlátot, a bal ALT+E visszaállítja a rendes sebességet.
+
 **Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` F9-e a **SHIFT+F1** (vagy ESC `9`), az F10-e a **SHIFT+F2** (vagy ESC `0`).
 
 ## Saját programok az emulátor lemezképére
@@ -406,7 +408,7 @@ Német billentyűzeten a jelek helye: 19. fejezet.
 
 ## Előzmények
 
-A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A `history` kilistázza őket. Ha nem kell mentés: `HISTFILE=` a `bash.rc`-ben.
+A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A `history` kilistázza őket. Az `epvi`, az `epz80` és az `epba` előtt a shell a gyorsabb indulás kedvéért nem ír a lemezre: a legújabb sorok a memóriában várják meg a visszatérést, és a visszatérés utáni következő mentéskor kerülnek a fájlba. Ha nem kell mentés: `HISTFILE=` a `bash.rc`-ben.
 
 ## Segítség
 

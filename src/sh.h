@@ -385,7 +385,7 @@ void re_done(u8 lost);
 u8 re_search(cc *pat, cc *s, u16 from, u8 fl);  /* bit0 ERE, bit1 nocase, bit2 not at bol */
 extern u16 re_so[10], re_eo[10];
 char *readline_(cc *prompt, u8 fl);     /* bit0 history+completion, bit1 no echo */
-void hist_init(void);
+void hist_init(void); void hist_tail(Sb *b, u16 max);
 void hist_add(cc *s);
 void hist_save(void);
 char *prompt_text(cc *ps);
