@@ -1,5 +1,6 @@
 # Az EPBASH 1.20.2 újdonságai
 
+- **EPZ80 1.9 a csomagban:** az első lecke rajzokkal mutatja be a gépet, a memóriát, a processzort, az órajelet és a megszakítást, még a regiszterek előtt. Az F7 a leckéknél nyolc háttérfejezetet nyit a Z80 működéséről.
 - **Működik a külső botkormány** a parancssorban, az `mc`-ben, a `games` listájában, a menükben, a nézőkben és a szerkesztőkben. Az irányok a nyilak, a tűzgomb az ENTER. Tűzgomb + fel, le: lapozás (az `mc`-ben kijelölés); + balra: ESC; + jobbra: TAB; nyomva tartva: menü. Kikapcsolás: `JOY=0`.
 - **`games`:** 1000 játék felett is látszik az alsó sor. A felső sor kiírja a lapozást (SHIFT + fel, le) és az ugrást a lista elejére, végére (CTRL + fel, le).
 

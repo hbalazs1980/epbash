@@ -1105,6 +1105,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.20.2** (2026-12-28)
 
+- EPZ80 1.9 a csomagban: az első lecke rajzokkal mutatja be a gépet, a memóriát, a processzort, az órajelet és a megszakítást; az F7 a leckéknél nyolc háttérfejezetet nyit a Z80 működéséről.
 - **Külső botkormány:** az 1-es és a 2-es csatlakozóban lévő joystick is működik mindenhol, ahol a beépített. Tűzgomb: ENTER; a gomb és egy irány együtt: lapozás vagy kijelölés, ESC, TAB; nyomva tartva: menü. Kikapcsolás: `JOY=0`.
 - Javítás: a `games` alsó sora (`type: search ...`) 1000 játék felett eltűnt.
 - A `games` felső sorában látszik, hogyan lehet lapozni (SHIFT + fel, le) és az elejére, végére ugrani (CTRL + fel, le).
