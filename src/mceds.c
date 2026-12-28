@@ -227,7 +227,7 @@ static void pair(void) {                /* the bracket that belongs to the one a
 static i16 key(void) {
   i16 c;
   if (me->play) { c = me->mac[me->play++ - 1]; if (me->play > me->nmac) { me->play = 0; if (me->reps) { me->reps--; me->play = 1; } } return c; }
-  of(); memcpy(&me->w, &w, HOT); if (intr) { intr = 0; return 3; } ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; c = 3; }
+  of(); memcpy(&me->w, &w, HOT); if (intr) { intr = 0; return 3; } os("\033O"); of(); ed_on = 1; c = con_key(); ed_on = 0; os("\033o"); if (intr) { intr = 0; c = 3; }
   if (me->rec) { if (me->nmac < 64) me->mac[me->nmac++] = (u8)c; }
   return c;
 }

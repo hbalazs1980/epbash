@@ -1,4 +1,9 @@
-# Az EPBASH 1.19.3 újdonságai
+# Az EPBASH 1.19.4 újdonságai
+
+- **Látszik a kurzor az `mcedit`-ben.** Sárga téglalap mutatja, hova írsz. Eddig csak a felső sor számaiból derült ki.
+- **Emulátorban:** az F10 az ep128emu szünete, ezért kilépni SHIFT+F2-vel (vagy ESC, majd `0`) lehet. Ez a leírásba is bekerült.
+
+## Az 1.19.3 újdonságai
 
 - **Gyorsabb programok a csomagban:** EPVI 1.20.3, EPZ80 1.8.1, EPBA 1.1.1. Az EPVI-ben a `:s` akkor sem veszít szöveget, ha közben elfogy a memória. Az EPBA egy 300 soros programot 63 helyett 17 másodperc alatt nyit meg.
 

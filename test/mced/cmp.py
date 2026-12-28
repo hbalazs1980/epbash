@@ -73,12 +73,12 @@ if __name__=='__main__':
             b,cb=r.scr(); f=lambda L:[L[0][L[0].find('['):].replace('[*]','').rstrip() if '[' in L[0] else L[0]]+L[1:]
             x,y=f(a),f(b); x[0]=' '.join(x[0].split()); y[0]=' '.join(y[0].split())
             mo=[z for z in CY]; mr=[z for z in marks('r')]
-            mo=[z for z in mo if z[1]<79]; mr=[z for z in mr if z[1]<79]
-            if ca==cb and mo==mr and all(p==q or '?' in p and len(p)==len(q) and all(c in('?',d) for c,d in zip(p,q)) for p,q in zip(x,y)): break
+            mo=[z for z in mo if z[1]<79 and z not in YC]; mr=[z for z in mr if z[1]<79 and z not in YC]
+            if ca==cb and ca in ['%d,%d'%(z[1],z[0]) for z in YC] and mo==mr and all(p==q or '?' in p and len(p)==len(q) and all(c in('?',d) for c,d in zip(p,q)) for p,q in zip(x,y)): break
             time.sleep(.08)
             if k==24 and 0: pass
         else:
-            bad=1; print('seed',seed,'step',i,'after',' '.join(log[-12:]),'| cursor ours',ca,'real',cb)
+            bad=1; print('seed',seed,'step',i,'after',' '.join(log[-12:]),'| cursor ours',ca,'seen',YC,'real',cb)
             for q in [q for q in range(24) if x[q]!=y[q]][:5]:
                 if x[q]!=y[q]: print('%2d ours|%s|\n   real|%s|'%(q,x[q].rstrip(),y[q].rstrip()))
             if mo!=mr: print('lines',[(q,a[q]) for q in sorted({z[0] for z in set(mo)^set(mr)})][:2]); print('marks ours only',sorted(set(mo)-set(mr))[:6],'real only',sorted(set(mr)-set(mo))[:6])

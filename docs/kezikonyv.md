@@ -200,7 +200,9 @@ EP_B=masik.img bash epbash.sh       # második lemez a B: meghajtóba
 bash epbash.sh JATEK.COM jatekok/   # fájlok és mappák a lemezre
 ```
 
-A gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr), a RESET az F11.
+A gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr).
+
+**Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` F9-e a **SHIFT+F1** (vagy ESC `9`), az F10-e a **SHIFT+F2** (vagy ESC `0`).
 
 ## Saját programok az emulátor lemezképére
 
@@ -780,7 +782,7 @@ Az `mcedit` a linuxos Midnight Commander szerkesztőjének mintájára készült
 
 ![Kijelölt blokk egy assembly forrásban](kepek/mcedit.png) ![A legördülő menük (F9)](kepek/mcedit_menu.png)
 
-A felső sorban a fájl neve, a blokk (`B`), a módosítás (`M`), a makrófelvétel (`R`) és a felülíró mód (`O`) jele, az oszlop, a képernyő első sora + a sor a képernyőn, a sor és a sorok száma, a hely bájtban, végül a kurzor alatti jel kódja áll. A tabulátorok és a sorvégi szóközök láthatók, a kijelzésüket az ESC `_` kapcsolja.
+A sárga téglalap a kurzor. A felső sorban a fájl neve, a blokk (`B`), a módosítás (`M`), a makrófelvétel (`R`) és a felülíró mód (`O`) jele, az oszlop, a képernyő első sora + a sor a képernyőn, a sor és a sorok száma, a hely bájtban, végül a kurzor alatti jel kódja áll. A tabulátorok és a sorvégi szóközök láthatók, a kijelzésüket az ESC `_` kapcsolja.
 
 ### Billentyűk
 
