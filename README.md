@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.19.2)
+## Mit tud? (1.19.3)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -80,7 +80,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
     git clone epbash.bundle epbash
     cd epbash
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.2_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.19.3_sdkartya.zip` ugyanez a fájl.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -1064,6 +1064,13 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 ## 10. Változások
 
+**1.19.3** (2026-12-28)
+- Új, gyorsabb programok a csomagban, a shell nem változott:
+  - EPVI 1.20.1: nagy fájlokban gyorsabb a `:s`, a `:g`, a `:>` és a keresés; ha a `:s` közben elfogy a memória, nem vész el szöveg, és nem fagy le.
+  - EPZ80 1.8.1: szerkesztés után gyorsabban indul az F5, a szerkesztő is gyorsabb.
+  - EPBA 1.1.1: egy 300 soros program 63 helyett 17 másodperc alatt nyílik meg, az indulás 256 KB-tól 2,8 helyett 1,5 másodperc.
+- Az 1.19.2 második csomagjában lévő EPBA 1.1 és EPZ80 1.8 hibás volt (az EPBA szerkesztőjében sor tűnhetett el, az EPZ80 nem nyitotta meg a több fájlból álló projekteket). Aki azt tette fel, cserélje le.
+
 **1.19.2** (2026-12-28)
 - **A többi program is gyorsabb.** Emulátorban mérve, 4 MHz-en, 1,6 MB memóriával:
 
@@ -1081,7 +1088,6 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 - A gyorsulás oka: a szövegkirajzolás legbelső része gyorsabb lett, ezt minden program használja. Az `mcdiff` és az `edit` a képet mozgatja, és csak az új sort rajzolja ki. A `diff` és az `mcdiff` legtöbbet futó része assembly.
 - Javítás: a jobbra görgetett `mcdiff` bal oldaláról szövegrészek hiányoztak.
-- A mellékelt programok is gyorsabbak (2026-12-28-i csomag). EPVI 1.20: nagy fájlokban gyorsabb a `:s`, a `:g`, a `:>` és a keresés; ha a `:s` közben elfogy a memória, nem vész el szöveg, és nem fagy le. EPZ80 1.8: gyorsabb. EPBA 1.1: egy 300 soros program 63 helyett 17 másodperc alatt nyílik meg, az indulás 256 KB-tól 2,8 helyett 1,5 másodperc.
 
 **1.19.1** (2026-12-27)
 - **Gyorsabb `mcedit`.** A kijelölés, a másolás, a törlés, a visszavonás és a keresés eddig az egész képernyőt újrarajzolta, most csak azok a sorok rajzolódnak újra, amelyek tényleg változtak. A menük, az ablakok és a lapozás is gyorsabb. A mért időket az `mcedit` leírása mutatja.

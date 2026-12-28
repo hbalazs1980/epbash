@@ -1,10 +1,13 @@
-# Az EPBASH 1.19.2 újdonságai
+# Az EPBASH 1.19.3 újdonságai
+
+- **Gyorsabb programok a csomagban:** EPVI 1.20.1, EPZ80 1.8.1, EPBA 1.1.1. Az EPVI-ben a `:s` akkor sem veszít szöveget, ha közben elfogy a memória. Az EPBA egy 300 soros programot 63 helyett 17 másodperc alatt nyit meg.
+
+## Az 1.19.2 újdonságai
 
 - **Gyorsabb `mcdiff`.** A soronkénti görgetés 1,7 helyett 0,1 másodperc. Két 171 soros, 31 helyen eltérő fájl összevetése 21 helyett 9 másodperc, a `diff` parancs ugyanennyit gyorsult.
 - **Gyorsabb `edit`, `sheet` és `less`.** Az ENTER és a sortörlés az `edit`-ben 0,5 helyett 0,15 másodperc, a `sheet` lapozása 1,8 helyett 1,2, a `less` lapozása 1,05 helyett 0,85.
 - **Gyorsabb szövegkiírás mindenhol.** A `cat`, az `ls -l`, a `sort` és az `mcview` 5–10 százalékot gyorsult.
 - **Javítás:** a jobbra görgetett `mcdiff` bal oldaláról szövegrészek hiányoztak.
-- **Gyorsabb programok a csomagban:** EPVI 1.20, EPZ80 1.8, EPBA 1.1. Az EPVI-ben a `:s` akkor sem veszít szöveget, ha közben elfogy a memória.
 
 ## Az 1.19.1 újdonságai
 
