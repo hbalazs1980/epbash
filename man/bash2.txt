@@ -169,7 +169,7 @@ compose - zeneszerkesztő a Dave három hangjára
   8 9 0      minta másolása, lerakása, törlése    + -  a szólam feljebb, lejjebb
   4          hány sort lép egy hang után
   F1 súgó  F2 mentés  F3 F4 lassabb, gyorsabb  F5 sorok száma  F7 cím
-  F8 visszavonás  F9 új zene  ESC vége
+  F8 visszavonás  SHIFT+F1 új zene  ESC vége
 A zene mintákból áll, egy mintában 16-64 sor és három szólam van. A lista a jobb oldalon mondja meg, milyen sorrendben szóljanak a minták.
 Szabványos ProTracker 3 fájl készül, a play és más gépek lejátszói is ismerik. Visszatölteni csak azt lehet, ami ezzel készült.
 128 KB memóriánál 10 minta fér el (különben 24), és zene közben a képernyő áll.
@@ -455,10 +455,10 @@ mcview - néző, a linuxos mcview mintájára (256 KB-os géptől kényelmes)
   F4     hexa vagy szöveg           F5   ugrás sorra, százalékra, helyre
   F7, /  keresés előre, ? hátra: szöveg, reguláris kifejezés, hexa bájtok vagy * ? minta
   n, N   a következő, ugyanaz a másik irányba         CTRL+S előre, CTRL+R hátra
-  F8     nyersen vagy értelmezve (BASIC lista)        F9   vastag és aláhúzott (nroff)
+  F8     nyersen vagy értelmezve (BASIC lista)        SHIFT+F1   vastag és aláhúzott (nroff)
   5 m    könyvjelző (0-9), 5 r  vissza oda            ESC r   vonalzó
   CTRL+F, CTRL+B   a könyvtár következő, előző fájlja
-  F3, F10, q, ESC ESC   kilépés
+  F3, SHIFT+F2, q, ESC ESC   kilépés
 Hexában: nyilak, TAB a szöveges oldalra visz, F2 szerkeszt, F6 menti a megváltozott bájtokat.
 A less is megmaradt (man less). Hogy az mc F3 gombja melyiket nyissa: man mc.
 #Példák
@@ -637,9 +637,9 @@ sheet - táblázatkezelő .csv fájlokhoz (256 KB-os géptől)
 Legfeljebb 64 oszlop, 1024 sor, 600 képlet, cellánként 250 karakter. Az elválasztó , ; vagy TAB lehet, magától felismeri, vagy -s adja meg.
   nyilak     mozgás     CTRL+nyilak  lapozás     ALT+nyilak  a szélére     SHIFT+nyilak  kijelölés
   Gépelni kezdve új tartalom kerül a cellába, F4 a régit javítja. ENTER lefelé, TAB jobbra lép tovább.
-  ERASE, DEL, F8   ürítés      F3   kijelölés be, ki      F2   mentés      F10   kilépés
+  ERASE, DEL, F8   ürítés      F3   kijelölés be, ki      F2   mentés      SHIFT+F2   kilépés
   F5, F6     másolás és beillesztés. Ha a beillesztés helye ki van jelölve, az egészet kitölti; a képletek hivatkozásai vele mozdulnak ($A$1 nem).
-  F7   keresés      F9   menü: rendezés, sor és oszlop beszúrása, törlése, oszlopszélesség, ugrás, mentés más néven, csak az értékek mentése, elválasztó
+  F7   keresés      SHIFT+F1   menü: rendezés, sor és oszlop beszúrása, törlése, oszlopszélesség, ugrás, mentés más néven, csak az értékek mentése, elválasztó
 Képlet: =B2*C2   =(A1+3)/2^4   =B2*27%   =A1&" Ft"   =A1>5
 Függvények: SUM AVG MIN MAX COUNT (tartománnyal: B2:B9), IF(feltétel;ha igen;ha nem), ROUND(szám;jegyek), ABS, INT
 Ha a fájl pontosvesszős, a tizedesvessző is jó: 1,5. Szövegként rögzített szám: '0036

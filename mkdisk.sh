@@ -14,7 +14,8 @@ printf 'LOAD BASH.COM\r\n' > "$B/EXDOS.INI"
 M="$H/demo/MCEDIT.MNU"; mkdir -p "$B/720"; cp "$B/BASH.COM" "$B/720/BASH.COM"
 [ "$S" != 720 ] || { python3 "$H/tools/cut720.py" "$B/BASH.COM" "$B/bash.map" "$B/720/BASH.COM"; M=; }
 mcopy -i "$I" "$B/720/BASH.COM" "$B/BASH.MAN" "$B/EXDOS.INI" "$H/demo/BASH.RC" "$H/demo/MC.MNU" "$H/demo/MC.EXT" ${M:+"$M"} ::
-mmd -i "$I" ::DEMO ::BIN; mcopy -i "$I" "$H"/demo/*.SH "$H"/demo/*.AWK "$H/demo/SALES.TXT" "$H/demo/BOLT.CSV" "$H/demo/MINTA.ZIP" "$H"/demo/*.PT3 "$H"/demo/*.BAS "$H"/demo/*.ASM ::DEMO
+mmd -i "$I" ::DEMO ::BIN; mcopy -i "$I" "$H"/demo/*.SH "$H"/demo/*.AWK "$H/demo/SALES.TXT" "$H"/demo/*.BAS "$H/demo/HELLO.ASM" ::DEMO
+[ "$S" = 720 ] || mcopy -i "$I" "$H/demo/BOLT.CSV" "$H/demo/MINTA.ZIP" "$H"/demo/*.PT3 "$H/demo/PROBA.ASM" "$H/demo/HIBA.ASM" ::DEMO     # (some room must stay on a 720 KB disk)
 for f in "$@"; do
   if [ -d "$f" ]; then mcopy -s -i "$I" "${f%/}" ::; else mcopy -i "$I" "$f" ::BIN; fi ||
     { echo "Nem fert ra (vagy nincs meg): $f"
@@ -24,5 +25,5 @@ done
 if [ "$S" = 2880 ]; then
   for f in "$H"/kiadas/*.BAS "$H"/kiadas/*.INC "$H"/kiadas/*.ASM "$H/kiadas/PROJEKT"; do mcopy -s -o -i "$I" "$f" ::DEMO 2>/dev/null || true; done
 fi
-mcopy -i "$I" "$H"/demo/*.PIC ::DEMO 2>/dev/null || echo "(a DEMO/*.PIC kepeknek nem maradt hely)"
+[ "$S" = 720 ] || mcopy -i "$I" "$H"/demo/*.PIC ::DEMO 2>/dev/null || echo "(a DEMO/*.PIC kepeknek nem maradt hely)"
 mdir -i "$I" ::

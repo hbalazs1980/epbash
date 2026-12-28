@@ -168,7 +168,7 @@ static void keysh(void) {
   li = 0; at(13, 46); ik(7); os(" 2 3   5 6 7      S D   G H J"); at(14, 46); os("Q W E R T "); oc((char)pkey('y') - 32); os(" U    "); oc((char)pkey('z') - 32); os(" X C V B N M"); at(15, 46); ik(1); os("C D E F G A B +1 C D E F G A B");
   at(17, 46); ik(1); os("SPACE this pattern  ENTER the tune"); at(18, 46); os("A silence   DEL empty   , . octave");
   at(20, 0); ik(1); os(" I O K instrument, chord, volume (SHIFT: back)   < > position   P other pattern "); at(21, 0); os(" F position in, SHIFT-F out   8 copy  9 put  0 clear  + - higher, lower   4 step"); 
-  at(23, 0); { static cc *const f[] = { "Help", "Save", "Slower", "Faster", "Rows", "Loop", "Title", "Undo", "New", "Quit" }; u8 i; for (i = 0; i < 10; i++) { ik(1); if (i > 8) num(10); else oc('1' + i); ik(5); op(f[i], 6); if (i < 9) { ik(1); oc(' '); } } } of();
+  at(23, 0); { cc *s = "\0011\005Help \001 2\005Save \001 3\005Slower\001 4\005Faster\001 5\005Rows \001 6\005Loop \001 7\005Title\001 8\005Undo \001 S-F1\005New \001 ESC\005Quit \001"; for (; *s; s++) if (*s < 8) ik(*s); else oc(*s); } oc(25); of();
 }
 static void all_(void) { li = 0; head(); side(); keysh(); grid(); }
 static void msg(cc *m) { li = 0; at(22, 0); ik(3); op(m, 78); of(); }
@@ -272,7 +272,7 @@ static void help(void) {
     " 8 9 0 the pattern is copied, put down, emptied\n"
     " + -   the notes of this voice higher, lower\n\n"
     " F2 save   F3 F4 slower, faster (6 is usual)   F5 rows (48: a waltz)   F7 title\n"
-    " F8 takes the last change back   F9 a new tune   ESC end\n"
+    " F8 takes the last change back   S-F1 a new tune   ESC end\n"
     " play -v tune.pt3 shows it with the colours.\n");
   con_flush(); key(); mc_scr(1); all_();
 }

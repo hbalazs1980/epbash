@@ -132,9 +132,10 @@ static void cmdline(void) {             /* the inverse character is the cursor *
   { u8 n = cn - s; char *t = cl + s; k -= s; if (n > w) n = w; for (s = 0; s < n; s++) { ik(s == k ? 5 : 1); oc(t[s]); } if (k >= n) { ik(5); oc(' '); } } ik(1); oc(25); of();
 }
 static void keys(void) {
-  static cc *const k[] = { "Help", "Menu", "View", "Edit", "Copy", "RenMov", "Mkdir", "Delete", "PullDn", "Quit" }; u8 i; char t[4];
+  static cc *const k[] = { "Help", "Menu", "View", "Edit", "Copy", "RenMov", "Mkdir", "Delete" }; u8 i;
   at(23, 0);
-  for (i = 0; i < 10; i++) { ltoa10(i + 1, t); ik(1); os(t); ik(5); op(k[i], i == 9 ? 5 : 6); ik(1); if (i < 9) oc(' '); }
+  for (i = 0; i < 8; i++) { ik(1); if (i) oc(' '); oc('1' + i); ik(5); op(k[i], strlen(k[i]) < 6 ? 5 : 6); }
+  ik(1); os(" S-F1"); ik(5); os("Menu "); ik(1); os(" S-F2"); ik(5); os("Quit "); ik(1); oc(25);        /* (the Enterprise has eight function keys) */
   of();
 }
 static void all_(void) { if (mcmb) { of(); mc_bar(255); li = 0; } frame(0); frame(1); list(0); list(1); cmdline(); keys(); }

@@ -147,7 +147,7 @@ void BANKED(mc_help)(void) {
     " TAB other panel  ENTER opens, starts  C-ENTER (Esc ENTER) the name to the line\n"
     " INS C-t SPACE, SHIFT-UP/DOWN  select   + - *  select, unselect a group, invert\n"
     " F1 help F2 menu F3 view F4 edit F5 copy F6 move F7 mkdir F8 delete\n"
-    " F9 (SHIFT-F1) pull-down menus  F10 (SHIFT-F2) quit  Esc 1...Esc 0 = F1...F10\n"
+    " SHIFT-F1 pull-down menus  SHIFT-F2 quit, or type exit   Esc 1...Esc 8 = F1...F8\n"
     " SHIFT-F4 a new file  SHIFT-F5, F6 copy, rename here\n\n"
     " C-s quick search   C-o the output of the commands   C-u swap    C-r read again\n"
     " Esc ? find a file (C-f)  C-w on the whole card      C-k tree    C-l drive\n"

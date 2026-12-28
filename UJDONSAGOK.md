@@ -1,5 +1,6 @@
 # Az EPBASH 1.20 újdonságai
 
+- **Nincs többé F9 és F10.** A gépen nyolc funkcióbillentyű van, ezért az alsó sorok, a menük és a súgók a valódi billentyűket írják: SHIFT+F1 a menü, SHIFT+F2 a kilépés (`mc`, `mcedit`, `mcview`, `sheet`, `compose`).
 - **`top`:** élő kép a memóriáról és a processzorról. Megmutatja, a shell mely részei vannak betöltve, mennyi a szabad memória, és mennyit visznek el a megszakítások. A `k` kidob egy részt a memóriából.
 - **`sysinfo`:** a gép adatai egy képernyőn: processzor, memória, EXOS, a ROM-ok a verziójukkal, a meghajtók szabad hellyel.
 - **`memtest`:** végignézi a teljes memóriát, a használt részeket is, adatvesztés nélkül. Hibánál kiírja a szegmenst, a címet és a rossz biteket. 1,6 MB kb. egy perc.

@@ -166,9 +166,10 @@ static void bar(void) {                 /* the line above the text */
   for (i = on - bs_; i < 74; i++) oc(' '); os("[*][X]"); of();
 }
 static void keysl(void) {
-  static cc *const k[] = { "Help", "Save", "Mark", "Replac", "Copy", "Move", "Search", "Delete", "PullDn", "Quit" }; u8 i, n; cc *s;
+  static cc *const k[] = { "Help", "Save", "Mark", "Replac", "Copy", "Move", "Search", "Delete" }; u8 i, n; cc *s;
   at(23, 0);
-  for (i = 0; i < 10; i++) { ik(1); if (i == 9) os("10"); else { oc(' '); oc('1' + i); } ik(5); s = k[i]; for (n = 0; *s; n++) oc(*s++); for (; n < 6 && i < 9; n++) oc(' '); }
+  for (i = 0; i < 8; i++) { ik(1); if (i) oc(' '); oc('1' + i); ik(5); s = k[i]; for (n = 0; *s; n++) oc(*s++); for (; n < 5; n++) oc(' '); }
+  ik(1); os(" S-F1"); ik(5); os("Menu "); ik(1); os(" S-F2"); ik(5); os("Quit ");
   ik(1); oc(25); of();
 }
 static void pic(Pic *p) {               /* what the rows look like depends on this and on the text */

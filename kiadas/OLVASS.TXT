@@ -24,7 +24,7 @@ Az első parancsok:
   help        a beépített parancsok
   man ls      egy parancs leírása
   mc          fájlkezelő, CTRL+L: partíciók
-  mcedit f    szerkesztő, mint a linuxos (F9 menü)
+  mcedit f    szerkesztő, mint a linuxos (SHIFT+F1 menü)
   mcview f    fájlnéző, mint a linuxos (mc: F3)
   sheet demo/bolt.csv  táblázatkezelő
   patch f <folt        a diff kimenetének alkalmazása

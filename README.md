@@ -9,7 +9,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
-- **Midnight Commander-szerű fájlkezelő (`mc`), saját fejlesztés, a linuxos `mc` kezelését követi:** két panel, menüsor legördülő menükkel (F9), gombos ablakok, az ismert ESC és CTRL+X billentyűk, gyorslista, CTRL+O, szűrő, rendezés, könyvtárfa, kilenc színtéma, a fájlok típus szerint színezve, keresés vagy egy parancs találatai a panelben, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
+- **Midnight Commander-szerű fájlkezelő (`mc`), saját fejlesztés, a linuxos `mc` kezelését követi:** két panel, menüsor legördülő menükkel (SHIFT+F1), gombos ablakok, az ismert ESC és CTRL+X billentyűk, gyorslista, CTRL+O, szűrő, rendezés, könyvtárfa, kilenc színtéma, a fájlok típus szerint színezve, keresés vagy egy parancs találatai a panelben, másolás, mozgatás, törlés, keresés, könyvtárak összehasonlítása, saját menü. A **ZIP és a lemezkép (`.img`, `.dsk`) könyvtárként nyílik meg**, és mindkettőbe **írni is lehet**.
   Beállítható, melyik kiterjesztést mi nyissa meg (`mc.ext`).
 - **Szövegszerkesztő a linuxos `mcedit` mintájára (`mcedit`):** ugyanaz a kék képernyő, menüsor és billentyűzet. Blokkok és oszlopos blokkok, keresés és csere reguláris kifejezéssel is, visszavonás és újra, színes `.sh`, `.bas` és `.asm` forrás, több fájl egyszerre, makrók, könyvjelzők, saját menü. 65 000 bájtos szövegekig, 256 KB memóriától.
 - **Fájlnéző a linuxos `mcview` mintájára (`mcview`, az `mc`-ben F3):** szöveg és szerkeszthető hexa nézet, keresés reguláris kifejezéssel is, ugrás, könyvjelzők. Az EPBASH saját nézője, a `less` is megmaradt; a `VIEWER` változóval választhatsz, az EPVI vagy bármilyen parancs is lehet.
@@ -74,7 +74,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 |---|---|
 | `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI, az EPZ80 és az EPBA egyben |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI, az `mcedit`, az `mcview`, a `patch` és a `sheet` nélkül |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
@@ -157,7 +157,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - Az indító nélkül: File > Configuration > Load from ASCII file (`~/ep128emu/share/ep128emu/config/ep128uk/EP_128k_EXDOS.cfg`), Options > Disk > Configure (az A: meghajtóba az `epbash.img`), majd CTRL+F11.
 - **A RESET gomb az emulátorban az F11.**
 - **Lassú a betöltés?** Az ep128emu a lemez sebességét is valósághűen utánozza. A bal ALT+W kikapcsolja a sebességkorlátot, a bal ALT+E visszaállítja a rendes sebességet.
-- **Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` F9-e a **SHIFT+F1** (vagy ESC `9`), az F10-e a **SHIFT+F2** (vagy ESC `0`).
+- **Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` menüje a **SHIFT+F1** (vagy ESC `9`), a kilépés a **SHIFT+F2** (vagy ESC `0`).
 
 ## 2. A legfontosabb tudnivalók
 
@@ -349,7 +349,7 @@ Minden meghajtónak saját kukája van (`trash -l g:`). Az `rm` és az `mc` F8 �
 | Parancs | Hatás |
 |---|---|
 | `undelete` | mi hozható még vissza ebben a könyvtárban (`-a`: azt is mutatja, ami már nem) |
-| `undelete -i` | kérdez, és kihozza a kiválasztottat (az `mc`-ben F9, Command, Undelete files) |
+| `undelete -i` | kérdez, és kihozza a kiválasztottat (az `mc`-ben SHIFT+F1, Command, Undelete files) |
 | `undelete -o e: level.txt` | másik meghajtóra hozza ki; ez a biztosabb |
 
 Törléskor az EXDOS csak a név első betűjét írja át, a tartalom addig marad meg, amíg más nem kerül a helyére. A lista megmondja: `good` jó eséllyel ép, `doubtful` darabokban lehetett (nézd meg), `overwritten` elveszett.
@@ -581,16 +581,16 @@ A linuxos `mcview` mintájára készült, saját megvalósítás. A fájl méret
 | Billentyű | Hatás |
 |---|---|
 | fel, le (`k` `j`); SPACE, `b`; `d`, `u`; `g`, `G` | egy sor; lap előre, vissza; fél lap; eleje, vége |
-| F2; F4; F8; F9 | sortörés; **hexa nézet**; nyers vagy értelmezett (BASIC-lista); vastag és aláhúzott szöveg |
+| F2; F4; F8; SHIFT+F1 | sortörés; **hexa nézet**; nyers vagy értelmezett (BASIC-lista); vastag és aláhúzott szöveg |
 | F5 | ugrás sorra, százalékra, helyre |
 | F7, `/`, `?`; `n`, `N` | keresés előre, vissza (szöveg, reguláris kifejezés, hexa, `*` `?`); a következő, a másik irányba |
 | szám `m`, szám `r`; ESC `r` | könyvjelző, vissza oda; vonalzó |
 | CTRL+F, CTRL+B | a könyvtár következő, előző fájlja |
-| F3, F10, `q`, ESC ESC | kilépés |
+| F3, SHIFT+F2, `q`, ESC ESC | kilépés |
 
 Hexában az F2 után átírhatod a bájtokat, az F6 menti őket.
 
-**Melyik nézőt nyissa meg az F3?** Az `mc`-ben F9, Options, `F3 opens mcview, not less` vált a kettő között. Induláskor a `bash.rc` dönt: `VIEWER=less`, `VIEWER=mcview` vagy bármilyen parancs, például `VIEWER=epvi`.
+**Melyik nézőt nyissa meg az F3?** Az `mc`-ben SHIFT+F1, Options, `F3 opens mcview, not less` vált a kettő között. Induláskor a `bash.rc` dönt: `VIEWER=less`, `VIEWER=mcview` vagy bármilyen parancs, például `VIEWER=epvi`.
 A ZIP-ben és a lemezképben lévő fájlt mindig a beépített nézők egyike mutatja.
 
 **Az EPBASH saját nézője (`less fájl`, `parancs | less`)**
@@ -742,7 +742,7 @@ Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a cs
     sheet -s ';' adat.txt    más elválasztójel; különben magától felismeri
 
 Mozgás a nyilakkal, CTRL-lal lapoz, ALT-tal a szélére ugrik. Gépelésre új tartalom kerül a cellába, F4 javítja, F8 üríti. SHIFT + nyilak kijelöl, F5 másol, F6 beilleszt vagy kitölt, F7 keres, F2 ment,
-F9 a menü: rendezés, sor és oszlop beszúrása, törlése, szélesség, ugrás, mentés más néven, csak az értékek mentése.
+SHIFT+F1 a menü: rendezés, sor és oszlop beszúrása, törlése, szélesség, ugrás, mentés más néven, csak az értékek mentése.
 
 - Képletek: `=B2*C2`, `=(A1+3)/2^4`, `=B2*27%`, `=A1&" Ft"`, `=SUM(D2:D9)`, `AVG MIN MAX COUNT`, `=IF(B2>100;1;0)`, `ROUND ABS INT`. Másoláskor a hivatkozások vele mozdulnak, a `$A$1` nem.
 - A fájlban a képlet marad meg, így a PC táblázatkezelőjében is számol. Pontosvesszős fájlban a tizedesvessző is jó.
@@ -847,9 +847,9 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | F3, F4 | megnézés (`mcview`, másik is választható, 5. fejezet); szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
 | F5, F6 | másolás; mozgatás vagy átnevezés, a célt átírhatod. SHIFT+F5, SHIFT+F6 ugyanabban a könyvtárban |
 | F7, F8 | új könyvtár; törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
-| **F9** (SHIFT+F1) | **legördülő menük**: Left, File, Command, Options, Right |
-| F10 (SHIFT+F2) | kilépés a shellbe (ugyanez az `exit` beírva) |
-| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `0` = F10) |
+| **SHIFT+F1** | **legördülő menük**: Left, File, Command, Options, Right |
+| SHIFT+F2 | kilépés a shellbe (ugyanez az `exit` beírva) |
+| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `9` = SHIFT+F1, ESC `0` = SHIFT+F2) |
 | CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
 | **CTRL+O** | a parancsok képernyője a panelek helyett; egy gomb visszahozza a paneleket |
 | **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
@@ -874,10 +874,10 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 **Ablakok.** A TAB vagy a nyilak lépnek a gombok között, az ENTER megnyomja, ESC elhagyja az ablakot; a gomb nagybetűje is jó. Ha a célnál már van ilyen nevű fájl, látod mindkettő méretét és dátumát, és választhatsz:
 `Yes`, `No`, `All` (mindet), `Update` (csak amelyik újabb), `nOne` (egyiket sem), `aBort` (megáll). Nem üres könyvtár törlésénél külön is rákérdez.
 
-**Beállítások (F9, Options).** Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, az F3 nézője, a fájlok színe, és kilenc színtéma. Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
-A szűrő (F9, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
+**Beállítások (SHIFT+F1, Options).** Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, az F3 nézője, a fájlok színe, és kilenc színtéma. Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
+A szűrő (SHIFT+F1, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
 
-**A fájlok színe** a típusukat mutatja. F9, Options, `File colours` kikapcsolja, `Edit the file colours` elkészíti és megnyitja az `mc.col` fájlt, ahol átírhatod: `txt doc : brown` vagy `bas : #F80`. Világos témában csak az `mc.col` megléte esetén színez.
+**A fájlok színe** a típusukat mutatja. SHIFT+F1, Options, `File colours` kikapcsolja, `Edit the file colours` elkészíti és megnyitja az `mc.col` fájlt, ahol átírhatod: `txt doc : brown` vagy `bas : #F80`. Világos témában csak az `mc.col` megléte esetén színez.
 
 ![Fájlszínek](kepek/mc_colours.png)
 
@@ -968,7 +968,7 @@ A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője
 | Billentyű | Hatás |
 |---|---|
 | F2; ESC F2 | mentés; mentés másként |
-| F9 (SHIFT+F1); F10 (SHIFT+F2, ESC ESC); F1 | menük; kilépés; súgó |
+| SHIFT+F1; SHIFT+F2, ESC ESC; F1 | menük; kilépés; súgó |
 | F3, SHIFT + nyilak; SHIFT+F3, ESC + nyilak | kijelölés; oszlopos kijelölés |
 | F5, F6, F8 | a blokk másolása, mozgatása, törlése |
 | CTRL+INS, SHIFT+DEL, SHIFT+INS | vágólap (az `mcedit.clp` fájl) |
@@ -985,7 +985,7 @@ A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője
 - **Sebesség:** gépelés és kurzormozgás kb. 0,15 másodperc, egy képernyőnyi lapozás 0,8. Az 1.19.1 óta a többi is gyorsabb: F3 1,2 helyett 0,2, F5 1,4 helyett 0,5, F8 1,2 helyett 0,5, CTRL+U 1,2 helyett 0,3–0,5, keresés 1,6 helyett 0,4, menü nyitása 0,6 helyett 0,3 másodperc. Emulátorban mérve, 4 MHz-en, színes assembly forrással.
 - **Memória:** 256 KB kell hozzá. Egy szöveg legfeljebb 65 000 bájt, 256 KB-os gépen 32 KB. Nagyobb fájlhoz az EPVI való.
 - **Mentés:** alapból előbb ideiglenes fájlba ír, és csak a kész fájllal cseréli ki a régit. Betelt lemeznél a régi fájl marad meg.
-- A beállítások (F9, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
+- A beállítások (SHIFT+F1, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
 - Amíg nyitva van, `.com` program nem indítható belőle, a shell saját parancsai igen.
 - A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch`, a `sheet` és a `top`.
 - Ami nincs meg: levélküldés, helyesírás-ellenőrzés, kódlapválasztás, átméretezhető ablakok.
@@ -1086,6 +1086,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 ## 10. Változások
 
 **1.20** (2026-12-28)
+- **Nincs többé F9 és F10.** Az Enterprise 128-on nyolc funkcióbillentyű van, ezért az `mc`, az `mcedit`, az `mcview`, a `sheet` és a `compose` alsó sora, menüi és súgója a valódi billentyűket írja: SHIFT+F1 a menü, SHIFT+F2 a kilépés. A billentyűk maguk ugyanazok, mint eddig.
 - Új: `top`, `sysinfo`, `memtest`, `bench`, `keytest`, a gép vizsgálatára (5. fejezet, a kézikönyvben a 20. fejezet).
 - Javítás: a `date -s` után a shell futási ideje (`SECONDS`, `time`) nem ugrik el.
 

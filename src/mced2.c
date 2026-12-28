@@ -143,7 +143,7 @@ end:
 /* ---- the menus: ~ stands before the letter that chooses the line */
 typedef struct { cc *t, *k; u8 c; } Mi;
 static const Mi mf[] = { { "~Open file...", "", C_OPEN }, { "~New", "C-n", C_NEW }, { "~Close", "Esc q", C_CLOSE }, { "~History...", "Esc E", C_HIST }, { 0, 0, 1 }, { "~Save", "F2", C_SAVE }, { "Save ~as...", "Esc F2", C_SAVEAS }, { 0, 0, 1 }, { "~Insert file...", "S-F5", C_INSF }, { "Co~py to file...", "C-f", C_BLK }, { 0, 0, 1 },
-  { "~User menu...", "S-F8", C_UMENU }, { 0, 0, 1 }, { "A~bout...", "", C_ABOUT }, { 0, 0, 1 }, { "~Quit", "F10", C_QUIT }, { 0, 0, 0 } };
+  { "~User menu...", "S-F8", C_UMENU }, { 0, 0, 1 }, { "A~bout...", "", C_ABOUT }, { 0, 0, 1 }, { "~Quit", "S-F2", C_QUIT }, { 0, 0, 0 } };
 static const Mi me_[] = { { "~Undo", "C-u", C_UNDO }, { "~Redo", "Esc r", C_REDO }, { 0, 0, 1 }, { "~Toggle ins/overw", "Ins", C_INS }, { 0, 0, 1 }, { "To~ggle mark", "F3", C_MARK }, { "~Mark columns", "S-F3", C_CMARK }, { "Mark ~all", "", C_MALL }, { "U~nmark", "", C_UNMARK }, { 0, 0, 1 }, { "Cop~y", "F5", C_COPY }, { "Mo~ve", "F6", C_MOVE }, { "~Delete", "F8", C_REMOVE },
   { 0, 0, 1 }, { "C~opy to clipfile", "C-Ins", C_CCOPY }, { "~Cut to clipfile", "S-Del", C_CCUT }, { "Pa~ste from clipfile", "S-Ins", C_CPASTE }, { 0, 0, 1 }, { "~Beginning", "Esc <", C_TOP }, { "~End", "Esc >", C_BOT }, { 0, 0, 0 } };
 static const Mi ms[] = { { "~Search...", "F7", C_FIND }, { "Search ~again", "S-F7", C_AGAIN }, { "~Replace...", "F4", C_REPL }, { 0, 0, 1 }, { "~Toggle bookmark", "Esc k", C_BM }, { "~Next bookmark", "Esc j", C_BMN }, { "~Prev bookmark", "Esc i", C_BMP }, { "~Flush bookmarks", "Esc o", C_BMF }, { 0, 0, 0 } };
@@ -220,7 +220,7 @@ out:
 }
 static cc help[] =
   "F2 save       ESC F2 save as...\0F3 mark       SHIFT+F3 columns\0F5 copy  F6 move  F8 delete the block\0F4 replace    F7 search\0SHIFT+F7 search again\0SHIFT+F5 insert a file\0C-f the block into a file\0C-u undo      ESC r redo\0"
-  "C-y delete the line\0C-k delete to the end of the line\0ESC d  ESC ERASE delete a word\0C-Ins S-Del S-Ins clipfile\0C-n new file  ESC w next file\0F9 menu       F10 or ESC ESC quit\0ESC < ESC > the ends of the text\0"
+  "C-y delete the line\0C-k delete to the end of the line\0ESC d  ESC ERASE delete a word\0C-Ins S-Del S-Ins clipfile\0C-n new file  ESC w next file\0S-F1 menu     S-F2 or ESC ESC quit\0ESC < ESC > the ends of the text\0"
   "SHIFT+arrows mark\0ESC, arrow mark columns\0ALT+up, down a page\0ALT+left, right ends of the line\0CTRL+left, right words\0CTRL+up, down scroll\0ESC l go to a line\0ESC n line numbers\0ESC _ tabs and blanks\0ESC b matching bracket\0ESC k j i o bookmarks\0"
   "ESC p format the paragraph\0ESC t sort the block\0ESC u output of a command\0ESC TAB complete the word\0ESC ENTER find the declaration\0C-r macro     C-q literal\0C-s colours   C-o a command\0";
 static void hlp(void) {

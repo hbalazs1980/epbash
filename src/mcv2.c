@@ -7,14 +7,15 @@
 static Vp *vp;
 static u8 hexd(u8 c) { return isdg(c) ? c - '0' : (c = lo(c), c >= 'a' && c <= 'f') ? c - 'a' + 10 : 255; }
 static void keys(void) {
-  static cc *const k[] = { "Help", "UnWrap", "Quit", "Hex", "Goto", "", "Search", "Raw", "Format", "Quit" }; u8 i, n; cc *s;
+  static cc *const k[] = { "Help", "UnWrap", "Quit", "Hex", "Goto", "", "Search", "Raw" }; u8 i, n; cc *s;
   at(23, 0);
-  for (i = 0; i < 10; i++) {
-    ik(1); if (i == 9) os("10"); else { oc(' '); oc('1' + i); } ik(5); s = k[i];
+  for (i = 0; i < 8; i++) {
+    ik(1); if (i) oc(' '); oc('1' + i); ik(5); s = k[i];
     if (i == 1) s = vp->hx ? w->ed ? "View" : "Edit" : vp->unw ? "Wrap" : s;
-    if (i == 3 && vp->hx) s = "Ascii"; if (i == 5 && vp->hx) s = "Save"; if (i == 6 && vp->hx) s = "HxSrch"; if (i == 7 && vp->raw) s = "Parse"; if (i == 8 && vp->fmt) s = "Unform";
-    for (n = 0; *s; n++) oc(*s++); for (; n < 6 && i < 9; n++) oc(' ');
+    if (i == 3 && vp->hx) s = "Ascii"; if (i == 5 && vp->hx) s = "Save"; if (i == 6 && vp->hx) s = "HxSrch"; if (i == 7 && vp->raw) s = "Parse";
+    for (n = 0; *s; n++) oc(*s++); for (; n < 6; n++) oc(' ');
   }
+  ik(1); os("S-F1"); ik(5); os(vp->fmt ? "Unformat  " : "Format    ");
   ik(1); oc(25); of();
 }
 static void ruler(void) {
@@ -101,8 +102,8 @@ static u8 wsave(void) {                 /* the changed bytes into the file; 0 = 
 }
 static void help(void) {
   static cc *const h[] = { "F1  this help                        F2  wrap lines on, off (hex: edit)", "F4  text, hex                        F5  go to a line, percent, place", "F7  search   / forward   ? backwards", "n  the next one     N  the other way   C-s forward   C-r backwards",
-    "F8  raw, parsed (BASIC listings)     F9  formatted: bold, underlined", "UP DOWN k j   a line                 LEFT RIGHT h l   sideways (not wrapped)", "SPACE f C-v   C-DOWN   a page down   b Esc v   C-UP   a page up", "d u  half a page                     g G   Esc < Esc >   the ends", "C-LEFT, C-RIGHT   ten columns",
-    "0-9 m  a bookmark here               0-9 r  back to the bookmark", "Esc r  ruler above, below, off       C-f C-b  the next, last file", "", "Hex: arrows move the cursor, TAB goes to the text side and back,", "F2 lets you type new bytes, F6 writes them into the file.", "", "F3 F10 q  or Esc Esc  quit          Esc 1 ... Esc 0  =  F1 ... F10" };
+    "F8  raw, parsed (BASIC listings)   S-F1  formatted: bold, underlined", "UP DOWN k j   a line                 LEFT RIGHT h l   sideways (not wrapped)", "SPACE f C-v   C-DOWN   a page down   b Esc v   C-UP   a page up", "d u  half a page                     g G   Esc < Esc >   the ends", "C-LEFT, C-RIGHT   ten columns",
+    "0-9 m  a bookmark here               0-9 r  back to the bookmark", "Esc r  ruler above, below, off       C-f C-b  the next, last file", "", "Hex: arrows move the cursor, TAB goes to the text side and back,", "F2 lets you type new bytes, F6 writes them into the file.", "", "F3 q  or Esc Esc  quit          Esc 1 ... Esc 0  =  F1 ... F10" };
   u8 i; box(78, 20, "Help: mcview");
   for (i = 0; i < 16; i++) { at(by_ + 2 + i, bx + 2); os(h[i]); } key(); shut();
 }

@@ -96,8 +96,8 @@ static void heads(void) {
   if (c == 64 && colx(64) < 80) oc(25);
 }
 static void skeys(void) {
-  static cc *const k[] = { "Help", "Save", "Mark", "Edit", "Copy", "Paste", "Search", "Delete", "Menu", "Quit" }; u8 i;
-  at(23, 0); for (i = 0; i < 10; i++) { ik(1); if (i == 9) os("10"); else { oc(' '); oc('1' + i); } ik(5); op(k[i], i < 9 ? 6 : 5); } ik(1); oc(25); of();
+  static cc *const k[] = { "Help", "Save", "Mark", "Edit", "Copy", "Paste", "Search", "Delete" }; u8 i;
+  at(23, 0); for (i = 0; i < 8; i++) { ik(1); if (i) oc(' '); oc('1' + i); ik(5); op(k[i], strlen(k[i]) < 6 ? 5 : 6); } ik(1); os(" S-F1"); ik(5); os("Menu "); ik(1); os(" S-F2"); ik(5); os("Quit "); ik(1); oc(25); of();
 }
 static void sdraw(void) { u8 i; heads(); for (i = 0; i < ROWS; i++) rowat(tr + i); }
 static u8 fail(u8 k) {                  /* 1: it did not work */
@@ -130,7 +130,7 @@ out:
 }
 static void shelp(void) {
   static cc *const h[] = { "arrows   move          SHIFT+arrows   mark cells", "CTRL+arrows   a page          ALT+arrows   the ends", "ENTER, TAB   a cell down, to the right          ERASE, DEL   empty it",
-    "Type a number, a text or a formula. '12 is a text.", "", "F2 save   F3 mark, unmark   F4 change the cell   F5 copy the marked cells", "F6 paste here, or fill the marked cells   F7 search   F8 empty the cells", "F9 menu: sort, insert, delete, width, go to a cell, save as   F10 quit", "",
+    "Type a number, a text or a formula. '12 is a text.", "", "F2 save   F3 mark, unmark   F4 change the cell   F5 copy the marked cells", "F6 paste here, or fill the marked cells   F7 search   F8 empty the cells", "S-F1 menu: sort, insert, delete, width, go to, save as   S-F2 quit", "",
     "Formulas:  =B2*C2   =(A1+3)/2^4   =A1&\" text\"   =B2*27%   $A$1 stays", "SUM(B2:B9) AVG MIN MAX COUNT   IF(A1>5;1;0)   ROUND(A1;2) ABS INT", "", "#DIV/0!  division by zero     #VALUE!  a text, not a number", "#CIRC!  it needs itself       #SYNTAX!  not understood" };
   u8 i; box(76, 17, "Help: sheet"); for (i = 0; i < 14; i++) { at(by_ + 1 + i, bx + 2); os(h[i]); } key(); shut();
 }

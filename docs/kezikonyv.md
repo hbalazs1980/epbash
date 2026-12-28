@@ -91,16 +91,16 @@ sh hello.sh         # egy parancsfájl futtatása
 |---|---|
 | F3, F4 | megnézi, szerkeszti a kurzor alatti fájlt |
 | F5, F6, F8 | másol, áthelyez vagy átnevez, töröl |
-| F9 (SHIFT+F1) | legördülő menü, ezekben minden megtalálható |
-| F10 (SHIFT+F2) | kilép az `mc`-ből |
+| SHIFT+F1 | legördülő menü, ezekben minden megtalálható |
+| SHIFT+F2 | kilép az `mc`-ből |
 
-![F3: a fájl tartalma, F10 a vége](kepek/qs_view.png) ![F9: menü](kepek/qs_menu.png)
+![F3: a fájl tartalma, SHIFT+F2 a vége](kepek/qs_view.png) ![SHIFT+F1: menü](kepek/qs_menu.png)
 
 ENTER a fájl fajtája szerint indít: a programot és a parancsfájlt futtatja, a képet megmutatja, a zenét lejátssza, a ZIP-be belép. Próbáld ki a `demo` könyvtárban a `hajo.pic` és a `sail.pt3` fájlon.
 
 ## Megírod az első parancsfájlodat
 
-1. Lépj ki az `mc`-ből (F10, azaz SHIFT+F2), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
+1. Lépj ki az `mc`-ből (SHIFT+F2), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
 2. Gépeld be:
 
 ```
@@ -110,7 +110,7 @@ do
 done
 ```
 
-3. **F2**, majd ENTER menti, **F10** (SHIFT+F2) kilép.
+3. **F2**, majd ENTER menti, **SHIFT+F2** kilép.
 4. Futtasd: `sh elso.sh`.
 
 ![mcedit: mentés](kepek/qs_edit.png) ![Futtatás](kepek/qs_run.png)
@@ -205,7 +205,7 @@ A gép ALT billentyűje az emulátorban a jobb oldali Alt (AltGr).
 
 **Lassú a betöltés?** Az ep128emu a lemez sebességét is valósághűen utánozza. A bal ALT+W kikapcsolja a sebességkorlátot, a bal ALT+E visszaállítja a rendes sebességet.
 
-**Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` F9-e a **SHIFT+F1** (vagy ESC `9`), az F10-e a **SHIFT+F2** (vagy ESC `0`).
+**Az F9 és az F10 az emulátoré.** Az ep128emuban az F10 a szünet: a gép megáll, mintha lefagyott volna, és még egy F10-re folytatja. Az F9 a megjelenítés módját váltja, az F11 a RESET, az F12 képernyőképet ment. Az Enterprise 128-on csak F1–F8 van, ezért az `mc`, az `mcedit`, az `mcview` és a `sheet` menüje a **SHIFT+F1** (vagy ESC `9`), a kilépés a **SHIFT+F2** (vagy ESC `0`).
 
 ## Saját programok az emulátor lemezképére
 
@@ -349,7 +349,7 @@ Részletesen a 12. fejezetben.
 | shell | `exit` | IS-BASIC; 192 KB-tól a `:bash` innen is visszahoz |
 | shell | `basic` vagy `:basic` | IS-BASIC, visszatéréssel |
 | IS-BASIC | `:bash` | vissza a shellbe vagy az `mc`-be |
-| `mc` | `exit` beírva, vagy F10 | shell |
+| `mc` | `exit` beírva, vagy SHIFT+F2 | shell |
 | bármelyik program | a program saját kilépése, vagy egy RESET | vissza a shellbe |
 
 
@@ -470,7 +470,7 @@ Minden meghajtónak saját kukája van. Ha az `rm` is a kukába tegyen: `alias r
 | Parancs | Hatás |
 |---|---|
 | `undelete` | mi hozható még vissza ebben a könyvtárban (`-a`: azt is mutatja, ami már nem) |
-| `undelete -i` | kérdez, és kihozza a kiválasztottat (az `mc`-ben F9, Command, Undelete files) |
+| `undelete -i` | kérdez, és kihozza a kiválasztottat (az `mc`-ben SHIFT+F1, Command, Undelete files) |
 | `undelete -o e: level.txt` | másik meghajtóra hozza ki; ez a biztosabb |
 
 Törléskor az EXDOS csak a név első betűjét írja át, a tartalom addig marad meg, amíg más nem kerül a helyére. A lista megmondja: `good` jó eséllyel ép, `doubtful` darabokban lehetett (nézd meg), `overwritten` elveszett.
@@ -566,9 +566,9 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | F3, F4 | megnézés (`mcview`, másik is választható, 8. fejezet); szerkesztés (képnél `paint`, `.pt3` zenénél `compose`); SHIFT+F4 új fájl |
 | F5, F6 | másolás; mozgatás vagy átnevezés, a célt átírhatod. SHIFT+F5, SHIFT+F6 ugyanabban a könyvtárban |
 | F7, F8 | új könyvtár; törlés: `Trash` a kukába (visszahozható), `Delete` végleg |
-| **F9** (SHIFT+F1) | **legördülő menük**: Left, File, Command, Options, Right |
-| F10 (SHIFT+F2) | kilépés a shellbe (ugyanez az `exit` beírva) |
-| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `0` = F10) |
+| **SHIFT+F1** | **legördülő menük**: Left, File, Command, Options, Right |
+| SHIFT+F2 | kilépés a shellbe (ugyanez az `exit` beírva) |
+| ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `9` = SHIFT+F1, ESC `0` = SHIFT+F2) |
 | CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
 | **CTRL+O** | a parancsok képernyője a panelek helyett; egy gomb visszahozza a paneleket |
 | **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
@@ -596,10 +596,10 @@ A TAB vagy a nyilak lépnek a gombok között, az ENTER megnyomja, ESC elhagyja 
 `Yes`, `No`, `All` (mindet), `Update` (csak amelyik újabb), `nOne` (egyiket sem), `aBort` (megáll). Nem üres könyvtár törlésénél külön is rákérdez.
 
 
-### Beállítások: F9, Options
+### Beállítások: SHIFT+F1, Options
 
 Menüsor, rejtett fájlok, várjon-e egy gombra a parancsok után, az F3 nézője (`F3 opens mcview, not less`), a fájlok színe, és a témák (kilenc van). Az `mc.ini` fájlba kerül a `BASH.COM` mellé, a gyorslista az `mc.hot` fájlba.
-A szűrő (F9, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
+A szűrő (SHIFT+F1, Left vagy Right, Filter) csak a mintának megfelelő fájlokat mutatja; a panel fejlécében látszik.
 
 ## Találatok a panelben
 
@@ -670,7 +670,7 @@ A fájlok színe a típusukat mutatja: külön színe van a programoknak, a szö
 
 ![Fájltípusok színesen](kepek/mc_colours.png)
 
-A színeket az `mc.col` fájl írja le a `BASH.COM` mellett. F9, Options, `Edit the file colours` elkészíti és megnyitja:
+A színeket az `mc.col` fájl írja le a `BASH.COM` mellett. SHIFT+F1, Options, `Edit the file colours` elkészíti és megnyitja:
 
 ```
 <dir>:white
@@ -679,9 +679,9 @@ txt doc me man:brown
 bas:#F80
 ```
 
-A kettőspont előtt a kiterjesztések állnak, utána a szín neve vagy `#RGB` hexában. A nevek: `black gray lightgray white red brightred green brightgreen brown yellow blue brightblue magenta brightmagenta cyan brightcyan`. Aki nem kér belőle, F9, Options, `File colours` alatt kikapcsolja. Világos hátterű témában csak akkor látszanak, ha van `mc.col`.
+A kettőspont előtt a kiterjesztések állnak, utána a szín neve vagy `#RGB` hexában. A nevek: `black gray lightgray white red brightred green brightgreen brown yellow blue brightblue magenta brightmagenta cyan brightcyan`. Aki nem kér belőle, SHIFT+F1, Options, `File colours` alatt kikapcsolja. Világos hátterű témában csak akkor látszanak, ha van `mc.col`.
 
-**Témák.** F9, Options, Appearance: kilenc téma. A nyilakkal lépkedve a képernyő rögtön mutatja, az ENTER megtartja.
+**Témák.** SHIFT+F1, Options, Appearance: kilenc téma. A nyilakkal lépkedve a képernyő rögtön mutatja, az ENTER megtartja.
 
 ![Színtémák](kepek/mc_theme.png)
 
@@ -727,12 +727,12 @@ Az `mc` F3 gombja ezt nyitja meg. A linuxos `mcview` mintájára készült, saj�
 | **F7**, `/`; `?` | keresés előre; visszafelé. Egyszerű szöveg, reguláris kifejezés, hexa bájtok vagy `*` `?` minta |
 | `n`, `N`; CTRL+S, CTRL+R | a következő találat, a másik irányba; előre, vissza |
 | F8 | nyersen, vagy értelmezve (a BASIC-program listája) |
-| F9 | a `man` oldalak vastag és aláhúzott szövege |
+| SHIFT+F1 | a `man` oldalak vastag és aláhúzott szövege |
 | számjegy, `m`; számjegy, `r` | könyvjelző (0 ... 9); vissza oda |
 | ESC `r` | vonalzó fent, lent, kikapcsolva |
 | CTRL+F, CTRL+B | a könyvtár következő, előző fájlja |
 | F1 | súgó |
-| F3, F10, `q`, ESC ESC | kilépés |
+| F3, SHIFT+F2, `q`, ESC ESC | kilépés |
 
 **Szerkesztés hexában.** Hexa nézetben a nyilak a kurzort mozgatják, a TAB a szöveges oldalra visz át. F2 után a beírt jegyek átírják a bájtot, a megváltozott bájtok színesek, az F6 menti őket. Mentés nélkül kilépve kérdez.
 
@@ -742,7 +742,7 @@ Az `mc` F3 gombja ezt nyitja meg. A linuxos `mcview` mintájára készült, saj�
 
 Kettő van: a linuxos mintájú `mcview` és az EPBASH korábbi saját nézője, a `less`. Mindkettő a parancssorból is elindítható. Az `mc`-ben így választhatsz:
 
-- F9, Options, `F3 opens mcview, not less`: ki- és bekapcsolva megjegyzi.
+- SHIFT+F1, Options, `F3 opens mcview, not less`: ki- és bekapcsolva megjegyzi.
 - A `bash.rc`-ben a `VIEWER` változó: `VIEWER=less`, `VIEWER=mcview`, vagy **bármilyen parancs**, például `VIEWER=epvi`. Induláskor ez erősebb a menüben beállítottnál. Külön programból kilépve az `mc` visszajön.
 
 A ZIP-ben és a lemezképben lévő fájlokat mindig a beépített nézők egyike mutatja. A `less` színezi a forráskódot, és a `d` gombra Z80 utasításként mutatja a bájtokat; ezt az `mcview` a linuxoshoz hasonlóan nem tudja.
@@ -783,7 +783,7 @@ Az `mcedit` a linuxos Midnight Commander szerkesztőjének mintájára készült
 - **Az `mc` F4 gombja** alapból az EPVI-t nyitja meg. Ha az `mcedit`-et szeretnéd, írd a `bash.rc`-be: `EDITOR=mcedit`.
 - **Memória:** 256 KB kell hozzá, 128 KB-os gépen az `edit` használható. Egy szöveg legfeljebb 65 000 bájt lehet, 256 KB-os gépen 32 KB. Nagyobb fájlhoz az EPVI való.
 
-![Kijelölt blokk egy assembly forrásban](kepek/mcedit.png) ![A legördülő menük (F9)](kepek/mcedit_menu.png)
+![Kijelölt blokk egy assembly forrásban](kepek/mcedit.png) ![A legördülő menük (SHIFT+F1)](kepek/mcedit_menu.png)
 
 A sárga téglalap a kurzor. A felső sorban a fájl neve, a blokk (`B`), a módosítás (`M`), a makrófelvétel (`R`) és a felülíró mód (`O`) jele, az oszlop, a képernyő első sora + a sor a képernyőn, a sor és a sorok száma, a hely bájtban, végül a kurzor alatti jel kódja áll. A tabulátorok és a sorvégi szóközök láthatók, a kijelzésüket az ESC `_` kapcsolja.
 
@@ -794,7 +794,7 @@ Az ALT szerepét az **ESC** veszi át: előbb az ESC, aztán a betű.
 | Billentyű | Hatás |
 |---|---|
 | **F2**; ESC F2 | mentés; mentés más néven, más sorvéggel (LF, CR LF, CR) |
-| F1, F9 (SHIFT+F1), F10 (SHIFT+F2, ESC ESC) | súgó; menük; kilépés |
+| F1, SHIFT+F1, SHIFT+F2, ESC ESC | súgó; menük; kilépés |
 | **F3**; SHIFT + nyilak | a kijelölés eleje, vége; kijelölés mozgás közben |
 | SHIFT+F3; ESC, majd nyilak | **oszlopos** (téglalap alakú) kijelölés |
 | **F5, F6, F8** | a blokk másolása, mozgatása a kurzorhoz, törlése |
@@ -824,8 +824,8 @@ Az Enterprise 128-on nincs F9 és F10 billentyű, az emulátorban pedig ezek az 
 
 | Mit szeretnél | Így | Vagy így |
 |---|---|---|
-| **kilépni** (F10) | **SHIFT+F2** | ESC, engedd el, majd `0`; vagy kétszer ESC |
-| a menüt megnyitni (F9) | **SHIFT+F1** | ESC, engedd el, majd `9` |
+| **kilépni** | **SHIFT+F2** | ESC, engedd el, majd `0`; vagy kétszer ESC |
+| a menüt megnyitni | **SHIFT+F1** | ESC, engedd el, majd `9` |
 
 Ha a szöveg nincs elmentve, az `mcedit` rákérdez: `Yes` = ment és kilép, `No` = mentés nélkül kilép, `Cancel` = marad a szövegben. A gombok között a TAB vagy a nyilak váltanak, az ENTER választ.
 
@@ -851,7 +851,7 @@ CTRL+R, a billentyűk, majd újra CTRL+R, és egy gomb, amelyik ezután lejátss
 
 ### Beállítások
 
-![F9, Options, General](kepek/mcedit_opts.png) ![SHIFT+F8: a saját menüd](kepek/mcedit_mnu.png)
+![SHIFT+F1, Options, General](kepek/mcedit_opts.png) ![SHIFT+F8: a saját menüd](kepek/mcedit_mnu.png)
 
 Itt van a sortörés, a tabulátorok, az automatikus behúzás. A `Save mode` alatt választható a biztonságos mentés (ez az alap: előbb ideiglenes fájl készül, csak utána cseréli ki a régit), a gyors, vagy a régi fájl megőrzése `.bak` névvel. Az Options menü `Save setup` pontja írja az `mcedit.ini`-be.
 
@@ -875,7 +875,7 @@ Amíg az `mcedit` nyitva van, `.com` program nem indítható belőle, mert felü
 | F5: a blokk másolása | 1,4 mp | 0,5 mp |
 | F8: a blokk törlése | 1,2 mp | 0,5 mp |
 | CTRL+U: visszavonás | 1,2 mp | 0,3–0,5 mp |
-| F9, ENTER: menü nyitása | 0,6 mp | 0,3 mp |
+| SHIFT+F1, ENTER: menü nyitása | 0,6 mp | 0,3 mp |
 | lépés a menük között | 0,4–1 mp | 0,2–0,5 mp |
 | F7: a keresés ablaka | 1 mp | 0,5 mp |
 | keresés | 1,6 mp | 0,4 mp |
@@ -1583,7 +1583,7 @@ sheet uj.csv           # új, üres táblázat
 sheet -v bolt.csv      # csak kiírja, a képletek eredményével
 ```
 
-![A minta: DEMO/BOLT.CSV](kepek/sheet.png) ![Menü (F9)](kepek/sheet_menu.png)
+![A minta: DEMO/BOLT.CSV](kepek/sheet.png) ![Menü (SHIFT+F1)](kepek/sheet_menu.png)
 
 A bal felső sorban a cella neve és eredeti tartalma látszik, a táblázatban az értéke. A képletek eredménye más színű.
 
@@ -1597,8 +1597,8 @@ A bal felső sorban a cella neve és eredeti tartalma látszik, a táblázatban 
 | F5, F6 | másolás; beillesztés. Ha a beillesztés helye ki van jelölve, az egészet kitölti |
 | F7 | keresés |
 | F2 | mentés |
-| **F9** | **menü**: rendezés növekvő és csökkenő sorrendbe, sor és oszlop beszúrása és törlése, oszlopszélesség, ugrás egy cellára, mentés más néven, csak az értékek mentése, elválasztójel |
-| F1, F10 | súgó; kilépés, mentetlen változásnál kérdez |
+| **SHIFT+F1** | **menü**: rendezés növekvő és csökkenő sorrendbe, sor és oszlop beszúrása és törlése, oszlopszélesség, ugrás egy cellára, mentés más néven, csak az értékek mentése, elválasztójel |
+| F1, SHIFT+F2 | súgó; kilépés, mentetlen változásnál kérdez |
 
 **Képletek.** Ami `=` jellel kezdődik, azt kiszámolja, és minden változás után újraszámolja:
 
@@ -1611,7 +1611,7 @@ A bal felső sorban a cella neve és eredeti tartalma látszik, a táblázatban 
 | `=A2&" Ft"` | szövegek összefűzése |
 | `=B2*$F$1` | a `$` miatt másoláskor ez a hivatkozás nem mozdul el |
 
-Másoláskor, beillesztéskor, valamint sor és oszlop beszúrásakor, törlésekor a hivatkozások vele változnak. A fájlba a képlet kerül, ezért a `=SUM(D2:D9)` a PC táblázatkezelőjében is képlet marad. Ha ott csak számokat szeretnél, F9, `save the Values only`.
+Másoláskor, beillesztéskor, valamint sor és oszlop beszúrásakor, törlésekor a hivatkozások vele változnak. A fájlba a képlet kerül, ezért a `=SUM(D2:D9)` a PC táblázatkezelőjében is képlet marad. Ha ott csak számokat szeretnél, SHIFT+F1, `save the Values only`.
 
 - Pontosvesszős fájlban a tizedesvessző is jó: `1,5`.
 - Ha egy szám szövegként kell, kezdd aposztróffal: `'0036`.
