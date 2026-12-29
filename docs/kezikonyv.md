@@ -53,7 +53,7 @@ Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a p
 
 A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` utáni rész magyarázat, azt nem kell. A `CTRL+L` azt jelenti: a CTRL-t nyomva tartva az L. A botkormány irányait nyilaknak vagy fel, le, balra, jobbra iránynak írom. A STOP billentyű mindenhol megszakítja a futó parancsot.
 
-A `#` jelet a £ feliratú gombbal (SHIFT+3) írd be: az Enterprise billentyűzetén nincs `#` feliratú. Az IS-BASIC-ben ugyanez a jel £-nak látszik. A shellben a CTRL+3 vált a kettő között (5. fejezet, „A # és a £”).
+A `#` jelet a **CTRL+3** írja, mert az Enterprise billentyűzetén nincs `#` feliratú gomb. A SHIFT+3 a £ (5. fejezet, „A £ és a #”).
 
 # Gyors kezdés
 
@@ -370,7 +370,7 @@ Részletesen a 12. fejezetben.
 | CTRL+Y | az utoljára törölt rész vissza |
 | CTRL+T | két betű cseréje |
 | CTRL+L | képernyőtörlés |
-| CTRL+3 | `#` vagy £ látsszon |
+| CTRL+3 | a `#` jel (a SHIFT+3 a £) |
 | ESC | a beírt sor törlése |
 | CTRL+D | üres sorban kilépés |
 | STOP, CTRL+C | a futó parancs megszakítása |
@@ -408,23 +408,25 @@ A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik.
 
 Német billentyűzeten a jelek helye: 19. fejezet.
 
-## A # és a £
+## A £ és a #
 
-Az Enterprise-on a `#` és a £ **ugyanaz a jel**, ugyanazzal a kóddal; a gép betűkészlete £-nak rajzolja. A shell alapból `#`-ot mutat, mert a parancsfájlokban ez a megszokott, az IS-BASIC pedig £-ot.
+| Billentyű | Jel | Mire való |
+|---|---|---|
+| SHIFT+3, a £ feliratú gomb | £ | font jel, ahogy a gépre írva van |
+| CTRL+3 | `#` | megjegyzés a shellben és a parancsfájlokban, minta a `ren` nevében |
 
-| | |
-|---|---|
-| SHIFT+3 (£ feliratú gomb) | a jel beírása |
-| CTRL+3 | átvált a `#` és a £ között, a képernyőn lévő jeleket is |
-| `POUND=1` | £ látszik; `POUND=0`: `#` látszik |
+Így működik a parancssorban, az `mc`-ben, a szerkesztőkben és a nézőkben. A `bash.rc` és a `.sh` fájlok `#` jele `#`-nak látszik. Megjegyzést csak a `#` kezd, a £ közönséges betű.
 
-A CTRL+3 a parancssorban, az `mc`-ben, a szerkesztőkben és a nézőkben is működik. A következő bekapcsolásig marad meg; ha mindig £-ot szeretnél, a `bash.rc` végén a `# POUND=1` sor elejéről töröld a `#`-ot.
+**BASIC-programban a két gomb ugyanazt írja.** Az IS-BASIC a csatorna számát (`PRINT £0:"SZIA"`) és a `USING` mintáját olyan jellel várja, amelynek a gépen £ a képe, a PC-n viszont `#`. Ezért ha a fájl neve `.bas`-ra végződik, az `edit`, az `mcedit`, a `less` és az `mcview` £-nak mutatja, és a SHIFT+3 is ezt a jelet írja be. A program így az IS-BASIC-ben ugyanúgy néz ki és lefut.
 
-A váltás csak a rajzot érinti, a fájlokat nem. A BASIC-programban ezért nem kell átváltani: a `PRINT #0:"SZIA"` a BASIC-ben `PRINT £0:"SZIA"`, és ugyanúgy lefut. Az EPVI, az EPZ80 és az EPBA mindig `#`-ot mutat.
+![BASIC-program az mcedit-ben](kepek/font.png) ![Ugyanaz az IS-BASIC-ben](kepek/font_basic.png)
 
-![CTRL+3 után a shellben is £ látszik](kepek/font.png) ![Ugyanaz a program az IS-BASIC-ben](kepek/font_basic.png)
+Amire figyelni kell:
 
-Német gépen a jelnek saját, `#` feliratú gombja van; a CTRL+3 ott is vált.
+- A `cat` a `.bas` fájlban is `#`-ot mutat. Ha a parancssorból `echo`-val írsz BASIC-sort fájlba, a csatorna jeléhez CTRL+3 kell.
+- Szövegfájlba a £ UTF-8 kódolással kerül, a Linux is £-nak látja.
+- Az EPVI, az EPZ80 és az EPBA mindig `#`-ot mutat; ott a £ feliratú gomb írja.
+- Német gépen a `#` a saját gombján van, £ feliratú gomb nincs.
 
 ## Előzmények
 
@@ -1830,7 +1832,7 @@ trap 'echo megszakítva; exit' INT      # a STOP kezelése
 
 ## bash.rc
 
-A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a `#`-ot a £ feliratú gomb (SHIFT+3) írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
+A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a `#`-ot a CTRL+3 írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
 
 ![A csomagban lévő bash.rc](kepek/bashrc.png)
 
@@ -1856,7 +1858,6 @@ mc                       # rögtön az mc induljon
 | `VIEWER` | az `mc` F3 nézője: `mcview`, `less` vagy bármilyen parancs | `mcview` |
 | `SAVER` | a képernyővédő percei és képe | `5`, 192 KB alatt `0` |
 | `JOY` | `0`: a külső botkormány kikapcsolva | nincs beállítva |
-| `POUND` | `1`: a `#` helyén £ látszik; a CTRL+3 átállítja | nincs beállítva |
 | `BASHRET` | visszatérés a programokból, 0 vagy 1 | a memória szerint |
 | `HISTFILE` | az előzmények fájlja, üresen nincs mentés | `bash.his` |
 | `TODO` | a teendők fájlja | `todo.txt` a shell mellett |

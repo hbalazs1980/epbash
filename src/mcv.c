@@ -55,6 +55,7 @@ static u8 utf(u8 c) {                   /* a character of UTF-8 that begins with
   if (c < 0xC2 || c > 0xEF) return '.';
   d = nx();
   if ((d & 0xC0) != 0x80) { seekto(o); return '.'; }
+  if (c == 0xC2 && (u8)d == 0xA3) return 0x9A;
   if (c >= 0xE0) { i = (u8)nx(); return c != 0xE2 || d != 0x80 ? '?' : i > 0x97 && i < 0xA0 ? '"' : i == 0xA6 ? '~' : '-'; }
   if (c == 0xC3 && !(d & 0x20)) { g = 9; d |= 0x20; }
   if (c == 0xC5 && !(d & 1)) { g = 9; d++; }
@@ -420,10 +421,10 @@ u8 BANKED(mcview)(cc *f, Str *s, u32 z, u8 fl, u32 line) {
   ch = 0; nch = 0; fs = 0; mem = txt = ed = 0; memset(mk, 0, sizeof(mk));
   if (s) { fs = s; size = z; nm = sdup(f); } else { nm = fs_abs(f); r = openf(); }
   if (r) { xf(nm); if (fs) str_close(fs); xf(w); banklk = 0; return 1; }
-  ss = (u8)seg_get(); mc_scr(3); li = 0; home();
+  basg = extis(f, ".bas"); ss = (u8)seg_get(); mc_scr(3); li = 0; home();
   if (line > 1) { w->num = line; goto_(0); }
   keys(); dg(V_RULER); loop();
-  mc_scr(0); if (ss) seg_put(ss); if (!s && fs) str_close(fs); xf(w->pt); xf(ch); xf(nm); xf(w); con_x = 0; banklk = 0;
+  mc_scr(0); if (ss) seg_put(ss); if (!s && fs) str_close(fs); xf(w->pt); xf(ch); xf(nm); xf(w); con_x = 0; banklk = basg = 0;
   return 0;
 }
 #endif

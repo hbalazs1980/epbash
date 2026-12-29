@@ -121,11 +121,13 @@ u8 BANKED(mc_drv)(void) {
 
 /* ---- accented letters --------------------------------------------- */
 /* In the line editor and in edit an accented letter is one byte, 80h-91h, as scr_put draws them: aeiooouuu, then the capitals.
-   The text is UTF-8 outside. Bytes 80h-91h of other UTF-8 letters wait as 0Eh-1Fh */
+   The text is UTF-8 outside. Bytes 80h-91h of other UTF-8 letters wait as 0Eh-1Fh.
+   The pound sign is 9Ah (C2 A3); other bytes 9Ah wait as 0Bh */
 static const u8 ac[] = { 0xA1, 0xA9, 0xAD, 0xB3, 0xB6, 0x91, 0xBA, 0xBC, 0xB1, 0x81, 0x89, 0x8D, 0x93, 0x96, 0x90, 0x9A, 0x9C, 0xB0 };    /* the second byte */
 static u8 lead(u8 i) { if (i > 8) i -= 9; return i == 5 || i == 8 ? 0xC5 : 0xC3; }
 u8 BANKED(acckey)(u8 c, u8 old) {       /* c: the key, ALT and a vowel; old: the letter it changes when it is pressed again (or 0). 0: no such key */
   static const u8 k[] = { 0x81, 0x85, 0x89, 0x8F, 0x95 }, f[] = { 0, 1, 2, 3, 6 }, m[] = { 1, 1, 1, 3, 3 }; u8 i, j;
+  if (c >= 0x9E && c < 0xA0) return 0x9A;       /* the pound sign */
   for (i = 0; i < 5; i++) if (k[i] == c) {
     j = old - 0x80; if (j >= 18) return 0x80 + f[i];
     c = j > 8 ? 9 : 0; j -= c + f[i];
@@ -142,8 +144,9 @@ u8 BANKED(utfin)(char *s) {             /* UTF-8 -> one byte, in its place. 1: i
       for (i = 0; i < 18; i++) if (ac[i] == (u8)*s && lead(i) == c) break;
       if (i < 18) { *d++ = (char)(0x80 + i); s++; continue; }
     }
-    if (c >= 0x0E && c < 0x20) r = 1;
-    if (c >= 0x80 && c < 0x92) c -= 0x72;
+    if (c == 0xC2 && (u8)*s == 0xA3) { *d++ = (char)0x9A; s++; continue; }
+    if (c == 0x0B || (c >= 0x0E && c < 0x20)) r = 1;
+    if (c >= 0x80 && c < 0x92) c -= 0x72; else if (c == 0x9A) c = 0x0B;
     *d++ = (char)c;
   }
   *d = 0;
@@ -154,6 +157,8 @@ char *BANKED(utfout)(cc *s) {           /* the other way (heap) */
   sb_init(&b);
   while ((c = (u8)*s++) != 0) {
     if (c >= 0x80 && c < 0x92) { c -= 0x80; sb_c(&b, (char)lead(c)); c = ac[c]; }
+    else if (c == 0x9A) { sb_c(&b, (char)0xC2); c = 0xA3; }
+    else if (c == 0x0B) c = 0x9A;
     else if (c >= 0x0E && c < 0x20) c += 0x72;
     sb_c(&b, (char)c);
   }

@@ -884,6 +884,9 @@ _jst::	.db	0			; joystick: what was pressed, frames, minutes (joy in scrn.c)
 _jn::	.db	0
 _jfr::	.dw	0
 _jmn::	.db	0
+_de::	.db	0			; a German keyboard and font (getfont)
+_basg::	.db	0			; 1: a BASIC program is shown, 23h is a pound sign
+_pk::	.db	0			; the last pound sign (kread)
 _fr::	.ds	10
 _fiy::	.dw	0
 _fseg::	.db	0

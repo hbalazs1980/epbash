@@ -53,7 +53,7 @@ static i16 led(u8 y, u8 x0, u8 wd, char *t, u8 max, u8 fresh) {
     else if (c == 21) { l = p = 0; t[0] = 0; }
     else {
       u8 a = acckey((u8)c, p ? (u8)t[p - 1] : 0);
-      if (a) { if (p && (u8)t[p - 1] >= 0x80 && (u8)t[p - 1] < 0x92 && a != t[p - 1] && fresh == 2) { t[p - 1] = a; continue; } c = a; fresh = 2; goto in; }
+      if (a) { if (p && (u8)t[p - 1] >= 0x80 && (u8)t[p - 1] < 0x92 && a != 0x9A && a != t[p - 1] && fresh == 2) { t[p - 1] = a; continue; } c = a; fresh = 2; goto in; }
       if (c >= 32 && c < 127) { a = 0; fresh = fresh == 1; goto in; }
       u = utfout(t); if (strlen(u) <= max) strcpy(t, u); else t[0] = 0; xf(u); return c;
 in:   if (fresh == 1) { l = p = 0; } if (!a) fresh = 0;

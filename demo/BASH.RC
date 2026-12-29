@@ -9,5 +9,3 @@ alias epvim=epvi
 # todo -t
 # the screen saver after so many minutes, 0 = never: man saver
 # SAVER="5 clock"
-# the sign # as a pound sign, as in IS-BASIC; CTRL+3 changes it, too
-# POUND=1

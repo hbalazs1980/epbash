@@ -47,6 +47,8 @@ class Emu:
                 if tok in special: s.key(special[tok], mods, gap=gap)
                 else: s.key(km[tok][0], mods + ([SHIFT] if km[tok][1] else []), gap=gap)
             elif m.group(2) == '\n': s.key(special['ENTER'], gap=gap)
+            elif m.group(2) == '#': s.key(km['3'][0], [CTRL], gap=gap)          # (since 1.20.4; SHIFT+3 is the pound sign)
+            elif m.group(2) == '£': s.key(km['3'][0], [SHIFT], gap=gap)
             else:
                 code, sh = km[m.group(2)]; s.key(code, [SHIFT] if sh else [], gap=gap)
     def peek(s, a, n=1): return [int(x, 16) for x in ' '.join(s.c('peek %X %X' % (a, n))).split()]

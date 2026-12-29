@@ -55,6 +55,7 @@ static u8 utf(u8 c) {                    /* an UTF-8 character that begins with 
   if (c < 0xC2 || c > 0xEF) return '.';
   d = nx();
   if ((d & 0xC0) != 0x80) { if (d >= 0) { bp--; bl++; } return '.'; }
+  if (c == 0xC2 && (u8)d == 0xA3) return 0x9A;
   if (c >= 0xE0) { i = (u8)nx(); return c != 0xE2 || d != 0x80 ? '?' : i > 0x97 && i < 0xA0 ? '"' : i == 0xA6 ? '~' : '-'; }
   if (c == 0xC3 && !(d & 0x20)) { g = 9; d |= 0x20; }
   if (c == 0xC5 && !(d & 1)) { g = 9; d++; }
@@ -220,7 +221,7 @@ static u8 mcvw(void) {                  /* mc: is mcview the viewer? bit 3 of mc
 u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
   u32 t; i16 c; u8 r;
   if (hex & 64) { hex &= 63; if (mcvw()) return mcview(title, s, size, hex, 0); }
-  w = xm(sizeof(Vw)); w->s = s; w->size = size; w->lg = b_hlang(title); if (bsv) w->lg = 1; bsv = 0; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
+  w = xm(sizeof(Vw)); w->s = s; w->size = size; w->lg = b_hlang(title); if (bsv) w->lg = 1; bsv = 0; basg = w->lg == 1; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
   con_flush(); li = 0; os("\033o\033s"); ik(1); oc(26); of();
   seekto(0); w->ad = size > 16 && !bp[0] && bp[1] == 5 ? 0xF0 : 0;
   t = 0;
@@ -262,7 +263,7 @@ u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
     }
   }
 out:
-  at(VH, 0); ik(1); oc(25); os("\033S\033O"); of(); con_x = 0;
+  at(VH, 0); ik(1); oc(25); os("\033S\033O"); of(); con_x = 0; basg = 0;
   xf(w);
   return 0;
 }

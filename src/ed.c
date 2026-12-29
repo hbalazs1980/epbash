@@ -94,7 +94,7 @@ static void putat(u16 from) {           /* redraw from a position, the cursor go
   if (noecho) return;
   moveto(from);
   for (i = from; i < ln; i++) {
-    if ((u8)lb[i] >= 0x80) { char x[2], *u; x[0] = lb[i]; x[1] = 0; if ((u8)x[0] < 0x92) { u = utfout(x); rawc(u[0]); rawc(u[1]); xf(u); } else rawc('?'); }
+    if ((u8)lb[i] >= 0x80) { char x[2], *u; x[0] = lb[i]; x[1] = 0; if ((u8)x[0] < 0x92 || (u8)x[0] == 0x9A) { u = utfout(x); rawc(u[0]); rawc(u[1]); xf(u); } else rawc('?'); }
     else rawc(lb[i]);
     at++; if (!(i & 7)) con_brk();
   }

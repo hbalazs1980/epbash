@@ -229,7 +229,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | CTRL+Y | az utoljára törölt rész vissza |
 | CTRL+T | két betű cseréje |
 | CTRL+L | képernyőtörlés |
-| CTRL+3 | `#` vagy £ látsszon; a kettő ugyanaz a jel, a £ feliratú gomb (SHIFT+3) írja. Tartósan £: `POUND=1` a `bash.rc`-ben |
+| **CTRL+3** | **a `#` jel**; a SHIFT+3 a £. `.bas` fájlban mindkettő a BASIC jelét írja, amely ott £-nak látszik |
 | ESC | a sor törlése |
 | CTRL+D | üres sorban: kilépés |
 | **ALT + magánhangzó** | **ékezetes betű**; ugyanazt többször nyomva a következő: `a` → á; `e` → é; `i` → í; `o` → ó, ö, ő; `u` → ú, ü, ű. SHIFT-tel nagybetű |
@@ -407,7 +407,7 @@ EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíció is lehet. Ott az EXDOS a FAT
     ren -n "mai_*" *.txt     csak megmutatja, mit tenne
 
 A `*` a régi név, a pont után a régi kiterjesztés, a `#` jelek a sorszám jegyei, a `?` a régi név ugyanott álló betűje. Előbb mindent ellenőriz: ha két fájl kapná ugyanazt a nevet, ha már van ilyen fájl,
-vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#`-ot a £ feliratú gomb (SHIFT+3) írja. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
+vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#`-ot a CTRL+3 írja. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
 
 ![Átnevezés](kepek/ren.png)
 
@@ -1106,7 +1106,8 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.20.4** (2026-12-29)
 
-- Új: `POUND=1` a `bash.rc`-ben: a `#` helyén £ látszik, ahogy az IS-BASIC-ben. A CTRL+3 bármikor átvált a kettő között, a képernyőn lévő jeleket is. A fájlok tartalma nem változik.
+- A £ és a `#` két külön jel: a SHIFT+3 a £, a CTRL+3 a `#`. A `bash.rc`-ben és a parancsfájlokban `#` látszik.
+- A `.bas` fájlokban az `edit`, az `mcedit`, a `less` és az `mcview` £-ot mutat és ír, ahogy az IS-BASIC. A fájlban a BASIC saját jele van.
 
 **1.20.3** (2026-12-29)
 
