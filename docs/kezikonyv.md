@@ -2039,7 +2039,7 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 
 ## Minden egy helyen: EPINFO
 
-Az **EPINFO** önálló, teljes képernyős diagnosztikai program, a csomag `BIN` könyvtárában van. Indítása: `epinfo`. Az **ESC** hoz vissza a shellbe.
+Az **EPINFO** önálló, teljes képernyős diagnosztikai program, a csomag `BIN` könyvtárában van. Indítása: `epinfo`. Az **ESC** hoz vissza a shellbe, 128 KB memóriánál is.
 
 ![EPINFO: a gép egy pillantásra](kepek/epinfo.png) ![EPINFO: memóriatérkép](kepek/epinfo_mem.png)
 

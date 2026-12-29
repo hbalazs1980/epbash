@@ -113,7 +113,7 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); vi = n && cm;     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
-  sim = ret_sm; ret_sm = 0;
+  sim = ret_sm || (!bas && extis(path, "epinfo.com")); ret_sm = 0;     /* (EPINFO leaves one segment free at 128 KB: enough for the way back) */
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
   r = ret_arm(bas, *t ? t : 0, extis(path ? path : "", "epvi.com") ? path : 0, sim, cm); xf(t);
