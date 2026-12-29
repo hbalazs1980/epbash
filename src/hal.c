@@ -33,9 +33,10 @@ i16 con_poll(void) {
 i16 con_key(void) {
   u8 c;
   if (keysw) return con_poll();
+again:
   scr_cur(1);
   while (!kready()) { hal_wait(); if ((c = scr_cur(2)) != 0) goto out; }      /* the joystick, the screen saver */
-  c = kread();
+  c = kread(); if (c == '3' && scr_cur(4)) goto again;
 out:
   scr_cur(0); return c;
 }

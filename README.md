@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.20.3)
+## Mit tud? (1.20.4)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -229,6 +229,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | CTRL+Y | az utoljára törölt rész vissza |
 | CTRL+T | két betű cseréje |
 | CTRL+L | képernyőtörlés |
+| CTRL+3 | `#` vagy £ látsszon; a kettő ugyanaz a jel, a £ feliratú gomb (SHIFT+3) írja. Tartósan £: `POUND=1` a `bash.rc`-ben |
 | ESC | a sor törlése |
 | CTRL+D | üres sorban: kilépés |
 | **ALT + magánhangzó** | **ékezetes betű**; ugyanazt többször nyomva a következő: `a` → á; `e` → é; `i` → í; `o` → ó, ö, ő; `u` → ú, ü, ű. SHIFT-tel nagybetű |
@@ -1102,6 +1103,10 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.20.4** (2026-12-29)
+
+- Új: `POUND=1` a `bash.rc`-ben: a `#` helyén £ látszik, ahogy az IS-BASIC-ben. A CTRL+3 bármikor átvált a kettő között, a képernyőn lévő jeleket is. A fájlok tartalma nem változik.
 
 **1.20.3** (2026-12-29)
 

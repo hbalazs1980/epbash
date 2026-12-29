@@ -1,4 +1,8 @@
-# Az EPBASH 1.20.3 újdonságai
+# Az EPBASH 1.20.4 újdonságai
+
+- **£ vagy `#`, ahogy szeretnéd.** A CTRL+3 bármikor átvált a két rajz között, a képernyőn lévő jeleket is. Ha mindig £-ot szeretnél, a `bash.rc`-be írd: `POUND=1`. A kettő a gépen ugyanaz a jel, ezért a BASIC-programok mindkét módon jók.
+
+## Az 1.20.3 újdonságai
 
 - **Valódi `#` a képernyőn.** A `bash.rc` és a parancsfájlok megjegyzéseinél eddig £ látszott, mert a gép betűkészletében ez a `#` képe. A shell, az `mc` és a szerkesztők most `#`-ot rajzolnak. Beírni a £ feliratú gombbal (SHIFT+3) kell.
 
