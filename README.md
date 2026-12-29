@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.21)
+## Mit tud? (1.22)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -230,7 +230,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | CTRL+Y | az utoljára törölt rész vissza |
 | CTRL+T | két betű cseréje |
 | CTRL+L | képernyőtörlés |
-| **CTRL+3** | **a `#` jel**; a SHIFT+3 a £. `.bas` fájlban mindkettő a BASIC jelét írja, amely ott £-nak látszik |
+| **SHIFT+3** | **a £**; ugyanez a jel Linuxon `#`, tehát a megjegyzés is ezzel kezdődik |
 | ESC | a sor törlése |
 | CTRL+D | üres sorban: kilépés |
 | **ALT + magánhangzó** | **ékezetes betű**; ugyanazt többször nyomva a következő: `a` → á; `e` → é; `i` → í; `o` → ó, ö, ő; `u` → ú, ü, ű. SHIFT-tel nagybetű |
@@ -408,7 +408,7 @@ EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíció is lehet. Ott az EXDOS a FAT
     ren -n "mai_*" *.txt     csak megmutatja, mit tenne
 
 A `*` a régi név, a pont után a régi kiterjesztés, a `#` jelek a sorszám jegyei, a `?` a régi név ugyanott álló betűje. Előbb mindent ellenőriz: ha két fájl kapná ugyanazt a nevet, ha már van ilyen fájl,
-vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#`-ot a CTRL+3 írja. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
+vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#` a gép képernyőjén £, a SHIFT+3 írja. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
 
 ![Átnevezés](kepek/ren.png)
 
@@ -1083,9 +1083,9 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
     git commit ...                # előbb a forrás, mert a program ennek az azonosítóját írja ki
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
-    git add kiadas && git commit -m "Kiadás"
+    git add kiadas verziok.txt && git commit -m "Kiadás"
 
-Ha csak az EPVI-t, az EPZ80-at vagy az EPBA-t cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`.
+Ha csak az EPVI-t, az EPZ80-at vagy az EPBA-t cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`. A `verziok.txt`-ben áll, hogy melyik verziójuk a legfrissebb; ezt a shell fordításkor olvassa, ezért az induláskori figyelmeztetéshez a teljes `./release.sh` kell.
 
 Lépésenként, a zip tartalmával: a PDF kézikönyv 3. fejezete.
 
@@ -1104,6 +1104,12 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.22** (2026-12-29)
+
+- A £ és a `#` a fájlban ugyanaz a jel, ezért a gépen mindenhol £ látszik, és a SHIFT+3 írja be, a megjegyzéseknél is. Linuxon ugyanez `#`. A CTRL+3 megszűnt.
+- `verziok.txt`: ebben áll az EPVI, az EPZ80 és az EPBA legfrissebb verziója, a fordítás innen olvassa. Ha újabb program kerül a `kiadas/` mappába, a sora magától frissül.
+- A csomagban EPVI 1.20.5, EPZ80 @Z és EPBA 1.3.2.
 
 **1.21** (2026-12-29)
 

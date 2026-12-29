@@ -309,7 +309,7 @@ i16 BANKED(c_mced)(i16 n, char **v) {   /* mcedit [+line] [file[:line]]... */
   if (any && me->w.ns) { me_scr(S_DRAW, 3); me_scr(S_LOOP, 0); }
   me_dlg(D_SHUT, 0); fd[2] = e2; me = m;
   while (me->nw) xf(me->wl[--me->nw]); while (me->nm) xf(me->mp[--me->nm]); while (me->nj) xf(me->jv[--me->nj]);
-  if (me->ss) seg_put(me->ss); str_close(me->em); me = m->up; xf(m); intr = basg = 0;
+  if (me->ss) seg_put(me->ss); str_close(me->em); me = m->up; xf(m); intr = 0;
   return rc;
 }
 #endif

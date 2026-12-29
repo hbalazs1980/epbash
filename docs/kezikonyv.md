@@ -53,7 +53,7 @@ Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a p
 
 A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` utáni rész magyarázat, azt nem kell. A `CTRL+L` azt jelenti: a CTRL-t nyomva tartva az L. A botkormány irányait nyilaknak vagy fel, le, balra, jobbra iránynak írom. A STOP billentyű mindenhol megszakítja a futó parancsot.
 
-A `#` jelet a **CTRL+3** írja, mert az Enterprise billentyűzetén nincs `#` feliratú gomb. A SHIFT+3 a £ (5. fejezet, „A £ és a #”).
+**A `#` a gépen £.** Ahol ez a könyv `#`-ot ír, ott az Enterprise 128 képernyőjén £ látszik, és a £ feliratú gombbal (SHIFT+3) kell beírni (5. fejezet, „A £ és a #”).
 
 # Gyors kezdés
 
@@ -294,7 +294,7 @@ A `kiadas/` mappa kész fájljait, köztük az SD-kártyára való `epbash_sdkar
 ```
 git commit -a -m "..."          # előbb a forrás: a program ennek az azonosítóját írja ki
 ./release.sh
-git add kiadas
+git add kiadas verziok.txt
 git commit -m "Kiadás"
 ```
 
@@ -326,7 +326,21 @@ cp /az/uj/EPBA.COM /az/uj/EPBA.DAT kiadas/          # ez is
 ./release.sh csomag
 ```
 
-A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet a kész `BASH.COM` köré. Ehhez SDCC sem kell. Ilyenkor viszont a shell még a régi verziószámokat ismeri, ezért a régi programra nem szól induláskor. Ha ezt is szeretnéd, futtasd a `./release.sh`-t `csomag` nélkül: az új verziószámok a `kiadas/` fájljaiból kerülnek a shellbe.
+A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet a kész `BASH.COM` köré. Ehhez SDCC sem kell. A kész shell viszont az új verziószámokat még nem ismeri, erre a szkript figyelmeztet. Ha azt is szeretnéd, futtasd a `./release.sh`-t `csomag` nélkül.
+
+## A programok verziói: verziok.txt
+
+A shell induláskor szól, ha a kártyán régi az EPVI, az EPZ80 vagy az EPBA. Hogy melyik a legfrissebb, azt a forrás gyökerében lévő `verziok.txt` mondja meg. A `build.sh` és a `release.sh` ezt fordítja be a shellbe:
+
+```
+epvi 1.20.5 93
+epba 1.3.2 40
+```
+
+Egy sorban a program neve, a verziója és a buildje áll. A két számot minden program a saját első sorában írja ki. A shell a buildet hasonlítja össze.
+
+- **Magától frissül:** ha újabb `.COM` kerül a `kiadas/` mappába, a fordítás átírja a sorát, és ezt ki is írja. Utána a `verziok.txt`-t is commitold.
+- **Kézzel is átírhatod.** Ha a fájlban nagyobb build áll, mint a `kiadas/` programjában, a fájl az érvényes, a szkript pedig figyelmeztet az eltérésre.
 
 # Indítás és kilépés
 
@@ -347,7 +361,7 @@ Induláskor a shell megnézi annak a meghajtónak a `/bin` könyvtárát, ahonna
 ![Mindhárom program régi a kártyán](kepek/verzio.png)
 
 - Ha minden friss, vagy valamelyik program nincs a kártyán, nem ír semmit.
-- A gép nem csatlakozik a hálózatra. A shell a saját csomagjában lévő verziókat ismeri, ezért egy később megjelent programról csak a következő EPBASH-kiadás tud. A kártyán lévő újabb program miatt nem szól.
+- A gép nem csatlakozik a hálózatra. A shell azokat a verziókat ismeri, amelyek a fordításakor a `verziok.txt` fájlban álltak (3. fejezet, „A programok verziói”). A kártyán lévő újabb program miatt nem szól.
 - A friss programok az `epbash_sdkartya.zip` `BIN` könyvtárában vannak. Az EPZ80 és az EPBA `.COM` és `.DAT` fájlját mindig együtt cseréld.
 - Az ellenőrzés legfeljebb egy másodperc. Programból visszatérve nem fut le újra.
 
@@ -381,7 +395,7 @@ Részletesen a 12. fejezetben.
 | CTRL+Y | az utoljára törölt rész vissza |
 | CTRL+T | két betű cseréje |
 | CTRL+L | képernyőtörlés |
-| CTRL+3 | a `#` jel (a SHIFT+3 a £) |
+| SHIFT+3 | a £, amely Linuxon `#` |
 | ESC | a beírt sor törlése |
 | CTRL+D | üres sorban kilépés |
 | STOP, CTRL+C | a futó parancs megszakítása |
@@ -421,23 +435,20 @@ Német billentyűzeten a jelek helye: 19. fejezet.
 
 ## A £ és a #
 
-| Billentyű | Jel | Mire való |
+A £ és a `#` a fájlban ugyanaz a jel, a kódja 23h. Az Enterprise 128 £-nak rajzolja, a Linux `#`-nak.
+
+| Hol | Mit látsz | Mit írsz be |
 |---|---|---|
-| SHIFT+3, a £ feliratú gomb | £ | font jel, ahogy a gépre írva van |
-| CTRL+3 | `#` | megjegyzés a shellben és a parancsfájlokban, minta a `ren` nevében |
+| Enterprise 128 | £ | SHIFT+3, a £ feliratú gomb |
+| Linux, PC | `#` | `#` |
+| német Enterprise 128 | `#` | a saját `#` gombja |
 
-Így működik a parancssorban, az `mc`-ben, a szerkesztőkben és a nézőkben. A `bash.rc` és a `.sh` fájlok `#` jele `#`-nak látszik. Megjegyzést csak a `#` kezd, a £ közönséges betű.
-
-**BASIC-programban a két gomb ugyanazt írja.** Az IS-BASIC a csatorna számát (`PRINT £0:"SZIA"`) és a `USING` mintáját olyan jellel várja, amelynek a gépen £ a képe, a PC-n viszont `#`. Ezért ha a fájl neve `.bas`-ra végződik, az `edit`, az `mcedit`, a `less` és az `mcview` £-nak mutatja, és a SHIFT+3 is ezt a jelet írja be. A program így az IS-BASIC-ben ugyanúgy néz ki és lefut.
+A gépen tehát a `bash.rc` és a parancsfájlok megjegyzése is £-tal kezdődik. Ha a fájlt átviszed Linuxra, ott ugyanez `#`. Átalakítani nem kell semmit.
 
 ![BASIC-program az mcedit-ben](kepek/font.png) ![Ugyanaz az IS-BASIC-ben](kepek/font_basic.png)
 
-Amire figyelni kell:
-
-- A `cat` a `.bas` fájlban is `#`-ot mutat. Ha a parancssorból `echo`-val írsz BASIC-sort fájlba, a csatorna jeléhez CTRL+3 kell.
-- Szövegfájlba a £ UTF-8 kódolással kerül, a Linux is £-nak látja.
-- Az EPVI, az EPZ80 és az EPBA mindig `#`-ot mutat; ott a £ feliratú gomb írja.
-- Német gépen a `#` a saját gombján van, £ feliratú gomb nincs.
+- Minden program így mutatja: a shell, az `mc`, a szerkesztők, a nézők, az EPVI, az EPZ80, az EPBA és az IS-BASIC.
+- A Linuxon írt valódi £ két bájt (UTF-8). A gépen ez is £-nak látszik, de sem megjegyzést nem kezd, sem az IS-BASIC nem érti. A gépen beírt £ mindig a 23h.
 
 ## Előzmények
 
@@ -1843,7 +1854,7 @@ trap 'echo megszakítva; exit' INT      # a STOP kezelése
 
 ## bash.rc
 
-A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a `#`-ot a CTRL+3 írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
+A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a gépen ez £, a SHIFT+3 írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
 
 ![A csomagban lévő bash.rc](kepek/bashrc.png)
 

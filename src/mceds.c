@@ -8,7 +8,7 @@ static u8 clr;                          /* row(): the row is emptied first, the 
 static u8 on, li;                       /* the bytes in me->ob, the last colour */
 /* the keys that are pressed while it draws are looked for after about 200 characters: often enough to lose none, and a look costs as much as ten */
 static void of(void) { static u8 n; u8 k = on + 16; if (on) scr_put(me->ob, on); on = 0; n += k; if (n < k) con_brk(); }
-static void in(void) { memcpy(&w, &me->w, sizeof(Win)); banklk = B44; basg = w.lang == 1; }
+static void in(void) { memcpy(&w, &me->w, sizeof(Win)); banklk = B44; }
 static u16 op(u8 o, u16 a, u8 *p, u16 n) {      /* a function of mced.c */
   u16 r; of(); memcpy(&me->w, &w, HOT); r = me_op(o, a, p, n); in(); on = li = 0; return r;
 }

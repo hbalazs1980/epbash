@@ -13,7 +13,7 @@ static u8 fast, cy, cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: t
 u8 csi; static u16 cpar[2]; static u8 cpn;
 extern u8 con_x;
 extern u8 de;                           /* 1: the font, and so the keyboard, is a German one (getfont) */
-extern u8 fok;                          /* basg + 1: FNT is filled (0: the bank has been loaded again) */
+extern u8 fok;                          /* FNT is filled (0: the bank has been loaded again) */
 /* n characters (one per byte) to the Nick address va; m: the colour bits. No line may cross a segment */
 static void draw(u16 va, cc *s, u8 n, u8 m) __naked {
   (void)va; (void)s; (void)n; (void)m;
@@ -652,17 +652,16 @@ static void getfont(void) {
     if (FNT[1024 + '|'] && i && i < 8) continue;        /* (mc has its lines in the place of these now) */
     for (r = 0; r < 9; r++, q += 128) *q = r < 7 ? *f++ : 0;
   }
-  /* 23h is a pound sign in the ROM: so it stays in a BASIC program (basg), everywhere else it is a #. The pound sign itself is 1Ah (9Ah, C2 A3 in UTF-8) */
-  { static const u8 hg[14] = { 0x36, 0x36, 0x7E, 0x36, 0x7E, 0x36, 0x36, 0x1C, 0x36, 0x30, 0x78, 0x30, 0x30, 0x7E }; u8 *q = FNT, r;
-    for (r = 0; r < 9; r++, q += 128) { if (!basg) q['#'] = r < 7 ? hg[r] : 0; q[26] = r < 7 ? hg[r + 7] : 0; } }
-  fok = basg + 1;
+  /* 23h stays what the ROM draws: a pound sign (a # on a German machine). 1Ah (9Ah) is the pound sign of Linux, C2 A3 in UTF-8 */
+  { static const u8 hg[7] = { 0x1C, 0x36, 0x30, 0x78, 0x30, 0x30, 0x7E }; u8 *q = FNT + 26, r; for (r = 0; r < 9; r++, q += 128) *q = r < 7 ? hg[r] : 0; }
+  fok = 1;
 }
-void BANKED(fontc)(u8 c, u8 *b) { u8 i, *q = FNT + c; if (fok != basg + 1) getfont(); for (i = 0; i < 9; i++, q += 128) *b++ = *q; }     /* the 9 rows of a character; b: not in a bank */
-i16 BANKED(pkey)(i16 c) { if (fok != basg + 1) getfont(); return !de ? c : c == 'y' ? 'z' : c == 'z' ? 'y' : c; }     /* the key by its place: on a German keyboard Y and Z are the other way round */
+void BANKED(fontc)(u8 c, u8 *b) { u8 i, *q = FNT + c; if (!fok) getfont(); for (i = 0; i < 9; i++, q += 128) *b++ = *q; }     /* the 9 rows of a character; b: not in a bank */
+i16 BANKED(pkey)(i16 c) { if (!fok) getfont(); return !de ? c : c == 'y' ? 'z' : c == 'z' ? 'y' : c; }     /* the key by its place: on a German keyboard Y and Z are the other way round */
 static void run(cc *s, u8 n) {          /* printable characters */
   u8 k, m; u16 a;
   if (!fast) { con_write(s, n); a = cx + n; while (a >= 80) { a -= 80; if (cy < 23) cy++; } cx = (u8)a; wrapped = !cx; return; }
-  if (fok != basg + 1) getfont();
+  if (!fok) getfont();
   m = ci >> 1 & 3; m = (m & 1) << 7 | m >> 1;
   while (n) {
     k = 80 - cx; if (k > n) k = n;
@@ -823,16 +822,6 @@ static u8 jrow(u8 v) __naked {
 	ret
   __endasm;
 }
-static u8 krow(u8 v) __naked {          /* the keys of the row, 0 = pressed */
-  (void)v;
-  __asm
-	di
-	out	(0xB5), a
-	in	a, (0xB5)
-	ei
-	ret
-  __endasm;
-}
 static u8 jdir(u8 m) { return m & 8 ? 0xB0 : m & 4 ? 0xB4 : m & 2 ? 0xB8 : m & 1 ? 0xBC : 0; }
 static u8 joy(void) {                   /* once in a frame; the key or 0 */
   u8 b5, r, m = 0, x, o = jst, d;
@@ -859,9 +848,8 @@ static u8 joy(void) {                   /* once in a frame; the key or 0 */
   if (d && ++jn == 18) { jn = 16; return d; }
   return 0;
 }
-u8 BANKED(scr_cur)(u8 on) {             /* 0, 1: the cursor; 2: a frame of waiting for a key, 3: only a look at the joystick: the key or 0; 4: is CTRL pressed? */
-  cc *v; i16 n; u8 b, k;
-  if (on == 4) { far_rd(0xFF, 0x3FFF, &b, 1); k = krow((b & 0xF0) | 1); jrow(b); return !(k & 0x80); }     /* is CTRL pressed? */
+u8 BANKED(scr_cur)(u8 on) {             /* 0, 1: the cursor; 2: a frame of waiting for a key, 3: only a look at the joystick: the key or 0 */
+  cc *v; i16 n;
   if (on > 1) {
     if (on == 2 && ++jfr == 3000) {     /* SAVER = after so many minutes the screen saver comes */
       jfr = 0; jmn++; v = vgets("SAVER"); n = (i16)atol_(v);

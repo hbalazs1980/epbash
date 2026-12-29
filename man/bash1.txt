@@ -201,7 +201,7 @@ sorszerkeszto - billentyűk a parancssorban
   CTRL+U, CTRL+K     törlés a sor elejéig, végéig
   CTRL+W, CTRL+Y     egy szó törlése, a törölt rész vissza
   CTRL+L             képernyőtörlés
-  CTRL+3             a # jel (a SHIFT+3 a font jel)
+  SHIFT+3            a font jel; Linuxon ugyanez a kettőskereszt
   ESC                a sor törlése
   CTRL+D             üres sorban kilépés
   ALT + a e i o u    ékezetes betű: man ekezet

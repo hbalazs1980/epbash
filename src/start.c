@@ -97,7 +97,7 @@ static void comps(void) {
     b[0] = *vgets("HOME"); strcpy(b + 1, ":/bin/"); strcat(b, c->nm); strcat(b, ".com");
     if ((h = fs_open(b, 0)) < 0) continue;
     v = cbld(h, b, c->at - 16, 48);
-    if (!v) for (a = c->at > 3000 ? (c->at - 3000) & 0xFE00 : 0, e = c->at + 2000; a < e && !v; a += 512) v = cbld(h, b, a, 550);
+    if (!v) for (a = c->at > 3000 ? (c->at - 3000) & 0xFE00 : 0, e = c->at ? c->at + 2000 : 60000u; a < e && !v; a += 512) v = cbld(h, b, a, 550);
     fs_close((u8)h);
     if (v && v < c->bld) { outs("\033[33m"); outs(c->nm); outc(' '); outs(b); outs(": a newer version is available ("); outs(c->ver); outs(")\033[0m\n"); }
   }

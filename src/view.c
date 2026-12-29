@@ -221,7 +221,7 @@ static u8 mcvw(void) {                  /* mc: is mcview the viewer? bit 3 of mc
 u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
   u32 t; i16 c; u8 r;
   if (hex & 64) { hex &= 63; if (mcvw()) return mcview(title, s, size, hex, 0); }
-  w = xm(sizeof(Vw)); w->s = s; w->size = size; w->lg = b_hlang(title); if (bsv) w->lg = 1; bsv = 0; basg = w->lg == 1; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
+  w = xm(sizeof(Vw)); w->s = s; w->size = size; w->lg = b_hlang(title); if (bsv) w->lg = 1; bsv = 0; w->mo = w->me = 0; w->pat[0] = 0; bp = 0; bl = 0; hx = hex; on = 0;
   con_flush(); li = 0; os("\033o\033s"); ik(1); oc(26); of();
   seekto(0); w->ad = size > 16 && !bp[0] && bp[1] == 5 ? 0xF0 : 0;
   t = 0;
@@ -263,7 +263,7 @@ u8 BANKED(viewer)(Str *s, u32 size, cc *title, u8 hex) {
     }
   }
 out:
-  at(VH, 0); ik(1); oc(25); os("\033S\033O"); of(); con_x = 0; basg = 0;
+  at(VH, 0); ik(1); oc(25); os("\033S\033O"); of(); con_x = 0;
   xf(w);
   return 0;
 }

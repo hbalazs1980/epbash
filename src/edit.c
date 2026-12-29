@@ -121,7 +121,7 @@ i16 BANKED(c_edit)(i16 n, char **v) {
     }
     str_close(s);
   } else msg = "new file";
-  basg = extis(name_, ".bas"); if (!nl_) insl(0, "");
+  if (!nl_) insl(0, "");
   lb = xm(LM + 4); fetch(); on = hint = 0;
   os("\033s\033O"); oc(26); draw();
   for (;;) {
@@ -200,7 +200,7 @@ i16 BANKED(c_edit)(i16 n, char **v) {
   }
 out:
   xf(lb); xf(clip); while (nl_) xf(tx[--nl_]); xf(tx);
-  ik(1); os("\033S\033O"); of(); outs("\033[J"); basg = 0;
+  ik(1); os("\033S\033O"); of(); outs("\033[J");
   return 0;
 }
 #endif

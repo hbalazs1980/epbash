@@ -15,16 +15,7 @@ u32 t0;
 /* ---- console ------------------------------------------------------ */
 void con_write(cc *p, u16 n) { fr.a = CV; fr.bc = n; fr.de = (u16)p; exos(8); }
 static u8 kready(void) { fr.a = CK; fr.bc = 0; exos(9); return !(u8)fr.bc; }
-/* SHIFT+3 is the pound sign (as ALT and a letter: acckey; 9Eh and 9Fh in turn, so that two of them are two), CTRL+3 is #. In a BASIC program (basg) both are 23h.
-   A German keyboard has a key for # */
-extern u8 pk, de;
-static u8 kread(void) {
-  u8 c;
-  fr.a = CK; exos(5); c = fr.bc >> 8;
-  if (c == '#' && !(de | basg)) return 0x9E | (pk ^= 1);
-  if (c == '3' && bankseg[10] && scr_cur(4)) c = '#';
-  return c;
-}
+static u8 kread(void) { fr.a = CK; exos(5); return fr.bc >> 8; }
 static void kpoll(void) {
   u8 c;
   while (keysw < 32 && kready()) {

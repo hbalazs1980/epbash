@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # kiadas/: the ready-made files of a release, kept in git (needs what build.sh and mkdisk.sh need, and zip)
 #   BASH.COM BASH.MAN epbash.img epbash720.img epbash_sdkartya.zip EPBASH_kezikonyv.pdf   (EPVI.COM, EPZ80.*, EPBA.*, the .BAS samples, JATEK.INC, GAME.INC, KIGYO.*, SNAKE.ASM, RAJZ.ASM, DRAW.ASM, HANGOK.ASM, SOUNDS.ASM, OLVASS.TXT and GAMES.DAT are its inputs; GAMES.DAT: tools/mkgames.py)
-# Commit the sources first: the binary shows the git id of that commit. Then: ./release.sh && git add kiadas && git commit
+# Commit the sources first: the binary shows the git id of that commit. Then: ./release.sh && git add kiadas verziok.txt && git commit
 #   ./release.sh csomag        no compiling: the package again, around the BASH.COM which is in kiadas/ (another EPVI, EPZ80 or EPBA)
 set -e
 cd "$(dirname "$0")"; K=kiadas
@@ -28,7 +28,7 @@ if [ "${1:-}" != csomag ]; then
   fi
 fi
 if [ "${1:-}" = csomag ]; then
-  mkdir -p build; cp $K/BASH.COM $K/BASH.MAN build/; ./mkdisk.sh $K/EPVI.COM; cp build/epbash.img $K/
+  python3 tools/comps.py $K/BASH.COM; mkdir -p build; cp $K/BASH.COM $K/BASH.MAN build/; ./mkdisk.sh $K/EPVI.COM; cp build/epbash.img $K/
 fi
 if ./docs.sh; then cp build/docs/EPBASH_kezikonyv.pdf $K/; else echo "(the PDF manual stays the old one)"; fi
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT

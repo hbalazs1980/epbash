@@ -421,10 +421,10 @@ u8 BANKED(mcview)(cc *f, Str *s, u32 z, u8 fl, u32 line) {
   ch = 0; nch = 0; fs = 0; mem = txt = ed = 0; memset(mk, 0, sizeof(mk));
   if (s) { fs = s; size = z; nm = sdup(f); } else { nm = fs_abs(f); r = openf(); }
   if (r) { xf(nm); if (fs) str_close(fs); xf(w); banklk = 0; return 1; }
-  basg = extis(f, ".bas"); ss = (u8)seg_get(); mc_scr(3); li = 0; home();
+  ss = (u8)seg_get(); mc_scr(3); li = 0; home();
   if (line > 1) { w->num = line; goto_(0); }
   keys(); dg(V_RULER); loop();
-  mc_scr(0); if (ss) seg_put(ss); if (!s && fs) str_close(fs); xf(w->pt); xf(ch); xf(nm); xf(w); con_x = 0; banklk = basg = 0;
+  mc_scr(0); if (ss) seg_put(ss); if (!s && fs) str_close(fs); xf(w->pt); xf(ch); xf(nm); xf(w); con_x = 0; banklk = 0;
   return 0;
 }
 #endif
