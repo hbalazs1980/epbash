@@ -3,7 +3,7 @@
 #   ./mkdisk.sh [file | directory ...]     files go to /BIN, a directory goes to the root with everything in it;
 #                                          no .YM and .M3U (SD package only), the pictures of the demo go last, if there is room
 #   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for EPVI, mcedit, mcview, patch, sheet and top)
-#   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80, EPBA and a game fit together; the samples of the SD package go to DEMO, too
+#   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80, EPBA and a game fit together
 set -e
 command -v mformat >/dev/null || { echo "mtools kell hozza (Manjaro: sudo pacman -S mtools)"; exit 1; }
 H="$(cd "$(dirname "$0")" && pwd)"; B="$H/build"; S=${SIZE:-1440}; I="$B/epbash.img"; [ "$S" != 720 ] || I="$B/epbash720.img"
@@ -22,8 +22,5 @@ for f in "$@"; do
       [ ! -e "$f" ] || [ "$S" = 2880 ] || echo "Az emulatorhoz keszulhet nagyobb lemez: SIZE=2880 ./mkdisk.sh ..."
       exit 1; }
 done
-if [ "$S" = 2880 ]; then
-  for f in "$H"/kiadas/*.BAS "$H"/kiadas/*.INC "$H"/kiadas/*.ASM "$H/kiadas/PROJEKT"; do mcopy -s -o -i "$I" "$f" ::DEMO 2>/dev/null || true; done
-fi
 [ "$S" = 720 ] || mcopy -i "$I" "$H"/demo/*.PIC ::DEMO 2>/dev/null || echo "(a DEMO/*.PIC kepeknek nem maradt hely)"
 mdir -i "$I" ::

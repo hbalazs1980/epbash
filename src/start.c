@@ -74,40 +74,10 @@ static u8 rcfast(cc *f) {
   if (s) { while (r && (l = sgets_(s)) != 0) { r = rcline(l); xf(l); } str_close(s); }
   return r;
 }
-/* Are the companions in /bin of the drive of the start older than those this shell came with? A program has "1.20.4  build 92  git ..." in it;
-   the text is looked for where the known one has it, then (another version) around that place. No such file or text: not a word */
-typedef struct { char nm[8], ver[8]; u16 bld, at; } Comp;
-static const Comp comp[] = {
-#include "../build/comps.inc"
-  { "", "", 0, 0 } };
-static u16 cbld(i16 h, char *b, u16 at, u16 n) {        /* n bytes from at: the number of the build, b = the version; 0 = not here */
-  char *p, *q; i16 r; u8 i; u16 v = 0;
-  fs_seek((u8)h, at); r = fs_read((u8)h, b, n); if (r < 24) return 0;
-  for (p = b + 2, q = b + r - 14; p < q; p++) if (*p == ' ' && p[1] == ' ' && !memcmp(p + 2, "build ", 6)) {
-    *p = 0; for (q = p + 8; isdg(*q); q++) v = v * 10 + (*q - '0');
-    for (i = 0; p > b && (isdg(p[-1]) || p[-1] == '.') && i < 9; i++) p--;
-    if (p == b || !i) return 0;               /* (the version begins before b) */
-    memmove(b, p, i + 1); return v;
-  }
-  return 0;
-}
-static void comps(void) {
-  const Comp *c; char *b = xm(560); i16 h; u16 v, a, e;
-  for (c = comp; c->bld; c++) {
-    b[0] = *vgets("HOME"); strcpy(b + 1, ":/bin/"); strcat(b, c->nm); strcat(b, ".com");
-    if ((h = fs_open(b, 0)) < 0) continue;
-    v = cbld(h, b, c->at - 16, 48);
-    if (!v) for (a = c->at > 3000 ? (c->at - 3000) & 0xFE00 : 0, e = c->at ? c->at + 2000 : 60000u; a < e && !v; a += 512) v = cbld(h, b, a, 550);
-    fs_close((u8)h);
-    if (v && v < c->bld) { outs("\033[33m"); outs(c->nm); outc(' '); outs(b); outs(": a newer version is available ("); outs(c->ver); outs(")\033[0m\n"); }
-  }
-  xf(b);
-}
-extern u8 ret_st;
 void BANKED(once)(u8 end) {
   Ent *e; char *t; i16 st;
   if (end) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); ret_exit(); hal_exit(); }
-  init_env(); hist_init(); if (!ret_st) comps();
+  init_env(); hist_init();
   t = sdup("bash.rc"); e = xm(sizeof(Ent)); st = fs_stat(t, e); xf(e);
   if (!st && !rcfast(t)) run_file(t, 0, 0, 0);
   xf(t); ret_back(); flow = 0;

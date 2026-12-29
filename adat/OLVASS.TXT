@@ -1,4 +1,4 @@
-EPBASH 1.23: bash-szerű shell Enterprise 128-ra
+EPBASH 1.24: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -11,18 +11,15 @@ EXDOS.INI   automatikus indítás bekapcsoláskor
 MC.MNU      az mc saját menüje (F2)
 MC.EXT      melyik fájlt mi nyissa meg az mc-ben
 MCEDIT.MNU  az mcedit saját menüje (SHIFT+F8)
-BIN         ide jöhetnek a programok; EPVI szerkesztő
-            (:run futtatja a BASIC- és az assembly
-            programot), EPZ80, Z80 oktató, hibakereső
-            EPBA, IS-BASIC oktató, hibakereső
-            és EPINFO, diagnosztika
+BIN         ide jöhetnek a programok: EPVI, EPZ80, EPBA,
+            EPINFO (mind együtt: az EPSUITE csomagban)
 DEMO        minták
 PICS        játékok képei a games-hez (F7)
 
 Kézi indítás a BASIC-ből:  LOAD "BASH.COM"
 
 Az első parancsok:
-  help        a beépített parancsok
+  help        a parancsok és a BIN programjai
   man ls      egy parancs leírása
   mc          fájlkezelő, CTRL+L: partíciók
   mcedit f    szerkesztő, mint a linuxos (SHIFT+F1 menü)
@@ -42,13 +39,8 @@ Az első parancsok:
   mcdiff a b  két fájl egymás mellett (mc: CTRL+X CTRL+D)
   hexedit f   egy fájl bájtjainak átírása
   asm -r demo/proba.asm   Z80 program fordítása, futtatása
-  demo/kigyo.com          kígyó játék, a forrása kigyo.asm
-  cd demo/projekt; asm -r            több fájlból álló program
   dasm p.com | less       program visszafejtése
   saver       képernyővédő, magától 5 perc után
-  epba        IS-BASIC leckék; epba demo/szorzo.bas
-              egy program léptetése
-  epinfo      a gép minden adata, tesztek (F1-F8)
   basic       az IS-BASIC, onnan :bash hoz vissza
   df          partíciók és szabad hely
   exit        vissza a BASIC-be

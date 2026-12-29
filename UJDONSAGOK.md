@@ -1,12 +1,15 @@
-# Az EPBASH 1.23 újdonságai
+# Az EPBASH 1.24 újdonságai
 
-- **EPINFO 1.0 a csomagban:** teljes képernyős diagnosztika. A gép adatai, memóriatérkép, EXOS, meghajtók, chipek és bővítőkártyák, sebességmérés, tesztek az F1–F8 nézetekben, mentés szövegfájlba. Indítása: `epinfo`.
-- **Verzióellenőrzés:** induláskor az EPINFO-ét is megnézi.
+- **A `help` a telepített programokat is mutatja.** A shell parancsai alatt, külön blokkban látszik, mi indítható a `/bin` könyvtárból. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett rövid leírás is áll. Csak az jelenik meg, ami tényleg fent van a kártyán.
+- **Nincs többé verzióellenőrzés induláskor**, és a `verziok.txt` is kikerült. Hogy melyik programból van frissebb, azt az EPSUITE telepítője mutatja meg.
+- **Nincs többé `kiadas/` mappa.** A `./release.sh` mindent a `build/` mappába készít el: `BASH.COM`, `BASH.MAN`, a két lemezkép, a kézikönyv és az `epbash_sdkartya.zip`. A csomagban csak az EPBASH saját fájljai vannak; mind az öt program együtt az EPSUITE csomagban van.
+
+## Az 1.23 újdonságai
+
+- **EPINFO 1.0:** teljes képernyős diagnosztika. A gép adatai, memóriatérkép, EXOS, meghajtók, chipek és bővítőkártyák, sebességmérés, tesztek az F1–F8 nézetekben, mentés szövegfájlba. Indítása: `epinfo`.
 
 ## Az 1.22 újdonságai
 
-- **Szól, ha régi program van a kártyán.** Induláskor megnézi a `/bin` könyvtárban az EPVI, az EPZ80 és az EPBA verzióját, és sárgán kiírja, ha van frissebb. Újabbnál hallgat.
-- **`verziok.txt`:** a három program legfrissebb verziója egy szerkeszthető fájlban áll, a fordítás innen veszi. Ha újabb programot teszel a `kiadas/` mappába, a `release.sh` a sorát magától átírja.
 - **A gépen mindenhol £.** A £ és a `#` a fájlban ugyanaz a jel. Az Enterprise 128-on minden program £-nak mutatja, és a SHIFT+3 írja be, a `bash.rc` megjegyzéseinél is. Linuxon ugyanez `#`.
 
 ## Az 1.20.2 újdonságai

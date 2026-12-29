@@ -3,6 +3,7 @@ man - a beépített kézikönyv
   man téma            help téma
   man -k szó          témák keresése
   man                 az összes téma felsorolása
+  help                a shell parancsai, alatta külön a /bin programjai
 Minden parancsnak van oldala, és van néhány általános téma is: bash, valtozok, idezojel, atiranyitas, ciklus, felteteles, fuggveny, tomb, szamolas, mintak, regkif, sorszerkeszto, programok, lemez, memoria, mc, edit, epvi.
 #Mozgás az oldalon
   SPACE, b     lapozás előre és hátra (botkormány balra, jobbra is)
@@ -34,7 +35,6 @@ Ha beírsz egy parancsot, a shell végrehajtja. Az első szó a parancs neve, a 
   $ for f in *.txt; do wc -l $f; done
   $ bash -c 'echo 1; echo 2'
 #Beállítás
-Indításkor megnézi a /bin-ben az epvi, az epz80, az epba és az epinfo verzióját, és szól, ha van frissebb.
 Indításkor a bash.rc fájl fut le (abból a könyvtárból, ahonnan a shell elindult). Ide írd az aliasokat, a függvényeket és a változókat.
 Lásd: man valtozok, man ciklus, man atiranyitas, man programok
 

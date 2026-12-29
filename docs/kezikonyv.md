@@ -125,7 +125,7 @@ done
 
 ## Segítséget kérsz, és kilépsz
 
-- `help` felsorolja az összes parancsot, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle.
+- `help` felsorolja a shell parancsait, alattuk külön a `BIN` könyvtár programjait, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle.
 - `exit` visszavisz az IS-BASIC-be, onnan 192 KB-tól a `:bash` hoz vissza.
 
 ## Hogyan tovább?
@@ -139,26 +139,30 @@ done
 
 # Telepítés
 
-A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, fordítani nem kell.
+Kétféleképpen telepíthetsz:
+
+- **Az egész programcsalád egyszerre: EPSUITE.** A csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program meg az EPINFO diagnosztikai program is benne van. A saját telepítője a gépen megmutatja, melyikből van frissebb, és kipipálhatod, mit tegyen fel. A leírása az EPSUITE kézikönyvében van.
+- **Csak a shell: az EPBASH saját csomagja.** Erről szól ez a fejezet. A shell a többi program nélkül is teljes, a saját szerkesztőjével (`mcedit`) és fordítójával (`asm`).
 
 | Fájl | Mire való |
 |---|---|
-| `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő, az EPZ80, az EPBA és az EPINFO |
-| `kiadas/epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz, az EPZ80 és az EPBA nélkül |
-| `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az EPVI, az EPZ80 és az EPBA nélkül |
-| `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
+| `epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit` nélkül |
+| `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
+
+A fájlok a kiadás mellett tölthetők le. A forrásból a `./release.sh` készíti el őket a `build/` mappába; a git tárolóban nincsenek benne.
 
 ## SD-kártyára
 
-A csomag a forrásban, így a git bundle-ben is benne van: **`kiadas/epbash_sdkartya.zip`**. A külön letölthető `epbash_@VER@_sdkartya.zip` ugyanez a fájl.
+A letölthető csomag neve `epbash_@VER@_sdkartya.zip`, a magad készítetté `build/epbash_sdkartya.zip`. A kettő tartalma ugyanaz.
 
 1. Dugd a kártyát a PC-be, és nyisd meg az **első** partícióját. Linuxon az `lsblk` mutatja meg, melyik az.
 2. Ha már van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU`, `MC.EXT` vagy `MCEDIT.MNU`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe. Az első sor csak akkor kell, ha a git bundle-ből indulsz:
+3. Csomagold ki a ZIP-et a partíció gyökerébe:
 
 ```
-git clone epbash.bundle epbash
-unzip epbash/kiadas/epbash_sdkartya.zip -d /a/kartya/partíciója
+unzip epbash_@VER@_sdkartya.zip -d /a/kartya/partíciója
 ```
 
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
@@ -175,8 +179,8 @@ A kicsomagolás után ez van a kártyán:
 | `BASH.RC` | induláskor lefutó beállítások |
 | `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
 | `MCEDIT.MNU` | az `mcedit` saját menüje |
-| `BIN` | programok, benne az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program, az EPINFO diagnosztikai program |
-| `DEMO` | minta parancsfájlok, assembly programok, köztük egy kígyó játék (`KIGYO.ASM`), képek, zenék |
+| `BIN` | ide jönnek a programok, például az EPVI, az EPZ80, az EPBA és az EPINFO; a csomagban üres |
+| `DEMO` | minta parancsfájlok, BASIC- és assembly programok, képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
 ## Hajlékonylemezre
@@ -220,7 +224,7 @@ cp ./build/epbash.img ~/ep128emu/games/epbash/
 bash ~/ep128emu/games/epbash/epbash.sh
 ```
 
-- Az első sor elkészíti a `build/epbash.img` fájlt. Rajta van a shell, az automatikus indítás, a minták és minden, amit felsoroltál. A `SIZE=1440` el is hagyható, ez az alapméret. Az EPVI, az EPZ80 és az EPBA együtt csak 2,88 MB-on fér el, ez a méret az emulátorhoz való: `SIZE=2880 ./mkdisk.sh kiadas/EPVI.COM kiadas/EPZ80.* kiadas/EPBA.*`
+- Az első sor elkészíti a `build/epbash.img` fájlt. Rajta van a shell, az automatikus indítás, a minták és minden, amit felsoroltál. A `SIZE=1440` el is hagyható, ez az alapméret. Az EPVI, az EPZ80 és az EPBA együtt csak 2,88 MB-on fér el, ez a méret az emulátorhoz való: `SIZE=2880 ./mkdisk.sh EPVI.COM EPZ80.* EPBA.*`
 - A következő kettő az emulátor mappájába másolja az indítót és a lemezképet, az utolsó elindítja.
 - Másolás nélkül is megy: a forrás mappájában a `./epbash.sh` a `build/epbash.img`-et indítja.
 
@@ -249,7 +253,7 @@ mdir -i epbash.img ::/BIN                                    # mi van a BIN kön
 mcopy -i epbash.img ::/DEMO/HELLO.SH .                       # fájl kimásolása a PC-re
 ```
 
-A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ezért csak az SD-csomagban van benne, az EPBA-val (520 KB) együtt. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
+A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ahhoz 2,88 MB-os lemezkép kell. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
 
 ## Frissítés régebbi változatról
 
@@ -279,7 +283,7 @@ echo "LOAD BASH.COM" > /exdos.ini
 git clone epbash.bundle epbash
 cd epbash
 ./build.sh                     # build/BASH.COM és build/BASH.MAN
-./mkdisk.sh kiadas/EPVI.COM    # build/epbash.img, rajta az EPVI is
+./mkdisk.sh                    # build/epbash.img
 ./docs.sh                      # ez a kézikönyv: build/docs/EPBASH_kezikonyv.pdf
 ```
 
@@ -289,62 +293,30 @@ A program szinte az utolsó bájtig kitölti a helyét a memóriában. Egyes Lin
 
 ## Kiadás készítése: release.sh
 
-A `kiadas/` mappa kész fájljait, köztük az SD-kártyára való `epbash_sdkartya.zip`-et, a `release.sh` állítja elő. Ehhez a `zip` és az `mtools` is kell, a kézikönyvhöz pedig Chromium vagy Chrome (Manjaro: `sudo pacman -S zip mtools chromium poppler`).
+A `release.sh` egy lépésben elkészít mindent, ami egy kiadáshoz kell. A fordításhoz szükséges programokon kívül a `zip` és az `mtools` is kell hozzá, a kézikönyvhöz pedig Chromium vagy Chrome (Manjaro: `sudo pacman -S zip mtools chromium poppler`).
 
 ```
 git commit -a -m "..."          # előbb a forrás: a program ennek az azonosítóját írja ki
 ./release.sh
-git add kiadas verziok.txt
-git commit -m "Kiadás"
 ```
 
-Ezt végzi el sorban:
+Minden a `build/` mappába kerül, a git tárolóba nem kell utána semmit felvenni:
 
-1. A `build.sh` lefordítja a shellt. Ha a fordítás nem sikerül, de a `kiadas/BASH.COM` ugyanebből a forrásból készült, akkor azt használja.
-2. A `mkdisk.sh` elkészíti a két lemezképet. A nagyobbikra a `kiadas/EPVI.COM` is rákerül.
-3. A `docs.sh` elkészíti ezt a kézikönyvet. Chromium nélkül a régi PDF marad.
-4. Összeállítja az `epbash_sdkartya.zip`-et az alábbiakból.
+| Kész fájl | Mi készíti |
+|---|---|
+| `build/BASH.COM`, `build/BASH.MAN` | `build.sh` |
+| `build/epbash.img`, `build/epbash720.img` | `mkdisk.sh` |
+| `build/docs/EPBASH_kezikonyv.pdf` | `docs.sh`; Chromium nélkül kimarad |
+| `build/epbash_sdkartya.zip` | `release.sh`, az alábbiakból |
 
 | Mi kerül a zipbe | Honnan | Hova |
 |---|---|---|
-| az `epbash.img` teljes tartalma: shell, `BASH.MAN`, beállítások, minták, EPVI | `build/epbash.img` | gyökér, `BIN`, `DEMO` |
-| `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG` | `kiadas/` | `BIN` |
-| `EPBA.COM`, `EPBA.DAT`, `EPBA.CFG` | `kiadas/` | `BIN` |
-| `EPINFO.COM`, `EPINFO.CFG` | `kiadas/` (a lemezképre is rákerül) | `BIN` |
-| `KOD`, `SZORZO`, `HIBA`, `FAKT`, `JATEK`, `GAME` BASIC-minták | `kiadas/` | `DEMO` |
-| `JATEK.INC`, `GAME.INC` | `kiadas/` | `BIN` és `DEMO` |
-| `KIGYO`, `SNAKE`, `RAJZ`, `DRAW`, `HANGOK`, `SOUNDS`, `PROJEKT` minták | `kiadas/` | `DEMO` |
-| `OLVASS.TXT`, `GAMES.DAT` | `kiadas/` | gyökér |
+| az `epbash.img` teljes tartalma: shell, `BASH.MAN`, beállítások, minták | `build/epbash.img` | gyökér, `DEMO` |
+| `OLVASS.TXT`, `GAMES.DAT` | `adat/` | gyökér |
 | képek és zenék | `demo/`, `hang/` | `DEMO` |
 | a játékok képei | `pics/` | `PICS` |
 
-Az EPVI-t, az EPZ80-at, az EPBA-t és az EPINFO-t a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd rakd össze újra a csomagot. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
-
-```
-cp ../epvi/build/epvi.com kiadas/EPVI.COM
-cp /az/uj/EPZ80.COM /az/uj/EPZ80.DAT kiadas/        # ez a kettő mindig együtt
-cp /az/uj/EPBA.COM /az/uj/EPBA.DAT kiadas/          # ez is
-cp /az/uj/EPINFO.COM kiadas/
-./release.sh csomag
-```
-
-A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet a kész `BASH.COM` köré. Ehhez SDCC sem kell. A kész shell viszont az új verziószámokat még nem ismeri, erre a szkript figyelmeztet. Ha azt is szeretnéd, futtasd a `./release.sh`-t `csomag` nélkül.
-
-## A programok verziói: verziok.txt
-
-A shell induláskor szól, ha a kártyán régi az EPVI, az EPZ80, az EPBA vagy az EPINFO. Hogy melyik a legfrissebb, azt a forrás gyökerében lévő `verziok.txt` mondja meg. A `build.sh` és a `release.sh` ezt fordítja be a shellbe:
-
-```
-epvi 1.20.5 93
-epz80 1.9.1 123
-epba 1.3.2 40
-epinfo 1.0 12
-```
-
-Egy sorban a program neve, a verziója és a buildje áll. A két számot minden program a saját első sorában írja ki. A shell a buildet hasonlítja össze.
-
-- **Magától frissül:** ha újabb `.COM` kerül a `kiadas/` mappába, a fordítás átírja a sorát, és ezt ki is írja. Utána a `verziok.txt`-t is commitold.
-- **Kézzel is átírhatod.** Ha a fájlban nagyobb build áll, mint a `kiadas/` programjában, a fájl az érvényes, a szkript pedig figyelmeztet az eltérésre.
+Az EPVI, az EPZ80, az EPBA és az EPINFO nincs a csomagban. Az öt programot együtt az EPSUITE csomagolja, az EPBASH-t ebből a zipből veszi át.
 
 # Indítás és kilépés
 
@@ -357,17 +329,6 @@ Egy sorban a program neve, a verziója és a buildje áll. A két számot minden
 IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod a változatot, a build számát és a git azonosítót; hibajelentéshez ezt érdemes megadni.
 
 ![ls, df és cal az SD-kártyán](kepek/indulas.png) ![Parancsfájlok és csövek](kepek/shell.png)
-
-## Van-e újabb EPVI, EPZ80, EPBA vagy EPINFO?
-
-Induláskor a shell megnézi annak a meghajtónak a `/bin` könyvtárát, ahonnan elindult. Ha ott az `EPVI.COM`, az `EPZ80.COM`, az `EPBA.COM` vagy az `EPINFO.COM` régebbi annál, amelyikkel ez a shell megjelent, sárga sorban szól:
-
-![Három régi program a kártyán](kepek/verzio.png)
-
-- Ha minden friss, vagy valamelyik program nincs a kártyán, nem ír semmit.
-- A gép nem csatlakozik a hálózatra. A shell azokat a verziókat ismeri, amelyek a fordításakor a `verziok.txt` fájlban álltak (3. fejezet, „A programok verziói”). A kártyán lévő újabb program miatt nem szól.
-- A friss programok az `epbash_sdkartya.zip` `BIN` könyvtárában vannak. Az EPZ80 és az EPBA `.COM` és `.DAT` fájlját mindig együtt cseréld.
-- Az ellenőrzés legfeljebb egy másodperc. Programból visszatérve nem fut le újra.
 
 ## Kilépés és visszatérés
 
@@ -461,13 +422,15 @@ A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A 
 ## Segítség
 
 ```
-help                # az összes beépített parancs
+help                # a shell parancsai és a BIN programjai
 man grep            # részletes leírás példákkal
 man                 # minden téma
 man -k rendez       # keresés a leírásokban
 ```
 
-![A kézikönyv a gépen](kepek/man.png)
+![A help: felül a shell parancsai, alatta a BIN programjai](kepek/help.png) ![A kézikönyv a gépen](kepek/man.png)
+
+A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek annak a meghajtónak a `/bin` könyvtárában vannak, ahonnan a shell elindult. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
 
 Rossz kapcsolónál a parancs kiírja a rövid használatát.
 
@@ -2039,7 +2002,7 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 
 ## Minden egy helyen: EPINFO
 
-Az **EPINFO** önálló, teljes képernyős diagnosztikai program, a csomag `BIN` könyvtárában van. Indítása: `epinfo`. Az **ESC** hoz vissza a shellbe, 128 KB memóriánál is.
+Az **EPINFO** önálló, teljes képernyős diagnosztikai program. Nem része a shellnek: az EPSUITE csomag telepíti, vagy másold az `EPINFO.COM`-ot a `BIN` könyvtárba. Indítása: `epinfo`. Az **ESC** hoz vissza a shellbe, 128 KB memóriánál is.
 
 ![EPINFO: a gép egy pillantásra](kepek/epinfo.png) ![EPINFO: memóriatérkép](kepek/epinfo_mem.png)
 

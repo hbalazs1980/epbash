@@ -1,8 +1,0 @@
-# Az EPVI, az EPZ80, az EPBA és az EPINFO legfrissebb verziója.
-# A build.sh és a release.sh innen fordítja be őket az EPBASH-be. Induláskor a shell szól, ha a kártyán ennél régebbi program van.
-# Egy sor: program verzió build. A két számot a program első sora írja ki, például: EPVI 1.20.5  build 93
-# Ha a kiadas/ mappába újabb programot teszel, a fordítás magától átírja a sorát. Kézzel is szerkesztheted.
-epvi 1.20.5 93
-epz80 1.9.1 123
-epba 1.3.2 40
-epinfo 1.0 12

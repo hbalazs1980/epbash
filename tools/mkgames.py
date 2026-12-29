@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """GAMES.DAT, the list of known games for `games`, from ZXDB (https://github.com/zxdb/ZXDB, open data, ODbL 1.0).
-Usage: python3 tools/mkgames.py ZXDB_mysql.sql kiadas/GAMES.DAT
+Usage: python3 tools/mkgames.py ZXDB_mysql.sql adat/GAMES.DAT
 The file: header 16 (EPGAMEDB, number of records u16, records in a block u16, blocks u16, 0 u16), the first key of every block (8 each), zeros up to 64 bytes,
 then 64-byte records sorted by the key: key 8 (the first letters and digits of the title), title 30, publisher 18, year 2, kind 1, players 1, rank 1, control 1, 2 zeros.
 control: 1 keyboard, 2 joystick too, 0 not known. rank: 255 = there is an Enterprise version, else by the number of votes. One record for every key: the best known game."""

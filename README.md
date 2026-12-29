@@ -41,7 +41,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **Diagnosztika teljes képernyőn (EPINFO, `epinfo`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
-- **Szól, ha régi az EPVI, az EPZ80, az EPBA vagy az EPINFO:** induláskor megnézi a `/bin` könyvtárat, és kiírja, ha van frissebb változat.
+- **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `/bin` könyvtárban indítható (`epvi`, `epz80`, `epba`, `epinfo` és a többi).
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
@@ -71,32 +71,31 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 
 ## Kész csomag, fordítás nélkül
 
-A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított fájlok:
+A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./release.sh` készíti el őket a `build/` mappába; a git repóban nincsenek benne.
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI, az EPZ80, az EPBA és az EPINFO egyben |
+| `epbash_1.24_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
-    git clone epbash.bundle epbash
-    cd epbash
+**Az EPVI, az EPZ80, az EPBA és az EPINFO** külön program, külön kiadással. Mind az öt programot együtt, a gépen futó telepítővel az **EPSUITE** csomag tartalmazza. Az EPBASH nélkülük is teljes.
 
-**SD-kártyára (első telepítés):** a csomag helye a repóban **`kiadas/epbash_sdkartya.zip`**; a külön letölthető `epbash_1.20_sdkartya.zip` ugyanez a fájl.
+**SD-kártyára (első telepítés):**
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip kiadas/epbash_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.24_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
 **Frissítés:** elég a `BASH.COM`-ot és a `BASH.MAN`-t lecserélni, és 1.7 után a `GAMES.DAT`-ot melléjük másolni, így a beállításaid megmaradnak. A fájlok mindig ugyanabból a kiadásból legyenek.
 
-**Emulátorban:** a repó mappájában `./epbash.sh`; ha nem fordítottál, a `kiadas/epbash.img`-et indítja.
+**Emulátorban:** a repó mappájában `./epbash.sh`; a mellette lévő vagy a `build/` mappában készült `epbash.img`-et indítja.
 
-**Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `kiadas/` mappában is; a `./docs.sh` készíti el).
+**Részletes kézikönyv PDF-ben, képernyőképekkel:** `EPBASH_kezikonyv.pdf` (a `./docs.sh` készíti el).
 Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató videó az 1.6 és az 1.18 közötti újdonságokkal: `epbash_1.18_bemutato.mp4` (a kiadás mellett, nem a repóban).
 
 ## 1. Mi kell hozzá, hogyan indul
@@ -149,7 +148,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 2. Indítás: `bash ~/ep128emu/games/epbash/epbash.sh`
 3. Várd meg a memóriatesztet (512 KB-nál kb. 25 másodperc), majd az ENTERPRISE feliratnál nyomj SPACE-t. A shell magától indul.
 
-- Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja, ennek híján a `kiadas/epbash.img`-et.
+- Ha magad fordítottad, nem kell másolni semmit: a forrás mappájában `./epbash.sh` a `build/epbash.img`-et indítja.
 - 1,6 MB memóriával: `EP_RAM=1600 bash epbash.sh`, 128 KB-tal: `EP_RAM=128 bash epbash.sh`. Amerikai PC-billentyűzet: `EP_KBD=US`.
 - Saját programok a meglévő lemezképre: `bash epbash.sh JATEK.COM JATEK.DAT`, vagy egy egész mappa: `bash epbash.sh ~/ep128emu/games/hami`.
   A fájlok a `/bin` könyvtárba, a mappák a gyökérbe kerülnek (kell hozzá az `mtools` csomag). A letöltött lemezképen kb. 620 KB szabad.
@@ -750,7 +749,7 @@ Gyors ránézéshez nem kell fájlt készíteni: a `less`-ben a **`d`** gomb azo
 | `:run` | menti a forrást, lefordítja és futtatja. A program végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul a hiba szövegével |
 | `:debug` | menti a forrást, és megnyitja az **EPZ80** oktató- és hibakereső programban, ahol lépésenként futtathatod, és látod a regisztereket és a memóriát. Kilépés után visszajössz a szövegbe |
 
-Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a csomagban a `BIN` könyvtárban van. Az `epz80 prog.asm` parancs és az `mc`-ben az ENTER egy `.asm` fájlon szintén ezt indítja; ha nincs a kártyán, az EPVI nyílik meg.
+Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a kártyán a `BIN` könyvtárban a helye. Az `epz80 prog.asm` parancs és az `mc`-ben az ENTER egy `.asm` fájlon szintén ezt indítja; ha nincs a kártyán, az EPVI nyílik meg.
 
 **BASIC programok (`.bas`):** a `:run` az IS-BASIC-ben futtatja (onnan `:epvi` hoz vissza), a `:debug` pedig az **EPBA** oktató- és hibakereső programban nyitja meg, ugyanannál a sornál. Az EPBA az `epba` paranccsal is indul: név nélkül a leckékkel, névvel a debuggerrel (TAB a `.bas` neveket kínálja). Az `mc`-ben F2, majd `d`. Ha a kurzor gépi kódos soron áll (`CODE`, `USR`), a `:debug` az EPZ80-at hozza be a program valódi állapotával; onnan az **E** az EPVI-be visz, a következő `:debug` pedig az EPBA-ban folytatja. Az EPBA is külön program (`EPBA.COM`, `EPBA.DAT`), saját kézikönyvvel.
 
@@ -850,7 +849,7 @@ Az EPVI és a fájlnevek nem kezelik őket.
 | `bench [fájl]` | a processzor, a memóriamásolás, a képernyő és a lemezolvasás sebessége |
 | `keytest` | a 73 billentyű és a két külső botkormány próbája; kilépés: ESC nyomva tartása |
 
-A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, a `man` a részletes leírást.
+A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, alatta külön blokkban a `/bin` könyvtár programjait, a `man` a részletes leírást.
 
 ## 6. Az `mc`, a Midnight Commander-szerű fájlkezelő
 
@@ -1068,8 +1067,6 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
        SIZE=2880 ./mkdisk.sh ../epvi/build/epvi.com ../hami/build/HAMI.* ../epz80/build/EPZ80.{COM,DAT,CFG} ../epba/build/EPBA.{COM,DAT,CFG}
 
-   Lefordított példányok nélkül a repó kész fájljaival: `SIZE=2880 ./mkdisk.sh kiadas/EPVI.COM kiadas/EPZ80.* kiadas/EPBA.*`. Ennél a méretnél az SD-csomag mintái is felkerülnek a `DEMO` könyvtárba.
-
    A lemezkép alapból 1,44 MB-os. Valódi hajlékonylemezhez 720 KB-os készül így (`build/epbash720.img`):
 
        SIZE=720 ./mkdisk.sh
@@ -1081,17 +1078,12 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN ::`
 - Ha már van meg klónod, a frissítés: `git pull /ut/az/uj/epbash.bundle main`
 
-### Új kiadás a `kiadas/` mappába
+### Új kiadás
 
     git commit ...                # előbb a forrás, mert a program ennek az azonosítóját írja ki
-    ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
-    git add kiadas verziok.txt && git commit -m "Kiadás"
+    ./release.sh                  # minden a build/ mappába kerül (kell hozzá a zip)
 
-Ha csak az EPVI-t, az EPZ80-at, az EPBA-t vagy az EPINFO-t cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`. A `verziok.txt`-ben áll, hogy melyik verziójuk a legfrissebb; ezt a shell fordításkor olvassa, ezért az induláskori figyelmeztetéshez a teljes `./release.sh` kell.
-
-Lépésenként, a zip tartalmával: a PDF kézikönyv 3. fejezete.
-
-A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/EPBA.*`, a `kiadas/EPINFO.*`, a `kiadas/*.BAS` minták, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI, az EPZ80 vagy az EPBA frissítéséhez elég ezeket a fájlokat lecserélni.
+Elkészül a `build/BASH.COM`, a `build/BASH.MAN`, a két lemezkép, a PDF-kézikönyv és a `build/epbash_sdkartya.zip`. A zip tartalma lépésenként: a PDF-kézikönyv 3. fejezete.
 
 ### A PDF-kézikönyv
 
@@ -1106,6 +1098,12 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.24** (2026-12-29)
+
+- Új: a `help` a shell parancsai alatt külön blokkban kiírja a `/bin` könyvtárban lévő programokat. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett az is ott áll, mire való. Csak az látszik, ami fent van a kártyán. A teljes lista elfér egy képernyőn.
+- Kikerült az induláskori verzióellenőrzés és a `verziok.txt`. A frissebb programokat az EPSUITE telepítője mutatja meg.
+- Kikerült a `kiadas/` mappa. A `./release.sh` mindent a `build/` mappába készít, a csomagban csak az EPBASH saját fájljai vannak. A `./release.sh csomag` megszűnt.
 
 **1.23** (2026-12-29)
 

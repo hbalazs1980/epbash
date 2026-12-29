@@ -1,6 +1,0 @@
-10 ! Homerseklet
-20 DIM HO(5)
-30 FOR I=1 TO 6
-40 LET HO(I)=20+I
-50 PRINT I;HO(I)
-60 NEXT
