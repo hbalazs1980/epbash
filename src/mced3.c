@@ -201,7 +201,7 @@ static u8 capin(char *t, u8 keep) {     /* the output of the command t comes to 
 static void shell(void) {               /* C-o: a command, its output is on the screen */
   char *l; me_dlg(D_SHUT, 0); outs("\033[36m(an empty line: back to mcedit)\033[0m\n");
   for (;;) {
-    con_flush(); if (con_x) nl(); { char p[3]; p[0] = '$'; p[1] = ' '; p[2] = 0; l = prompt_text(p); } { char *r = readline_(l, 1); xf(l); l = r; }
+    con_flush(); if (con_x) nl(); { char p[3]; p[0] = '$'; p[1] = ' '; p[2] = 0; l = prompt_text(p); } { char *r = readline_(l, 5); xf(l); l = r; }
     if (!l) break; if (!*l || eq(l, "exit")) { xf(l); break; }
     run(l, 0); xf(l);
   }

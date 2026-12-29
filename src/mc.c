@@ -158,7 +158,7 @@ static void copied(void) {              /* only the other list has changed */
   if (p->tags) group(3); t[0] = 0; if (q->n) { get(q, q->cur, &f1); strcpy(t, f1.e.name); }
   godir(q); mc_load(q, t); godir(p); cmdline(); if (!qv) { frame(act ^ 1); list(act ^ 1); }
 }
-static u8 sg3;                          /* sg[3] has a picture: 1 the upper lines, 3 the lower ones */
+extern u8 con_y; static u8 sg3;                          /* not 0: sg[3] has a picture, of the upper lines or (23, 24) of the lower ones; the line of the cursor, from 1 */
 static u8 eachk; static u8 keep;                         /* the lists stay in the memory, even with a small machine */
 static void leave(void) {
   u8 i;
@@ -171,7 +171,7 @@ static void back(u8 wait) {             /* after a command: the panels again; th
   u8 i, a = 0;
   if (wait && !(mcop & 4)) { con_flush(); if (con_x) nl(); outs("\033[36m(press a key)\033[0m"); con_flush(); key(); outs("\r             \r"); }
   godir(pn + act);
-  intr = 0; con_flush(); con_x = 0; if (sg[3]) { u8 y, x; con_getpos(&y, &x); sg3 = y < 22 ? 1 : 3; if (scr_sav(sg[3], sg3 - 1)) sg3 = 0; } scr(1);
+  intr = 0; con_flush(); if (con_x) nl(); con_flush(); con_x = 0; if (sg[3]) sg3 = scr_sav(sg[3], con_y < 22 ? 0 : 2) ? 0 : con_y + 1; scr(1);
   if (!keep) for (i = 0; i < 2; i++) if (mc_back(pn + i, dwr)) a |= 1 << i;
   keep = 0;
   if (a) pic = 0;
@@ -359,10 +359,18 @@ static void edit_(cc *nm) {             /* the built-in editor or $EDITOR */
   leave(); run_safe(t, 0); xf(t); back(status > 1);
   { cc *n = basen(nm); if (!memcmp(n, "mc.co", 5) || !memcmp(n, "MC.CO", 5)) { mc_cols(); all_(); } }
 }
-static void screen(void) {              /* C-o: what the commands have written, until a key */
-  save(); scr(0);
-  if (sg3) scr_sav(sg[3], sg3); else { outs("\033[36m(C-o: back to the panels)\033[0m"); con_flush(); con_x = 0; }
-  key(); scr(1); if (!restore()) all_(); else { cmdline(); keys(); }
+static void screen(void) {              /* C-o: the screen of the commands with a prompt, until C-o, C-d or exit; mc_on = 2: a program comes back to here */
+  char *l, *r;
+  leave(); mc_on = 2;
+  if (sg3) { scr_sav(sg[3], sg3 < 23 ? 1 : 3); outs("\033["); outn(sg3); outs(";1H"); } else outs("\033[36m(C-o: back to the panels)\033[0m\n");
+  for (;;) {
+    con_flush(); if (con_x) nl();
+    l = prompt_text(vgets("PS1")); r = readline_(l, 5); xf(l);
+    if (!r) break;
+    if (*r) { hist_add(r); run_safe(r, 0); }
+    xf(r); if (flow) { u8 f = flow; flow = 0; if (f == FL_EXIT) break; }
+  }
+  mc_on = 1; cwdp(); back(0);
 }
 static void act_(u8 a) {                /* what mc_each and mc_do want */
   Pane *p = pn + act, *q = pn + (act ^ 1); char *t = mcmd;
@@ -403,10 +411,10 @@ i16 BANKED(c_mc)(i16 n, char **v) {
   hal_time((u8 *)nt); today = (u16)(u8)nt[5] << 9;
   if (n == 9 && eq(v[1], "-R")) {
     for (i = 0; i < 2; i++) { pn[i].sort = v[3 + i][0] & 15; if (strlen(v[7 + i]) < sizeof(pn[i].path)) strcpy(pn[i].path, v[7 + i]); }
-    act = v[2][0] - '0';
+    act = v[2][0] & 1; esc = v[2][0] & 2;
     scr(1);
     for (i = 0; i < 2; i++) { godir(pn + i); mc_load(pn + i, v[5 + i]); }
-    godir(pn + act); all_(); goto on;
+    godir(pn + act); all_(); if (esc) { esc = 0; screen(); } goto on;
   }
   if (n > 1) {
     t = n > 2 ? fs_abs(v[2]) : 0;       /* (before the directory changes) */

@@ -9,7 +9,9 @@ u16 plain(cc *p, u16 max);
    FNT: a copy of the character set (9 * 128 bytes) behind the code of this bank (tools/link.py keeps the place free) */
 #define FNT ((u8 *)0xBB80)
 #define LPT 0x3914u
-static u8 fast, cy, cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: the address of the line cy */
+#define cy con_y
+u8 cy;                                  /* mc.c reads it: the line of the cursor */
+static u8 fast, cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: the address of the line cy */
 u8 csi; static u16 cpar[2]; static u8 cpn;
 extern u8 con_x;
 extern u8 de;                           /* 1: the font, and so the keyboard, is a German one (getfont) */

@@ -331,7 +331,7 @@ A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = 
   CTRL+W  keresés az egész kártyán (locate)
   A találatok listájában a p gomb az összeset a panelbe teszi: együtt másolhatók, törölhetők.
   CTRL+X !  egy parancs kiírt fájlneveiből lesz lista a panelben, például  grep -l szo *.txt
-  CTRL+O  a parancsok képernyője, egy gomb visszahoz
+  CTRL+O  parancssor az aktuális könyvtárban, újabb CTRL+O (vagy exit) visszahoz
   CTRL+U  panelcsere    CTRL+R  újraolvasás    CTRL+L  meghajtók listája
   CTRL+K  könyvtárfa: ENTER nyit és csuk, TAB odaviszi a panelt
   CTRL+\  könyvtárak gyorslistája   CTRL+X h  ezt is felveszi

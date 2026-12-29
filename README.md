@@ -75,7 +75,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.24.1_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.25_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -87,7 +87,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.24.1_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.25_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -872,7 +872,7 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | SHIFT+F2 | kilépés a shellbe (ugyanez az `exit` beírva) |
 | ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `9` = SHIFT+F1, ESC `0` = SHIFT+F2) |
 | CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
-| **CTRL+O** | a parancsok képernyője a panelek helyett; egy gomb visszahozza a paneleket |
+| **CTRL+O** | parancssor az aktuális könyvtárban, a parancsok képernyőjén; újabb CTRL+O (vagy `exit`) visszahozza a paneleket |
 | **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
 | ESC `c`, ESC `y` | ugrás beírt könyvtárba; vissza az előzőbe |
 | ESC `?` (CTRL+F), CTRL+W | fájlkeresés név és tartalom szerint; keresés az egész kártyán (`locate`) |
@@ -1098,6 +1098,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.25** (2026-12-29)
+
+- Új: a **CTRL+O** az `mc`-ben parancssort ad az aktuális könyvtárban, mint a linuxos `mc`-ben. Akárhány parancs futtatható, az újabb CTRL+O visszahozza a paneleket. A `cd` a panelt is átviszi, az innen indított program ide tér vissza. Az `mcedit` CTRL+O képernyőjéből is CTRL+O hoz vissza.
+- Javítás: ha az `mc`-ből egymás után több programot indítottál (EPVI, EPZ80, EPBA, majd bármi), a másodikból kilépve a parancssor jött be az `mc` helyett. Most mindig az `mc` jön vissza.
 
 **1.24.1** (2026-12-29)
 

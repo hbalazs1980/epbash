@@ -580,7 +580,7 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | SHIFT+F2 | kilépés a shellbe (ugyanez az `exit` beírva) |
 | ESC, majd számjegy | ugyanaz, mint a funkcióbillentyű (ESC `5` = F5, ESC `9` = SHIFT+F1, ESC `0` = SHIFT+F2) |
 | CTRL+S | gyorsugrás: gépeld a név elejét; CTRL+S a következő találat, ENTER megnyitja, ESC kilép |
-| **CTRL+O** | a parancsok képernyője a panelek helyett; egy gomb visszahozza a paneleket |
+| **CTRL+O** | parancssor az aktuális könyvtárban, a parancsok képernyőjén; újabb CTRL+O (vagy `exit`) visszahozza a paneleket |
 | **CTRL+\**, CTRL+X `h` | gyorslista a kedvenc könyvtáraidból (DEL kiveszi); ezt a könyvtárat felveszi |
 | ESC `c`, ESC `y` | ugrás beírt könyvtárba; vissza az előzőbe |
 | ESC `?` (CTRL+F), CTRL+W | fájlkeresés név és tartalom szerint; keresés az egész kártyán (`locate`) |
@@ -596,6 +596,10 @@ A kezelése a linuxos `mc`-ét követi. Az ALT szerepét az **ESC** veszi át: e
 | ESC ENTER, **ALT+ENTER**, CTRL+ENTER | a fájl neve a parancssorba; CTRL+X `t` az összes kijelölté, ESC `a` az útvonal |
 | ESC `p`, ESC `n`, ESC `h` | az előző, a következő parancs; a korábbi parancsok listája |
 | CTRL+A, CTRL+E, CTRL+K, CTRL+W, ESC ESC | a parancssorban: eleje, vége, törlés a végéig, egy szó törlése, az egész törlése |
+
+**Parancssor a panelek alatt: CTRL+O.** A panelek eltűnnek, és ott a megszokott parancssor, az aktív panel könyvtárában: előzményekkel, TAB-kiegészítéssel, akárhány parancsra. Az újabb CTRL+O visszahozza a paneleket. A korábbi parancsok kimenete a következő CTRL+O után is ott van (128 KB memóriával üres képernyővel kezd). Ha közben `cd`-vel másik könyvtárba léptél, a panel is oda lép. Az innen indított program, például az EPZ80, ide hoz vissza.
+
+![CTRL+O: parancssor az mc alatt](kepek/mc_ctrlo.png)
 
 ![Legördülő menü](kepek/mc_pull.png)
 
@@ -824,7 +828,7 @@ Az ALT szerepét az **ESC** veszi át: előbb az ESC, aztán a betű.
 | ESC `p`; ESC `t`; ESC `u` | a bekezdés tördelése; a blokk rendezése; **egy parancs kimenete a szövegbe** |
 | CTRL+R; CTRL+Q | makró felvétele; egy jel beírása a kódjával |
 | CTRL+N; ESC `w`; ESC `E` | új fájl; a következő nyitott fájl; a legutóbbi fájlok |
-| CTRL+O | a shell képernyője, üres sorra visszatér |
+| CTRL+O | a shell képernyője; újabb CTRL+O vagy üres sor hoz vissza |
 
 Az ESC, majd számjegy itt is a funkcióbillentyűt jelenti (ESC `7` = F7).
 

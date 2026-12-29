@@ -26,7 +26,7 @@ char *BANKED(mc_state)(void) {
   for (i = 0, p = pn; i < 2; i++, p++)
     if (p->zl) { for (k = p->zl; p->path[k - 1] != '/'; k--) ; p->path[k > 3 ? k - 1 : k] = 0; p->zl = 0; }     /* (the directory of the ZIP) */
     else if (i == act) fs_getcwd(p->path);
-  sb_init(&b); if (g) sb_s(&b, t); sb_s(&b, "mc -R "); sb_c(&b, '0' + act);
+  sb_init(&b); if (g) sb_s(&b, t); sb_s(&b, "mc -R "); sb_c(&b, '0' + act + (mc_on & 2));     /* (+2: the shell of C-o) */
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); sb_c(&b, '@' + pn[i].sort); }
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].at); }
   for (i = 0; i < 2; i++) { sb_c(&b, ' '); qname(&b, pn[i].path); }

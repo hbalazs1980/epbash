@@ -149,7 +149,7 @@ void BANKED(mc_help)(void) {
     " F1 help F2 menu F3 view F4 edit F5 copy F6 move F7 mkdir F8 delete\n"
     " SHIFT-F1 pull-down menus  SHIFT-F2 quit, or type exit   Esc 1...Esc 8 = F1...F8\n"
     " SHIFT-F4 a new file  SHIFT-F5, F6 copy, rename here\n\n"
-    " C-s quick search   C-o the output of the commands   C-u swap    C-r read again\n"
+    " C-s quick search   C-o command line and back        C-u swap    C-r read again\n"
     " Esc ? find a file (C-f)  C-w on the whole card      C-k tree    C-l drive\n"
     " C-\\ hotlist (C-x h adds)  Esc c quick cd   Esc y the directory before\n"
     " Esc i the same directory there   Esc o the directory under the cursor there\n"

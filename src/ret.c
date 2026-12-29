@@ -69,7 +69,8 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the pa
   lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, "LOAD ", p + n + 1, 8); sb_c(&b, 0);
   n = b.n; sb_c(&b, 0); sb_c(&b, 0);    /* here comes the length of the rest */
   snap_put(&b, STORE - HEAD - 500);
-  if (aft) sb_s(&b, aft); else if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
+  if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
+  if (aft && !mc_on) sb_s(&b, aft);     /* (mc is the last line: what follows it in the old text is only #e and an empty line) */
   if (vp) { q = fs_abs(vp); sb_s(&b, "\n#e "); sb_s(&b, q); xf(q); }
   if (cm && !noret && !(v && *v == '0')) hist_tail(&b, STORE - HEAD - 8);
   sb_c(&b, 0);

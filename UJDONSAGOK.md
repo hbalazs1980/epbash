@@ -1,4 +1,9 @@
-# Az EPBASH 1.24.1 újdonságai
+# Az EPBASH 1.25 újdonságai
+
+- **CTRL+O az `mc`-ben: parancssor az aktuális könyvtárban**, mint Linuxon. Akárhány parancsot futtathatsz, az újabb CTRL+O (vagy `exit`) visszahozza a paneleket. Ha `cd`-vel továbbléptél, a panel is oda lép.
+- **Javítás: mindig visszajön az `mc`.** Eddig csak az első program után jött vissza, ha az az EPVI, az EPZ80 vagy az EPBA volt; a következőből kilépve a parancssor fogadott.
+
+## Az 1.24.1 újdonságai
 
 - **Javítás: a külső botkormány irányai a helyükre kerültek.** Eddig a fel jobbra, a le balra, a balra le, a jobbra fel irányt adott. Az `mc`-ben, a `games` listájában, a szerkesztőkben és a `keytest`-ben is jó.
 
