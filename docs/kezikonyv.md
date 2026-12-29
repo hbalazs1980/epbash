@@ -326,7 +326,7 @@ cp /az/uj/EPBA.COM /az/uj/EPBA.DAT kiadas/          # ez is
 ./release.sh csomag
 ```
 
-A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet a kész `BASH.COM` köré. Ehhez SDCC sem kell.
+A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet a kész `BASH.COM` köré. Ehhez SDCC sem kell. Ilyenkor viszont a shell még a régi verziószámokat ismeri, ezért a régi programra nem szól induláskor. Ha ezt is szeretnéd, futtasd a `./release.sh`-t `csomag` nélkül: az új verziószámok a `kiadas/` fájljaiból kerülnek a shellbe.
 
 # Indítás és kilépés
 
@@ -339,6 +339,17 @@ A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet
 IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod a változatot, a build számát és a git azonosítót; hibajelentéshez ezt érdemes megadni.
 
 ![ls, df és cal az SD-kártyán](kepek/indulas.png) ![Parancsfájlok és csövek](kepek/shell.png)
+
+## Van-e újabb EPVI, EPZ80 vagy EPBA?
+
+Induláskor a shell megnézi annak a meghajtónak a `/bin` könyvtárát, ahonnan elindult. Ha ott az `EPVI.COM`, az `EPZ80.COM` vagy az `EPBA.COM` régebbi annál, amelyikkel ez a shell megjelent, sárga sorban szól:
+
+![Mindhárom program régi a kártyán](kepek/verzio.png)
+
+- Ha minden friss, vagy valamelyik program nincs a kártyán, nem ír semmit.
+- A gép nem csatlakozik a hálózatra. A shell a saját csomagjában lévő verziókat ismeri, ezért egy később megjelent programról csak a következő EPBASH-kiadás tud. A kártyán lévő újabb program miatt nem szól.
+- A friss programok az `epbash_sdkartya.zip` `BIN` könyvtárában vannak. Az EPZ80 és az EPBA `.COM` és `.DAT` fájlját mindig együtt cseréld.
+- Az ellenőrzés legfeljebb egy másodperc. Programból visszatérve nem fut le újra.
 
 ## Kilépés és visszatérés
 

@@ -34,6 +34,7 @@ Ha beírsz egy parancsot, a shell végrehajtja. Az első szó a parancs neve, a 
   $ for f in *.txt; do wc -l $f; done
   $ bash -c 'echo 1; echo 2'
 #Beállítás
+Indításkor megnézi a /bin-ben az epvi, az epz80 és az epba verzióját, és szól, ha van frissebb.
 Indításkor a bash.rc fájl fut le (abból a könyvtárból, ahonnan a shell elindult). Ide írd az aliasokat, a függvényeket és a változókat.
 Lásd: man valtozok, man ciklus, man atiranyitas, man programok
 

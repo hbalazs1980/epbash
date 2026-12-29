@@ -1,5 +1,6 @@
-# Az EPBASH 1.20.4 újdonságai
+# Az EPBASH 1.21 újdonságai
 
+- **Szól, ha régi program van a kártyán.** Induláskor megnézi a `/bin` könyvtárban az EPVI, az EPZ80 és az EPBA verzióját, és sárgán kiírja, ha van frissebb. A shell azokat a verziókat ismeri, amelyekkel megjelent.
 - **Van £ és van `#`.** A SHIFT+3 a £, ahogy a gombra írva van, a CTRL+3 a `#`. A `bash.rc` és a parancsfájlok megjegyzéseinél `#` látszik, és beírni is azt kell.
 - **BASIC-programokban £.** A `.bas` fájlokat az `edit`, az `mcedit`, a `less` és az `mcview` úgy mutatja, ahogy az IS-BASIC: `PRINT £0:"SZIA"`. A SHIFT+3 ott a BASIC saját jelét írja, a program lefut.
 

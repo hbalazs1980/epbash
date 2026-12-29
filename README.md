@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.20.4)
+## Mit tud? (1.21)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -40,6 +40,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Hangfájlok:** `.wav`, és a Linuxon futó `tools/hang.py`-vel **MP3-ból** készített `.epa`.
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
+- **Szól, ha régi az EPVI, az EPZ80 vagy az EPBA:** induláskor megnézi a `/bin` könyvtárat, és kiírja, ha van frissebb változat.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
@@ -1104,8 +1105,9 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 ## 10. Változások
 
-**1.20.4** (2026-12-29)
+**1.21** (2026-12-29)
 
+- Induláskor megnézi a `/bin` könyvtárban az EPVI, az EPZ80 és az EPBA verzióját, és szól, ha van frissebb. A shell azokat a verziókat ismeri, amelyekkel megjelent.
 - A £ és a `#` két külön jel: a SHIFT+3 a £, a CTRL+3 a `#`. A `bash.rc`-ben és a parancsfájlokban `#` látszik.
 - A `.bas` fájlokban az `edit`, az `mcedit`, a `less` és az `mcview` £-ot mutat és ír, ahogy az IS-BASIC. A fájlban a BASIC saját jele van.
 
