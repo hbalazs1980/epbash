@@ -1105,7 +1105,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.20.3** (2026-12-29)
 
-- A `#` a shell képernyőjén valódi `#`, eddig a gép betűkészlete miatt £ látszott. A gomb ugyanaz: a £ feliratú (SHIFT+3). Az IS-BASIC, az EPVI, az EPZ80 és az EPBA képernyőjén ez a jel továbbra is £.
+- A `#` a shell képernyőjén valódi `#`, eddig a gép betűkészlete miatt £ látszott. A gomb ugyanaz: a £ feliratú (SHIFT+3). Az IS-BASIC és az EPVI képernyőjén ez a jel továbbra is £.
 
 **1.20.2** (2026-12-28)
 
