@@ -991,6 +991,12 @@ epz80 - Z80 assembly oktató- és hibakereső program
 Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
 #Lásd még
   man asm, man epba
+@ epinfo diagnosztika
+epinfo - diagnosztikai program, teljes képernyőn
+  epinfo
+Külön program (EPINFO.COM a BIN könyvtárban). F1 a gép, F2 memóriatérkép, F3 EXOS, F4 meghajtók, F5 chipek és kártyák, F6 sebesség, F7 tesztek, F8 mentés szövegfájlba. ESC: vissza.
+#Lásd még
+  man sysinfo, man memtest
 @ epba basicoktato
 epba - IS-BASIC oktató- és hibakereső program
   epba [program.bas]

@@ -19,7 +19,7 @@ for p in EPZ80 EPBA; do
 done
 if [ "${1:-}" != csomag ]; then
   if ./build.sh; then
-    SIZE=720 ./mkdisk.sh; ./mkdisk.sh $K/EPVI.COM
+    SIZE=720 ./mkdisk.sh; ./mkdisk.sh $K/EPVI.COM $(ls $K/EPINFO.* 2>/dev/null)
     cp build/BASH.COM build/BASH.MAN build/epbash.img build/epbash720.img $K/
   else                                  # the ready-made shell is as good, if it was made of these sources
     g=$(grep -a -o -m1 'build [0-9]* git [0-9a-f]*' $K/BASH.COM | head -n1 | sed 's/.* //')
@@ -28,7 +28,7 @@ if [ "${1:-}" != csomag ]; then
   fi
 fi
 if [ "${1:-}" = csomag ]; then
-  python3 tools/comps.py $K/BASH.COM; mkdir -p build; cp $K/BASH.COM $K/BASH.MAN build/; ./mkdisk.sh $K/EPVI.COM; cp build/epbash.img $K/
+  python3 tools/comps.py $K/BASH.COM; mkdir -p build; cp $K/BASH.COM $K/BASH.MAN build/; ./mkdisk.sh $K/EPVI.COM $(ls $K/EPINFO.* 2>/dev/null); cp build/epbash.img $K/
 fi
 if ./docs.sh; then cp build/docs/EPBASH_kezikonyv.pdf $K/; else echo "(the PDF manual stays the old one)"; fi
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT

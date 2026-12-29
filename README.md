@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.22)
+## Mit tud? (1.23)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -40,7 +40,8 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Hangfájlok:** `.wav`, és a Linuxon futó `tools/hang.py`-vel **MP3-ból** készített `.epa`.
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
-- **Szól, ha régi az EPVI, az EPZ80 vagy az EPBA:** induláskor megnézi a `/bin` könyvtárat, és kiírja, ha van frissebb változat.
+- **Diagnosztika teljes képernyőn (EPINFO, `epinfo`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
+- **Szól, ha régi az EPVI, az EPZ80, az EPBA vagy az EPINFO:** induláskor megnézi a `/bin` könyvtárat, és kiírja, ha van frissebb változat.
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
@@ -74,7 +75,7 @@ A git repó `kiadas/` mappájában minden kiadáshoz ott vannak a lefordított f
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI, az EPZ80 és az EPBA egyben |
+| `epbash_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI, az EPZ80, az EPBA és az EPINFO egyben |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az EPVI, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -842,6 +843,7 @@ Az EPVI és a fájlnevek nem kezelik őket.
 
 | Parancs | Mit csinál |
 |---|---|
+| `epinfo` | önálló program: minden adat teljes képernyőn, F1–F8 nézetek, tesztek, mentés szövegfájlba |
 | `sysinfo` | processzor, memória, óra, EXOS, ROM-ok a verziójukkal, meghajtók szabad hellyel egy képernyőn |
 | `top [-b] [-n ennyiszer] [-d másodperc]` | a shell betöltött részei, szabad memória, a processzor terhelése, élőben. `q` kilépés, `s` rendezés, `k` egy rész eldobása, `d` a frissítés ideje. |
 | `memtest [-n ennyiszer]` | a teljes memória ellenőrzése, a használt részeké is, adatvesztés nélkül. 512 KB kb. 20 másodperc, 1,6 MB egy perc. |
@@ -1085,11 +1087,11 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     ./release.sh                  # fordít, lemezképet és SD-kártya-csomagot készít a kiadas/ mappába (kell hozzá a zip)
     git add kiadas verziok.txt && git commit -m "Kiadás"
 
-Ha csak az EPVI-t, az EPZ80-at vagy az EPBA-t cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`. A `verziok.txt`-ben áll, hogy melyik verziójuk a legfrissebb; ezt a shell fordításkor olvassa, ezért az induláskori figyelmeztetéshez a teljes `./release.sh` kell.
+Ha csak az EPVI-t, az EPZ80-at, az EPBA-t vagy az EPINFO-t cserélted a `kiadas/` mappában, fordítani nem kell: `./release.sh csomag`. A `verziok.txt`-ben áll, hogy melyik verziójuk a legfrissebb; ezt a shell fordításkor olvassa, ezért az induláskori figyelmeztetéshez a teljes `./release.sh` kell.
 
 Lépésenként, a zip tartalmával: a PDF kézikönyv 3. fejezete.
 
-A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/EPBA.*`, a `kiadas/*.BAS` minták, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI, az EPZ80 vagy az EPBA frissítéséhez elég ezeket a fájlokat lecserélni.
+A csomagba a `kiadas/EPVI.COM`, a `kiadas/EPZ80.*`, a `kiadas/EPBA.*`, a `kiadas/EPINFO.*`, a `kiadas/*.BAS` minták, a `kiadas/JATEK.INC`, `GAME.INC`, `KIGYO.*`, `SNAKE.ASM` (az EPZ80 játékos leckéihez), a `HANGOK.ASM`, `SOUNDS.ASM` és a `kiadas/OLVASS.TXT` is bekerül, az EPVI, az EPZ80 vagy az EPBA frissítéséhez elég ezeket a fájlokat lecserélni.
 
 ### A PDF-kézikönyv
 
@@ -1104,6 +1106,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.23** (2026-12-29)
+
+- Új a csomagban: **EPINFO 1.0, diagnosztikai program.** Az `epinfo` parancs indítja, az ESC hoz vissza. F1–F8: a gép adatai, memóriatérkép, EXOS, meghajtók, chipek és bővítőkártyák, sebességmérés, tesztek, mentés szövegfájlba. Az 1,44 MB-os lemezképen is rajta van.
+- Az induláskori verzióellenőrzés és a `verziok.txt` az EPINFO-t is ismeri.
 
 **1.22** (2026-12-29)
 

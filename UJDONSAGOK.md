@@ -1,4 +1,9 @@
-# Az EPBASH 1.22 újdonságai
+# Az EPBASH 1.23 újdonságai
+
+- **EPINFO 1.0 a csomagban:** teljes képernyős diagnosztika. A gép adatai, memóriatérkép, EXOS, meghajtók, chipek és bővítőkártyák, sebességmérés, tesztek az F1–F8 nézetekben, mentés szövegfájlba. Indítása: `epinfo`.
+- **Verzióellenőrzés:** induláskor az EPINFO-ét is megnézi.
+
+## Az 1.22 újdonságai
 
 - **Szól, ha régi program van a kártyán.** Induláskor megnézi a `/bin` könyvtárban az EPVI, az EPZ80 és az EPBA verzióját, és sárgán kiírja, ha van frissebb. Újabbnál hallgat.
 - **`verziok.txt`:** a három program legfrissebb verziója egy szerkeszthető fájlban áll, a fordítás innen veszi. Ha újabb programot teszel a `kiadas/` mappába, a `release.sh` a sorát magától átírja.

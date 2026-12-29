@@ -28,7 +28,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Szöveg:** két fájlnéző (`mcview`, `less`), `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett, foltok (`diff`, `patch`).
 - **Képek, zene, hang:** EP128-as és Spectrum képek, Spectrum és Atari ST zenék színes nézettel, MP3-ból készített hangfelvételek.
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
-- **A gép vizsgálata:** adatlap, élő memóriakép, memóriateszt, sebességmérés, billentyűzetpróba (`sysinfo`, `top`, `memtest`, `bench`, `keytest`).
+- **A gép vizsgálata:** adatlap, élő memóriakép, memóriateszt, sebességmérés, billentyűzetpróba (`sysinfo`, `top`, `memtest`, `bench`, `keytest`), és az EPINFO, a teljes képernyős diagnosztikai program.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
 - **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
@@ -143,7 +143,7 @@ A kiadáshoz tartozó kész fájlok a forrás `kiadas/` mappájában vannak, for
 
 | Fájl | Mire való |
 |---|---|
-| `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő, az EPZ80 és az EPBA |
+| `kiadas/epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás, a minták, az EPVI szerkesztő, az EPZ80, az EPBA és az EPINFO |
 | `kiadas/epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz, az EPZ80 és az EPBA nélkül |
 | `kiadas/epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az EPVI, az EPZ80 és az EPBA nélkül |
 | `kiadas/BASH.COM`, `kiadas/BASH.MAN`, `kiadas/GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
@@ -175,7 +175,7 @@ A kicsomagolás után ez van a kártyán:
 | `BASH.RC` | induláskor lefutó beállítások |
 | `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
 | `MCEDIT.MNU` | az `mcedit` saját menüje |
-| `BIN` | programok, benne az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program |
+| `BIN` | programok, benne az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program, az EPINFO diagnosztikai program |
 | `DEMO` | minta parancsfájlok, assembly programok, köztük egy kígyó játék (`KIGYO.ASM`), képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
@@ -310,6 +310,7 @@ Ezt végzi el sorban:
 | az `epbash.img` teljes tartalma: shell, `BASH.MAN`, beállítások, minták, EPVI | `build/epbash.img` | gyökér, `BIN`, `DEMO` |
 | `EPZ80.COM`, `EPZ80.DAT`, `EPZ80.CFG` | `kiadas/` | `BIN` |
 | `EPBA.COM`, `EPBA.DAT`, `EPBA.CFG` | `kiadas/` | `BIN` |
+| `EPINFO.COM`, `EPINFO.CFG` | `kiadas/` (a lemezképre is rákerül) | `BIN` |
 | `KOD`, `SZORZO`, `HIBA`, `FAKT`, `JATEK`, `GAME` BASIC-minták | `kiadas/` | `DEMO` |
 | `JATEK.INC`, `GAME.INC` | `kiadas/` | `BIN` és `DEMO` |
 | `KIGYO`, `SNAKE`, `RAJZ`, `DRAW`, `HANGOK`, `SOUNDS`, `PROJEKT` minták | `kiadas/` | `DEMO` |
@@ -317,12 +318,13 @@ Ezt végzi el sorban:
 | képek és zenék | `demo/`, `hang/` | `DEMO` |
 | a játékok képei | `pics/` | `PICS` |
 
-Az EPVI-t, az EPZ80-at és az EPBA-t a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd rakd össze újra a csomagot. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
+Az EPVI-t, az EPZ80-at, az EPBA-t és az EPINFO-t a szkript nem fordítja le, és nem is tölti le: kész fájlként vannak a `kiadas/` mappában. Újabb változathoz ezeket cseréld le, majd rakd össze újra a csomagot. A fájlnév lehet kisbetűs is, a szkript a régi helyére teszi:
 
 ```
 cp ../epvi/build/epvi.com kiadas/EPVI.COM
 cp /az/uj/EPZ80.COM /az/uj/EPZ80.DAT kiadas/        # ez a kettő mindig együtt
 cp /az/uj/EPBA.COM /az/uj/EPBA.DAT kiadas/          # ez is
+cp /az/uj/EPINFO.COM kiadas/
 ./release.sh csomag
 ```
 
@@ -330,11 +332,13 @@ A `csomag` szóval nem fordít, csak újra összerakja a lemezképet és a zipet
 
 ## A programok verziói: verziok.txt
 
-A shell induláskor szól, ha a kártyán régi az EPVI, az EPZ80 vagy az EPBA. Hogy melyik a legfrissebb, azt a forrás gyökerében lévő `verziok.txt` mondja meg. A `build.sh` és a `release.sh` ezt fordítja be a shellbe:
+A shell induláskor szól, ha a kártyán régi az EPVI, az EPZ80, az EPBA vagy az EPINFO. Hogy melyik a legfrissebb, azt a forrás gyökerében lévő `verziok.txt` mondja meg. A `build.sh` és a `release.sh` ezt fordítja be a shellbe:
 
 ```
 epvi 1.20.5 93
+epz80 1.9.1 123
 epba 1.3.2 40
+epinfo 1.0 12
 ```
 
 Egy sorban a program neve, a verziója és a buildje áll. A két számot minden program a saját első sorában írja ki. A shell a buildet hasonlítja össze.
@@ -354,11 +358,11 @@ IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod 
 
 ![ls, df és cal az SD-kártyán](kepek/indulas.png) ![Parancsfájlok és csövek](kepek/shell.png)
 
-## Van-e újabb EPVI, EPZ80 vagy EPBA?
+## Van-e újabb EPVI, EPZ80, EPBA vagy EPINFO?
 
-Induláskor a shell megnézi annak a meghajtónak a `/bin` könyvtárát, ahonnan elindult. Ha ott az `EPVI.COM`, az `EPZ80.COM` vagy az `EPBA.COM` régebbi annál, amelyikkel ez a shell megjelent, sárga sorban szól:
+Induláskor a shell megnézi annak a meghajtónak a `/bin` könyvtárát, ahonnan elindult. Ha ott az `EPVI.COM`, az `EPZ80.COM`, az `EPBA.COM` vagy az `EPINFO.COM` régebbi annál, amelyikkel ez a shell megjelent, sárga sorban szól:
 
-![Mindhárom program régi a kártyán](kepek/verzio.png)
+![Három régi program a kártyán](kepek/verzio.png)
 
 - Ha minden friss, vagy valamelyik program nincs a kártyán, nem ír semmit.
 - A gép nem csatlakozik a hálózatra. A shell azokat a verziókat ismeri, amelyek a fordításakor a `verziok.txt` fájlban álltak (3. fejezet, „A programok verziói”). A kártyán lévő újabb program miatt nem szól.
@@ -447,7 +451,7 @@ A gépen tehát a `bash.rc` és a parancsfájlok megjegyzése is £-tal kezdődi
 
 ![BASIC-program az mcedit-ben](kepek/font.png) ![Ugyanaz az IS-BASIC-ben](kepek/font_basic.png)
 
-- Minden program így mutatja: a shell, az `mc`, a szerkesztők, a nézők, az EPVI, az EPZ80, az EPBA és az IS-BASIC.
+- Minden program így mutatja: a shell, az `mc`, a szerkesztők, a nézők, az EPVI, az EPZ80, az EPBA, az EPINFO és az IS-BASIC.
 - A Linuxon írt valódi £ két bájt (UTF-8). A gépen ez is £-nak látszik, de sem megjegyzést nem kezd, sem az IS-BASIC nem érti. A gépen beírt £ mindig a 23h.
 
 ## Előzmények
@@ -2032,6 +2036,27 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 | `memtest` | hibás memória keresése |
 | `bench` | sebességmérés |
 | `keytest` | billentyűk és botkormányok próbája |
+
+## Minden egy helyen: EPINFO
+
+Az **EPINFO** önálló, teljes képernyős diagnosztikai program, a csomag `BIN` könyvtárában van. Indítása: `epinfo`. Az **ESC** hoz vissza a shellbe.
+
+![EPINFO: a gép egy pillantásra](kepek/epinfo.png) ![EPINFO: memóriatérkép](kepek/epinfo_mem.png)
+
+| Gomb | Nézet |
+|---|---|
+| F1 | a legfontosabb adatok |
+| F2 | memóriatérkép; ENTER: a szegmens bájtjai |
+| F3 | EXOS: ROM-ok, eszközök, változók; TAB vált |
+| F4 | meghajtók; ENTER: megnézi és megméri |
+| F5 | chipek és portok; TAB: bővítőkártyák |
+| F6 | sebességmérés |
+| F7 | RAM-, billentyűzet-, botkormány-, kép- és hangteszt |
+| F8 | mentés szövegfájlba |
+
+A nyilak lapoznak a nézetek között, az **L** a nyelvet váltja. Tartósan az `EPINFO.CFG` állítja: `LANG=HU` vagy `LANG=EN`. Lemezre csak az F8 ír. A részletek az EPINFO kézikönyvében vannak.
+
+A következő parancsok a shellbe vannak beépítve. Akkor jók, ha gyors válasz kell, vagy ha az eredményt csőbe vagy fájlba küldöd.
 
 ## A gép adatai: `sysinfo`
 
