@@ -10,7 +10,7 @@ command -v zip >/dev/null || { echo "zip kell hozza (Manjaro: sudo pacman -S zip
 # A file copied here as epz80.com is another file than EPZ80.COM on Linux: the one with the small letters is the new one, it takes the place of the old one
 for f in "$K"/*; do
   n=$(basename "$f"); u=$(printf %s "$n" | tr a-z A-Z)
-  case $u in EPVI.COM|EPZ80.COM|EPZ80.DAT|EPZ80.CFG|EPBA.COM|EPBA.DAT|EPBA.CFG|*.BAS|JATEK.INC|GAME.INC|KIGYO.ASM|KIGYO.COM|SNAKE.ASM|RAJZ.ASM|DRAW.ASM|HANGOK.ASM|SOUNDS.ASM|OLVASS.TXT|GAMES.DAT) ;; *) continue;; esac
+  case $u in EPVI.COM|EPZ80.COM|EPZ80.DAT|EPZ80.CFG|EPBA.COM|EPBA.DAT|EPBA.CFG|EPINFO.COM|EPINFO.DAT|EPINFO.CFG|*.BAS|JATEK.INC|GAME.INC|KIGYO.ASM|KIGYO.COM|SNAKE.ASM|RAJZ.ASM|DRAW.ASM|HANGOK.ASM|SOUNDS.ASM|OLVASS.TXT|GAMES.DAT) ;; *) continue;; esac
   [ "$n" = "$u" ] || { mv -f "$f" "$K/$u"; echo "== $K/$n -> $K/$u (az uj fajl a regi helyere kerult)"; }
 done
 for p in EPZ80 EPBA; do
@@ -32,6 +32,6 @@ if [ "${1:-}" = csomag ]; then
 fi
 if ./docs.sh; then cp build/docs/EPBASH_kezikonyv.pdf $K/; else echo "(the PDF manual stays the old one)"; fi
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT
-mcopy -s -n -m -i build/epbash.img '::*' "$T"; cp $K/OLVASS.TXT $K/GAMES.DAT "$T"; cp $K/EPZ80.* $K/EPBA.* $K/JATEK.INC $K/GAME.INC "$T/BIN"; cp $K/JATEK.INC $K/GAME.INC $K/KIGYO.* $K/SNAKE.ASM $K/RAJZ.ASM $K/DRAW.ASM $K/HANGOK.ASM $K/SOUNDS.ASM $K/*.BAS "$T/DEMO"; cp -r $K/PROJEKT "$T/DEMO"; mkdir -p "$T/PICS"; cp pics/*.PIC "$T/PICS"; cp demo/*.PIC demo/*.YM demo/*.M3U "$T/DEMO"; cp hang/*.EPA "$T/DEMO"
+mcopy -s -n -m -i build/epbash.img '::*' "$T"; cp $K/OLVASS.TXT $K/GAMES.DAT "$T"; for f in $K/EPINFO.*; do [ ! -f "$f" ] || cp "$f" "$T/BIN"; done; cp $K/EPZ80.* $K/EPBA.* $K/JATEK.INC $K/GAME.INC "$T/BIN"; cp $K/JATEK.INC $K/GAME.INC $K/KIGYO.* $K/SNAKE.ASM $K/RAJZ.ASM $K/DRAW.ASM $K/HANGOK.ASM $K/SOUNDS.ASM $K/*.BAS "$T/DEMO"; cp -r $K/PROJEKT "$T/DEMO"; mkdir -p "$T/PICS"; cp pics/*.PIC "$T/PICS"; cp demo/*.PIC demo/*.YM demo/*.M3U "$T/DEMO"; cp hang/*.EPA "$T/DEMO"
 rm -f $K/epbash_sdkartya.zip; Z="$PWD/$K/epbash_sdkartya.zip"; (cd "$T"; zip -qrX "$Z" .)
 unzip -l "$Z"; grep -a -o -m1 'EPBASH [0-9.]* build [0-9]* git [0-9a-f]*' $K/BASH.COM; echo "== $K/epbash_sdkartya.zip"

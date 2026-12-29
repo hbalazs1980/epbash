@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""verziok.txt (the newest EPVI, EPZ80 and EPBA) -> build/comps.inc: the shell tells at its start if those on the card are older (comps() in src/start.c).
+"""verziok.txt (the newest EPVI, EPZ80, EPBA and EPINFO) -> build/comps.inc: the shell tells at its start if those on the card are older (comps() in src/start.c).
 A newer program in kiadas/ corrects its line in verziok.txt. comps.py FILE: does this BASH.COM know what is in verziok.txt?"""
 import os, re, sys; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-F = 'verziok.txt'; NAMES = ('epvi', 'epz80', 'epba')
+F = 'verziok.txt'; NAMES = ('epvi', 'epz80', 'epba', 'epinfo')
 lines = open(F, encoding='utf-8').read().splitlines() if os.path.exists(F) else []
 known = {}; bad = []
 for i, l in enumerate(lines):
@@ -27,7 +27,7 @@ if len(sys.argv) > 1:
     d = open(sys.argv[1], 'rb').read()
     for n in known:
         v, b, _ = known[n]
-        if n.encode().ljust(6, b'\0') + v.encode().ljust(8, b'\0') + b.to_bytes(2, 'little') not in d:
+        if n.encode().ljust(8, b'\0') + v.encode().ljust(8, b'\0') + b.to_bytes(2, 'little') not in d:
             print('== FIGYELEM: a kesz BASH.COM meg nem tud errol: %s %s. Forditas is kell hozza: ./release.sh' % (n, v))
     sys.exit()
 t = ''.join('  { "%s", "%s", %d, %d },\n' % (n, *known[n][:2], at.get(n, 0)) for n in NAMES if n in known)

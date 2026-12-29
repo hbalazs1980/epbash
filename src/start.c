@@ -76,7 +76,7 @@ static u8 rcfast(cc *f) {
 }
 /* Are the companions in /bin of the drive of the start older than those this shell came with? A program has "1.20.4  build 92  git ..." in it;
    the text is looked for where the known one has it, then (another version) around that place. No such file or text: not a word */
-typedef struct { char nm[6], ver[8]; u16 bld, at; } Comp;
+typedef struct { char nm[8], ver[8]; u16 bld, at; } Comp;
 static const Comp comp[] = {
 #include "../build/comps.inc"
   { "", "", 0, 0 } };
