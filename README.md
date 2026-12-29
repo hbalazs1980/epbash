@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.20.2)
+## Mit tud? (1.20.3)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -406,7 +406,7 @@ EXDOS 3.0-val 32 MB-nál nagyobb (FAT16) partíció is lehet. Ott az EXDOS a FAT
     ren -n "mai_*" *.txt     csak megmutatja, mit tenne
 
 A `*` a régi név, a pont után a régi kiterjesztés, a `#` jelek a sorszám jegyei, a `?` a régi név ugyanott álló betűje. Előbb mindent ellenőriz: ha két fájl kapná ugyanazt a nevet, ha már van ilyen fájl,
-vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#` a gép képernyőjén font jelnek látszik. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
+vagy a név nem fér 8+3 karakterbe, semmit nem nevez át. A mintát tedd idézőjelbe. A `#`-ot a £ feliratú gomb (SHIFT+3) írja. Az `mc`-ben jelöld ki a fájlokat, és az F6-nál a névbe írj `*` vagy `#` jelet.
 
 ![Átnevezés](kepek/ren.png)
 
@@ -1102,6 +1102,10 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.20.3** (2026-12-29)
+
+- A `#` a shell képernyőjén valódi `#`, eddig a gép betűkészlete miatt £ látszott. A gomb ugyanaz: a £ feliratú (SHIFT+3). Az IS-BASIC, az EPVI, az EPZ80 és az EPBA képernyőjén ez a jel továbbra is £.
 
 **1.20.2** (2026-12-28)
 

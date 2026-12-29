@@ -53,7 +53,7 @@ Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a p
 
 A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` utáni rész magyarázat, azt nem kell. A `CTRL+L` azt jelenti: a CTRL-t nyomva tartva az L. A botkormány irányait nyilaknak vagy fel, le, balra, jobbra iránynak írom. A STOP billentyű mindenhol megszakítja a futó parancsot.
 
-A `#` jel az Enterprise képernyőjén font jelnek látszik.
+A `#` jelet a £ feliratú gombbal (SHIFT+3) írd be: az Enterprise billentyűzetén nincs `#` feliratú. A shell, az `mc` és a beépített szerkesztők az 1.20.3 óta valódi `#`-ot mutatnak. Az IS-BASIC, az EPVI, az EPZ80 és az EPBA képernyőjén ugyanez a jel £-nak látszik; a fájlban mindkét esetben `#` van.
 
 # Gyors kezdés
 
@@ -1811,7 +1811,11 @@ trap 'echo megszakítva; exit' INT      # a STOP kezelése
 
 ## bash.rc
 
-A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók:
+A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a `#`-ot a £ feliratú gomb (SHIFT+3) írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
+
+![A csomagban lévő bash.rc](kepek/bashrc.png)
+
+Egy másik példa:
 
 ```
 alias l='ls -l'

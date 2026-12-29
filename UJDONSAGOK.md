@@ -1,4 +1,8 @@
-# Az EPBASH 1.20.2 újdonságai
+# Az EPBASH 1.20.3 újdonságai
+
+- **Valódi `#` a képernyőn.** A `bash.rc` és a parancsfájlok megjegyzéseinél eddig £ látszott, mert a gép betűkészletében ez a `#` képe. A shell, az `mc` és a szerkesztők most `#`-ot rajzolnak. Beírni a £ feliratú gombbal (SHIFT+3) kell.
+
+## Az 1.20.2 újdonságai
 
 - **EPZ80 1.9 a csomagban:** az első lecke rajzokkal mutatja be a gépet, a memóriát, a processzort, az órajelet és a megszakítást, még a regiszterek előtt. Az F7 a leckéknél nyolc háttérfejezetet nyit a Z80 működéséről.
 - **Működik a külső botkormány** a parancssorban, az `mc`-ben, a `games` listájában, a menükben, a nézőkben és a szerkesztőkben. Az irányok a nyilak, a tűzgomb az ENTER. Tűzgomb + fel, le: lapozás (az `mc`-ben kijelölés); + balra: ESC; + jobbra: TAB; nyomva tartva: menü. Kikapcsolás: `JOY=0`.

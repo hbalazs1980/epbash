@@ -638,8 +638,8 @@ static void getfont(void) {
     for (r = 0; r < 9; r++, q += 128) *q = r < 4 ? fg[i * 2] : r > 4 ? dn[i] : i == 1 ? 0x7E : i ? fg[i * 2 + 1] : 0x10;
   }
   de = FNT[128 + '@'] != 0x66;
-  for (i = 0; i < 9; i++) {             /* on a German machine (BRD ROM) the font has umlauts and the like in the place of these: here they are what a shell needs */
-    static const u8 code[] = "@[\\]`{|}~", g[63] = {
+  for (i = 0; i < 10; i++) {            /* on a German machine (BRD ROM) the font has umlauts and the like in the place of these: here they are what a shell needs; # is a pound sign on every machine */
+    static const u8 code[] = "@[\\]`{|}~#", g[70] = {
     0x3C, 0x66, 0x6E, 0x6E, 0x6E, 0x60, 0x3E,
     0x7E, 0x70, 0x70, 0x70, 0x70, 0x70, 0x7E,
     0x00, 0x60, 0x30, 0x18, 0x0C, 0x06, 0x00,
@@ -648,7 +648,8 @@ static void getfont(void) {
     0x0C, 0x18, 0x18, 0x30, 0x18, 0x18, 0x0C,
     0x18, 0x18, 0x18, 0x00, 0x18, 0x18, 0x18,
     0x30, 0x18, 0x18, 0x0C, 0x18, 0x18, 0x30,
-    0x06, 0x3C, 0x60, 0x00, 0x00, 0x00, 0x00 };
+    0x06, 0x3C, 0x60, 0x00, 0x00, 0x00, 0x00,
+    0x36, 0x36, 0x7E, 0x36, 0x7E, 0x36, 0x36 };
     u8 *q = FNT + code[i], r; cc *f = (cc *)g + i * 7;
     if (FNT[1024 + '|'] && i && i < 8) continue;        /* (mc has its lines in the place of these now) */
     for (r = 0; r < 9; r++, q += 128) *q = r < 7 ? *f++ : 0;
