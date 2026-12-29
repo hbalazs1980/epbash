@@ -43,7 +43,7 @@ ops = {
  'menu': lambda: (k('{S-F1}'), k('{RIGHT}' * R.randrange(6)), k('{DOWN}' * R.randrange(5)), k('{ESC}'), k('{ESC}')), 'bar': lambda: (k('{ESC}'), k(','), k('{C-r}')), 'hid': lambda: (k('{ESC}'), k('.'), k('{C-r}')),
  'mark': lambda: hold(R.choice(['UP', 'DOWN']), R.randrange(4, 60), SHIFT), 'unmark': lambda: k('*') if R.random() < .5 else (k('-'), k('*\n')), 'filt': lambda: (k('{S-F1}'), k('{LEFT}' * R.randrange(6)), k('{ESC}'), k('{ESC}')),
  'hist': lambda: (k('{ESC}'), k('h'), k('{DOWN}\n'), k('{ESC}'), k('{ESC}')), 'hot': lambda: (k('{C-x}'), k('h'), k('\n'), k('{C-r}')), 'cdq': lambda: (k('{ESC}'), k('c'), k(R.choice(['/pr', 'al', '..', 'nincs']) + '\n'), k('{ESC}'), k('{ESC}')),
- 'back': lambda: (k('{ESC}'), k('y')), 'odir': lambda: (k('{ESC}'), k('o')), 'mid': lambda: (k('{ESC}'), k(R.choice('grj'))), 'out': lambda: (k('{C-o}'), k(' ')), 'ren': lambda: (k('{C-DOWN}'), k('{S-F5}'), k('uj%d.txt\n' % R.randrange(20)), k('{ESC}'), k('{ESC}')),
+ 'back': lambda: (k('{ESC}'), k('y')), 'odir': lambda: (k('{ESC}'), k('o')), 'mid': lambda: (k('{ESC}'), k(R.choice('grj'))), 'out': lambda: (k('{C-o}'), k('{C-o}')), 'ren': lambda: (k('{C-DOWN}'), k('{S-F5}'), k('uj%d.txt\n' % R.randrange(20)), k('{ESC}'), k('{ESC}')),
  'chmod': lambda: (k('{C-DOWN}'), k('{C-x}'), k('c'), k('r'), k('e')), 'dsize': lambda: (k('{ESC}'), k('{ESC}')), 'info': lambda: (k('{C-x}'), k('i'), hold('DOWN', 20), k('{C-x}'), k('i')), 'pre': lambda: (k('{ESC}'), k('p'), k('{ESC}'), k('p'), k('{ESC}'), k('{ESC}')),
  'find': lambda: (k('{C-f}'), k('{ESC}')), 'quick': lambda: (k('{C-s}'), k(R.choice('abcdefu')), k('{ESC}')) }
 from PIL import Image, ImageChops

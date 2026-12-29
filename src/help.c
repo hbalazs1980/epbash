@@ -1,7 +1,7 @@
 /* help: the built-in commands, then in a block of their own the programs in /bin of the drive of the shell */
 #include "sh.h"
 typedef struct { char nm[7]; char t[30]; } Kn;
-static const Kn kn[] = { { "epvi", "text editor, like vim" }, { "epz80", "Z80 tutor and debugger" }, { "epba", "BASIC tutor and debugger" }, { "epinfo", "diagnostics" } };
+static const Kn kn[] = { { "epvi", "text editor, like vim" }, { "epz80", "Z80 tutor and debugger" }, { "epba", "BASIC tutor and debugger" }, { "epdiag", "diagnostics" } };
 #define NK (sizeof(kn) / sizeof(kn[0]))
 static u8 cx;                           /* cells of 8 characters, 10 in a line; a long name takes two */
 static void cell(cc *s) {

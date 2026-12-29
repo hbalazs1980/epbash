@@ -12,7 +12,7 @@ MC.MNU      az mc saját menüje (F2)
 MC.EXT      melyik fájlt mi nyissa meg az mc-ben
 MCEDIT.MNU  az mcedit saját menüje (SHIFT+F8)
 BIN         ide jöhetnek a programok: EPVI, EPZ80, EPBA,
-            EPINFO (mind együtt: az EPSUITE csomagban)
+            EPDIAG (mind együtt: az EPSUITE csomagban)
 DEMO        minták
 PICS        játékok képei a games-hez (F7)
 

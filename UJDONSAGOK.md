@@ -1,6 +1,7 @@
 # Az EPBASH 1.25 újdonságai
 
 - **CTRL+O az `mc`-ben: parancssor az aktuális könyvtárban**, mint Linuxon. Akárhány parancsot futtathatsz, az újabb CTRL+O (vagy `exit`) visszahozza a paneleket. Ha `cd`-vel továbbléptél, a panel is oda lép.
+- **Az EPINFO új neve EPDIAG.** Indítása: `epdiag`. A `help` és a kézikönyv is így ismeri.
 - **Javítás: mindig visszajön az `mc`.** Eddig csak az első program után jött vissza, ha az az EPVI, az EPZ80 vagy az EPBA volt; a következőből kilépve a parancssor fogadott.
 
 ## Az 1.24.1 újdonságai
@@ -9,7 +10,7 @@
 
 ## Az 1.24 újdonságai
 
-- **A `help` a telepített programokat is mutatja.** A shell parancsai alatt, külön blokkban látszik, mi indítható a `/bin` könyvtárból. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett rövid leírás is áll. Csak az jelenik meg, ami tényleg fent van a kártyán.
+- **A `help` a telepített programokat is mutatja.** A shell parancsai alatt, külön blokkban látszik, mi indítható a `/bin` könyvtárból. Az EPVI, az EPZ80, az EPBA és az EPDIAG mellett rövid leírás is áll. Csak az jelenik meg, ami tényleg fent van a kártyán.
 - **Nincs többé verzióellenőrzés induláskor**, és a `verziok.txt` is kikerült. Hogy melyik programból van frissebb, azt az EPSUITE telepítője mutatja meg.
 - **Nincs többé `kiadas/` mappa.** A `./release.sh` mindent a `build/` mappába készít el: `BASH.COM`, `BASH.MAN`, a két lemezkép, a kézikönyv és az `epbash_sdkartya.zip`. A csomagban csak az EPBASH saját fájljai vannak; mind az öt program együtt az EPSUITE csomagban van.
 

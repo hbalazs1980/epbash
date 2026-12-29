@@ -28,7 +28,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Szöveg:** két fájlnéző (`mcview`, `less`), `grep`, `sed`, `awk`, `sort`, két fájl összehasonlítása egymás mellett, foltok (`diff`, `patch`).
 - **Képek, zene, hang:** EP128-as és Spectrum képek, Spectrum és Atari ST zenék színes nézettel, MP3-ból készített hangfelvételek.
 - **Tömörítés és lemezképek:** ZIP, TAR, GZ, valamint `.img` és `.dsk` lemezképek olvasása és írása.
-- **A gép vizsgálata:** adatlap, élő memóriakép, memóriateszt, sebességmérés, billentyűzetpróba (`sysinfo`, `top`, `memtest`, `bench`, `keytest`), és az EPINFO, a teljes képernyős diagnosztikai program.
+- **A gép vizsgálata:** adatlap, élő memóriakép, memóriateszt, sebességmérés, billentyűzetpróba (`sysinfo`, `top`, `memtest`, `bench`, `keytest`), és az EPDIAG, a teljes képernyős diagnosztikai program.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
 - **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
@@ -141,7 +141,7 @@ done
 
 Kétféleképpen telepíthetsz:
 
-- **Az egész programcsalád egyszerre: EPSUITE.** A csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program meg az EPINFO diagnosztikai program is benne van. A saját telepítője a gépen megmutatja, melyikből van frissebb, és kipipálhatod, mit tegyen fel. A leírása az EPSUITE kézikönyvében van.
+- **Az egész programcsalád egyszerre: EPSUITE.** A csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program meg az EPDIAG diagnosztikai program is benne van. A saját telepítője a gépen megmutatja, melyikből van frissebb, és kipipálhatod, mit tegyen fel. A leírása az EPSUITE kézikönyvében van.
 - **Csak a shell: az EPBASH saját csomagja.** Erről szól ez a fejezet. A shell a többi program nélkül is teljes, a saját szerkesztőjével (`mcedit`) és fordítójával (`asm`).
 
 | Fájl | Mire való |
@@ -179,7 +179,7 @@ A kicsomagolás után ez van a kártyán:
 | `BASH.RC` | induláskor lefutó beállítások |
 | `MC.MNU`, `MC.EXT` | az `mc` saját menüje, és hogy melyik fájlt mi nyissa meg |
 | `MCEDIT.MNU` | az `mcedit` saját menüje |
-| `BIN` | ide jönnek a programok, például az EPVI, az EPZ80, az EPBA és az EPINFO; a csomagban üres |
+| `BIN` | ide jönnek a programok, például az EPVI, az EPZ80, az EPBA és az EPDIAG; a csomagban üres |
 | `DEMO` | minta parancsfájlok, BASIC- és assembly programok, képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
@@ -316,7 +316,7 @@ Minden a `build/` mappába kerül, a git tárolóba nem kell utána semmit felve
 | képek és zenék | `demo/`, `hang/` | `DEMO` |
 | a játékok képei | `pics/` | `PICS` |
 
-Az EPVI, az EPZ80, az EPBA és az EPINFO nincs a csomagban. Az öt programot együtt az EPSUITE csomagolja, az EPBASH-t ebből a zipből veszi át.
+Az EPVI, az EPZ80, az EPBA és az EPDIAG nincs a csomagban. Az öt programot együtt az EPSUITE csomagolja, az EPBASH-t ebből a zipből veszi át.
 
 # Indítás és kilépés
 
@@ -385,16 +385,16 @@ Ha semmi nem illik, minden fájlt felsorol. Az aliasokkal is működik.
 
 ## Ékezetes betűk
 
-ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, SHIFT-tel nagybetű:
+ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, a kisbetűk után a nagybetűk:
 
 | | |
 |---|---|
-| ALT+a | á |
-| ALT+e, ALT+i | é, í |
-| ALT+o | ó, ö, ő |
-| ALT+u | ú, ü, ű |
+| ALT+a | á, Á |
+| ALT+e; ALT+i | é, É; í, Í |
+| ALT+o | ó, ö, ő, Ó, Ö, Ő |
+| ALT+u | ú, ü, ű, Ú, Ü, Ű |
 
-A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. A fájlnevekben és az EPVI-ben nincs ékezet.
+A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. Az EPVI az 1.21-es verziótól ugyanígy kezeli. A fájlnevekben nincs ékezet.
 
 Német billentyűzeten a jelek helye: 19. fejezet.
 
@@ -412,7 +412,7 @@ A gépen tehát a `bash.rc` és a parancsfájlok megjegyzése is £-tal kezdődi
 
 ![BASIC-program az mcedit-ben](kepek/font.png) ![Ugyanaz az IS-BASIC-ben](kepek/font_basic.png)
 
-- Minden program így mutatja: a shell, az `mc`, a szerkesztők, a nézők, az EPVI, az EPZ80, az EPBA, az EPINFO és az IS-BASIC.
+- Minden program így mutatja: a shell, az `mc`, a szerkesztők, a nézők, az EPVI, az EPZ80, az EPBA, az EPDIAG és az IS-BASIC.
 - A Linuxon írt valódi £ két bájt (UTF-8). A gépen ez is £-nak látszik, de sem megjegyzést nem kezd, sem az IS-BASIC nem érti. A gépen beírt £ mindig a 23h.
 
 ## Előzmények
@@ -430,7 +430,7 @@ man -k rendez       # keresés a leírásokban
 
 ![A help: felül a shell parancsai, alatta a BIN programjai](kepek/help.png) ![A kézikönyv a gépen](kepek/man.png)
 
-A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek annak a meghajtónak a `/bin` könyvtárában vannak, ahonnan a shell elindult. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
+A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek annak a meghajtónak a `/bin` könyvtárában vannak, ahonnan a shell elindult. Az EPVI, az EPZ80, az EPBA és az EPDIAG mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
 
 Rossz kapcsolónál a parancs kiírja a rövid használatát.
 
@@ -1356,7 +1356,7 @@ kiir:   LD   A,1
         RET
 ```
 
-A megjegyzésekbe ékezet nélkül írj, mert az EPVI az ékezetes betűket nem ismeri.
+A megjegyzésekbe az EPVI 1.21-től ékezetes betűt is írhatsz (ALT + magánhangzó); régebbi EPVI-vel ékezet nélkül írj.
 
 ## Futtatás: `:run`
 
@@ -2004,11 +2004,11 @@ A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (1
 | `bench` | sebességmérés |
 | `keytest` | billentyűk és botkormányok próbája |
 
-## Minden egy helyen: EPINFO
+## Minden egy helyen: EPDIAG
 
-Az **EPINFO** önálló, teljes képernyős diagnosztikai program. Nem része a shellnek: az EPSUITE csomag telepíti, vagy másold az `EPINFO.COM`-ot a `BIN` könyvtárba. Indítása: `epinfo`. Az **ESC** hoz vissza a shellbe, 128 KB memóriánál is.
+Az **EPDIAG** önálló, teljes képernyős diagnosztikai program. Nem része a shellnek: az EPSUITE csomag telepíti, vagy másold az `EPDIAG.COM`-ot a `BIN` könyvtárba. Indítása: `epdiag`. Az **ESC** hoz vissza a shellbe, 128 KB memóriánál is.
 
-![EPINFO: a gép egy pillantásra](kepek/epinfo.png) ![EPINFO: memóriatérkép](kepek/epinfo_mem.png)
+![EPDIAG: a gép egy pillantásra](kepek/epdiag.png) ![EPDIAG: memóriatérkép](kepek/epdiag_mem.png)
 
 | Gomb | Nézet |
 |---|---|
@@ -2019,9 +2019,9 @@ Az **EPINFO** önálló, teljes képernyős diagnosztikai program. Nem része a 
 | F5 | chipek és portok; TAB: bővítőkártyák |
 | F6 | sebességmérés |
 | F7 | RAM-, billentyűzet-, botkormány-, kép- és hangteszt |
-| F8 | mentés szövegfájlba |
+| F8 | export szövegfájlba (`EPDIAG.TXT`) |
 
-A nyilak lapoznak a nézetek között, az **L** a nyelvet váltja. Tartósan az `EPINFO.CFG` állítja: `LANG=HU` vagy `LANG=EN`. Lemezre csak az F8 ír. A részletek az EPINFO kézikönyvében vannak.
+A nyilak lapoznak a nézetek között, az **L** a nyelvet váltja. Tartósan az `EPDIAG.CFG` állítja: `LANG=HU` vagy `LANG=EN`. Lemezre csak az F8 ír. A részletek az EPDIAG kézikönyvében vannak.
 
 A következő parancsok a shellbe vannak beépítve. Akkor jók, ha gyors válasz kell, vagy ha az eredményt csőbe vagy fájlba küldöd.
 

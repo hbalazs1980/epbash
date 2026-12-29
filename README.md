@@ -40,8 +40,8 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Hangfájlok:** `.wav`, és a Linuxon futó `tools/hang.py`-vel **MP3-ból** készített `.epa`.
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
-- **Diagnosztika teljes képernyőn (EPINFO, `epinfo`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
-- **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `/bin` könyvtárban indítható (`epvi`, `epz80`, `epba`, `epinfo` és a többi).
+- **Diagnosztika teljes képernyőn (EPDIAG, `epdiag`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
+- **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `/bin` könyvtárban indítható (`epvi`, `epz80`, `epba`, `epdiag` és a többi).
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
@@ -81,7 +81,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
-**Az EPVI, az EPZ80, az EPBA és az EPINFO** külön program, külön kiadással. Mind az öt programot együtt, a gépen futó telepítővel az **EPSUITE** csomag tartalmazza. Az EPBASH nélkülük is teljes.
+**Az EPVI, az EPZ80, az EPBA és az EPDIAG** külön program, külön kiadással. Mind az öt programot együtt, a gépen futó telepítővel az **EPSUITE** csomag tartalmazza. Az EPBASH nélkülük is teljes.
 
 **SD-kártyára (első telepítés):**
 
@@ -233,7 +233,7 @@ ez visszatölti a shellt. Megmarad a könyvtár, a változók, az aliasok, az el
 | **SHIFT+3** | **a £**; ugyanez a jel Linuxon `#`, tehát a megjegyzés is ezzel kezdődik |
 | ESC | a sor törlése |
 | CTRL+D | üres sorban: kilépés |
-| **ALT + magánhangzó** | **ékezetes betű**; ugyanazt többször nyomva a következő: `a` → á; `e` → é; `i` → í; `o` → ó, ö, ő; `u` → ú, ü, ű. SHIFT-tel nagybetű |
+| **ALT + magánhangzó** | **ékezetes betű**; ugyanazt többször nyomva a következő: `a` → á; `e` → é; `i` → í; `o` → ó, ö, ő; `u` → ú, ü, ű; utánuk ugyanezek nagybetűvel |
 
 **A TAB figyeli a parancsot.** `cd`, `rmdir`, `mkdir` után csak könyvtárakat ajánl; `epvi`, `edit`, `cat`, `less`, `grep` és a többi szöveges parancs után
 kihagyja a programokat, képeket és tömörített fájlokat; `play` után a zenéket, `check` és `dsk` után a lemezképeket, `unzip` után a ZIP-eket, `tar` után a `.tar` és `.tgz`, `basic` után a `.bas` fájlokat, `man` után a parancsok nevét mutatja.
@@ -842,7 +842,7 @@ Az EPVI és a fájlnevek nem kezelik őket.
 
 | Parancs | Mit csinál |
 |---|---|
-| `epinfo` | önálló program: minden adat teljes képernyőn, F1–F8 nézetek, tesztek, mentés szövegfájlba |
+| `epdiag` | önálló program: minden adat teljes képernyőn, F1–F8 nézetek, tesztek, mentés szövegfájlba |
 | `sysinfo` | processzor, memória, óra, EXOS, ROM-ok a verziójukkal, meghajtók szabad hellyel egy képernyőn |
 | `top [-b] [-n ennyiszer] [-d másodperc]` | a shell betöltött részei, szabad memória, a processzor terhelése, élőben. `q` kilépés, `s` rendezés, `k` egy rész eldobása, `d` a frissítés ideje. |
 | `memtest [-n ennyiszer]` | a teljes memória ellenőrzése, a használt részeké is, adatvesztés nélkül. 512 KB kb. 20 másodperc, 1,6 MB egy perc. |
@@ -1101,6 +1101,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.25** (2026-12-29)
 
+- Az EPINFO új neve **EPDIAG** (`epdiag`). A `help` és a kézikönyv is így ismeri. A régi `EPINFO.COM` és `EPINFO.CFG` törölhető a kártyáról, ha az új már fent van.
 - Új: a **CTRL+O** az `mc`-ben parancssort ad az aktuális könyvtárban, mint a linuxos `mc`-ben. Akárhány parancs futtatható, az újabb CTRL+O visszahozza a paneleket. A `cd` a panelt is átviszi, az innen indított program ide tér vissza. Az `mcedit` CTRL+O képernyőjéből is CTRL+O hoz vissza.
 - Javítás: ha az `mc`-ből egymás után több programot indítottál (EPVI, EPZ80, EPBA, majd bármi), a másodikból kilépve a parancssor jött be az `mc` helyett. Most mindig az `mc` jön vissza.
 
