@@ -993,7 +993,8 @@ Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER e
   man asm, man epba
 @ epdiag diagnosztika
 epdiag - diagnosztikai program, teljes képernyőn
-  epdiag
+  epdiag              teljes képernyőn
+  epdiag gepem.txt    minden mérés, teszt és adat a fájlba, felület nélkül (EPDIAG 1.2-től)
 Külön program (EPDIAG.COM a BIN könyvtárban). F1 a gép, F2 memóriatérkép, F3 EXOS, F4 meghajtók, F5 chipek és kártyák, F6 sebesség, F7 tesztek, F8 mentés szövegfájlba. ESC: vissza.
 #Lásd még
   man sysinfo, man memtest

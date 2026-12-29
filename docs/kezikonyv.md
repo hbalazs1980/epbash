@@ -2021,6 +2021,8 @@ Az **EPDIAG** önálló, teljes képernyős diagnosztikai program. Nem része a 
 | F7 | RAM-, billentyűzet-, botkormány-, kép- és hangteszt |
 | F8 | export szövegfájlba (`EPDIAG.TXT`) |
 
+**Minden egy paranccsal fájlba:** `epdiag gepem.txt` a felület nélkül lefuttatja a méréseket és a teszteket, és az összes adattal együtt a megadott fájlba írja. EPDIAG 1.2 vagy újabb kell hozzá. A név legfeljebb 8 betű, pont és 3 betű.
+
 A nyilak lapoznak a nézetek között, az **L** a nyelvet váltja. Tartósan az `EPDIAG.CFG` állítja: `LANG=HU` vagy `LANG=EN`. Lemezre csak az F8 ír. A részletek az EPDIAG kézikönyvében vannak.
 
 A következő parancsok a shellbe vannak beépítve. Akkor jók, ha gyors válasz kell, vagy ha az eredményt csőbe vagy fájlba küldöd.

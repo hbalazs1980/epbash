@@ -103,7 +103,7 @@ static void crlf(cc *p) {
 /* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
 struct Me *me;                         /* mcedit is open (mced.h) */
 i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
-  Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0, cm = 0;
+  Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0, cm = 0, ep = 0;
   if (me) { errs(path ? path : "basic", 0, "no program can run while mcedit is open"); return 126; }      /* (the text would be lost) */
   if (bas && path) crlf(path);
   sb_init(&k);
@@ -111,10 +111,10 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
-    cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); vi = n && cm;     /* the ones that can take a name */
+    cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); ep = extis(path, "epdiag.com"); vi = n && (cm || ep);     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
-  sim = ret_sm || (!bas && (extis(path, "epdiag.com") || extis(path, "epinfo.com"))); ret_sm = 0;     /* (EPDIAG, before 1.1.1 EPINFO, leaves one segment free at 128 KB: enough for the way back) */
+  sim = ret_sm || ep || (!bas && extis(path, "epinfo.com")); ret_sm = 0;     /* (EPDIAG, before 1.1.1 EPINFO, leaves one segment free at 128 KB: enough for the way back) */
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
   r = ret_arm(bas, *t ? t : 0, extis(path ? path : "", "epvi.com") ? path : 0, sim, cm); xf(t);

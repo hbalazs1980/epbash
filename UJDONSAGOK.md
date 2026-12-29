@@ -1,4 +1,8 @@
-# Az EPBASH 1.25 újdonságai
+# Az EPBASH 1.25.1 újdonságai
+
+- **`epdiag gepem.txt`:** minden mérés, teszt és adat egy paranccsal a fájlba, a felület nélkül. EPDIAG 1.2 kell hozzá.
+
+## Az 1.25 újdonságai
 
 - **CTRL+O az `mc`-ben: parancssor az aktuális könyvtárban**, mint Linuxon. Akárhány parancsot futtathatsz, az újabb CTRL+O (vagy `exit`) visszahozza a paneleket. Ha `cd`-vel továbbléptél, a panel is oda lép.
 - **Az EPINFO új neve EPDIAG.** Indítása: `epdiag`. A `help` és a kézikönyv is így ismeri.
