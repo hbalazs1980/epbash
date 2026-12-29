@@ -40,13 +40,13 @@ table:  DW   laser,bang,jump,coin,step
 hush:  DB   1
         DB   1,0,0,0,0,0,0,0,0
 laser:  DB   1                    ; sound: so many steps
-        DB   18,40,0,12,50,50,2,0,0      ; F#7
+        DB   18,40,0,12,50,50,2,0,0      ; Fs7
 bang:   DB   2                    ; sound: so many steps
-        DB   4,200,31h,40,63,63,0,1,63   ; C#4
+        DB   4,200,31h,40,63,63,0,1,63   ; Cs4
         DB   40,0,33h,40,50,50,1,33,55   ; E3
 jump:   DB   2                    ; sound: so many steps
         DB   6,55,2,-30,45,45,0,0,0      ; A3
-        DB   8,140,1,-18,40,40,5,0,0     ; D#4
+        DB   8,140,1,-18,40,40,5,0,0     ; Ds4
 coin:   DB   2                    ; sound: so many steps
         DB   4,126,0,0,50,50,0,0,0       ; H5
         DB   22,94,0,0,50,50,2,0,0       ; E6
@@ -54,9 +54,9 @@ step:   DB   1                    ; sound: so many steps
         DB   3,0,28h,60,40,40,10,32,30   ; H1
 siren:  DB   4                    ; sound: so many steps
         DB   15,27,1,-4,40,20,0,0,0      ; A4
-        DB   15,224,0,4,20,40,0,0,0      ; C#5
+        DB   15,224,0,4,20,40,0,0,0      ; Cs5
         DB   15,27,1,-4,40,20,0,0,0      ; A4
-        DB   15,224,0,4,20,40,1,0,0      ; C#5
+        DB   15,224,0,4,20,40,1,0,0      ; Cs5
 drum:   DB   1                    ; sound: so many steps
         DB   14,0,3,90,60,60,4,0,50      ; E3
 victory: DB   5                   ; sound: so many steps
@@ -68,7 +68,7 @@ victory: DB   5                   ; sound: so many steps
 over:   DB   4                    ; sound: so many steps
         DB   14,62,1,0,45,45,2,0,0       ; G4
         DB   14,122,1,0,45,45,2,0,0      ; E4
-        DB   14,196,1,0,45,45,2,0,0      ; C#4
+        DB   14,196,1,0,45,45,2,0,0      ; Cs4
         DB   45,125,2,3,50,50,1,0,0      ; G3
 ; ---- sound effects: HL = the sound, CALL sndstart; then CALL sndplay in every frame (after HALT)
 sndstart:

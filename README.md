@@ -1109,7 +1109,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 - A £ és a `#` a fájlban ugyanaz a jel, ezért a gépen mindenhol £ látszik, és a SHIFT+3 írja be, a megjegyzéseknél is. Linuxon ugyanez `#`. A CTRL+3 megszűnt.
 - `verziok.txt`: ebben áll az EPVI, az EPZ80 és az EPBA legfrissebb verziója, a fordítás innen olvassa. Ha újabb program kerül a `kiadas/` mappába, a sora magától frissül.
-- A csomagban EPVI 1.20.5, EPZ80 @Z és EPBA 1.3.2.
+- A csomagban EPVI 1.20.5, EPZ80 1.9.1 és EPBA 1.3.2.
 
 **1.21** (2026-12-29)
 
