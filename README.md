@@ -1104,6 +1104,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Új: a `help` a shell parancsai alatt külön blokkban kiírja a `/bin` könyvtárban lévő programokat. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett az is ott áll, mire való. Csak az látszik, ami fent van a kártyán. A teljes lista elfér egy képernyőn.
 - Kikerült az induláskori verzióellenőrzés és a `verziok.txt`. A frissebb programokat az EPSUITE telepítője mutatja meg.
 - Kikerült a `kiadas/` mappa. A `./release.sh` mindent a `build/` mappába készít, a csomagban csak az EPBASH saját fájljai vannak. A `./release.sh csomag` megszűnt.
+- Javítás: ha a `sheet` mentésénél olyan nevet adtál meg, amit a lemez nem fogad el (például `+` jellel), egy `SHEET0.TMP` ott maradt a lemezen.
 
 **1.23** (2026-12-29)
 

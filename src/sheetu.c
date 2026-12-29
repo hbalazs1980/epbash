@@ -108,7 +108,7 @@ static u8 save(void) {                 /* through a file of its own: the old one
   b = sdup(x->nm); b[f - x->nm] = 0; t = xm(strlen(b) + 11); strcpy(t, b); strcat(t, "sheet0.tmp"); xf(b);
   o = str_open(t, 1); if (!o) { xf(t); return 1; }
   werr = 0; x->o = o; sh_op(SO_OUT, x); str_close(o); r = werr; werr = 0; e = xm(sizeof(Ent));
-  if (r) { fs_unlink(t); fs_err = 0; } else { if (!fs_stat(x->nm, e)) r = fs_unlink(x->nm); if (r) { u8 z = fs_err; fs_unlink(t); fs_err = z; } else r = fs_rename(t, basen(x->nm)); }
+  if (r) { fs_unlink(t); fs_err = 0; } else { u8 old = !fs_stat(x->nm, e), z; if (old) r = fs_unlink(x->nm); if (r) old = 0; else r = fs_rename(t, basen(x->nm)); if (r && !old) { z = fs_err; fs_unlink(t); fs_err = z; } }     /* (a name that the disk does not take) */
   xf(e); xf(t); return r;
 }
 static u8 ssave(void) {                 /* 0 = ok */
