@@ -1,4 +1,8 @@
-# Az EPBASH 1.24 újdonságai
+# Az EPBASH 1.24.1 újdonságai
+
+- **Javítás: a külső botkormány irányai a helyükre kerültek.** Eddig a fel jobbra, a le balra, a balra le, a jobbra fel irányt adott. Az `mc`-ben, a `games` listájában, a szerkesztőkben és a `keytest`-ben is jó.
+
+## Az 1.24 újdonságai
 
 - **A `help` a telepített programokat is mutatja.** A shell parancsai alatt, külön blokkban látszik, mi indítható a `/bin` könyvtárból. Az EPVI, az EPZ80, az EPBA és az EPINFO mellett rövid leírás is áll. Csak az jelenik meg, ami tényleg fent van a kártyán.
 - **Nincs többé verzióellenőrzés induláskor**, és a `verziok.txt` is kikerült. Hogy melyik programból van frissebb, azt az EPSUITE telepítője mutatja meg.

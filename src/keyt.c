@@ -64,8 +64,8 @@ B(c_keytest) {
     for (r = 0; r < 10; r++) {
       far_rd(0xFF, 0x3FFF, &b5, 1);     /* what EXOS keeps on the port */
       w = krow((b5 & 0xF0) | r); krow(b5); x = ~(u8)w; w = ~w >> 8;
-      if (r == 0) j1 |= ((u8)w & 7) << 4; else if (r < 5) { if ((u8)w & 1) j1 |= 1 << (r - 1); }
-      else if (r == 5) j2 |= ((u8)w & 7) << 4; else if ((u8)w & 1) j2 |= 1 << (r - 6);
+      if (r == 0) j1 |= ((u8)w & 7) << 4; else if (r < 5) { if ((u8)w & 1) j1 |= 1 << (4 - r); }
+      else if (r == 5) j2 |= ((u8)w & 7) << 4; else if ((u8)w & 1) j2 |= 1 << (9 - r);
       if (x == now[r]) continue;
       for (i = 0; i < NK; i++) if (ks[i].k >> 3 == r) {
         b5 = 1 << (ks[i].k & 7);

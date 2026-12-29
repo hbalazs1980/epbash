@@ -826,7 +826,7 @@ static u8 jdir(u8 m) { return m & 8 ? 0xB0 : m & 4 ? 0xB4 : m & 2 ? 0xB8 : m & 1
 static u8 joy(void) {                   /* once in a frame; the key or 0 */
   u8 b5, r, m = 0, x, o = jst, d;
   far_rd(0xFF, 0x3FFF, &b5, 1);         /* what EXOS keeps on the port */
-  for (r = 0; r < 10; r++) { x = ~jrow((b5 & 0xF0) | r); d = r < 5 ? r : r - 5; if (!d) m |= (x & 7) << 4; else if (x & 1) m |= 1 << (d - 1); }
+  for (r = 0; r < 10; r++) { x = ~jrow((b5 & 0xF0) | r); d = r < 5 ? r : r - 5; if (!d) m |= (x & 7) << 4; else if (x & 1) m |= 1 << (4 - d); }      /* the rows: button, up, down, left, right */
   jrow(b5);
   if ((m & 3) == 3 || (m & 12) == 12) m = 0;      /* no joystick does that: a mouse */
   if (m && !o && *vgets("JOY") == '0') m = 0;
