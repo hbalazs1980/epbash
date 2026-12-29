@@ -53,7 +53,7 @@ Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a p
 
 A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` utáni rész magyarázat, azt nem kell. A `CTRL+L` azt jelenti: a CTRL-t nyomva tartva az L. A botkormány irányait nyilaknak vagy fel, le, balra, jobbra iránynak írom. A STOP billentyű mindenhol megszakítja a futó parancsot.
 
-A `#` jelet a £ feliratú gombbal (SHIFT+3) írd be: az Enterprise billentyűzetén nincs `#` feliratú. A shell, az `mc` és a beépített szerkesztők az 1.20.3 óta valódi `#`-ot mutatnak. Az EPZ80 és az EPBA is `#`-ot mutat. Az IS-BASIC-ben és az EPVI-ben ugyanez a jel £-nak látszik; a fájlban mindkét esetben `#` van.
+A `#` jelet a £ feliratú gombbal (SHIFT+3) írd be: az Enterprise billentyűzetén nincs `#` feliratú. A shell, az `mc` és a beépített szerkesztők az 1.20.3 óta valódi `#`-ot mutatnak. Az EPVI, az EPZ80 és az EPBA is `#`-ot mutat. Az IS-BASIC-ben ugyanez a jel £-nak látszik; a fájlban mindkét esetben `#` van.
 
 # Gyors kezdés
 
