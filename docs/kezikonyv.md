@@ -1,6 +1,8 @@
 # EPBASH
 
-Kézikönyv az Enterprise 128-hoz, @VER@
+@VER@
+
+Kézikönyv az Enterprise 128-hoz
 
 Bash-szerű parancsértelmező beépített, Midnight Commander-szerű fájlkezelővel, játékindítóval, kép- és zenelejátszóval, több mint 130 paranccsal.
 
@@ -1352,19 +1354,57 @@ A forrás lehet a BASIC-ben elmentett program (`SAVE`) vagy sorszámozott szöve
 | `SQR` | 8-szor |
 | saját függvény (`DEF`) | 7-szer |
 | tizedes számok | 4–5-ször |
-| kiírás a képernyőre | 2–3-szor (a többi időt az EXOS képernyőkezelője viszi el) |
+| kiírás a képernyőre | 19–54-szer |
 
 Az emulátorban mért értékek, 128 KB-os gépen.
 
+A lefordított program a szöveget közvetlenül a képernyőmemóriába írja, nem az EXOS szerkesztőjén át. Ezért az 1.28 óta a játékok és a sokat író programok is gyorsak:
+
+| Mit csinál a program? | IS-BASIC | `basc` 1.27 | `basc` 1.28 |
+|---|---|---|---|
+| 2000 `PRINT AT` egy-egy karakterrel | 113 mp | 21 mp | 3,5 mp |
+| 1000 lépés egy játékban: törlés, rajzolás, pontszám | 176 mp | 69 mp | 4,6 mp |
+| 20 teli képernyő | 70 mp | 35 mp | 1,3 mp |
+| 500 sor görgetéssel | 80 mp | 49 mp | 4,3 mp |
+| 100 `CLEAR SCREEN` | 14 mp | 12 mp | 1,6 mp |
+
+A képernyő közben ugyanúgy néz ki, mint a BASIC-ben: a szavak tördelése, a színek, a 80 oszlopos mód és a `GRAPHICS` alatti négy sor is.
+
 > Ha a program üres `FOR`–`NEXT` ciklussal várakozik, lefordítva túl gyors lesz. Írj helyette `WAIT DELAY` utasítást, az egész másodperceket mindkettőben kivárja.
 
-## Az EPVI-ből
+## Az EPVI-ből és az EPBA-ból, egy gombbal
 
-Írd a `bash.rc` fájlba: `BASRUN=basc`. Ezután az EPVI-ben a **`:run`** a `.bas` fájlt lefordítja, és a kész programot futtatja. Hiba esetén a szerkesztő a hibás sorra áll, és alul kiírja az okot. A változó nélkül a `:run` továbbra is az IS-BASIC-et indítja.
+**EPVI (1.22-től):** a **`:run!`** parancs lefordítja és rögtön futtatja a megnyitott `.bas` fájlt. A program végén visszajutsz a szerkesztőbe.
+
+**EPBA (1.6-tól):** a szerkesztőben a **SHIFT+F5** teszi ugyanezt.
+
+Ha az EPVI-ben a sima `:run` is mindig fordítson, írd a `bash.rc` fájlba: `BASRUN=basc`. Ezután a **`:run`** a `.bas` fájlt lefordítja, és a kész programot futtatja. Hiba esetén a szerkesztő a hibás sorra áll, és alul kiírja az okot. A változó nélkül a `:run` továbbra is az IS-BASIC-et indítja.
 
 Az `mc`-ben az F2 menü **`p`** pontja fordítja le a kurzor alatti programot.
 
 > Hibát keresni a BASIC-ben vagy az EPBA-ban kényelmesebb, ott soronként léptethetsz. Ha a program jó, fordítsd le.
+
+## Több részből álló program: `CHAIN`
+
+Egy program átadhatja a helyét egy másiknak, értékekkel együtt. Így egy nagy játékot több `.COM` fájlra is szét lehet osztani.
+
+```
+100 PROGRAM "MENU.BAS"
+110 INPUT PROMPT "Neved? ":N$
+120 CHAIN "JATEK"(1,N$)
+```
+
+```
+100 PROGRAM "JATEK.BAS"(PALYA,N$)
+110 PRINT "Szia, ";N$;"! Pálya:";PALYA
+```
+
+- **Mindkét részt fordítsd le**: `basc menu.bas; basc jatek.bas`. A `CHAIN "JATEK"` a `jatek.com` programot indítja, az aktuális könyvtárból. Útvonalat is megadhatsz, például `CHAIN "\JATEKOK\MASODIK"`. Ha a névnek van kiterjesztése, `.COM` kerül a helyére.
+- Az értékek a másik program `PROGRAM` sorának változóiba kerülnek, sorrendben, legfeljebb 15. A hiányzó szám 0, a hiányzó szöveg üres. Ha szám helyett szöveg jön, vagy fordítva, a program hibaüzenettel megáll.
+- A képernyő, a rajz és a színek megmaradnak. A többi változó törlődik, a program által megnyitott csatornák bezárulnak.
+- A `RUN "JATEK"(1,N$)` ugyanezt teszi. A `RUN` név nélkül elölről kezdi a programot.
+
+> Az IS-BASIC-ben a `RUN "név"` tölti be a másik programot a lemezről, a `CHAIN` pedig egy már a memóriában lévőt indít. Ha azt szeretnéd, hogy a programod a BASIC-ben és lefordítva is működjön, használd a `RUN "JATEK.BAS"(1,N$)` alakot.
 
 ## Mit ért meg?
 
@@ -1381,7 +1421,7 @@ A fordító ezeknél a sor számával együtt hibát jelez, és nem készít pro
 
 - **a szerkesztő parancsok** (`LIST`, `RENUMBER`, `DELETE`, `AUTO` és társaik) és a **`MERGE`**: a program szövegével dolgoznak, a `.COM`-ban pedig nincs programszöveg;
 - **`TRACE`**: hibakeresésre az EPBA való;
-- **`CHAIN`**: másik BASIC-programot indítana.
+- **`CHAIN` sorszámmal**: a `CHAIN 2` a BASIC memóriájában lévő második programot indítaná. Név kell neki.
 
 ## Eltérések az IS-BASIC-től
 
@@ -1396,7 +1436,7 @@ Ami elsőre meglepő, de az eredetiben is így van: két szöveg közül a hossz
 
 ## Méretek
 
-- A legkisebb kész program kb. 12 KB: ennyi a közös rész, amely a számokat, a szövegeket és a hibákat kezeli. Minden programsor kb. 30–40 bájttal növeli.
+- A legkisebb kész program kb. 15 KB: ennyi a közös rész, amely a számokat, a szövegeket, a képernyőt és a hibákat kezeli. Minden programsor kb. 30–40 bájttal növeli.
 - Egy program kb. 1000 sor lehet. A kód és az adatok együtt kb. 50 KB-ot foglalhatnak.
 - A fordítás ideje rövid programnál 2–3 másodperc, 1000 sornál kb. 40.
 

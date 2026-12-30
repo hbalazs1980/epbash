@@ -1,4 +1,21 @@
-# Az EPBASH 1.27.1 újdonságai
+# Az EPBASH 1.28 újdonságai
+
+- **A lefordított BASIC-programok sokkal gyorsabban írnak a képernyőre.** A `basc` programjai a szöveget közvetlenül a képernyőmemóriába teszik, nem az EXOS szerkesztőjén át. Az emulátorban mérve:
+
+| Mit csinál a program? | IS-BASIC | 1.27 | 1.28 |
+|---|---|---|---|
+| 2000 `PRINT AT` egy-egy karakterrel | 113 mp | 21 mp | 3,5 mp |
+| 1000 lépés egy játékban | 176 mp | 69 mp | 4,6 mp |
+| 20 teli képernyő | 70 mp | 35 mp | 1,3 mp |
+| 500 sor görgetéssel | 80 mp | 49 mp | 4,3 mp |
+
+- **`CHAIN` a fordítóban:** a `CHAIN "JATEK"(1,N$)` a `jatek.com` programot indítja, az értékek a `PROGRAM "JATEK"(P,N$)` sor változóiba kerülnek, a képernyő megmarad. A `RUN "JATEK"(1,N$)` ugyanezt teszi. Mindkét programot le kell fordítani.
+- **Fordítás egy gombbal:** az EPVI-ben (1.22-től) a `:run!`, az EPBA szerkesztőjében (1.6-tól) a SHIFT+F5 lefordítja és futtatja a programot, utána visszatérsz a szerkesztőbe.
+- **Javítás:** ha egy lefordított programot az IS-BASIC-ből indítottál (`LOAD`), az `INPUT` a saját kérdőjelét is a válasz részének vette, és számnál hibával megállt. A shellből indítva ez nem fordult elő.
+- A legkisebb lefordított program 12 helyett kb. 15 KB. A régi `.COM` programjaid továbbra is működnek; a gyorsabb kiíráshoz fordítsd le őket újra.
+- A kézikönyv új címlapot kapott: a verziószám az alcím helyén, alul az Enterprise One Two Eight logó.
+
+## Az 1.27.1 újdonságai
 
 Hibajavító kiadás.
 

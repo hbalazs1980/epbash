@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.27.1)
+## Mit tud? (1.28)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -19,7 +19,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Lemezképek és floppyk (`dsk`):** új lemezkép készítése, fájlok bele, floppy mentése képfájlba és vissza.
 - **Két fájl egymás mellett (`mcdiff`, az `mc`-ben CTRL+X CTRL+D):** színes eltérések, amelyeket egyenként átvehetsz bármelyik oldalra, visszavonással és mentéssel. 16 000 soros fájlokig.
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
-- **BASIC-fordító (`basc`):** egy IS-BASIC programból önálló, 4–40-szer gyorsabb `.COM` programot készít. A shell és a BASIC nélkül is fut. `basc -r` rögtön indítja, `BASRUN=basc` esetén az EPVI `:run` parancsa is ezt használja.
+- **BASIC-fordító (`basc`):** egy IS-BASIC programból önálló, 4–40-szer gyorsabb `.COM` programot készít. A shell és a BASIC nélkül is fut, a képernyőre is gyorsan ír, és `CHAIN`-nel több program is egymásba fűzhető. `basc -r` rögtön indítja; az EPVI-ben a `:run!`, az EPBA-ban a SHIFT+F5.
 - **Több fájlból álló program (projekt):** a `PROJECT.PRJ` felsorolja a forrásokat; az `asm`, a `:run` és a `:debug` bármelyik fájlból a teljes programot fordítja, hiba esetén a hibás fájl nyílik meg.
 - **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és debuggerprogramban nyitja meg.
 - **BASIC tanulás és hibakeresés:** az **EPBA** leckékkel tanítja az IS-BASIC-et, és soronként előre-hátra léptet egy `.bas` programot (`epba jatek.bas`, az EPVI-ben `:debug`). A benne lévő gépi kódot az EPZ80 mutatja, az eredmény visszakerül a BASIC-be.
@@ -76,7 +76,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.27.1_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.28_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -88,7 +88,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.27.1_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.28_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -746,13 +746,14 @@ A kész `.COM` önálló: a shell és a BASIC nélkül is fut, 128 KB memóriáv
 | `SQR` | 8-szor |
 | saját függvény (`DEF`) | 7-szer |
 | tizedes számok | 4–5-ször |
-| kiírás a képernyőre | 2–3-szor (a többi időt az EXOS képernyőkezelője viszi el) |
+| kiírás a képernyőre | 19–54-szer |
 
-- **Az EPVI-ből:** `BASRUN=basc` a `bash.rc`-ben, és a `:run` lefordítva futtatja a `.bas` fájlt; hiba esetén a hibás sorra áll. Az `mc`-ben: F2, `p`.
+- **Az EPVI-ből** a `:run!`, az **EPBA** szerkesztőjéből a SHIFT+F5 fordít és futtat. `BASRUN=basc` a `bash.rc`-ben: a sima `:run` is lefordítva futtatja a `.bas` fájlt; hiba esetén a hibás sorra áll. Az `mc`-ben: F2, `p`.
 - **Megérti** a számokat, szövegeket, tömböket, a vezérlést (`SELECT CASE`, `DEF`, `WHEN EXCEPTION` is), a képernyőt, a rajzot, a hangot, a fájlokat és a gépi kódot.
-- **Kimarad**, és a sor számával hibát jelez: `CHAIN`, `MERGE`, `TRACE` és a szerkesztő parancsok (`LIST`, `RENUMBER` stb.).
+- **Több részből álló program:** `CHAIN "JATEK"(1,N$)` a `jatek.com` programot indítja, értékekkel (`PROGRAM "JATEK"(P,N$)`), a képernyő megmarad. A `RUN "JATEK"(1,N$)` ugyanez.
+- **Kimarad**, és a sor számával hibát jelez: `MERGE`, `TRACE` és a szerkesztő parancsok (`LIST`, `RENUMBER` stb.).
 - **Eltérések:** a `WAIT DELAY` a tört másodpercet is kivárja (az eredeti elhagyja); az `RND` más számsort ad; a 10. számjegy ritkán eltérhet. Az üres `FOR`–`NEXT` ciklusos várakozás lefordítva túl rövid, használj `WAIT DELAY`-t.
-- **Méret:** a legkisebb program kb. 12 KB (a számokat, szövegeket kezelő közös rész), egy program kb. 1000 sor lehet.
+- **Méret:** a legkisebb program kb. 15 KB (a számokat, szövegeket kezelő közös rész), egy program kb. 1000 sor lehet.
 
 **Visszafejtő (`dasm`)**
 
@@ -1129,6 +1130,23 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.28** (2026-12-30)
+
+- **A lefordított BASIC-programok sokkal gyorsabban írnak a képernyőre.** A `basc` programjai a szöveget közvetlenül a képernyőmemóriába teszik, nem az EXOS szerkesztőjén át. Az emulátorban mérve:
+
+| Mit csinál a program? | IS-BASIC | 1.27 | 1.28 |
+|---|---|---|---|
+| 2000 `PRINT AT` egy-egy karakterrel | 113 mp | 21 mp | 3,5 mp |
+| 1000 lépés egy játékban | 176 mp | 69 mp | 4,6 mp |
+| 20 teli képernyő | 70 mp | 35 mp | 1,3 mp |
+| 500 sor görgetéssel | 80 mp | 49 mp | 4,3 mp |
+
+- **`CHAIN` a fordítóban:** a `CHAIN "JATEK"(1,N$)` a `jatek.com` programot indítja, az értékek a `PROGRAM "JATEK"(P,N$)` sor változóiba kerülnek, a képernyő megmarad. A `RUN "JATEK"(1,N$)` ugyanezt teszi. Mindkét programot le kell fordítani.
+- **Fordítás egy gombbal:** az EPVI-ben (1.22-től) a `:run!`, az EPBA szerkesztőjében (1.6-tól) a SHIFT+F5 lefordítja és futtatja a programot, utána visszatérsz a szerkesztőbe.
+- **Javítás:** ha egy lefordított programot az IS-BASIC-ből indítottál (`LOAD`), az `INPUT` a saját kérdőjelét is a válasz részének vette, és számnál hibával megállt. A shellből indítva ez nem fordult elő.
+- A legkisebb lefordított program 12 helyett kb. 15 KB. A régi `.COM` programjaid továbbra is működnek; a gyorsabb kiíráshoz fordítsd le őket újra.
+- A kézikönyv új címlapot kapott: a verziószám az alcím helyén, alul az Enterprise One Two Eight logó.
 
 **1.27.1** (2026-12-30)
 

@@ -111,7 +111,7 @@ def main():
             for k in range(at, len(T)):
                 if t in T[k]: pg[i] = k + 1; at = k; break
     toc = ''.join('<a class="t%d" href="#%s"><span>%s</span><i></i><b>%s</b></a>' % (l, i, html.escape(t), pg.get(i, '')) for l, t, i in d.toc)
-    c = Doc(); c.cover = 1; c.md(cover.replace('@VER@', ver)); cv = ''.join(c.out)
+    c = Doc(); c.cover = 1; c.md(cover.replace('@VER@', ver)); cv = ''.join(c.out) + '<div class="logo">' + open(H + '/docs/logo.svg', encoding='utf8').read() + '</div>'
     css = open(H + '/docs/kezikonyv.css', encoding='utf8').read()
     open(sys.argv[1], 'w', encoding='utf8').write('<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>EPBASH %s kézikönyv</title><style>%s</style></head><body><div class="cover">%s</div><div class="toc"><h2 class="nonum">Tartalom</h2>%s</div>%s</body></html>' % (ver, css, cv, toc, '\n'.join(d.out)))
 main()

@@ -901,13 +901,18 @@ basc - IS-BASIC programból önálló, gyors .com
   basc -r program.bas         le is futtatja
   basc -o uj.com program.bas  más néven
   basc -q program.bas         csak a hibákat írja ki
-A kész program a shell és a BASIC nélkül is fut, 128 KB-on is. Egész számokkal 35-40-szer, szövegekkel 13-szor, tizedes számokkal 4-8-szor gyorsabb a BASIC-nél. A fordításhoz 256 KB memória kell.
+A kész program a shell és a BASIC nélkül is fut, 128 KB-on is. Egész számokkal 35-40-szer, szövegekkel 13-szor, tizedes számokkal 4-8-szor, kiíráskor 19-54-szer gyorsabb a BASIC-nél. A fordításhoz 256 KB memória kell.
 A forrás elmentett BASIC-program vagy sorszámozott szöveg. Hiba esetén a fájl, a sor helye és az ok látszik, és nem készül program.
 #Az EPVI-ből és az mc-ből
   BASRUN=basc   a bash.rc fájlban: az EPVI :run parancsa lefordítva futtat
+  EPVI: :run!   fordítás és futtatás egy paranccsal
+  EPBA: SHIFT+F5   ugyanez a szerkesztőből
   mc: F2, p     a kurzor alatti program fordítása
+#Több részből álló program
+  CHAIN "JATEK"(1,N$)   a jatek.com indul, a PROGRAM "JATEK"(P,N$) megkapja az értékeket
+  RUN "JATEK"(1,N$)     ugyanez; mindkét részt le kell fordítani
 #Kimarad
-  CHAIN, MERGE, TRACE és a szerkesztő parancsok (LIST, RENUMBER ...)
+  MERGE, TRACE, CHAIN sorszámmal és a szerkesztő parancsok (LIST, RENUMBER ...)
 #Eltérések a BASIC-től
 A WAIT DELAY a tört másodpercet is kivárja. Az RND más számsort ad. A 10. számjegy ritkán eltérhet. Az üres FOR-NEXT várakozás lefordítva túl rövid: használj WAIT DELAY-t. Egy program kb. 1000 sor lehet.
 #Példák
