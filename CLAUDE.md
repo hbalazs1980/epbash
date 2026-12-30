@@ -184,3 +184,8 @@
 - CHAIN "name"(...) and RUN "name"(...) load name.com over the program with the loader in lbuf; magic CMAG at 5Ch, values from 5Eh; raise CMAG when the variables that stay (RV+182..249) change. In the genuine BASIC RUN "file"(...) loads from the disk, CHAIN starts a program that is in the memory.
 - The EXOS start hang depends on the length of the .com: 2 of 40 lengths hang at every start in one set-up, with any program; not a fault of the library.
 - The way back to the shell from an SD card (1.28.1): `fire` in ret.s sets IRQ_ENABLE (EXOS variable 0) to 0 before "LOAD", `first` in crt.s puts 14h back, `fire` too when the LOAD failed. A floppy has "load" in small letters (LOADC in ret.c) and keeps the interrupts for its motor. Without it 6 % of the returns hung on a card with an unlucky place of BASH.COM (hr.py of the EPSUITE thread: many returns at random moments).
+
+## 1.30: the shell finds its own place
+- hal_init tries BASH.COM (only the same build counts: _buildid) in the current directory, \ and \BIN of this drive, then F: to Z:, A: to E: (root, \BIN). _selfn / _selfp in crt.s keep the text that worked; where() in hal2.c makes sdir from it: the directory of BASH.COM (BASH.COM in \BIN without a BASH.MAN: the root). HOME, PATH, bash.rc and every own file use sdir, never the current directory.
+- mc.mnu, mc.ext: the current directory first, but not a root (left-overs of an older installation), see own2 in mc3.c.
+- newdir(path, how) in help.c: the question about a missing directory of a new file. Relative names stay relative to the current directory (as on Linux). Bank 39 (compose) is full now.

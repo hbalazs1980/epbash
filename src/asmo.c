@@ -358,6 +358,7 @@ B(c_asm) {
   if (i < n - 1 || (pj == 2 && !c->prj)) {
     outln("usage: asm [-r run] [-o out.com] [-l listing] [-b no header] [-n no screen] [-q quiet] file.asm\n       asm [...]   without a file: the sources in project.prj"); xf(c); return 2;
   }
+  if ((of && newdir(of, 0)) || (lf && newdir(lf, 0))) { xf(c); return 1; }
   if (of) of = sdup(of); if (lf) lf = sdup(lf);
   if (pj < 2) {
     f = xm(strlen(v[i]) + 5); strcpy(f, v[i]); if (!strchr(basen(f), '.')) strcat(f, ".asm");

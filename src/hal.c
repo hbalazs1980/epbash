@@ -370,7 +370,9 @@ u8 hal_ext(cc *s) {
   return r;
 }
 void hal_exit(void) { allfree(); hal_exit2(); }
-static u8 self(cc *p) {
+extern char selfn[]; extern char *selfp;
+static u8 self(char *p) {
+  selfp = p;
   strcpy(pb, p);
   if (parse(0) || find()) return 0;
   memcpy(selfk, kf, 48); memcpy(selfm, mf, 48);
@@ -379,20 +381,20 @@ static u8 self(cc *p) {
   return !other();
 }
 void hal_init(void) {
-  u8 d, r;
+  u8 d;
   bank_reset();
   console();
-  strcpy(pb, "\006EXDOS\375"); fr.bc = 0; fr.de = (u16)pb; r = exos(26);
+  strcpy(pb, "\006EXDOS\375"); fr.bc = 0; fr.de = (u16)pb; exos(26);
   fiy = (u8 *)fr.de;
   if ((u16)fiy < 0x8000u) fatal("BASH: EXDOS is needed");
   hal_exosvar(1, 75, CK); hal_exosvar(1, 76, CV); hal_exosvar(1, 77, CK); hal_exosvar(1, 78, CV);
-  if (self("BASH.COM") || self("\\BASH.COM") || self("\\BIN\\BASH.COM")) return;
-  r = FV(71);
-  for (d = 1; d < 9; d++) {
-    if (d == r) continue;
-    strcpy(pc, "A:\\BASH.COM"); pc[0] = 'A' - 1 + d;
-    if (self(pc)) return;
+  /* our own file (the same build): the current directory, \\ and \\BIN of this drive, then F: to Z: (the partitions of the SD card), A: to E: */
+  if (self(selfn + 7) || self(selfn + 6) || self(selfn + 2)) return;
+  for (d = 0; d < 26; d++) {
+    selfn[4] = selfn[0] = d < 21 ? 'F' + d : 'A' - 21 + d;
+    selfn[5] = ':'; if (self(selfn + 4)) return;
+    selfn[4] = 'I'; selfn[5] = 'N'; if (self(selfn)) return;
   }
-  fatal("BASH: put BASH.COM into the current directory, \\ or \\BIN");
+  fatal("BASH: put BASH.COM into \\ or \\BIN");
 }
 #endif

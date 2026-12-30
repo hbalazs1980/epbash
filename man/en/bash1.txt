@@ -39,7 +39,7 @@ You type a command and the shell carries it out. The first word is the name of t
   $ for f in *.txt; do wc -l $f; done
   $ bash -c 'echo 1; echo 2'
 #Settings
-The file bash.rc is run at the start (from the directory the shell was started from). Put your aliases, functions and variables there.
+The file bash.rc is run at the start. All files of the shell are beside BASH.COM, whichever drive you start it from. Put your aliases, functions and variables there.
 See: man variables, man loops, man redirection, man programs
 
 @ variables variable valtozok valtozo

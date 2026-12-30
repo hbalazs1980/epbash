@@ -1,4 +1,13 @@
-# Az EPBASH 1.29 újdonságai
+# Az EPBASH 1.30 újdonságai
+
+- **A shell bárhonnan indítható, bármelyik partíción van.** Eddig a saját fájljait az induláskor aktuális könyvtárban kereste. Most a `BASH.COM` helyét keresi meg, és minden fájlját mellette olvassa és írja: `BASH.RC`, `BASH.HIS`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT`, `MC.MNU`, `MC.EXT`, `MC.INI`, `TODO.TXT` és a többi. Ha például minden a `Q:` partíción van, az `F:`-en állva a `load "q:\bash.com"` is elindítja, és az aktuális könyvtár az `F:`-en marad.
+- A `PATH` és a `HOME` is ehhez igazodik: a `Q:\BIN` programjai (EPVI, EPZ80, EPBA, EPDIAG) minden meghajtóról és könyvtárból a nevükkel indulnak.
+- Ha a kártyán több `BASH.COM` van, például egy régi az `F:`-en, a shell csak a saját változatát fogadja el. A régi helyen maradt `BASH.RC` és `MC.MNU` nem zavar.
+- Az `EXDOS.INI` helye nem változott: az első partíció gyökere. Elég bele egy sor: `LOAD Q:\BASH.COM`.
+- **Hiányzó mappa:** ha a `mcedit`, az `edit`, a `paint`, a `compose`, a `sheet`, illetve az `asm`, a `basc` és a `dasm` `-o` kapcsolója olyan könyvtárba írna, ami nincs, megkérdezi, hogy létrehozza-e. Több szint is lehet, például `mcedit q:/uj/szoveg/a.txt`. Az útvonal nélküli név továbbra is az aktuális könyvtárat jelenti.
+- Az `mc.mnu` és az `mc.ext` egy alkönyvtárban most is felülbírálja a közöset, a meghajtók gyökerében lévőt viszont csak akkor olvassa, ha ott van a shell is.
+
+## Az 1.29 újdonságai
 
 - **Angol `man` oldalak:** mind a 113 oldalnak van angol változata is. A `LANG=EN` sor a `bash.rc`-ben az angolra vált, a `LANG=HU` vissza a magyarra; a parancssorba írva is azonnal hat. Alapból minden magyar marad. A parancsok üzenetei (például a `command not found`) az igazi bash-hez hasonlóan angolul vannak, ezt a beállítás nem változtatja meg.
 - Az angol oldalak új fájlban vannak: `BASHEN.MAN`, a `BASH.COM` mellett a helye. Ha hiányzik, a magyar oldal jelenik meg. A 720 KB-os lemezképen nem fér el, ott csak a magyar van.

@@ -346,6 +346,7 @@ void ret_exit(void);                    /* (ret.c) */
 #define B52 52
 #define B53 53
 i16 copy_tree(cc *a, cc *b);
+u8 newdir(cc *p, u8 how);               /* help.c: the missing directory of a new file */
 u8 clash(cc *a, cc *b);                 /* b is a (1) or is below a (2) */
 extern u8 mc_on, re_on, awk_on;
 /* trap: bit 0 EXIT, 1 INT, 2 ERR; tr_pend: Ctrl-C waits for its command */

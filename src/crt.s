@@ -95,6 +95,10 @@ _vco::	.dw	0x8000
 _vcs::	.db	0
 _vcd::	.db	0
 _dwr::	.db	1
+; where BASH.COM is (hal_init): _selfp points to the part of this text that found it
+_selfp:: .dw	0
+_selfn:: .ascii	"F:\BIN\BASH.COM"
+	.db	0
 
 ; u8 fish(u8 fn): registers in _fr; the result: 0 or the error code
 _fish::

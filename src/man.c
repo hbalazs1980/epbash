@@ -7,13 +7,13 @@ extern char *sdir;
 #endif
 #define B(x) i16 BANKED(x)(i16 n, char **v)
 static Str *mopen(void) {              /* LANG=EN...: BASHEN.MAN; the other one if it is missing */
-  static const char *const p[] = { "bash.man", "/bin/bash.man", "/bash.man", "bashen.man", "/bin/bashen.man", "/bashen.man" };
+  static const char *const p[] = { "bash.man", "x:/bin/bash.man", "x:/bash.man", "bashen.man", "x:/bin/bashen.man", "x:/bashen.man" };
   char *t = sdup("LANG"); cc *l = var_get(t); Str *s = 0; u8 i, en = l && lo((u8)l[0]) == 'e' && lo((u8)l[1]) == 'n' ? 3 : 0;
   xf(t);
 #ifdef HOST
   s = str_open(en ? "build/BASHEN.MAN" : "build/BASH.MAN", 0);
 #endif
-  for (i = 0; !s && i < 6; i++) { cc *q = p[i < 3 ? i + en : i - en]; t = *q == '/' ? sdup(q) : joinpath(sdir, (char *)q); s = str_open(t, 0); xf(t); }
+  for (i = 0; !s && i < 6; i++) { cc *q = p[i < 3 ? i + en : i - en]; if (*q == 'x') { t = sdup(q); *t = *sdir; } else t = joinpath(sdir, (char *)q); s = str_open(t, 0); xf(t); }
   return s;
 }
 static u8 fold(cc **p) {                /* the next letter: small, without its accent */

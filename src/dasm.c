@@ -220,6 +220,7 @@ i16 BANKED(c_dasm)(i16 n, char **v) {
     else { errs(v[0], v[i], "invalid option"); return 2; }
   }
   if (i != n - 1) { outln("usage: dasm [-o out.asm] [-f overwrite] [-l bytes] [-c more,code] [-b no header] [-a address] program.com"); return 2; }
+  if (of && newdir(of, 0)) return 1;
   t = xm(strlen(v[i]) + 5); strcpy(t, v[i]); if (!strchr(basen(t), '.')) strcat(t, ".com");
   e = xm(sizeof(Ent)); b = xm(16); k = 0;
   if (fs_stat(t, e) || !(in = str_open(t, 0))) { errfs(v[0], t); goto out; }

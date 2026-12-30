@@ -106,7 +106,7 @@ static void find(u8 again) {
 i16 BANKED(c_edit)(i16 n, char **v) {
   Str *s; char *l; i16 c; u8 i; u16 o;
   if (n < 2) { errs("usage", v[0], "file"); return 2; }
-  if (!tty(0) || !tty(1)) return 1;
+  if (!tty(0) || !tty(1) || newdir(v[1], 0)) return 1;
   raw = la = 0; name_ = v[1]; cap = 64; tx = xm(cap * 2); nl_ = cy = tp = left = 0; cx = dirty = chg = 0; clip = 0; msg = 0;
   s = str_open(name_, 0);
   if (!s && fs_err != 0xCF) { xf(tx); errfs("edit", name_); return 1; }

@@ -10,7 +10,8 @@ void snap_put(Sb *b, u16 max); cc *snap_get(cc *p);
 #define HEAD (4 + FEED)
 #define CR 43
 extern struct { u32 off; u16 size; } banktab[NBK]; extern u8 bankseg[NBK];
-char *sdir;                      /* where the shell was started */
+char *sdir;                      /* where our files are, beside BASH.COM (where() in hal2.c) */
+extern char *selfp;
 u8 ret_st;                              /* not 0: a return, bash.rc is running */
 u8 noret;                               /* exec: don't come back */
 u8 ret_sm;                              /* asm -r: a small program */
@@ -35,12 +36,12 @@ static u8 install(char *path, u16 *a) {
   return r ? 0 : query(a);
 }
 static char *home(void) {               /* the path of BASH.COM (heap), 0 = not found */
-  u8 i; char *p; Sb b; Ent *e = xm(sizeof(Ent));
-  for (i = 0; i < 3; i++) {
+  u8 i, k = selfp[2 + (selfp[1] == ':')] == 'I' ? 2 : 0; char *p; Sb b;     /* (first the place where it was at the start: \\BIN) */ Ent *e = xm(sizeof(Ent));
+  for (i = 0; i < 4; i++, k = i - 1) {
     sb_init(&b);
-    if (!i) sb_s(&b, sdir); else sb_sn(&b, sdir, 2);
+    if (!k) sb_s(&b, sdir); else sb_sn(&b, sdir, 2);
     if (b.p[b.n - 1] != '/') sb_c(&b, '/');
-    if (i == 2) sb_s(&b, "bin/");
+    if (k == 2) sb_s(&b, "bin/");
     sb_s(&b, "bash.com"); p = sb_done(&b);
     if (!fs_stat(p, e)) { xf(e); return p; }
     xf(p);
@@ -130,9 +131,8 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   return status = 126;
 }
 /* at the start: 1 = a program has just ended */
-u8 ret_init(cc *cwd) {
+u8 ret_init(void) {
   u16 a; u8 seg = query(&a);
-  sdir = kdup(cwd);
   if (!seg) return 0;
   far_rd(seg, a, pc, 2); ret_st = pc[1];
   memset(pc, 0, 5); far_wr(seg, a, pc, 5);

@@ -91,6 +91,7 @@ cc *BANKED(p_save)(void) {
   char *d, *t, *f = w->file; u8 g[18], y1; u16 y; i16 h; u8 pr = 0;
   if (!*f) { if (p_ask(say("File name: "), f, 60) || !*f) { *f = 0; return say("Not saved"); } }
   if (!strchr(basen(f), '.')) strcat(f, ".pic");
+  if (newdir(f, 2)) { char b[4]; strcpy(b, "y"); if (p_ask(say("No such directory. Create it (y/n)? "), b, 1) || lo((u8)*b) != 'y' || newdir(f, 3)) { *f = 0; return say("Not saved"); } }
   stat("Saving...");
   d = sdup(f); *((char *)basen(d)) = 0; t = *d ? joinpath(d, "paint0.tmp") : sdup("paint0.tmp"); xf(d);     /* (the old one stays until the new one is ready) */
   h = fs_open(t, 1); if (h < 0) { xf(t); return say("It cannot be written there"); }
@@ -181,6 +182,7 @@ i16 BANKED(c_paint)(i16 n, char **v) {  /* paint [-2 -4 -8 -16] [-s WxH] [file.p
   if (n - i > 1 || y < 8 || y > MAXH || x < 8 || x > (m == 0x12 ? 736 : m == 0x52 ? 184 : 368)) {
 use: errs("usage", v[0], "[-2|-4|-8|-16] [-s WxH] [picture.pic]   (-8: 16 colours, two in 8 points)"); return 2; }
   if (!tty(1) || !tty(0)) { errs(v[0], 0, "needs the screen"); return 1; }
+  if (i < n && newdir(v[i], 0)) return 1;
   if (heap_big() < 5100) { errs(v[0], 0, "out of memory"); return 1; }
   w = xm(sizeof(Pw)); memset(w, 0, sizeof(Pw)); lp = xm(16 + 16 + 2 * BW * 2 + 8); w->t = lp + 16; w->q = xm(2 * BW + 4 + 96); rb_ = xm(512); pn2 = rn_ = 0; nv = 0; hs = str_mem(); hs->segs = xm(4); w->fn = xm(9 * 96); for (k = 0; k < 96; k++) { u8 g[9], r; char *q = w->fn + k; fontc(k + 32, g); for (r = 0; r < 9; r++, q += 96) *q = g[r]; }
   if (i < n) { if (strlen(v[i]) > 70) { errs(v[0], v[i], "too long"); goto out; } strcpy(w->file, v[i]); }

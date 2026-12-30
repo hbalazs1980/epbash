@@ -5,11 +5,13 @@
 char *mcmd;
 static void get(Pane *p, u16 i, Fe *e) { i = p->ix[i]; if (p->seg) far_rd(p->seg, i, e, ESZ); else memcpy(e, p->mem + i, ESZ); }
 /* ---- the user menu: mc.mnu, the format of the real mc (a line with a letter and a title, indented commands) */
-static Str *mnu(void) {
-  char *t = joinpath(sdir, "mc.mnu"); Str *s = str_open("mc.mnu", 0);
-  if (!s) s = str_open(t, 0);
-  xf(t); return s;
+static Str *own2(cc *n) {              /* the one of the current directory (not of a root: it may be left there by an older installation), or the one beside BASH.COM */
+  char *t = xm(80); Str *s = 0;
+  fs_getcwd(t); if (t[3]) s = str_open(n, 0);
+  xf(t); if (!s) { t = joinpath(sdir, (char *)n); s = str_open(t, 0); xf(t); }
+  return s;
 }
+static Str *mnu(void) { return own2("mc.mnu"); }
 static u8 head(cc *l) { return *l && !isws((u8)*l) && *l != '#' && *l != '+' && *l != '='; }
 static u8 in3(cc *l, cc *nm) {          /* is the end of nm one of the list (three letters and a space each) */
   char x[4]; u8 k; nm = strrchr(nm, '.'); if (!nm) return 0;
@@ -60,9 +62,8 @@ char *BANKED(mc_zipnm)(void) {          /* a name for the ZIP: on the other pane
 }
 /* mc.ext (beside the files or beside BASH.COM): which command opens what: "txt doc : edit %f"; a line with F3 in front is for F3 */
 static char *byext(cc *nm, u8 f3) {     /* the command without % (heap) or 0 */
-  char *t = joinpath(sdir, "mc.ext"), *l, *r = 0, *c, *p; Str *s = str_open("mc.ext", 0); cc *e = strrchr(nm, '.'); u8 k, j; Sb b;
-  if (!s) s = str_open(t, 0);
-  xf(t); if (!s) return 0;
+  char *l, *r = 0, *c, *p; Str *s = own2("mc.ext"); cc *e = strrchr(nm, '.'); u8 k, j; Sb b;
+  if (!s) return 0;
   e = e ? e + 1 : "-";                  /* - : without a dot */
   while (!r && (l = sgets_(s)) != 0) {
     c = strchr(l, ':');

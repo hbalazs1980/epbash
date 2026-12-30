@@ -1,5 +1,10 @@
 /* help: the built-in commands, then in a block of their own the programs in /bin of the drive of the shell */
 #include "sh.h"
+#ifndef HOST
+extern char *sdir;
+#else
+static cc sdir[] = "/";
+#endif
 typedef struct { char nm[7]; char t[30]; } Kn;
 static const Kn kn[] = { { "epvi", "text editor, like vim" }, { "epz80", "Z80 tutor and debugger" }, { "epba", "BASIC tutor and debugger" }, { "epdiag", "diagnostics" } };
 #define NK (sizeof(kn) / sizeof(kn[0]))
@@ -13,7 +18,7 @@ static void endl(void) { if (cx) nl(); cx = 0; }
 static void head(cc *s) { outs("\033[36m"); outs(s); outln("\033[0m"); }
 static void bin(void) {
   Dir *d; Ent *e; Vec v; char *p = xm(8), *x; u16 i; u8 k, any = 0;
-  p[0] = *vgets("HOME"); strcpy(p + 1, ":/bin"); if (!isal((u8)p[0])) strcpy(p, "/bin"); vec_init(&v);
+  p[0] = *sdir; strcpy(p + 1, ":/bin"); vec_init(&v);
   d = xm(sizeof(Dir)); e = xm(sizeof(Ent));
   if (!fs_opendir(d, p)) while (fs_readdir(d, e)) if (!(e->attr & (A_DIR | A_VOL)) && (x = strrchr(e->name, '.')) != 0 && (extis(x, ".com") || extis(x, ".sh"))) { *x = 0; vec_add(&v, sdup(e->name)); }
   xf(d); xf(e);
@@ -29,6 +34,26 @@ static void bin(void) {
   }
   vec_free(&v); xf(p);
 }
+/* The directory of the file p is missing: how 0 = asks in the command line (without a keyboard: 0, the error comes later) and makes it,
+   2 = only tells, 3 = makes it. 0 = it is there now, or it was, 1 = it is not */
+u8 BANKED(newdir)(cc *p, u8 how) {
+  char *d = sdup(p), *q, c; Ent *e = xm(sizeof(Ent)); u8 r = 0; u16 n;
+  *((char *)basen(d)) = 0; n = strlen(d);
+  if (n > 1 && (d[n - 1] == '/' || d[n - 1] == '\\') && d[n - 2] != ':') { d[n - 1] = 0; r = fs_stat(d, e) != 0; }
+  if (r && how != 2) {
+    if (!how) {
+      if (!tty(0)) { r = 0; goto out; }
+      outs("The directory "); outs(d); outln(" does not exist.");
+      { char *t = sdup("Create it (y/n)? "); q = readline_(t, 0); xf(t); } c = q ? lo((u8)*q) : 'n'; xf(q); if (c != 'y' && c != 'i') goto out;
+    }
+    for (q = d + 1; ; q++) if (!*q || *q == '/' || *q == '\\') {
+      c = *q; *q = 0; if (q[-1] != ':' && fs_stat(d, e)) r = fs_mkdir(d); *q = c; if (!c) break;
+    }
+    if (!how && r) errfs("mkdir", d);
+  }
+out:
+  xf(e); xf(d); return r;
+}
 i16 BANKED(c_help)(i16 n, char **v) {
   char b[12]; u8 i;
   if (n > 1) return c_man(n, v);
@@ -37,6 +62,6 @@ i16 BANKED(c_help)(i16 n, char **v) {
   cx = 0; for (i = 0; bi_name(i, b); i++) if (isal((u8)b[0])) cell(b);
   endl(); bin();
   head("Keys: TAB completes, UP/DOWN history, Ctrl-R search, STOP breaks.  mc = files");
-  outln("man ls = manual page (in Hungarian), man = all of them, :command = EXOS/EXDOS");
+  outln("man ls = manual page (LANG=EN or HU), man = all of them, :command = EXOS/EXDOS");
   return 0;
 }

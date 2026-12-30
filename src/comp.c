@@ -229,15 +229,17 @@ static void play_(u8 what, u8 r0) {     /* 0 this pattern again and again from t
   memset(g->olev, 255, 3); memset(g->lev, 0, 3); g->rot = 0; all_(); for (i = 0; i < 3; i++) bars(); msg("");
 }
 /* ---- files */
+static u8 sure(cc *q);
 static u8 save(u8 as) {                 /* 1: not saved */
   char *d, *t; i16 h; u8 r;
   if (as || !g->file[0]) { if (as) g->file[0] = 0; if (ask("File name: ", g->file, 60) || !g->file[0]) { g->file[0] = 0; return 1; } if (!strchr(basen(g->file), '.')) strcat(g->file, ".pt3"); }
+  if (newdir(g->file, 2) && (sure("No such directory. Make it? (Y/N)") != 1 || newdir(g->file, 3))) return 1;
   msg("Saving..."); whole(); encode(0); if (g->end >= g->lim) { msg("The tune is too long"); return 1; }
   d = sdup(g->file); *((char *)basen(d)) = 0; t = *d ? joinpath(d, "comp0.tmp") : sdup("comp0.tmp"); xf(d);       /* (the old one stays until the new one is ready) */
-  h = fs_open(t, 1); if (h < 0) { xf(t); msg("It cannot be written there"); return 1; }
+  h = fs_open(t, 1); if (h < 0) { xf(t); msg("Cannot write it"); return 1; }
   fs_seg = g->eg; r = fs_write((u8)h, (void *)0x4000, g->end) != (i16)g->end; fs_seg = 0; if (fs_close((u8)h)) r = 1;
-  if (r) { fs_unlink(t); xf(t); msg("Write error (is the disk full?)"); return 1; }
-  fs_unlink(g->file); d = sdup(basen(g->file)); r = fs_rename(t, d); xf(d); xf(t); if (r) { msg("It is in comp0.tmp, the name is not good"); return 1; }
+  if (r) { fs_unlink(t); xf(t); msg("Write error (disk full?)"); return 1; }
+  fs_unlink(g->file); d = sdup(basen(g->file)); r = fs_rename(t, d); xf(d); xf(t); if (r) { msg("Bad name: it is in comp0.tmp"); return 1; }
   g->chg = 0; head(); msg("Saved"); return 0;
 }
 static u8 load(void) {                  /* 0 ok, 1 it is not there, 2 not ours */
@@ -290,7 +292,7 @@ i16 BANKED(c_comp)(i16 n, char **v) {   /* compose [tune.pt3] */
   new_(); g->oct = 3; g->ins = 1; g->vol = 15; g->step = 1; memset(g->olev, 255, 3);
   if (n == 2) {
     if (strlen(v[1]) > 60) i = 2; else { strcpy(g->file, v[1]); if (!strchr(basen(g->file), '.')) strcat(g->file, ".pt3"); i = load(); }
-    if (i == 2) { errs(v[0], v[1], g->sb ? "it was not made with compose, or it is too long for 128 KB" : "this tune was not made with compose (play plays it)"); str_close(hs); xf(g); return 1; }
+    if (i == 2) { errs(v[0], v[1], "not made with compose (play plays it), or too long for 128 KB"); str_close(hs); xf(g); return 1; }
   }
   mc_scr(1); all_(); if (!g->sb) ply_pre(); msg(n == 2 && i ? "A new tune. F1: help" : "F1: help");
   for (;;) {

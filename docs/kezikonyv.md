@@ -285,7 +285,8 @@ echo "LOAD BASH.COM" > /exdos.ini
 ```
 
 - Ha a `BASH.COM` a `BIN` könyvtárban van: `LOAD \BIN\BASH.COM`.
-- Ha a shell másik meghajtón van, két sor kell, például `G:`, majd `LOAD BASH.COM`. Ilyenkor a sorok végén Windowsos sorvég (CR LF) legyen.
+- Ha a shell másik partíción van, például a `Q:`-n: `LOAD Q:\BASH.COM`. Az `EXDOS.INI` ilyenkor is az induló meghajtón, az SD-kártya első partícióján marad.
+- Ha a shell rögtön a saját partícióján álljon, két sor kell: `Q:`, majd `LOAD BASH.COM`. Ilyenkor a sorok végén Windowsos sorvég (CR LF) legyen.
 - Kikapcsolás: töröld ezt a sort az `EXDOS.INI`-ből.
 
 ## Fordítás forráskódból
@@ -336,10 +337,28 @@ Az EPVI, az EPZ80, az EPBA és az EPDIAG nincs a csomagban. Az öt programot egy
 - **Magától:** ha az automatikus indítás be van állítva.
 - **BASIC-ből:** `load "bash.com"`, vagy EXDOS-parancsként `:load bash.com`.
 - **BASIC-ből, ha a shell már futott:** `:bash`.
+- **Másik partícióról:** `load "q:\bash.com"`. Az aktuális könyvtár közben nem változik.
 
 IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod a változatot, a build számát és a git azonosítót; hibajelentéshez ezt érdemes megadni.
 
 ![ls, df és cal az SD-kártyán](kepek/indulas.png) ![Parancsfájlok és csövek](kepek/shell.png)
+
+## Hol vannak a shell fájljai?
+
+A shell bármelyik partíción lehet, és bárhonnan elindíthatod. Induláskor megkeresi a saját `BASH.COM` fájlját: az aktuális könyvtárban, ennek a meghajtónak a gyökerében és `BIN` könyvtárában, aztán a többi partíció gyökerében és `BIN` könyvtárában. Csak a saját változatát fogadja el, egy máshol felejtett régi nem zavarja.
+
+- **Minden fájlja a `BASH.COM` mellett van:** a `BASH.RC`, az előzmények, a kézikönyv, a játékok adatai, az `mc` és az `mcedit` beállításai, a teendők. Akkor is ezeket használja, ha közben másik meghajtón állsz.
+- **A `BIN` programjai** ugyanezen a partíción vannak, és bármelyik könyvtárból a nevükkel indulnak: `epvi`, `epz80`, `epba`, `epdiag`.
+- **Csak az `EXDOS.INI` van máshol:** mindig az első partíció gyökerében, mert az EXDOS ott keresi.
+- **A `~` és a `cd`** könyvtárnév nélkül a shell könyvtárát jelenti.
+
+**Hová kerül, amit te készítesz?** Oda, ahová a neve mondja. Az útvonal nélküli név az aktuális könyvtárat jelenti, ahogy a Linuxon, a teljes útvonal bármelyik partíción lehet. Ha a szerkesztőkben (`mcedit`, `edit`, `paint`, `compose`, `sheet`) vagy az `asm`, a `basc` és a `dasm` `-o` kapcsolójánál olyan könyvtárat adsz meg, ami még nincs, megkérdezi, hogy létrehozza-e:
+
+```
+mcedit q:/leveleim/2027/a.txt
+The directory q:/leveleim/2027 does not exist.
+Create it (y/n)? y
+```
 
 ## Kilépés és visszatérés
 
@@ -441,7 +460,7 @@ man -k rendez       # keresés a leírásokban
 
 ![A help: felül a shell parancsai, alatta a BIN programjai](kepek/help.png) ![A kézikönyv a gépen](kepek/man.png)
 
-A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek annak a meghajtónak a `/bin` könyvtárában vannak, ahonnan a shell elindult. Az EPVI, az EPZ80, az EPBA és az EPDIAG mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
+A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek a shell meghajtójának `/bin` könyvtárában vannak. Az EPVI, az EPZ80, az EPBA és az EPDIAG mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
 
 Rossz kapcsolónál a parancs kiírja a rövid használatát.
 
@@ -1973,7 +1992,7 @@ trap 'echo megszakítva; exit' INT      # a STOP kezelése
 
 ## bash.rc
 
-A `bash.rc` a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a gépen ez £, a SHIFT+3 írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
+A `bash.rc` a `BASH.COM` mellett van, és a shell minden indulásakor lefut. Ide valók az aliasok, függvények és változók. A `#` utáni rész megjegyzés; a gépen ez £, a SHIFT+3 írja. A csomagban lévő `bash.rc`-ben több sor ilyen, ezek akkor lépnek életbe, ha a sor elejéről törlöd a `#`-ot.
 
 ![A csomagban lévő bash.rc](kepek/bashrc.png)
 
@@ -1994,7 +2013,8 @@ mc                       # rögtön az mc induljon
 
 | Változó | Jelentés | Alapérték |
 |---|---|---|
-| `PATH` | hol keresi a programokat, `;` választja el | `.` és az induló meghajtó `/bin` könyvtára |
+| `PATH` | hol keresi a programokat, `;` választja el | `.` és a shell meghajtójának `/bin` könyvtára |
+| `HOME` | a `cd` és a `~` könyvtára | ahol a `BASH.COM` van |
 | `PS1` | a prompt; `\w` a könyvtár, `\t` az idő | |
 | `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
 | `VIEWER` | az `mc` F3 nézője: `mcview`, `less` vagy bármilyen parancs | `mcview` |

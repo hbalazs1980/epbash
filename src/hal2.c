@@ -213,15 +213,24 @@ static void capture(void) {
 }
 /* the first variables and aliases */
 static void dflt(cc *n, cc *v) { var_set(n, v); }
-u8 ret_init(cc *cwd);
+u8 ret_init(void); extern char *sdir, *selfp;
+/* the directory of BASH.COM: bash.rc and all of our files are there, whatever the current drive is. BASH.COM alone in \\BIN: they are in the root */
+static void where(cc *cwd) {
+  char *t, *q; Ent *e;
+  if (*selfp == 'B') { sdir = kdup(cwd); return; }
+  sdir = kdup("f:/bin"); t = strchr(selfp, BS);
+  *sdir = selfp[1] == ':' ? lo((u8)*selfp) : *cwd;
+  if (t[1] == 'B' && t[4] == BS) { q = joinpath(sdir, "bash.man"); e = xm(sizeof(Ent)); if (fs_stat(q, e)) t = 0; xf(e); xf(q); } else t = 0;
+  if (!t) sdir[3] = 0;
+}
 /* alias_set is in another bank, which cannot see the literals of this one */
 static void al(cc *name, cc *text) { char *n = kdup(name), *t = kdup(text); alias_set(n, t); xf(n); xf(t); }
 void BANKED(init_env)(void) {
   char *cwd = xm(80);
   t0 = now(); capture(); scr_sync(0);
   fs_getcwd(cwd);
-  dflt("HOME", cwd); dflt("PWD", cwd); 
-  { char p[10]; strcpy(p, ".;?:/bin"); p[2] = cwd[0]; dflt("PATH", p); }        /* the drive of the start */
+  where(cwd); dflt("HOME", sdir); dflt("PWD", cwd);
+  { char p[10]; strcpy(p, ".;?:/bin"); p[2] = sdir[0]; dflt("PATH", p); }        /* the drive of the shell */
   xf(cwd);
   var_find("HOME")->fl |= VF_X; var_find("PWD")->fl |= VF_X; var_find("PATH")->fl |= VF_X;
   dflt("PS1", "\\[\\e[32m\\]\\w\\[\\e[0m\\]\\$ "); dflt("PS2", "> "); dflt("PS4", "+ ");
@@ -229,6 +238,6 @@ void BANKED(init_env)(void) {
   dflt("HOSTTYPE", "z80"); dflt("HOSTNAME", "ep128"); dflt("SHELL", "bash");
   dflt("COLUMNS", "80"); dflt("LINES", "24"); { u8 m[8]; hal_meminfo(m); dflt("EDITOR", m[5] < 12 ? "edit" : "epvi"); dflt("SAVER", m[5] < 12 ? "0" : "5"); } dflt("HISTFILE", "bash.his");
   al("ll", "ls -l"); al("la", "ls -a"); al("vi", "epvi"); al("dir", "ls -l");
-  if (!ret_init(var_get("HOME"))) { outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n"); }
+  if (!ret_init()) { outs("\033[36m"); outs(version); outs("\033[0m   help = commands, mc = file manager\n"); }
 }
 #endif

@@ -114,6 +114,7 @@ static u8 save(void) {                 /* through a file of its own: the old one
 static u8 ssave(void) {                 /* 0 = ok */
   u8 r; if (x->cut) { say("Save", "A part of the file did not fit: read only", dis); return 1; }
   if (!x->nm) { w->in[0] = 0; if (!inp("Save as", 60)) return 1; x->nm = fs_abs(w->in); }
+  if (newdir(x->nm, 2)) { strcpy(w->in, "y"); if (!inp("No such directory. Create it (y/n)?", 1) || lo((u8)w->in[0]) != 'y' || newdir(x->nm, 3)) { xf(x->nm); x->nm = 0; return 1; } }
   at(23, 0); ik(7); os("Saving..."); ik(1); oc(25); of(); fs_err = 0; r = save(); skeys(); if (r) { if (fs_err) oops(); else say("Error", "The disk is full, the old file stays", dis); return 1; } mod = 0; return 0;
 }
 static cc *const mn[] = { "Sort by this column", "sort Down", "insert Row", "delete roW", "insert Column", "delete coLumn", "column wIdth", "Goto a cell", "sAve as", "save the Values only", "Next separator" };

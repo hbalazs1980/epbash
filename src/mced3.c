@@ -79,6 +79,7 @@ static u8 saveas(void) {
   p = fs_abs(me->in); if (strlen(p) > 69) { xf(p); say(D_ERR, "The name is too long"); return 1; }
   e = xm(sizeof(Ent)); r = !fs_stat(p, e); xf(e);
   if (r && !eq(p, me->w.name)) { strcpy(me->msg, "A file with this name already exists: "); strcat(me->msg, basen(p)); if (me_dlg(D_EXIST, 0)) { xf(p); return 1; } }
+  if (newdir(p, 2)) { strcpy(me->msg, "No such directory. Create it?"); if (me_dlg(D_SAVE, 0) || newdir(p, 3)) { xf(p); return 1; } }
   lb = me->w.lb; if (me->lbn != 9) me->w.lb = me->lbn;
   r = save(p); if (!r) { me->w.mod = 0; setname(p); } else me->w.lb = lb;
   xf(p); return r;
@@ -291,6 +292,7 @@ again:
 i16 BANKED(c_mced)(i16 n, char **v) {   /* mcedit [+line] [file[:line]]... */
   Me *m; i16 i; u16 line = 0; u8 any = 0, b[8]; Str *e2 = fd[2]; u8 rc = 0;
   if (!tty(0) || !tty(1)) return 1;
+  for (i = 1; i < n; i++) if (newdir(v[i], 0)) return 1;
   if (heap_free() < sizeof(Me) + 1500) { errs(v[0], 0, "out of memory"); return 1; }
   { u8 s = (u8)seg_mc(); if (!s) { errs(v[0], 0, "needs 256 KB of memory (edit works with less)"); return 1; } seg_put(s); }
   m = xkeep(xm(sizeof(Me))); memset(m, 0, sizeof(Me)); m->up = me; me = m; m->bk = 0xFFFF;

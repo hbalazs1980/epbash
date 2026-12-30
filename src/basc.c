@@ -86,6 +86,7 @@ i16 BANKED(c_basc)(i16 n, char **v) {
     else { errs(v[0], v[i], "invalid option"); xf(b); return 2; }
   }
   if (i != n - 1) { outln("usage: basc [-r run] [-o out.com] [-q quiet] program.bas"); xf(b); return 2; }
+  if (of && newdir(of, 0)) { xf(b); return 1; }
   f = xm(strlen(v[i]) + 5); strcpy(f, v[i]); if (!strchr(basen(f), '.')) strcat(f, ".bas");
   if (of) of = sdup(of); else { of = xm(strlen(f) + 5); strcpy(of, f); e = strchr(basen(of), '.'); strcpy(e ? (char *)e : of + strlen(of), ".com"); }
   { char *x = fs_abs(f), *y = fs_abs(of); u8 same = eq(x, y); xf(x); xf(y); if (same) { errs("basc", of, "the source and the target are the same"); st = 1; goto end; } }

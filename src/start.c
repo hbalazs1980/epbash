@@ -11,7 +11,7 @@ void BANKED(alias_set)(cc *name, cc *text) {
   f = xkeep(xm(sizeof(Func))); f->name = kdup(name); f->body = (Node *)kdup(text); f->next = aliases; aliases = f;
 }
 #ifndef HOST
-void init_env(void); void ret_back(void);
+extern char *sdir; void init_env(void); void ret_back(void);
 /* The variables, the aliases and the directory for the time of a program, as bytes: as commands (declare -p) every line would need the parser
    and four banks, at 128 KB that took 40 seconds. First the directory, then records: 1, flags, name, then 1, value or (arrays) 2, number, value or 3, number, key, value, at the
    end 0; an alias: 2, name, text; the end: 0. What does not fit any more (max) is left out. */
@@ -78,7 +78,7 @@ void BANKED(once)(u8 end) {
   Ent *e; char *t; i16 st;
   if (end) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); ret_exit(); hal_exit(); }
   init_env(); hist_init();
-  t = sdup("bash.rc"); e = xm(sizeof(Ent)); st = fs_stat(t, e); xf(e);
+  t = joinpath(sdir, "bash.rc"); e = xm(sizeof(Ent)); st = fs_stat(t, e); xf(e);
   if (!st && !rcfast(t)) run_file(t, 0, 0, 0);
   xf(t); ret_back(); flow = 0;
 }

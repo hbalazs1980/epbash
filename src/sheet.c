@@ -397,6 +397,7 @@ i16 BANKED(c_sheet)(i16 n, char **v) {  /* sheet [-v] [-s separator] [file] */
     wout(fd[1], x); st = x->cut; end_(); xf(x); if (st) errs("sheet", nm ? nm : "-", "too big for the memory: a part is missing"); return st;
   }
 #ifndef HOST
+  if (nm && newdir(nm, 0)) return 1;
   return sh_ui(nm, sp);
 #else
   return 0;

@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.29)
+## Mit tud? (1.30)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -76,7 +76,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.29_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.30_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -88,7 +88,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.29_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.30_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -104,10 +104,10 @@ Az újdonságok használattal együtt: [UJDONSAGOK.md](UJDONSAGOK.md), bemutató
 - Enterprise 128 **EXDOS**-szal (lemezvezérlő vagy SD kártyás illesztő). EXDOS nélkül hibaüzenettel leáll.
 - 128 KB memória elég. Ami e fölött van, azt is használja: a program részei bent maradnak a memóriában, a csövek a szabad
   memóriát használják, az előzménylista és az `mc` fájllistája külön 16 KB-os szegmenst kap.
-- A `BASH.COM` legyen az aktuális könyvtárban, a gyökérben vagy a `\BIN` könyvtárban, mert futás közben is tölt belőle. A kézikönyvhöz (`man`) másold mellé a `BASH.MAN` fájlt is, a játékok címéhez és évéhez (`games`) a `GAMES.DAT`-ot.
+- A `BASH.COM` bármelyik meghajtó vagy partíció gyökerében vagy `\BIN` könyvtárában lehet. Futás közben is tölt belőle, ezért magától megkeresi. A többi fájlja (`BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT`, `BASH.RC`, `MC.MNU` ...) mellette legyen, akárhonnan indítod.
 
 Indítás BASIC-ből: `load "bash.com"`, vagy EXDOS-parancsként: `:load bash.com`. IS-DOS-ból ne indítsd: a `BASH.COM` EXOS-program, nem IS-DOS-os.
-Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
+Másik partícióról is indul, például `load "q:\bash.com"`; az aktuális könyvtár közben nem változik. Ha a shell másik alkönyvtárban van (nem a gyökérben és nem a `BIN`-ben), előbb lépj oda a `:cd` paranccsal.
 
 ### Automatikus indítás bekapcsoláskor
 
@@ -124,7 +124,7 @@ Ha a shell alkönyvtárban van, előbb lépj oda a `:cd` paranccsal.
 - Ha a `BASH.COM` a `BIN` könyvtárban van, a sor ez legyen: `LOAD \BIN\BASH.COM`.
 - **Rögtön az `mc` induljon:** tegyél a gyökérbe egy `BASH.RC` nevű fájlt, benne egy `mc` sorral: `echo mc >> /bash.rc`.
 - **SD-kártyán** az első partíció gyökerébe kerüljön a `BASH.COM` és az egysoros `EXDOS.INI` is. A kártyakezelő (SDEXT) emulált gépén ez az `F:`, és ez az induló meghajtó; ott így magától indult.
-- **Ha a shell nem az induló meghajtón van**, az `EXDOS.INI` az induló meghajtóra kerüljön, két sorral. Az induló meghajtó az, amelyiket bekapcsolás után a BASIC-ben a `:dir` kilistázza.
+- **Ha a shell nem az induló meghajtón van**, az `EXDOS.INI` az induló meghajtóra kerüljön, ezzel az egy sorral: `LOAD G:\BASH.COM`. Ha azt szeretnéd, hogy a shell rögtön a saját meghajtóján álljon, két sorral. Az induló meghajtó az, amelyiket bekapcsolás után a BASIC-ben a `:dir` kilistázza.
 
   ```
   G:
@@ -985,7 +985,7 @@ találatokat mutatja. Legfeljebb 200 találat és 8 szint mély könyvtár.
 **Összehasonlítás (CTRL+X `d`).** Kijelöli mindkét panelen azokat a fájlokat, amelyek a másikon hiányoznak vagy eltérnek. Kérésre a tartalmukat is összeveti, különben csak a méretet nézi.
 Utána az F5 átmásolja a kijelölteket. A könyvtárakat nem nézi.
 
-**Saját menü (F2).** A menü az `mc.mnu` fájl: először az aktuális könyvtárban keresi, aztán ott, ahonnan a shellt indítottad. A formátum a linuxos `mc`-é: a sor elején egy betű és a cím, alatta behúzva a parancsok.
+**Saját menü (F2).** A menü az `mc.mnu` fájl: először az aktuális könyvtárban keresi (ha az nem egy meghajtó gyökere), aztán a `BASH.COM` mellett. A formátum a linuxos `mc`-é: a sor elején egy betű és a cím, alatta behúzva a parancsok.
 
     w  Sorok, szavak szama
     	wc %s
@@ -1002,7 +1002,7 @@ Utána az F5 átmásolja a kijelölteket. A könyvtárakat nem nézi.
 
 A nevek idézőjelben kerülnek a parancsba. A lemezképen van egy minta (`/mc.mnu`): EPVI, BASIC, hexa nézet, szövegkeresés, `.bak` másolat és méretösszeg.
 
-**Melyik fájlt mi nyissa meg (`mc.ext`).** Szövegfájl, először az aktuális könyvtárban keresi, aztán a `BASH.COM` mellett. Egy sor: kiterjesztések, kettőspont, parancs.
+**Melyik fájlt mi nyissa meg (`mc.ext`).** Szövegfájl, először az aktuális könyvtárban keresi (ha az nem egy meghajtó gyökere), aztán a `BASH.COM` mellett. Egy sor: kiterjesztések, kettőspont, parancs.
 
     txt doc : edit %f
     pas : epvi %f
@@ -1135,6 +1135,15 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.30** (2026-12-31)
+
+- **A shell bárhonnan indítható, bármelyik partíción van.** Eddig a saját fájljait az induláskor aktuális könyvtárban kereste. Most a `BASH.COM` helyét keresi meg, és minden fájlját mellette olvassa és írja: `BASH.RC`, `BASH.HIS`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT`, `MC.MNU`, `MC.EXT`, `MC.INI`, `TODO.TXT` és a többi. Ha például minden a `Q:` partíción van, az `F:`-en állva a `load "q:\bash.com"` is elindítja, és az aktuális könyvtár az `F:`-en marad.
+- A `PATH` és a `HOME` is ehhez igazodik: a `Q:\BIN` programjai (EPVI, EPZ80, EPBA, EPDIAG) minden meghajtóról és könyvtárból a nevükkel indulnak.
+- Ha a kártyán több `BASH.COM` van, például egy régi az `F:`-en, a shell csak a saját változatát fogadja el. A régi helyen maradt `BASH.RC` és `MC.MNU` nem zavar.
+- Az `EXDOS.INI` helye nem változott: az első partíció gyökere. Elég bele egy sor: `LOAD Q:\BASH.COM`.
+- **Hiányzó mappa:** ha a `mcedit`, az `edit`, a `paint`, a `compose`, a `sheet`, illetve az `asm`, a `basc` és a `dasm` `-o` kapcsolója olyan könyvtárba írna, ami nincs, megkérdezi, hogy létrehozza-e. Több szint is lehet, például `mcedit q:/uj/szoveg/a.txt`. Az útvonal nélküli név továbbra is az aktuális könyvtárat jelenti.
+- Az `mc.mnu` és az `mc.ext` egy alkönyvtárban most is felülbírálja a közöset, a meghajtók gyökerében lévőt viszont csak akkor olvassa, ha ott van a shell is.
 
 **1.29** (2026-12-30)
 
