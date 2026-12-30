@@ -55,7 +55,7 @@ static u8 put(u16 r, u8 c) {            /* q into the cell; 1: no memory */
   if (!rs[r >> 7]) { u8 g = (u8)seg_mc(); if (!g) return full = 1; z = xm(128); memset(z, 0, 128); for (i = 0; i < 128; i++) far_wr(g, (u16)i << 7, z, 128); xf(z); rs[r >> 7] = g; }
   if (x) { far_rd(ps[x >> 12], (x & 0xFFF) << 2, h, 4); if (units(h[0], h[1]) < u) x = 0; }
   if (!x) {
-    if ((pu & 0xFFF) + u > 0xFFF) pu = (pu | 0xFFF) + 1;
+    if ((pu & 0xFFF) + u > 0xFF9) pu = (pu | 0xFFF) + 1;
     if ((pu >> 12) == np) { u8 g = np < 16 ? (u8)(np < 2 ? seg_mc() : seg_get()) : 0; if (!g) return full = 1; ps[np++] = g; pu |= 1; }
     x = pu; pu += u; far_wr(rs[r >> 7], ((r & 127) << 7) | (c << 1), &x, 2);
   }
