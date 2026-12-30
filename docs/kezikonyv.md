@@ -1360,7 +1360,7 @@ Az emulátorban mért értékek, 128 KB-os gépen.
 
 A lefordított program a szöveget közvetlenül a képernyőmemóriába írja, nem az EXOS szerkesztőjén át. Ezért az 1.28 óta a játékok és a sokat író programok is gyorsak:
 
-| Mit csinál a program? | IS-BASIC | `basc` 1.27 | `basc` 1.28 |
+| Mit csinál a program? | IS-BASIC | lefordítva, 1.27 | lefordítva, 1.28 |
 |---|---|---|---|
 | 2000 `PRINT AT` egy-egy karakterrel | 113 mp | 21 mp | 3,5 mp |
 | 1000 lépés egy játékban: törlés, rajzolás, pontszám | 176 mp | 69 mp | 4,6 mp |
