@@ -1,15 +1,18 @@
 @page { size: A4; margin: 17mm 17mm 18mm; @bottom-center { content: counter(page); font: 8.5pt "DejaVu Sans", sans-serif; color: #667; } }
 @page :first { margin: 0; @bottom-center { content: none; } }
 body { font: 9.6pt/1.45 "DejaVu Sans", Arial, sans-serif; color: #1b1e24; margin: 0; }
-.cover { position: relative; height: 297mm; box-sizing: border-box; padding: 34mm 22mm 0; background: #0d1a3a; color: #e9eefb; break-after: page; }
-.cover::before { content: ""; display: block; height: 5mm; width: 100%; margin-bottom: 14mm; background: linear-gradient(90deg, #e33 0 20%, #f80 20% 40%, #fd0 40% 60%, #2b5 60% 80%, #28f 80%); }
-.cover h1 { font-size: 46pt; margin: 0; color: #fff; border: 0; padding: 0; break-before: auto; }
-.cover h1 + p { font-size: 15pt; color: #ffd84a; margin: 1mm 0 10mm; }
-.cover p { font-size: 10.5pt; }
-.cover img { border: 1.2mm solid #2b3f78 !important; }
-.cover .figs { margin-top: 8mm; }
+.cover { position: relative; height: 297mm; box-sizing: border-box; padding: 34mm 22mm 0; background: #0d1a3a; color: #e9eefb; break-after: page; display: grid; grid-template-columns: 1fr auto; align-content: start; }
+.cover > * { grid-column: 1 / 3; }
+.cover::before { content: ""; grid-column: 1 / 3; height: 5mm; margin-bottom: 14mm; background: linear-gradient(90deg, #e33 0 20%, #f80 20% 40%, #fd0 40% 60%, #2b5 60% 80%, #28f 80%); }
+.cover h1 { grid-column: 1; align-self: baseline; font-size: 46pt; line-height: 1.2; margin: 0; padding: 0; border: 0; color: #fff; break-before: auto; }
+.cover h1 + p { grid-column: 2; align-self: baseline; font-size: 15pt; line-height: 1.2; color: #ffd84a; margin: 0; }
+.cover p { font-size: 10.5pt; line-height: 1.45; margin: 3mm 0 0; }
+.cover .figs { display: flex; justify-content: center; margin: 14mm 0 0; }
+.cover figure { margin: 0; flex: 0 0 98mm; }
+.cover img { box-sizing: border-box; width: 100%; border: 1.2mm solid #2b3f78 !important; }
 .cover figcaption { display: none; }
-.cover .logo { position: absolute; left: 60mm; width: 90mm; bottom: 18mm; } .cover .logo svg { display: block; width: 90mm; height: auto; }
+.cover .logo { grid-column: auto; position: absolute; left: 60mm; width: 90mm; bottom: 18mm; }
+.cover .logo svg, .cover .logo img { display: block; width: 90mm; height: auto; border: 0 !important; }
 .toc { break-after: page; }
 .toc a { display: flex; color: inherit; text-decoration: none; align-items: baseline; line-height: 1.4; }
 .toc i { flex: 1; border-bottom: 1px dotted #aab; margin: 0 2mm; }
