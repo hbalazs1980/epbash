@@ -290,6 +290,7 @@ i16 fs_open(cc *p, u8 mode) {
   u8 i, r, h; Fh *f;
   for (h = 0; h < 12; h++) if (!fh[h]) break;
   if (h == 12) { fs_err = 0xAE; return -1; }
+  if (mode == 5) { mode = 0; goto op; }  /* the file which fs_readdir, fs_stat has found just now: no search */
   if (setp(p, pb)) return -1;
   if (mode == 0 || mode == 2 || mode == 4) {
     r = lookup();
@@ -306,6 +307,7 @@ i16 fs_open(cc *p, u8 mode) {
     if (er(fish(6))) return -1;
     wdrv = kf[7];                       /* (its entry in the directory is not on the disk yet either) */
   }
+op:
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(12))) return -1;
   if (mode == 2) memcpy(mf + 0x28, mf + 0x17, 4);

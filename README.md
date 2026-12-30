@@ -75,7 +75,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.25.1_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.26_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -87,7 +87,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.25.1_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.26_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -1098,6 +1098,13 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.26** (2026-12-30)
+
+- Gyorsabb `games`: a lista összerakása 1005 programnál 208 helyett 78 másodperc (SD-kártya, 1,6 MB memória). A lista tartalma ugyanaz.
+- Gyorsabb másolás sok kis fájlnál: 180 fájl egy könyvtárban 180 helyett 108 másodperc, az `mc`-ben (F5) is. A nagy fájlok ideje nem változott. Az EXDOS továbbra is minden kiírt szektort ellenőriz.
+- Gyorsabb parancsok: `cut -c1` 800 soron 17 helyett 3,3 másodperc, `sort -n -k2` 800 soron 23 helyett 19, `grep "a.*b.*c.*z$"` 95 KB szövegen 31 helyett 21.
+- Javítás: ha a `cp -r` egy könyvtárat lemezhiba miatt nem tud végigolvasni, hibát jelez. Eddig szó nélkül abbahagyta, és egy másik meghajtóra szóló `mv` ezután törölhette az eredetit.
 
 **1.25.1** (2026-12-30)
 

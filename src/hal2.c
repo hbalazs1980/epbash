@@ -98,7 +98,7 @@ u8 BANKED(fs_move)(cc *from, cc *dir) {
   flush(); return 0;
 }
 u8 BANKED(fs_setattr)(cc *p, u8 at, u16 t, u16 d) {
-  if (look1(p)) return 1;
+  if (p && look1(p)) return 1;          /* 0: the file that was closed in the call just before, its entry is still in mf and kf */
   mf[0x13] = at; *(u16 *)(mf + 0x1E) = t; *(u16 *)(mf + 0x20) = d;
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(11))) return 1;

@@ -1,4 +1,11 @@
-# Az EPBASH 1.25.1 újdonságai
+# Az EPBASH 1.26 újdonságai
+
+- Gyorsabb `games`: a lista összerakása 1005 programnál 208 helyett 78 másodperc (SD-kártya, 1,6 MB memória). A lista tartalma ugyanaz.
+- Gyorsabb másolás sok kis fájlnál: 180 fájl egy könyvtárban 180 helyett 108 másodperc, az `mc`-ben (F5) is. A nagy fájlok ideje nem változott. Az EXDOS továbbra is minden kiírt szektort ellenőriz.
+- Gyorsabb parancsok: `cut -c1` 800 soron 17 helyett 3,3 másodperc, `sort -n -k2` 800 soron 23 helyett 19, `grep "a.*b.*c.*z$"` 95 KB szövegen 31 helyett 21.
+- Javítás: ha a `cp -r` egy könyvtárat lemezhiba miatt nem tud végigolvasni, hibát jelez. Eddig szó nélkül abbahagyta, és egy másik meghajtóra szóló `mv` ezután törölhette az eredetit.
+
+## Az 1.25.1 újdonságai
 
 - **`epdiag gepem.txt`:** minden mérés, teszt és adat egy paranccsal a fájlba, a felület nélkül. EPDIAG 1.2 kell hozzá.
 

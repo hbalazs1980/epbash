@@ -120,19 +120,21 @@ static void prog(u32 d, u32 s, u8 *o) {
 }
 #endif
 static u8 mving; static cc *cpn(void) { return mving ? "mv" : "cp"; }
-i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
-  i16 h, g, k; char *t; Ent *e = xm(sizeof(Ent)); u8 r = 1;
+/* The file a, whose entry e came from fs_stat or fs_readdir in the call just before (so nobody searches for it again): 0 ok, errors are printed.
+   e: heap, stays, but it is changed */
+static i16 cfile(cc *a, cc *b, Ent *e) {
+  i16 h, g, k; char *t; u8 r = 1;
 #ifndef HOST
   u8 o = 255; u16 sg; u32 dn = 0;
 #endif
   t = xm(CBUF);                         /* (first: when there is no memory, nothing is touched) */
-  h = fs_open(a, 0);
-  if (h < 0) { errfs(cpn(), a); xf(t); xf(e); return 1; }
+  h = fs_open(a, 5);
+  if (h < 0) { errfs(cpn(), a); xf(t); return 1; }
+  if (vb) { outs(a); outs(" -> "); outln(b); }
   g = fs_open(b, 1);
-  if (g < 0) { errfs(cpn(), b); fs_close((u8)h); xf(t); xf(e); return 1; }
+  if (g < 0) { errfs(cpn(), b); fs_close((u8)h); xf(t); return 1; }
 #ifndef HOST
   sg = 0;
-  if (fs_stat(a, e)) e->size = 0;
   if (e->size > 4096 && (sg = seg_get()) != 0) for (;;) {                /* 16 KB at once through a RAM segment */
     if (e->size > 20000) prog(dn, e->size, &o);
     fs_seg = (u8)sg; k = fs_read((u8)h, (void *)0x4000, 16384); fs_seg = 0;
@@ -156,10 +158,17 @@ i16 BANKED(copy_file)(cc *a, cc *b) {   /* 0 ok, errors are printed */
   }
   fs_close((u8)h); if (fs_close((u8)g)) r = 1;
   if (r) fs_unlink(b);
-  else if (!fs_stat(a, e)) fs_setattr(b, e->attr | A_ARC, e->time, e->date);
-  xf(t); xf(e);
+  else fs_setattr(0, e->attr | A_ARC, e->time, e->date);
+  xf(t);
   if (!mc_on) chkint();                 /* (mc looks at intr itself) */
   return r;
+}
+i16 BANKED(copy_file)(cc *a, cc *b) {
+  Ent *e = xm(sizeof(Ent)); i16 r = 1;
+  if (fs_stat(a, e)) errfs(cpn(), a);
+  else if (e->attr & A_DIR) errs(cpn(), a, "is a directory");
+  else r = cfile(a, b, e);
+  xf(e); return r;
 }
 static u8 same(cc *a, cc *b) { while (*a && lo(*a) == lo(*b)) a++, b++; return *a == *b; }
 static char *target(cc *src_, cc *dst) { char *t; if (!isdir(dst)) return sdup(dst); t = sdup(src_); { u16 l = strlen(t); if (l > 1 && t[l - 1] == '/') t[l - 1] = 0; } { char *r = joinpath(dst, basen(t)); xf(t); return r; } }
@@ -169,20 +178,25 @@ u8 BANKED(clash)(cc *a, cc *b) {
   xf(x); xf(y);
   return r;
 }
-static i16 ctree(cc *a, cc *b) {        /* a file or a whole directory */
-  Dir *d; Ent *e; Vec l; u16 i; char *x, *y; i16 st = 0;
-  if (!isdir(a)) { if (vb) { outs(a); outs(" -> "); outln(b); } return copy_file(a, b); }
+static i16 ctree(cc *a, cc *b, Ent *e) {        /* a file or a whole directory; e: see cfile */
+  Dir *d; char *x, *y; i16 st = 0;
+  if (!(e->attr & A_DIR)) return cfile(a, b, e);
   if (!isdir(b) && fs_mkdir(b)) { errfs(cpn(), b); return 1; }
-  d = xm(sizeof(Dir)); e = xm(sizeof(Ent)); vec_init(&l);
-  if (!fs_opendir(d, a)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
-  xf(d); xf(e);
-  for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i]); y = joinpath(b, l.v[i]); if (intr || ctree(x, y)) st = 1; xf(x); xf(y); }
-  vec_free(&l);
+  d = xm(sizeof(Dir));
+  if (fs_opendir(d, a)) { errfs(cpn(), a); st = 1; }
+  else {                                /* (nothing is written into a meanwhile, see clash: d keeps its place) */
+    while (!intr && fs_readdir(d, e)) { x = joinpath(a, e->name); y = joinpath(b, e->name); if (ctree(x, y, e)) st = 1; xf(x); xf(y); }
+#ifndef HOST
+    if (d->first && !intr) { errs(cpn(), a, "cannot read the whole directory"); st = 1; }
+#endif
+    if (intr) st = 1;
+  }
+  xf(d);
   return st;
 }
 i16 BANKED(copy_tree)(cc *a, cc *b) {
   if (clash(a, b)) { errs("cp", a, "the source and the target are the same"); return 1; }
-  return ctree(a, b);
+  { Ent *e = xm(sizeof(Ent)); i16 r = 1; if (fs_stat(a, e)) errfs(cpn(), a); else r = ctree(a, b, e); xf(e); return r; }
 }
 B(c_cp) {
   i16 i = 1, st = 0; char *p, *t; u8 rec = 0, ask = 0; Ent *e;
@@ -202,13 +216,13 @@ B(c_cp) {
   xf(e);
   return st;
 }
-i16 BANKED(rm_tree)(cc *a) {
+static i16 rtree(cc *a, u8 dir) {
   Dir *d; Ent *e; Vec l; u16 i; char *x; i16 st = 0;
-  if (isdir(a)) {
+  if (dir) {
     d = xm(sizeof(Dir)); e = xm(sizeof(Ent)); vec_init(&l);
-    if (!fs_opendir(d, a)) while (fs_readdir(d, e)) vec_add(&l, sdup(e->name));
+    if (!fs_opendir(d, a)) while (fs_readdir(d, e)) { x = xm(strlen(e->name) + 2); *x = e->attr & A_DIR ? 'd' : 'f'; strcpy(x + 1, e->name); vec_add(&l, x); }
     xf(d); xf(e);
-    for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i]); if (!mc_on) chkint(); if (intr || rm_tree(x)) st = 1; xf(x); }
+    for (i = 0; i < l.n; i++) { x = joinpath(a, l.v[i] + 1); if (!mc_on) chkint(); if (intr || rtree(x, *l.v[i] == 'd')) st = 1; xf(x); }
     vec_free(&l);
     if (intr) return 1;
   }
@@ -216,6 +230,7 @@ i16 BANKED(rm_tree)(cc *a) {
   if (fs_unlink(a)) { errfs("rm", a); st = 1; }
   return st;
 }
+i16 BANKED(rm_tree)(cc *a) { return rtree(a, isdir(a)); }
 /* move or rename; over the drive limit: copy and delete */
 i16 BANKED(move_file)(cc *a, cc *b) {
   char *db, *da, *nm; i16 st = 0; Ent *e; u8 ex;

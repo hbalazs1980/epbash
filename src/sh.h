@@ -36,7 +36,7 @@ typedef struct { u8 kfcb[48]; u8 first; char path[66]; } Dir;
 #define FE_OPEN 0x91                    /* (no code of EXDOS) the file is being written by the shell itself */
 extern u8 fs_err;                       /* error code of the last fs_ call */
 extern volatile u8 intr;                /* Ctrl-C / STOP seen */
-i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch rw, 4 change an old file; -1 = error */
+i16 fs_open(cc *path, u8 mode);         /* 0 read, 1 create, 2 append, 3 scratch rw, 4 change an old file, 5 read the file (never a directory) that fs_readdir or fs_stat gave in the call just before; -1 = error */
 i16 fs_read(u8 h, void *buf, u16 n);
 i16 fs_write(u8 h, const void *buf, u16 n);
 void fs_seek(u8 h, u32 pos);
@@ -366,6 +366,7 @@ u8 isbas(Str *s); u8 bas_list(Str *s, Str *d); Str *bas_str(Str *s);     /* (bas
 u8 dis_row(u8 *b, u16 pc, char *t);     /* (dasm.c) */
 u8 hlang(cc *f); u8 hline(char *q, u8 *in, u8 n, u8 k, u8 st);     /* (hl.c) */
 u8 game_inf(cc *nm, cc *dir, char *t);  /* (games.c) */
+u8 gd(u8 op, void *r);                  /* (gdat.c) */
 i16 c_pic(i16 n, char **v);
 u8 fat_check(cc *name, u8 drv, i16 h);     /* (fatc.c) */
 i16 asm_back(i16 n, char **v); void asm_stub(Str *o, u16 e, u16 a, char b);     /* (sync.c) */

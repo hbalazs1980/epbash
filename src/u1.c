@@ -178,8 +178,70 @@ static cc *nskip(cc *s, u8 *neg) {
   return s;
 }
 static u8 nzero(cc *s) { if (*s == '.') s++; while (*s == '0') s++; return !isdg((u8)*s); }
+#ifndef HOST
+/* two numbers that begin with 1-9: which one is longer, else the first different digit; 0: the same up to the end of the digits */
+static i16 ndig(cc *a, cc *b) __naked {
+  (void)a; (void)b;
+  __asm
+1$:	ld	a, (de)			; HL = a, DE = b
+	ld	c, a
+	xor	(hl)
+	jr	nz, 2$
+	ld	a, c
+	sub	#48
+	cp	#10
+	inc	hl
+	inc	de
+	jr	c, 1$
+	ld	de, #0			; the same digits
+	ret
+2$:	ld	a, c			; different: is one of them at its end?
+	sub	#48
+	cp	#10
+	ld	a, (hl)
+	jr	nc, 5$
+	sub	#48
+	cp	#10
+	jr	nc, 7$			; a is shorter
+	ld	a, (hl)
+	cp	c
+	ld	bc, #1
+	jr	nc, 3$
+	ld	bc, #-1
+3$:	inc	hl			; BC = the answer when they are equally long
+	inc	de
+	ld	a, (hl)
+	sub	#48
+	cp	#10
+	ld	a, (de)
+	jr	nc, 4$
+	sub	#48
+	cp	#10
+	jr	c, 3$
+	ld	de, #1			; b is shorter
+	ret
+4$:	sub	#48
+	cp	#10
+	jr	c, 7$
+	ld	d, b
+	ld	e, c
+	ret
+5$:	sub	#48			; b ends here
+	cp	#10
+	ld	de, #0
+	ret	nc
+	inc	e
+	ret
+7$:	ld	de, #-1
+	ret
+  __endasm;
+}
+#endif
 static i16 ncmp(cc *a, cc *b) {
   u8 na, nb, x, y; i16 d = 0;
+#ifndef HOST
+  if ((u8)(*a - '1') < 9 && (u8)(*b - '1') < 9 && (d = ndig(a, b)) != 0) return d;
+#endif
   a = nskip(a, &na); b = nskip(b, &nb);
   if (na != nb) { if (nzero(a) && nzero(b)) return 0; return na ? -1 : 1; }
   while (DG(*a) && DG(*b)) { if (!d && *a != *b) d = (u8)*a < (u8)*b ? -1 : 1; a++; b++; }
@@ -197,7 +259,7 @@ static i16 ncmp(cc *a, cc *b) {
 enum { SN = 1, SR = 2, SF = 4, SB = 8 };
 static u8 nkey, kb[4], ke[4], kf[4], gfl, sst;
 static u8 k1, k1f;                      /* one key up to the end of the line (or the whole line) with these letters: its place is kept beside the line */
-static cc *kx(cc *a) { a = skp(a, nkey ? kb[0] : 0); if (k1f & SB) while (WS(*a)) a++; return a; }
+static cc *kx(cc *a) { a = skp(a, nkey ? kb[0] : 0); if (k1f & (SB | SN)) while (WS(*a)) a++; return a; }
 static i16 kcmp(cc *a, cc *x, cc *b, cc *y) {
   i16 r;
   if (k1f & SN) r = ncmp(x, y);
@@ -338,12 +400,15 @@ B(c_uniq) {
   str_close(s);
   return fst;
 }
+#define CMX 1024
+static char *cm;                        /* cm[k]: is k in the list? */
 static u8 inlist(cc *l, u16 k) {        /* 1,3-5,7- */
   u16 a, b;
   while (*l) {
     a = *l == '-' ? 1 : (u16)atol_(l); while (isdg((u8)*l)) l++;
     b = a; if (*l == '-') { l++; b = isdg((u8)*l) ? (u16)atol_(l) : 0xFFFF; while (isdg((u8)*l)) l++; }
-    if (k >= a && k <= b) return 1;
+    if (!k) { if (a < CMX && b >= a) memset(cm + a, 1, (b < CMX ? b : CMX - 1) - a + 1); }     /* 0: the whole list -> cm */
+    else if (k >= a && k <= b) return 1;
     if (*l == ',') l++; else if (*l) return 0;
   }
   return 0;
@@ -358,15 +423,16 @@ B(c_cut) {
   }
   (void)od;
   if (!md) return usage(v, "-c list | -f list [-d char] [file ...]");
+  cm = xm(CMX); memset(cm, 0, CMX); inlist(lst, 0);
   while ((s = nextin(n, v, &i, &once)) != 0) {
     while ((l = sgets_(s)) != 0) {
-      if (md != 'f') { for (k = 1, p = l; *p; p++, k++) if (inlist(lst, k)) outc(*p); nl(); }
+      if (md != 'f') { for (k = 1, p = l; *p; p++, k++) if (k < CMX ? cm[k] : inlist(lst, k)) outc(*p); nl(); }
       else if (!strchr(l, d)) { if (!sup) outln(l); }
       else {
         f = 1;
         for (k = 1, p = l; ; k++) {
           q = strchr(p, d); if (q) *q = 0;
-          if (inlist(lst, k)) { if (!f) outc(d); f = 0; outs(p); }
+          if (k < CMX ? cm[k] : inlist(lst, k)) { if (!f) outc(d); f = 0; outs(p); }
           if (!q) break;
           p = q + 1;
         }
@@ -376,6 +442,7 @@ B(c_cut) {
     }
     str_close(s);
   }
+  xf(cm);
   return fst;
 }
 B(c_tee) {

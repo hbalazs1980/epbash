@@ -1055,7 +1055,7 @@ A `games` összegyűjti a kártya játékait, és egy listából indítja őket.
 | F4 | cím, év, kiadó, irányítás, jegyzet; át is írhatod |
 | F6 vagy INS | kedvenc be, ki |
 | F7 | a játék képe |
-| F5 | új lista, ha játékokat másoltál fel |
+| F5 | új lista, ha játékokat másoltál fel (1000 programnál kb. 80 másodperc) |
 | ESC | kilépés |
 
 A címek a `GAMES.DAT` adatbázisból jönnek, a fájlnév alapján. Az adatok a Spectrum-eredetiről szólnak. A saját javításaid a `games.usr` fájlba kerülnek, frissítés után is megmaradnak.
