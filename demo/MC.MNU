@@ -6,6 +6,8 @@ v  Open with EPVI
 	epvi %f
 b  Run in the BASIC
 	basic %f
+p  Compile a BASIC program: a fast .com
+	basc %f
 d  Step by step: EPBA (.bas) or EPZ80 (.asm)
 	case %f in *.bas) epba %f;; *) epz80 %f;; esac
 h  Look at the bytes (hex)

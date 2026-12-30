@@ -38,7 +38,7 @@ static void set(void) {
   }
   if (kw("PALETTE")) { setc(g, 101); esc('C'); list(8, 1); }
   else if (kw("COLOR") || kw("COLOUR")) { setc(g, 101); esc('c'); list(2, 0); }
-  else if (kw("CHARACTER")) { setc(g, 102); esc('K'); list(10, 0); }
+  else if (kw("CHARACTER")) { setc(g, 102); esc('K'); list(10, 1); }
   else if (kw("FKEY")) { npush(); skip(','); str(); call(R_fkey); }
   else if (g || b->tk == T_END) er(X_STAT);
   else { num(); call(R_tobc); by(0xC5); need(','); onoff(); by(0xC1); call(R_vset); }

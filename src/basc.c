@@ -99,7 +99,7 @@ i16 BANKED(c_basc)(i16 n, char **v) {
   else if (!b->nerr) { b->ln = 0; bs(b, BS_END); if (b->err) err(b); }
   if (b->nerr) { st = 1; if (b->nerr > 10) { outn(b->nerr); outln(" errors"); } }
   if (!st && !intr) st = write_(b, of);
-  if (!st && !q && !intr) { outs(of); outs(": "); outn(b->pc - 0x100); outs(" bytes, "); outn(b->nl); outln(" lines"); }
+  if (!st && !q && !intr) { outs(of); outs(": "); outn(b->pc - 0x100 + 16); outs(" bytes, "); outn(b->nl); outln(" lines"); }
   if ((b->eset || !st) && !intr) {      /* ERRORS.ERR beside the source */
     u16 m = (u16)(basen(f) - f); Str *s;
     if (b->el || !st) {

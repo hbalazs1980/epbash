@@ -25,7 +25,7 @@ static cc *kind(cc *c) {
   if (eq(c, "unzip")) return "zip img dsk ima";
   if (eq(c, "tar")) return "tar tgz";
   if (in("gunzip zcat", c)) return "gz tgz";
-  if (in("basic baslist", c)) return "bas";
+  if (in("basic baslist basc", c)) return "bas";
   return 0;
 }
 /* v: the names; the result: how many letters of them are typed already */
