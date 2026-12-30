@@ -3328,45 +3328,47 @@ spos3::	call	toint
 	pop	hl
 	jp	bfals
 ; HEX$("41,42")
+; hexadecimal numbers between commas, of each one the lower byte; an empty one is 0
 shex::	call	sdup
 	push	hl
 	ld	b, (hl)
+	inc	b
 	ld	d, h
 	ld	e, l
 	ld	c, #0
-	inc	b
-1$:	dec	b
-	jr	z, 5$
-	inc	hl
+	jr	3$
+1$:	inc	hl
 	ld	a, (hl)
-	call	hexd
-	jr	nc, 1$
-	ld	(tmp), a
-	dec	b
+	cp	#0x2C
 	jr	z, 2$
-	inc	hl
-	ld	a, (hl)
 	call	hexd
-	jr	c, 3$
-	dec	hl			; one digit only
-2$:	inc	b
+	jp	nc, ehex
+	ld	(tmp+1), a
 	ld	a, (tmp)
+	add	a, a
+	add	a, a
+	add	a, a
+	add	a, a
+	push	hl
+	ld	hl, #tmp+1
+	or	(hl)
+	pop	hl
+	ld	(tmp), a
 	jr	4$
-3$:	push	bc
-	ld	c, a
-	ld	a, (tmp)
-	add	a, a
-	add	a, a
-	add	a, a
-	add	a, a
-	or	c
-	pop	bc
-4$:	inc	de
-	ld	(de), a
-	inc	c
-	jr	1$
-5$:	pop	hl
+2$:	call	5$
+3$:	xor	a
+	ld	(tmp), a
+4$:	djnz	1$
+	call	5$
+	inc	de
+	ld	(arp), de
+	pop	hl
 	ld	(hl), c
+	ret
+5$:	inc	c
+	inc	de
+	ld	a, (tmp)
+	ld	(de), a
 	ret
 hexd:	cp	#'0'			; carry: a digit, A = its value
 	jr	c, 1$
@@ -4023,13 +4025,13 @@ fres::	inc	a
 
 ;======== errors =======================================================
 emem:	ld	hl, #5000
-	jr	err
+	jp	err
 estk:	ld	hl, #5100
-	jr	err
+	jp	err
 eovfl:	ld	hl, #1002
-	jr	err
+	jp	err
 eovcon:	ld	hl, #1001
-	jr	err
+	jp	err
 eovstr:	ld	hl, #1051
 	jr	err
 eunexp:	ld	hl, #1000
@@ -4066,6 +4068,8 @@ enodim:	ld	hl, #20041
 	jr	err
 enoini:	ld	hl, #20040
 	jr	err
+ehex:	ld	hl, #20000
+	jp	err
 eret:	ld	hl, #20042
 	jr	err
 exerr:	cp	#229			; an error of the EXOS: 9000 + its code; the STOP key ends the program
