@@ -383,10 +383,10 @@ static void ask(u8 t) {                 /* t: TOGGLE */
 /* ---- the statements */
 enum { S_LET, S_PRINT, S_IF, S_FOR, S_NEXT, S_GOTO, S_GOSUB, S_RETURN, S_DO, S_LOOP, S_END, S_REM, S_ELSE, S_CALL, S_DEF, S_DIM, S_NUMERIC, S_STRING, S_READ, S_DATA, S_RESTORE, S_INPUT, S_LINE, S_GET,
   S_SELECT, S_CASE, S_EXIT, S_ON, S_WHEN, S_HANDLER, S_RETRY, S_CONT, S_CAUSE, S_SET, S_ASK, S_TOGGLE, S_PLOT, S_SOUND, S_ENV, S_CLEAR, S_DISPLAY, S_GRAPH, S_TEXT, S_PING, S_LOOK, S_OPEN, S_CLOSE,
-  S_POKE, S_SPOKE, S_OUT, S_ALLOC, S_CODE, S_WAIT, S_RAND, S_STOP, S_RUN, S_OPTION, S_PROG, S_SCROLL, S_N };
+  S_POKE, S_SPOKE, S_OUT, S_ALLOC, S_CODE, S_WAIT, S_RAND, S_STOP, S_RUN, S_OPTION, S_PROG, S_SCROLL, S_CHAIN, S_N };
 static cc stn[] = "LET\0PRINT\0IF\0FOR\0NEXT\0GOTO\0GOSUB\0RETURN\0DO\0LOOP\0END\0REM\0ELSE\0CALL\0DEF\0DIM\0NUMERIC\0STRING\0READ\0DATA\0RESTORE\0INPUT\0LINE\0GET\0"
   "SELECT\0CASE\0EXIT\0ON\0WHEN\0HANDLER\0RETRY\0CONTINUE\0CAUSE\0SET\0ASK\0TOGGLE\0PLOT\0SOUND\0ENVELOPE\0CLEAR\0DISPLAY\0GRAPHICS\0TEXT\0PING\0LOOK\0OPEN\0CLOSE\0"
-  "POKE\0SPOKE\0OUT\0ALLOCATE\0CODE\0WAIT\0RANDOMIZE\0STOP\0RUN\0OPTION\0PROGRAM\0SCROLL\0";
+  "POKE\0SPOKE\0OUT\0ALLOCATE\0CODE\0WAIT\0RANDOMIZE\0STOP\0RUN\0OPTION\0PROGRAM\0SCROLL\0CHAIN\0";
 static u8 stw(void) {                   /* which one is it? */
   cc *w = stn, *q; u8 i;
   for (i = 0; i < S_N; i++) {
@@ -395,6 +395,22 @@ static u8 stw(void) {                   /* which one is it? */
     while (*w) w++; w++;
   }
   return S_N;
+}
+static void chain(void) {               /* CHAIN "name" (values), RUN "name" (values): name.com */
+  u16 m = 0; u8 n = 0, t;
+  str(); by(0xE5);
+  if (skip('(')) {
+    do {
+      if (n == 15) { er(X_BIG); return; }
+      t = expr(); if (!t) return;
+      m <<= 1; if (t == E_STR) { m |= 1; b->usd = 1; call(R_chks); }
+      by(0xE5); by(0xF5); n++;
+    } while (skip(','));
+    need(')');
+  }
+  if (n) { op_(0x21, n * 4); by(0x39); by(0x7E); by(0x23); by(0x66); by(0x6F); }      /* LD HL,4n / ADD HL,SP / the name */
+  else by(0xE1);
+  by(0x0E); by(n); op_(0x11, m); call(R_chgo);
 }
 static void stmt(void) {
   u8 k, c; Sym *s; u16 i; char *t0 = b->tp;
@@ -417,7 +433,11 @@ static void stmt(void) {
   case S_DO: do_(); break;
   case S_LOOP: loop(); break;
   case S_END: end_(); break;
-  case S_PROG: case S_REM: b->tk = T_END; break;
+  case S_REM: b->tk = T_END; break;
+  case S_PROG:                          /* PROGRAM "name" (variables) */
+    if (b->tk == T_STR) next();
+    if (skip('(')) { do fetch(target(), R_prgn, R_prgs); while (skip(',')); need(')'); }
+    b->tk = T_END; break;
   case S_ELSE: else_(); break;
   case S_CALL:
     if (b->tk != T_ID) { er(X_SYN); break; }
@@ -471,7 +491,8 @@ static void stmt(void) {
   case S_WAIT: kw("DELAY"); ncall(R_wdly); break;
   case S_RAND: call(R_rndz); break;
   case S_STOP: call(R_pstop); break;
-  case S_RUN: op_(JP, R_rerun); break;
+  case S_RUN: if (fini()) op_(JP, R_rerun); else chain(); break;
+  case S_CHAIN: chain(); break;
   case S_OPTION:
     if (phr("ANGLE DEGREES")) by(0x3E), by(1); else if (phr("ANGLE RADIANS")) by(0xAF); else { er(X_STAT); break; }
     op_(0x32, V_opdg); break;

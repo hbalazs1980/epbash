@@ -3004,7 +3004,7 @@ sal:	ld	hl, (arp)
 	pop	de
 	pop	hl
 	ret
-chks:	ld	a, (hl)
+chks::	ld	a, (hl)
 	inc	a
 	ret	nz
 	jp	enoini
@@ -4050,6 +4050,10 @@ emod:	ld	hl, #3006
 	jr	err
 easin:	ld	hl, #3007
 	jr	err
+echn:	ld	hl, #4301
+	jp	err
+echa:	ld	hl, #1000
+	jp	err
 echr:	ld	hl, #4002
 	jr	err
 eord:	ld	hl, #4003
@@ -4304,6 +4308,9 @@ etab:
 	.dw	4003
 	.db	23
 	.ascii	"Invalid argument to ORD"
+	.dw	4301
+	.db	25
+	.ascii	"Error in CHAIN parameters"
 	.dw	5000
 	.db	19
 	.ascii	"Insufficient memory"
@@ -5144,12 +5151,13 @@ tpage:	push	af
 	ld	a, #102
 	ld	de, #dvid
 	call	opn1
-	call	vnew
 	pop	bc
 	pop	de			; D = rows
 	ld	e, b
 	ld	bc, #0x0101
 	ld	a, #102
+	call	disp
+	jp	vnew			; (its variables are there only when it is shown)
 disp:	rst	#0x30
 	.db	11
 	jp	exo
@@ -5259,7 +5267,7 @@ cfont::	ld	b, #4			; CLEAR FONT
 
 ;======== the text page, drawn straight into the video memory =========
 ; The EDITOR of the EXOS needs 2 ms for a character and 40 ms for a new line. The page belongs to the channel 102 (VIDEO); its variables
-; stand behind its characters in the segment FFh (vp): 54 words: where the rows begin (scrolling turns them round); 6Fh / 70h the bits of
+; stand behind its characters in the segment FFh. vp: a word for every row: where it begins (scrolling turns them round); vb + 6Fh / 70h: the bits of
 ; the ink for the points / the character, 75h / 76h the row and the column, 77h / 78h the rows and the columns.
 ; A page of 80 columns has the points as well, 9 rows of 80 bytes for a row of text.
 ; It does what the EDITOR does: lines end two columns before the edge, a word that does not fit goes to the next line, which is
@@ -5269,6 +5277,7 @@ crow	= RV+183
 ccol	= RV+184
 vdty	= RV+185		; a channel was opened or closed: the page may have moved
 vp	= RV+186
+vb	= RV+230
 sh	= RV+188		; the characters, in page 2
 px	= RV+190		; the points or the characters, for the line table
 rws	= RV+192
@@ -5337,6 +5346,14 @@ vadr:	ld	a, #102
 2$:	add	hl, de
 	djnz	2$
 	ld	(vp), hl
+	ld	a, (rws)		; between them: 30 words more than there are rows
+	add	a, a
+	sub	#48
+	ld	e, a
+	sbc	a, a
+	ld	d, a
+	add	hl, de
+	ld	(vb), hl
 	ld	a, h
 	cp	#0xBF
 	jr	nc, 9$
@@ -5364,13 +5381,13 @@ vadr:	ld	a, #102
 9$:	or	#0xFF
 	ret
 ; the page is new
-vnew:	call	vadr
+vnew:	call	vcof			; (the variables of the page are there only after the first output)
+	call	vadr
 	jr	nz, vslow
 	ld	a, #1
 	ld	(fst), a
 	ld	(crow), a
 	ld	(ccol), a
-	call	vcof
 sofz:	ld	hl, #soft
 	ld	b, #rmax+1
 	xor	a
@@ -5920,7 +5937,7 @@ cesc:	ld	a, (est)
 	jr	nc, 5$
 	inc	a
 5$:	ld	(est), a
-	ld	ix, (vp)
+	ld	ix, (vb)
 	ld	a, (crow)
 	ld	0x75(ix), a
 	ld	a, (ccol)
@@ -5937,7 +5954,7 @@ cesc:	ld	a, (est)
 	jp	cend1
 inkm:	push	hl
 	push	de
-	ld	hl, (vp)
+	ld	hl, (vb)
 	ld	de, #0x6F
 	add	hl, de
 	ld	a, (hl)
@@ -6431,7 +6448,7 @@ sexd1:	ld	hl, #xbuf+100
 	.db	8
 	ret
 ; the entries of the line table for the rows from B on: HL = the address in the first one, at lptp. NZ: they are not one after the other
-lptp	= RV+230
+lptp	= RV+250
 lpt:	push	bc
 	call	rowof
 	call	rown
@@ -6722,12 +6739,14 @@ gend:	push	hl
 	ret
 ; the cursor: gch = the character under it
 gch	= RV+243
+vpt	= RV+248
+argp	= RV+246		; PROGRAM (...): the next value that came with CHAIN
 gcon:	call	con0
 	push	ix
 	call	gcel
 	ld	a, (hl)
 	ld	(gch), a
-	ld	hl, (vp)
+	ld	hl, (vb)
 	ld	de, #0x71
 	add	hl, de
 	ld	a, (hl)			; its colour
@@ -8054,10 +8073,241 @@ seg:	rst	#0x30
 	rst	#0x30			; too little memory: back
 	.db	25
 	jp	leave
+; CHAIN "name" (...), RUN "name" (...): HL = the name, C = how many values are on the stack, DE = which ones are texts (bit 0: the last one).
+; name.com is loaded over this program; the page on the screen and the variables of its channel stay, the values go to xbuf (see init)
+CMAG	= 0x4301		; at 5Ch, 5Eh: where the values begin. One more with every change of the variables which stay
+CFIL	= 106
+chgo::	call	chks
+	pop	ix
+	push	bc
+	push	de
+	ld	de, #lbuf+1
+	ld	b, (hl)
+	inc	hl
+	ld	c, #0
+	ld	a, b
+	or	a
+	jr	z, 3$
+	cp	#240
+	jr	nc, 3$
+1$:	ld	a, (hl)
+	ld	(de), a
+	inc	hl
+	inc	de
+	cp	#'.'
+	jr	nz, 2$
+	ld	c, e			; the last dot
+2$:	cp	#0x5C
+	jr	z, 21$
+	cp	#'/'
+	jr	z, 21$
+	cp	#':'
+	jr	nz, 22$
+21$:	ld	c, #0
+22$:	djnz	1$
+	ld	a, c
+	or	a
+	jr	z, 3$
+	ld	e, a
+	dec	de
+3$:	ld	hl, #scom
+	ld	bc, #4
+	ldir
+	ld	hl, #lbuf
+	ex	de, hl
+	or	a
+	sbc	hl, de
+	dec	l
+	ld	a, l
+	ld	(de), a
+	pop	de
+	pop	bc
+	push	ix			; (an error needs the place in the program)
+	push	de
+	push	bc
+	call	flsh
+	ld	a, #CFIL
+	call	close1
+	ld	a, #CFIL
+	ld	de, #lbuf
+	rst	#0x30
+	.db	1
+	call	exo
+	ld	a, #CFIL
+	ld	de, #nbuf
+	ld	bc, #16
+	rst	#0x30
+	.db	6
+	call	exo
+	ld	hl, (nbuf)
+	ld	de, #0x0500
+	or	a
+	sbc	hl, de
+	jr	nz, 4$
+	pop	bc
+	pop	de
+	pop	ix
+	ld	hl, #obuf+190
+	ld	(hl), #0xFF
+	ld	(vpt), hl
+	ld	a, c
+	or	a
+	jr	z, 8$
+5$:	srl	d			; the values, the last one first
+	rr	e
+	jr	c, 6$
+	pop	af
+	pop	hl
+	push	bc
+	push	de
+	push	hl
+	push	af
+	ld	hl, (vpt)
+	ld	bc, #-7
+	add	hl, bc
+	ld	(vpt), hl
+	ld	(hl), b			; (not 1 and not the FFh of the end)
+	dec	(hl)
+	inc	hl
+	ex	de, hl
+	pop	af
+	pop	hl
+	call	stn
+	jr	7$
+4$:	ld	a, #CFIL
+	call	close1
+	jp	echa
+6$:	pop	af
+	pop	hl
+	push	bc
+	push	de
+	push	hl
+	ld	c, (hl)
+	ld	b, #0
+	inc	bc
+	ld	hl, (vpt)
+	or	a
+	sbc	hl, bc
+	dec	hl
+	ld	(vpt), hl
+	ld	de, #xbuf
+	sbc	hl, de
+	jr	c, 9$
+	add	hl, de
+	ld	(hl), #1
+	inc	hl
+	ex	de, hl
+	pop	hl
+	ldir
+7$:	pop	de
+	pop	bc
+	dec	c
+	jr	nz, 5$
+8$:	call	clall
+	ld	hl, #ldr
+	ld	de, #lbuf
+	ld	bc, #ldre-ldr
+	ldir
+	ld	sp, #hstk
+	jp	lbuf
+9$:	push	ix
+	jp	eovstr
+scom:	.ascii	".COM"
+; this part runs in lbuf
+ldr:	ld	hl, #0
+	ld	(0x3D), hl
+	ld	de, #0x100
+	ld	bc, (nbuf+2)
+	ld	a, #CFIL
+	rst	#0x30
+	.db	6
+	or	a
+	jr	nz, 1$
+	ld	a, #CFIL
+	rst	#0x30
+	.db	3
+	ld	hl, #CMAG
+	ld	(0x5C), hl
+	ld	hl, (vpt)
+	ld	(0x5E), hl
+	jp	0x100
+1$:	ld	c, #0x60		; the disk: only half of it is here
+	rst	#0x30
+	.db	0
+	ld	de, #lbuf+ldrb-ldr
+	ld	bc, #0
+	rst	#0x30
+	.db	26
+	ld	c, #0x80
+	rst	#0x30
+	.db	0
+ldrb:	.db	5
+	.ascii	"BASIC"
+ldre:
+; the channels of the program are closed; ours stay
+clall:	xor	a
+	ld	hl, (fst)
+	bit	0, l
+	call	z, close1
+1$:	inc	a
+	ret	z
+	cp	#CFIL
+	jr	z, 1$
+	cp	#101
+	jr	c, 2$
+	cp	#106
+	jr	c, 1$
+2$:	push	af
+	call	close1
+	pop	af
+	jr	1$
+; PROGRAM (...): the next value, 0 or an empty text if there is none
+prgn::	ld	hl, (argp)
+	ld	a, (hl)
+	inc	a
+	jr	z, 1$
+	inc	a
+	jp	nz, echn
+	inc	hl
+	push	hl
+	ld	de, #6
+	add	hl, de
+	ld	(argp), hl
+	pop	hl
+	jp	ldn
+1$:	ld	hl, #0
+	ret
+prgs::	ld	hl, (argp)
+	ld	a, (hl)
+	inc	a
+	jr	z, 1$
+	cp	#2
+	jp	nz, echn
+	inc	hl
+	push	hl
+	ld	c, (hl)
+	ld	b, #0
+	inc	bc
+	add	hl, bc
+	ld	(argp), hl
+	pop	hl
+	ret
+1$:	ld	hl, #sempty
+	ret
+argn:	.db	0xFF
 init:	ld	sp, #0x100
 	im	1
 	ld	hl, #quit		; the STOP key
 	ld	(0x3D), hl
+	ld	hl, (0x5C)
+	ld	de, #CMAG
+	ld	(0x5C), sp
+	or	a
+	sbc	hl, de
+	jr	nz, 0$
+	ld	a, #2			; another program has started this one: the memory and the page are there
+	jr	rer1
+0$:
 	ld	hl, (p_end)
 	ld	a, h
 	cp	#0x40
@@ -8071,8 +8321,42 @@ init:	ld	sp, #0x100
 	out	(0xB2), a
 2$:	call	seg
 	out	(0xB3), a
-rerun::
-	ld	sp, (p_vbot)
+	xor	a
+	jr	rer1
+rerun::	call	flsh
+	call	clall
+	ld	a, #1
+rer1:	ld	sp, (p_vbot)
+	push	af
+	or	a
+	jr	z, 1$
+	ld	hl, (p_vbot)
+	ld	d, h
+	ld	e, l
+	inc	de
+	push	hl
+	ld	hl, #RV-1
+	pop	bc
+	sbc	hl, bc
+	ld	b, h
+	ld	c, l
+	ld	h, d
+	ld	l, e
+	dec	hl
+	ld	(hl), #0xFF
+	ldir
+	ld	hl, #RV
+	ld	de, #RV+1
+	ld	bc, #181
+	ld	(hl), #0
+	ldir
+	ld	hl, #RV+250
+	ld	de, #RV+251
+	ld	bc, #RV+576-RV-251
+	ld	(hl), #0
+	ldir
+	jr	2$
+1$:
 	ld	hl, (p_vbot)		; the variables of the program: not initialised
 	ld	d, h
 	ld	e, l
@@ -8090,6 +8374,13 @@ rerun::
 	ld	bc, #RV+576-RV-1
 	ld	(hl), #0
 	ldir
+2$:	ld	hl, #argn
+	pop	af
+	push	af
+	cp	#2
+	jr	nz, 5$
+	ld	hl, (0x5E)
+5$:	ld	(argp), hl
 	ld	hl, (p_stab)
 3$:	ld	e, (hl)
 	inc	hl
@@ -8114,15 +8405,23 @@ rerun::
 	ld	bc, #0x0100+27
 	ld	d, #0
 	call	vset1
+	pop	af
+	or	a
+	jr	nz, 6$
 	ld	a, #105
 	ld	de, #dkey
 	call	opn1
 	ld	a, #103
 	ld	de, #dsnd
 	call	opn1
-	ld	a, #24
+7$:	ld	a, #24
 	ld	bc, #0x0100
 	call	tpage
+	jr	8$
+6$:	ld	a, (fst)
+	or	a
+	jr	z, 7$
+8$:
 	ld	hl, #eret
 	push	hl
 	ld	(stsp), sp
