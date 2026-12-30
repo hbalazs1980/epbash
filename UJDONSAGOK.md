@@ -1,4 +1,11 @@
-# Az EPBASH 1.28 újdonságai
+# Az EPBASH 1.28.1 újdonságai
+
+Hibajavító kiadás.
+
+- **Visszatérés a shellbe:** ha egy program (például az EPBA) után SD-kártyáról jött vissza a shell, a gép néha fekete képernyővel lefagyott, az EPSUITE-tal telepített kártyán az emulátorban kb. minden huszadik alkalommal. Az EXOS betöltője rosszul tűri, ha közben megszakítás érkezik. A shell mostantól megszakítás nélkül töltődik vissza: a javítás előtt 253 visszatérésből 16, utána 268-ból egy sem fagyott le. Hajlékonylemeznél minden maradt a régiben, mert ott a motorhoz kell a megszakítás.
+- A `man top` leírja, hogy a PID a shell egy részének a sorszáma, nem folyamatazonosító.
+
+## Az 1.28 újdonságai
 
 - **A lefordított BASIC-programok sokkal gyorsabban írnak a képernyőre.** A `basc` programjai a szöveget közvetlenül a képernyőmemóriába teszik, nem az EXOS szerkesztőjén át. Az emulátorban mérve:
 
