@@ -7,5 +7,7 @@ alias epvim=epvi
 # VIEWER=less
 # today's and late items of the todo list
 # todo -t
+# the language of the man pages: HU or EN
+# LANG=EN
 # the screen saver after so many minutes, 0 = never: man saver
 # SAVER="5 clock"

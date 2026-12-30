@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.28.1)
+## Mit tud? (1.29)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -53,7 +53,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Ékezetes betűk írása** a parancssorban, az `mc`-ben és a beépített szerkesztőben: ALT + magánhangzó.
 - **Képernyővédő (`saver`):** nagy óra, mutatós óra, csillagok, hóesés, vonalak, hulló betűk; magától is elindul.
 - **Saját fájlnéző (`less`):** lapozás előre és hátra, keresés, hexa nézet. A fájl méretét nem korlátozza a memória.
-- **Magyar kézikönyv a gépen (`man`):** 110 oldal, példákkal. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
+- **Kézikönyv a gépen (`man`), magyarul és angolul:** 113 oldal, példákkal; a `bash.rc`-ben `LANG=EN` vagy `LANG=HU` választ. **Ékezetes magyar betűk** a képernyőn (UTF-8 szövegekből).
 - **Kényelmes parancssor:** előzmények, visszakeresés, és TAB, amely tudja, mi illik a parancshoz (a `cd` után csak könyvtárak); a listából nyilakkal is lehet választani.
 - **Programindítás:** `.com` és `.bas` programok a shellből és az `mc`-ből, kilépés után a legtöbb visszatér a shellbe. Az EPVI rögtön a megadott fájllal indul.
 - **BASIC, oda és vissza:** a `basic` az IS-BASIC-be visz, a `:bash` a shellbe. Az EPVI-ben a `:run` futtatja a szerkesztett BASIC-programot, onnan az `:epvi` a szövegbe visz vissza.
@@ -76,11 +76,11 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.28.1_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.29_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
-| `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
+| `BASH.COM`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT` | csak a shell, a magyar és az angol kézikönyve és a játékok adatai, például frissítéshez |
 
 **Az EPVI, az EPZ80, az EPBA és az EPDIAG** külön program, külön kiadással. Mind az öt programot együtt, a gépen futó telepítővel az **EPSUITE** csomag tartalmazza. Az EPBASH nélkülük is teljes.
 
@@ -88,11 +88,11 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.28.1_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.29_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
-**Frissítés:** elég a `BASH.COM`-ot és a `BASH.MAN`-t lecserélni, és 1.7 után a `GAMES.DAT`-ot melléjük másolni, így a beállításaid megmaradnak. A fájlok mindig ugyanabból a kiadásból legyenek.
+**Frissítés:** elég a `BASH.COM`-ot, a `BASH.MAN`-t és a `BASHEN.MAN`-t lecserélni, és 1.7 után a `GAMES.DAT`-ot melléjük másolni, így a beállításaid megmaradnak. A fájlok mindig ugyanabból a kiadásból legyenek.
 
 **Emulátorban:** a repó mappájában `./epbash.sh`; a mellette lévő vagy a `build/` mappában készült `epbash.img`-et indítja.
 
@@ -842,7 +842,12 @@ Bővebben, az összes jel helyével: a PDF kézikönyv 19. fejezete, „Német E
 
 `man grep` vagy `help grep` egy parancs leírása példákkal, `man` az összes téma, `man -k rendez` keresés. Általános témák is vannak: `man bash`, `valtozok`, `idezojel`,
 `atiranyitas`, `ciklus`, `felteteles`, `fuggveny`, `tomb`, `szamolas`, `mintak`, `regkif`, `sorszerkeszto`, `programok`, `lemez`, `memoria`, `ekezet`, `mc`, `edit`, `epvi`.
-A szöveg a `BASH.MAN` fájlban van (44 KB). A forrása a `man/` mappa két szövegfájlja, a `build.sh` ebből készíti el.
+
+**Magyarul vagy angolul?** Alapból magyarul. A `bash.rc`-be írt `LANG=EN` sor az angol oldalakat választja, a `LANG=HU` a magyarokat; a parancssorba írva is azonnal hat.
+A parancsok üzenetei mindig angolul vannak, mert az igazi bash üzeneteit követik.
+
+A magyar szöveg a `BASH.MAN`, az angol a `BASHEN.MAN` fájlban van (egyenként kb. 68 KB), a `BASH.COM` mellett. Ha a választott nyelv fájlja hiányzik, a másik jelenik meg. A 720 KB-os lemezképen csak a magyar van.
+A forrásuk a `man/` és a `man/en/` mappa két-két szövegfájlja, a `build.sh` ezekből készíti el.
 
 **Ékezetes betűk.** Az UTF-8 kódolású szövegekben (ilyet ment a Linux) a magyar ékezetes betűk ékezettel látszanak a `cat`, a `less`, a `man` és a többi parancs kiírásában.
 Beírni az **ALT + magánhangzóval** lehet a parancssorban, az `mc` parancssorában és az `edit`-ben (3. fejezet); a fájlba UTF-8-ként kerülnek. Az emulátorban az ALT a jobb oldali Alt (AltGr).
@@ -1079,7 +1084,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
        git clone epbash.bundle epbash
        cd epbash
-       ./build.sh                    # elkészül: build/BASH.COM és build/BASH.MAN
+       ./build.sh                    # elkészül: build/BASH.COM, build/BASH.MAN és build/BASHEN.MAN
        ./mkdisk.sh                   # elkészül: build/epbash.img
 
 3. Ha mást is szeretnél a lemezre, add meg a `mkdisk.sh` után, akármennyit. A fájlok a `/bin` könyvtárba kerülnek, egy **mappa**
@@ -1107,7 +1112,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
 - A `mkdisk.sh` minden alkalommal **új, üres lemezképet** készít, a régi `build/epbash.img` tartalma elvész.
 - A lemezre a `BASH.COM`, a `BASH.MAN`, az automatikus indításhoz az `EXDOS.INI`, valamint a `demo/` mappából a `BASH.RC` és a minták kerülnek.
-- Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN ::`
+- Új verzió meglévő lemezképre, a többi fájl megtartásával: `mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN build/BASHEN.MAN ::`
 - Ha már van meg klónod, a frissítés: `git pull /ut/az/uj/epbash.bundle main`
 
 ### Új kiadás
@@ -1115,7 +1120,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
     git commit ...                # előbb a forrás, mert a program ennek az azonosítóját írja ki
     ./release.sh                  # minden a build/ mappába kerül (kell hozzá a zip)
 
-Elkészül a `build/BASH.COM`, a `build/BASH.MAN`, a két lemezkép, a PDF-kézikönyv és a `build/epbash_sdkartya.zip`. A zip tartalma lépésenként: a PDF-kézikönyv 3. fejezete.
+Elkészül a `build/BASH.COM`, a `build/BASH.MAN`, a `build/BASHEN.MAN`, a két lemezkép, a PDF-kézikönyv és a `build/epbash_sdkartya.zip`. A zip tartalma lépésenként: a PDF-kézikönyv 3. fejezete.
 
 ### A PDF-kézikönyv
 
@@ -1130,6 +1135,12 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.29** (2026-12-30)
+
+- **Angol `man` oldalak:** mind a 113 oldalnak van angol változata is. A `LANG=EN` sor a `bash.rc`-ben az angolra vált, a `LANG=HU` vissza a magyarra; a parancssorba írva is azonnal hat. Alapból minden magyar marad. A parancsok üzenetei (például a `command not found`) az igazi bash-hez hasonlóan angolul vannak, ezt a beállítás nem változtatja meg.
+- Az angol oldalak új fájlban vannak: `BASHEN.MAN`, a `BASH.COM` mellett a helye. Ha hiányzik, a magyar oldal jelenik meg. A 720 KB-os lemezképen nem fér el, ott csak a magyar van.
+- Az általános témáknak angol nevük is van (`man variables`, `man loops`, `man quoting`), az angol oldalakat a magyar nevükön is meg lehet nyitni.
 
 **1.28.1** (2026-12-30)
 

@@ -11,11 +11,15 @@ Minden parancsnak van oldala, és van néhány általános téma is: bash, valto
   g, G         az eleje és a vége
   /szó, n, N   keresés, következő és előző találat (ékezet nélkül is jó)
   q vagy ESC   kilépés
+#Nyelv
+  LANG=EN      angol oldalak (BASHEN.MAN)
+  LANG=HU      magyar oldalak (BASH.MAN), ez az alap
+A sort a bash.rc-be írva megmarad. A parancsok üzenetei mindig angolul vannak.
 #Példák
   $ man grep
   $ man -k masol
   $ man awk | head -20
-A kézikönyv a BASH.MAN fájlban van, a BASH.COM mellett.
+A kézikönyv fájljai a BASH.COM mellett legyenek.
 
 @ bash sh shell
 bash - a shell, vagyis a parancsértelmező
@@ -57,6 +61,7 @@ valtozok - a shell változói
   RANDOM, SECONDS    véletlen szám, eltelt másodpercek
   PATH, HOME, PWD    keresési út, saját és aktuális könyvtár
   PS1                a prompt
+  LANG               a man oldalak nyelve, EN vagy HU: man man
   SAVER              ennyi perc után képernyővédő, 0 = soha: man saver
   JOY                0 = a külső botkormány kikapcsolva: man joystick
   EDITOR, BASHRET    az mc F4 szerkesztője; visszatérés a programokból

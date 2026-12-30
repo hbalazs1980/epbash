@@ -1,14 +1,14 @@
 #!/bin/sh
 # build/epbash.img: an EXDOS disk that starts the shell (needs mtools)
 #   ./mkdisk.sh [file | directory ...]     files go to /BIN, a directory goes to the root with everything in it;
-#                                          no .YM and .M3U (SD package only), the pictures of the demo go last, if there is room
-#   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for EPVI, mcedit, mcview, patch, sheet, top and compose)
+#                                          no .YM and .M3U (SD package only), the English man pages and the pictures of the demo go last, if there is room
+#   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for the English man pages, EPVI, mcedit, mcview, patch, sheet, top and compose)
 #   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80 and EPBA fit together
 set -e
 command -v mformat >/dev/null || { echo "mtools kell hozza (Manjaro: sudo pacman -S mtools)"; exit 1; }
 H="$(cd "$(dirname "$0")" && pwd)"; B="$H/build"; S=${SIZE:-1440}; I="$B/epbash.img"; [ "$S" != 720 ] || I="$B/epbash720.img"
 case $S in 720) C=2;; 1440|2880) C=4;; *) echo "SIZE: 720, 1440 vagy 2880"; exit 1;; esac     # (small clusters make writing very slow)
-[ -f "$B/BASH.COM" ] && [ -f "$B/BASH.MAN" ] || "$H/build.sh"
+[ -f "$B/BASH.COM" ] && [ -f "$B/BASHEN.MAN" ] || "$H/build.sh"
 dd if=/dev/zero of="$I" bs=1024 count=$S status=none; mformat -i "$I" -f $S -c $C ::
 printf 'LOAD BASH.COM\r\n' > "$B/EXDOS.INI"
 M="$H/demo/MCEDIT.MNU"; mkdir -p "$B/720"; cp "$B/BASH.COM" "$B/720/BASH.COM"
@@ -22,5 +22,6 @@ for f in "$@"; do
       [ ! -e "$f" ] || [ "$S" = 2880 ] || echo "Az emulatorhoz keszulhet nagyobb lemez: SIZE=2880 ./mkdisk.sh ..."
       exit 1; }
 done
+[ "$S" = 720 ] || mcopy -i "$I" "$B/BASHEN.MAN" :: 2>/dev/null || echo "(az angol man oldalaknak, BASHEN.MAN, nem maradt hely)"
 [ "$S" = 720 ] || mcopy -i "$I" "$H"/demo/*.PIC ::DEMO 2>/dev/null || echo "(a DEMO/*.PIC kepeknek nem maradt hely)"
 mdir -i "$I" ::

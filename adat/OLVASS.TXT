@@ -1,10 +1,11 @@
-EPBASH 1.28.1: bash-szerű shell Enterprise 128-ra
+EPBASH 1.29: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
 
 BASH.COM    a shell
 BASH.MAN    a magyar kézikönyv (man parancs)
+BASHEN.MAN  az angol kézikönyv (LANG=EN a bash.rc-ben)
 GAMES.DAT   a játékok címe, éve, kiadója (games)
 BASH.RC     induláskor lefutó beállítások
 EXDOS.INI   automatikus indítás bekapcsoláskor

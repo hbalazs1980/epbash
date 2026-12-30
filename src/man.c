@@ -1,4 +1,4 @@
-/* man: the manual in BASH.MAN (tools/mkman.py) */
+/* man: the manual in BASH.MAN (Hungarian) or BASHEN.MAN (English, LANG=EN); tools/mkman.py */
 #include "sh.h"
 #ifdef HOST
 static cc sdir[] = "build";
@@ -6,14 +6,14 @@ static cc sdir[] = "build";
 extern char *sdir;
 #endif
 #define B(x) i16 BANKED(x)(i16 n, char **v)
-static Str *mopen(void) {
-  static const char *const p[] = { "/bin/bash.man", "/bash.man" };
-  char *t = joinpath(sdir, "bash.man"); Str *s = str_open(t, 0); u8 i;
-#ifdef HOST
-  s = str_open("build/BASH.MAN", 0);
-#endif
+static Str *mopen(void) {              /* LANG=EN...: BASHEN.MAN; the other one if it is missing */
+  static const char *const p[] = { "bash.man", "/bin/bash.man", "/bash.man", "bashen.man", "/bin/bashen.man", "/bashen.man" };
+  char *t = sdup("LANG"); cc *l = var_get(t); Str *s = 0; u8 i, en = l && lo((u8)l[0]) == 'e' && lo((u8)l[1]) == 'n' ? 3 : 0;
   xf(t);
-  for (i = 0; !s && i < 2; i++) { t = sdup(p[i]); s = str_open(t, 0); xf(t); }
+#ifdef HOST
+  s = str_open(en ? "build/BASHEN.MAN" : "build/BASH.MAN", 0);
+#endif
+  for (i = 0; !s && i < 6; i++) { cc *q = p[i < 3 ? i + en : i - en]; t = *q == '/' ? sdup(q) : joinpath(sdir, (char *)q); s = str_open(t, 0); xf(t); }
   return s;
 }
 static u8 fold(cc **p) {                /* the next letter: small, without its accent */

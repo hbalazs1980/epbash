@@ -1,0 +1,364 @@
+@ man help manual kezikonyv sugo
+man - the built-in manual
+  man topic           help topic
+  man -k word         search the topics
+  man                 list all topics
+  help                the shell's commands, and below them the programs in /bin
+Every command has a page, and there are some general topics too: bash, variables, quoting, redirection, loops, conditions, functions, arrays, arithmetic, globbing, regex, keys, programs, disk, memory, mc, edit, epvi.
+#Moving around a page
+  SPACE, b     page forward and back (joystick left and right too)
+  up, down     one line
+  g, G         the beginning and the end
+  /word, n, N  search, next and previous match
+  q or ESC     quit
+#Language
+  LANG=EN      English pages (BASHEN.MAN)
+  LANG=HU      Hungarian pages (BASH.MAN), the default
+Put the line into bash.rc to keep it. The messages of the commands are always in English.
+#Examples
+  $ man grep
+  $ man -k copy
+  $ man awk | head -20
+The files of the manual belong beside BASH.COM.
+
+@ bash sh shell
+bash - the shell, that is, the command interpreter
+  bash file [argument ...]
+  bash -c 'commands'
+You type a command and the shell carries it out. The first word is the name of the command, the rest are its arguments. A script (.sh) is made of the same kind of lines.
+#The most important ones
+  ls, cd, cat, cp, mv, rm    files and directories
+  mc                         file manager with two panels
+  edit file, epvi file       text editors
+  TAB                        completes the name
+  up, down                   earlier commands
+  STOP or CTRL+C             stops the running command
+  exit                       leaves for BASIC
+#Examples
+  $ ls -l | grep sh
+  $ for f in *.txt; do wc -l $f; done
+  $ bash -c 'echo 1; echo 2'
+#Settings
+The file bash.rc is run at the start (from the directory the shell was started from). Put your aliases, functions and variables there.
+See: man variables, man loops, man redirection, man programs
+
+@ variables variable valtozok valtozo
+variables - the variables of the shell
+  name=value         no spaces around the =
+  $name, ${name}     the value
+#Substitutions
+  ${v:-default}      default if v is empty
+  ${v:=default}      the same, and v is set to it
+  ${#v}              its length
+  ${v:2:3}           3 letters from the 3rd letter on
+  ${v#pattern}       cuts the pattern off the front (## the longest)
+  ${v%pattern}       cuts it off the end (%% the longest)
+  ${v/what/with}     replace, // all of them
+  ${v^^}, ${v,,}     upper case, lower case
+#Special variables
+  $1 $2 ... $# $@    the arguments, their number, all of them
+  $?                 result of the last command (0 = success)
+  RANDOM, SECONDS    random number, seconds passed
+  PATH, HOME, PWD    search path, home and current directory
+  PS1                the prompt
+  LANG               language of the manual, EN or HU: man man
+  SAVER              screen saver after this many minutes, 0 = never: man saver
+  JOY                0 = the external joystick is off: man joystick
+  EDITOR, BASHRET    the editor of F4 in mc; coming back from programs
+#Examples
+  $ name=Hami; echo "Hello, $name!"
+  $ f=pic.pic; echo ${f%.pic}.bak
+  $ echo $((RANDOM % 6 + 1))
+
+@ quoting quotes idezojel idezes
+quoting - quotes and special characters
+  'text'       every character stands for itself
+  "text"       $variable and $(command) work inside
+  \x           the next character stands for itself
+  $'a\tb\n'    \t tab, \n new line, \e ESC, \x41 code
+A name with a space in it must be quoted.
+#Examples
+  $ echo "Today: $(date)"
+  $ echo 'This is $not a variable'
+  $ grep "two words" level.txt
+
+@ redirection pipe pipes atiranyitas csovek
+redirection - redirection and pipes
+  command > file     output into a file (overwrites it)
+  command >> file    to the end of the file
+  command < file     input from a file
+  command 2> file    error messages into a file
+  command &> file    everything into one file
+  a | b              the output of a is the input of b
+  command <<END      the following lines up to the word END
+  command <<< word   one word is the input
+  > /dev/null        throws the output away
+#Examples
+  $ ls -l > list.txt
+  $ sort names.txt | uniq -c | sort -rn | head -5
+  $ echo "LOAD BASH.COM" >> /exdos.ini
+The members of a pipe run one after the other here; the data waits in free memory in between.
+
+@ loops loop for while until break continue ciklus
+loops - for, while, until
+  for x in words; do ...; done
+  for ((i=0; i<10; i++)); do ...; done
+  while condition; do ...; done
+  until condition; do ...; done
+  break [n]          leaves the loop
+  continue [n]       jumps to the next round
+#Examples
+  $ for i in {1..5}; do echo $i; done
+  $ for f in *.bas; do cp $f backup/; done
+  $ while read line; do echo "> $line"; done < level.txt
+  $ until [ -f ready.txt ]; do sleep 5; done
+
+@ conditions condition if case test [ [[ felteteles feltetel
+conditions - if, case, test
+  if command; then ...; elif ...; else ...; fi
+  case word in pattern) ...;; *) ...;; esac
+  a && b     b only if a succeeded
+  a || b     b only if a failed
+#Conditions: [ ... ] or [[ ... ]] (the spaces inside are needed)
+  -f file  -d directory  -e exists  -s not empty
+  -z "$v" empty text    -n "$v" not empty
+  = != texts   -eq -ne -lt -le -gt -ge numbers
+  [[ $v == a*z ]]    pattern   [[ $v =~ ^[0-9]+$ ]] regular expression
+#Examples
+  $ if [ -f bash.rc ]; then echo yes; else echo no; fi
+  $ [[ $a -gt 5 && $b != x ]] && echo good
+  $ case $1 in *.txt) edit $1;; *.bas) basic $1;; esac
+
+@ functions function return local fuggveny
+functions - your own functions
+  name() { commands; }
+  local v=value      seen only inside the function
+  return [n]         goes back, n is the result ($?)
+The arguments are $1, $2, ... and $@. If you always need a function, put it into bash.rc.
+#Examples
+  $ dup() { cp "$1" "$1.bak"; }
+  $ dup() { local i; for i in "$@"; do echo $i; done; }
+
+@ arrays array declare typeset readonly tomb
+arrays - arrays and declare
+  a=(one two)        numbered array
+  a[5]=x  a+=(y)     one element, append
+  ${a[0]} ${a[@]}    one element, all of them
+  ${#a[@]} ${!a[@]}  how many there are, the indexes
+  declare -A t       array indexed by text: t[apple]=3
+  declare -i n       whole number
+  declare -r x=1     cannot be changed (readonly)
+  declare -x v       handed over to commands (export)
+  declare -u v       always upper case (-l lower case)
+  declare -p v       prints it
+#Examples
+  $ color=(red yellow green); echo ${color[1]}
+  $ declare -A t; t[apple]=3; for k in ${!t[@]}; do echo $k ${t[$k]}; done
+
+@ arithmetic let szamolas
+arithmetic - calculating with whole numbers
+  $((expression))    the result
+  ((expression))     good as a condition too
+  let n=n+1
+Operators: + - * / % ** ++ -- += << >> & | ^ ~ < <= == != && || ?:
+Numbers: 255, 0xFF, 2#1111. Values are between -2147483648 and 2147483647. For fractions use awk or bc.
+#Examples
+  $ echo $((3*(4+5)))
+  $ i=0; while ((i<3)); do ((i++)); echo $i; done
+  $ awk 'BEGIN {print 10/3}'
+
+@ globbing glob wildcard wildcards mintak
+globbing - file name patterns
+  *          anything         ?         one letter
+  [abc]      one of these     [!abc]    none of these
+  [a-z]      a range          {a,b}     both
+  {1..5}     1 2 3 4 5        ~         the HOME directory
+#Examples
+  $ ls *.txt
+  $ rm pic?.bak
+  $ cp {a,b}.txt /demo
+
+@ regex regexp regkif
+regex - regular expressions (grep, sed, awk, [[ =~ ]])
+  .          any one character
+  ^  $       beginning and end of the line
+  [a-z]      one character out of these   [^a-z]   none of these
+  x*         x any number of times (0 too)
+  \.         the dot itself
+Extended (grep -E, sed -E, awk, =~):
+  x+  x?     at least one, at most one
+  a|b        this or that           (ab)     group
+  x{2,4}     2 to 4 times
+In plain grep and sed these need a \ in front: \( \) \{ \} \| \+ \?
+#Examples
+  $ grep '^LOAD' exdos.ini
+  $ grep -E '[0-9]+ (KB|MB)' readme.txt
+  $ sed -E 's/([a-z]+) ([a-z]+)/\2 \1/' names.txt
+
+@ keys sorszerkeszto billentyuk
+keys - the keys of the command line
+  left, right        move (CTRL: by words, SHIFT: beginning, end of the line)
+  up, down           earlier commands
+  TAB                completes; shows a list if there are several choices
+  TAB TAB            choose from the list with the arrows, ENTER types it in
+  CTRL+R             search in the earlier commands
+  CTRL+A, CTRL+E     beginning, end of the line
+  CTRL+U, CTRL+K     delete to the beginning, to the end
+  CTRL+W, CTRL+Y     delete a word, bring the deleted part back
+  CTRL+L             clear the screen
+  SHIFT+3            the pound sign; on Linux the same character is the hash sign
+  ESC                delete the line
+  CTRL+D             quit, in an empty line
+  ALT + a e i o u    accented letters: man accents
+TAB looks at the command: it offers only directories after cd, only text files after epvi, cat and the like, and only ZIP files after unzip.
+
+@ accents accent ekezet ekezetek
+accents - typing accented letters
+Hold ALT and press the vowel. Press it again for the next letter:
+  ALT+a  á, Á      ALT+e  é, É      ALT+i  í, Í
+  ALT+o  ó, ö, ő, Ó, Ö, Ő    ALT+u  ú, ü, ű, Ú, Ü, Ű
+It works in the command line, in the command line of mc and in edit. The file gets UTF-8, as on Linux. EPVI does the same from version 1.21. File names have no accents.
+#Examples
+  $ echo "árvíztűrő tükörfúrógép" > test.txt
+
+@ programs program com bas programok
+programs - starting programs and BASIC
+  name  or  name.com     starts a program (searched in the directories of PATH)
+  name.bas               BASIC program
+  basic [file.bas]       IS-BASIC (:basic works too)
+  exec name              starts it without coming back
+  games                  game launcher: the games of the card in one list
+  :command               EXOS or EXDOS command, such as :dir, :format b:
+When a program ends, you are back in the shell. From BASIC, :bash brings you back. The :run command of EPVI runs the BASIC program being edited; from there :epvi takes you back to the text and :bash to the shell. :bash and :epvi work after exit too.
+If a program has no way out, a RESET is fine too.
+Below 192 KB coming back is switched off: BASHRET=1 switches it on, BASHRET=0 switches it off everywhere.
+#Examples
+  $ epvi level.txt
+  $ demo/jatek.bas
+  $ :format b:
+
+@ disk drive drives exdos lemez meghajto
+disk - drives and directories
+  b:               changes to drive B:
+  b:/dir/file.txt  full name; both / and \ are good
+  .  ..  ~         this directory, the one above, the home directory
+  df               all drives, the partitions of the SD card with their names
+Names have 8+3 characters, upper and lower case are the same.
+Errors: Disk full, Not ready = no disk in the drive, Read only file = write protected (chmod +w).
+#Examples
+  $ df
+  $ cp *.txt b:/backup
+  $ :format b:
+
+@ memory ram free memoria
+memory - how the memory is used
+  free             the free RAM and the free room of the shell
+The shell is made of 16 KB parts. With 128 KB it loads them from the disk while it runs, so leave the disk of BASH.COM in the drive. With more memory everything stays in.
+There are about 10 KB for variables. Do not load a big file into a variable, work with pipes.
+#Examples
+  $ free
+
+@ epvi vi
+epvi - the EPVI text editor
+  epvi [file]
+A separate program (/bin/epvi.com). It knows the keys of vi.
+  i        type text     ESC    back to the commands
+  :w       save          :q     quit         :wq   both
+  :q!      quit without saving
+  dd  yy  p    delete, copy, paste a line
+  /word  n     search, next
+  u            undo
+  :run         runs the BASIC program being edited (EPVI 1.12); :epvi brings you back from BASIC
+F4 in mc opens this one too, if it is in the /bin directory.
+For another editor put into bash.rc: EDITOR=mcedit or EDITOR=edit
+#Examples
+  $ epvi level.txt
+
+@ edit
+edit - a simple built-in text editor
+  edit file
+For short texts and scripts (up to about 7 KB).
+  CTRL+S  save               CTRL+X, ESC  quit
+  CTRL+F  search             CTRL+G       next match
+  CTRL+K  cut a line         CTRL+Y       paste
+  CTRL+D  duplicate a line   SHIFT+up,down  page
+#Examples
+  $ edit bash.rc
+
+@ dsk diskimage floppy lemezkep
+dsk - make and write disk images, copy floppies
+  dsk new image.dsk [720|1440|360]      new, empty disk image
+  dsk add [-d directory] image file ...  files, directories into the image
+  dsk rm image name ...     delete      dsk mkdir image name ...   new directory
+  dsk free image            free space
+  dsk read a: image         makes an image file of the floppy
+  dsk write [-y] image a:   writes the image to the floppy (it asks, because everything is overwritten)
+unzip can extract an image and mc can look into it: ENTER on the image file, and F5 copies into it. The floppy must be formatted (:format a:).
+#Examples
+  $ dsk new game.dsk 720; dsk add game.dsk hami.com hami.dat
+  $ dsk read a: old.dsk
+
+@ mcedit
+mcedit - text editor modelled on the Linux mcedit
+  mcedit [+line] [file[:line] ...]
+Blue screen, pull-down menus (SHIFT+F1), coloured .sh, .bas and .asm sources, undo. It needs 256 KB of memory. A text can have up to 65000 bytes (32 KB on a 256 KB machine). Instead of ALT press ESC, then the letter.
+  F1 help   F2 save   F3 beginning, end of the selection   F4 replace
+  F5 copy the block   F6 move it   F8 delete it   F7 search
+  SHIFT+F1 menu    SHIFT+F2, ESC ESC quit
+  SHIFT+arrows  select     SHIFT+F3, ESC+arrows  select columns
+  SHIFT+F7  next match   SHIFT+F5 insert a file   CTRL+F block into a file
+  CTRL+INS, SHIFT+DEL, SHIFT+INS   copy, cut, paste (mcedit.clp)
+  CTRL+U  undo   ESC r  redo      CTRL+Y delete the line, CTRL+K to its end
+  ESC l go to a line   ESC n line numbers   ESC k, j, i, o  bookmarks
+  ESC b matching bracket   ESC p paragraph   ESC t sort   ESC u output of a command
+  ESC TAB complete the word   ESC ENTER declaration of the word   ESC - back
+  CTRL+R record a macro    CTRL+Q code of a character    CTRL+O commands
+  ESC w next open file   CTRL+N new file   ESC F2 save as
+  ALT+up, down page   ALT+left, right beginning, end of the line   ESC <, ESC > beginning, end of the text
+Settings: SHIFT+F1, Options. Save setup writes them into mcedit.ini. mcedit.mnu is your own menu (SHIFT+F8). For the F4 key of mc put into bash.rc: EDITOR=mcedit
+While it is open, it cannot start .com programs, only the shell's own commands.
+#Examples
+  $ mcedit bash.rc
+  $ mcedit +20 hello.asm
+
+@ mc commander
+mc - Midnight Commander-like file manager with two panels
+  mc [left_directory [right_directory]]
+It is used like the Linux mc. Instead of ALT press ESC, then the letter (ESC h = ESC, then h).
+  ENTER     enters a directory, ZIP or disk image, starts a program
+  TAB       the other panel         left, right  page
+  INS, CTRL+T, SHIFT+up, down      select    + - *  by pattern, invert
+  F1 help   F2 menu      F3 view        F4 edit
+  F5 copy   F6 move, rename   F7 new directory   F8 delete or trash
+  SHIFT+F1 pull-down menus   SHIFT+F2 quit   ESC 1 ... ESC 8 = F1 ... F8
+  SHIFT+F4 new file    SHIFT+F5, SHIFT+F6 copy, rename in the same place
+  CTRL+S  quick jump to a name     ESC ?, CTRL+F  find files
+  CTRL+W  search the whole card (locate)
+  In the list of results the p key puts all of them into the panel, where they can be copied or deleted together.
+  CTRL+X !  makes a panel list from the file names a command prints, such as  grep -l word *.txt
+  CTRL+O  command line in the current directory, CTRL+O again (or exit) comes back
+  CTRL+U  swap the panels   CTRL+R  read again    CTRL+L  list of drives
+  CTRL+K  directory tree: ENTER opens and closes, TAB takes the panel there
+  CTRL+\  directory hotlist   CTRL+X h  adds this one to it
+  ESC c   quick cd      ESC y  previous directory    ESC t  sort order
+  ESC h   earlier commands     ESC p, ESC n  previous, next
+  ESC .   hidden files      ESC ,  menu bar off, on
+  ESC i   same directory in the other panel    ESC o  opens the one under the cursor there
+  ESC ENTER, ALT+ENTER   file name into the command line   ESC a  the path
+  CTRL+X d   compare directories           CTRL+X CTRL+D  two files side by side
+  CTRL+X q   quick view (CTRL+Q too)       CTRL+X i  about the file and the drive
+  CTRL+X c   attributes       CTRL+X t  selected names into the command line
+In the command line left, right, CTRL+A and CTRL+E move, CTRL+K deletes to the end, CTRL+W a word, ESC ESC everything.
+In dialogs TAB or the arrows choose a button and ENTER presses it; the capital letter of the button works too. If a file exists: Yes, No, All, Update (only if newer), nOne, aBort.
+ZIP and disk image (.img, .dsk): ENTER opens them like a directory. F3 views, F5 copies out the file or the selected ones. You can write into them too: F5 from the other panel, F8 deletes inside (F7 works too in a disk image). ZIP of the selected files: F2, 5. Between floppy and image file: F2, i and o. Disk check: F2, k. Assembly source of a program: F2, a (man dasm).
+ENTER or F3 shows a picture (.pic, .scr) and plays music or a sound file (man play). F3 on a BASIC program shows its listing. F2, 8: updates the directory of the other panel from this one (sync).
+F4 opens a picture with paint and a .pt3 tune with compose. F2, u: brings back a deleted file (man undelete).
+The viewer of F3 is mcview (man mcview). For another one: SHIFT+F1, Options, or VIEWER=less, VIEWER=epvi or any command in bash.rc.
+ENTER opens a .csv file in the spreadsheet (man sheet).
+The colour of a file shows its type. SHIFT+F1, Options: on and off, and editing mc.col, one line each, such as  txt doc : brown
+Colours: SHIFT+F1, Options, Appearance (or F2, m). There are nine themes, the screen shows them at once. Your choice goes into mc.ini beside BASH.COM.
+Renaming several files: select them, F6, and use * or # in the name, such as pic##.* (man ren).
+Which extension is opened by what: mc.ext, one line each, such as  txt doc : edit %f  A line that begins with F3 is about the F3 key.
+Your own menu is the file mc.mnu.
+#Examples
+  $ mc a:/ b:/

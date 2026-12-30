@@ -39,7 +39,7 @@
   With one segment (128 KB: `seg_force` takes it from a code bank) older parts are read back from the output file (`zcreate` = mode 3 + `fs_keep`) or from bash1.tmp. ZIP directory iterator `znext`
   (short names: `short_`, `uniq_`), `zip_dir` / `zip_get` for mc. tar.c (16): tar, gunzip through `gz`. HOST has a C version of the inner loop.
 - mc and ZIP: `Pane.zl` = length of the ZIP's name in `path` (0 = real directory); the current directory is then the directory of the ZIP.
-- man.c (16): BASH.MAN = index (names|offset|length|title), empty line, pages; made by tools/mkman.py from man/*.txt (`@ names`, first line = title, `#` heading, `  $ ` example). Every built-in needs a page.
+- man.c (16): BASH.MAN = index (names|offset|length|title), empty line, pages; BASHEN.MAN = the same in English, chosen by LANG=EN (the other file if one is missing); made by tools/mkman.py from man/*.txt and man/en/*.txt, which must have the same pages and Hungarian names (`@ names`, first line = title, `#` heading, `  $ ` example). Every built-in needs a page in both. Error messages stay English in both languages (his decision).
 - TAB: tab.c (13) collects the names (`kind()` = what a command takes), ed.c inserts, lists and runs the arrow menu.
 - Accents: scrn.c puts 18 letters over characters 0-17 of its own copy of the font; scr_out decodes UTF-8 (C3, C5), scr_put takes them as 80h-91h.
 - Feature video: test/video (ephv.patch = runner with `rec`, rec.py plays demo.txt, make.py cuts it with captions; demo17.txt = 1.7 from an SD card, needs ephvs = ephv.patch + -DENABLE_SDEXT; EXDOS sees partitions up to 31.7 MB only; paths are for /root/w/vid).

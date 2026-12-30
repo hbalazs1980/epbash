@@ -1,4 +1,10 @@
-# Az EPBASH 1.28.1 újdonságai
+# Az EPBASH 1.29 újdonságai
+
+- **Angol `man` oldalak:** mind a 113 oldalnak van angol változata is. A `LANG=EN` sor a `bash.rc`-ben az angolra vált, a `LANG=HU` vissza a magyarra; a parancssorba írva is azonnal hat. Alapból minden magyar marad. A parancsok üzenetei (például a `command not found`) az igazi bash-hez hasonlóan angolul vannak, ezt a beállítás nem változtatja meg.
+- Az angol oldalak új fájlban vannak: `BASHEN.MAN`, a `BASH.COM` mellett a helye. Ha hiányzik, a magyar oldal jelenik meg. A 720 KB-os lemezképen nem fér el, ott csak a magyar van.
+- Az általános témáknak angol nevük is van (`man variables`, `man loops`, `man quoting`), az angol oldalakat a magyar nevükön is meg lehet nyitni.
+
+## Az 1.28.1 újdonságai
 
 Hibajavító kiadás.
 

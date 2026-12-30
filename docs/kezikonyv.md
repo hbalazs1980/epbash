@@ -36,7 +36,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Visszafejtés:** kész programból újrafordítható assembly forrás (`dasm`), és a néző utasításként is mutatja a bájtokat.
 - **Gyorsnézet és színes forráskód:** az `mc` másik panelje mutatja, mi van a kurzor alatti fájlban; a `.bas`, `.asm` és `.sh` fájlok színesek.
 - **Hexa szerkesztő:** bármilyen fájl bájtjainak átírása (`hexedit`).
-- **Magyar kézikönyv a gépen is:** `man parancs`.
+- **Kézikönyv a gépen is, magyarul és angolul:** `man parancs`.
 
 ## Mi kell hozzá?
 
@@ -135,7 +135,7 @@ A fordításhoz 256 KB memória kell. A részletek a 12. fejezetben vannak.
 
 ## Segítséget kérsz, és kilépsz
 
-- `help` felsorolja a shell parancsait, alattuk külön a `BIN` könyvtár programjait, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle.
+- `help` felsorolja a shell parancsait, alattuk külön a `BIN` könyvtár programjait, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle. Az angol leírásokhoz írd be: `LANG=EN`.
 - `exit` visszavisz az IS-BASIC-be, onnan 192 KB-tól a `:bash` hoz vissza.
 
 ## Hogyan tovább?
@@ -160,7 +160,7 @@ Kétféleképpen telepíthetsz:
 | `epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül |
-| `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
+| `BASH.COM`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 A fájlok a kiadás mellett tölthetők le. A forrásból a `./release.sh` készíti el őket a `build/` mappába; a git tárolóban nincsenek benne.
 
@@ -184,7 +184,7 @@ A kicsomagolás után ez van a kártyán:
 | Fájl vagy könyvtár | Mire való |
 |---|---|
 | `BASH.COM` | a shell |
-| `BASH.MAN` | a gépen olvasható kézikönyv (`man`) |
+| `BASH.MAN`, `BASHEN.MAN` | a gépen olvasható kézikönyv (`man`) magyarul és angolul |
 | `GAMES.DAT` | 3900 játék címe, éve, kiadója (`games`) |
 | `EXDOS.INI` | az automatikus indítás |
 | `BASH.RC` | induláskor lefutó beállítások |
@@ -259,7 +259,7 @@ Játékot ezért kényelmesebb mappaként feltenni: `./mkdisk.sh ../epvi/build/e
 
 ```
 bash epbash.sh JATEK.COM JATEK.DAT ~/ep128emu/games/hami     # bemásolja, és el is indítja
-mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN ::      # csak a shell cseréje újabbra
+mcopy -o -i epbash.img build/BASH.COM build/BASH.MAN build/BASHEN.MAN ::      # csak a shell cseréje újabbra
 mdir -i epbash.img ::/BIN                                    # mi van a BIN könyvtárban
 mcopy -i epbash.img ::/DEMO/HELLO.SH .                       # fájl kimásolása a PC-re
 ```
@@ -268,7 +268,7 @@ A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a program
 
 ## Frissítés régebbi változatról
 
-Elég a `BASH.COM` és a `BASH.MAN` cseréje, 1.7-es vagy régebbi változatnál a `GAMES.DAT` is kell. A három fájl mindig ugyanabból a kiadásból legyen. A beállításaid, a játéklistád és a teendőid megmaradnak.
+Elég a `BASH.COM`, a `BASH.MAN` és a `BASHEN.MAN` cseréje, 1.7-es vagy régebbi változatnál a `GAMES.DAT` is kell. Ezek a fájlok mindig ugyanabból a kiadásból legyen. A beállításaid, a játéklistád és a teendőid megmaradnak.
 
 ## Automatikus indítás
 
@@ -293,7 +293,7 @@ echo "LOAD BASH.COM" > /exdos.ini
 ```
 git clone epbash.bundle epbash
 cd epbash
-./build.sh                     # build/BASH.COM és build/BASH.MAN
+./build.sh                     # build/BASH.COM, build/BASH.MAN, build/BASHEN.MAN
 ./mkdisk.sh                    # build/epbash.img
 ./docs.sh                      # ez a kézikönyv: build/docs/EPBASH_kezikonyv.pdf
 ```
@@ -315,7 +315,7 @@ Minden a `build/` mappába kerül, a git tárolóba nem kell utána semmit felve
 
 | Kész fájl | Mi készíti |
 |---|---|
-| `build/BASH.COM`, `build/BASH.MAN` | `build.sh` |
+| `build/BASH.COM`, `build/BASH.MAN`, `build/BASHEN.MAN` | `build.sh` |
 | `build/epbash.img`, `build/epbash720.img` | `mkdisk.sh` |
 | `build/docs/EPBASH_kezikonyv.pdf` | `docs.sh`; Chromium nélkül kimarad |
 | `build/epbash_sdkartya.zip` | `release.sh`, az alábbiakból |
@@ -1984,6 +1984,7 @@ alias l='ls -l'
 alias rm=trash
 EDITOR=mcedit            # az mc F4 az mcedit-et nyissa meg
 VIEWER=less              # az mc F3 a less-t nyissa meg
+LANG=EN                  # a man oldalak angolul
 SAVER="10 clock"         # képernyővédő 10 perc után
 todo -t                  # a mai teendők
 mc                       # rögtön az mc induljon
@@ -1997,6 +1998,7 @@ mc                       # rögtön az mc induljon
 | `PS1` | a prompt; `\w` a könyvtár, `\t` az idő | |
 | `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
 | `VIEWER` | az `mc` F3 nézője: `mcview`, `less` vagy bármilyen parancs | `mcview` |
+| `LANG` | a `man` oldalak nyelve: `HU` vagy `EN` | nincs beállítva, magyar |
 | `SAVER` | a képernyővédő percei és képe | `5`, 192 KB alatt `0` |
 | `BASRUN` | `basc`: az EPVI `:run` parancsa lefordítva futtatja a `.bas` fájlt | nincs beállítva |
 | `JOY` | `0`: a külső botkormány kikapcsolva | nincs beállítva |
@@ -2262,7 +2264,7 @@ A HOLD megállítja a gépet, ezért kétszer kell megnyomni. Kilépéshez tarts
 | Egy programból nem lehet kilépni | Egy RESET visszahoz a shellbe. Kétszer gyorsan: teljes újraindítás. |
 | `:bash` a BASIC-ben ismeretlen parancs | Kikapcsolás óta még nem futott a shell, vagy `BASHRET=0` van beállítva. `load "bash.com"`. |
 | `out of memory` | Egy sor vagy változó legfeljebb kb. 3 KB lehet. Nagy fájlt csővel dolgozz fel, ne változóban. |
-| `man` nem talál semmit | A `BASH.MAN` legyen a `BASH.COM` mellett, ugyanabból a kiadásból. |
+| `man` nem talál semmit | A `BASH.MAN` (és az angolhoz a `BASHEN.MAN`) legyen a `BASH.COM` mellett, ugyanabból a kiadásból. |
 | Üres a játékok címe | A `GAMES.DAT` hiányzik a `BASH.COM` mellől, vagy a fájlnév nem ismerhető fel. F4-gyel beírhatod. |
 | A `locate` nem talál egy új fájlt | `locate -u` frissíti a listát. |
 | Rossz a dátum | `date -s 2026-12-24`, majd `date -s 18:30`. |
@@ -2291,6 +2293,6 @@ A legfrissebb változat van elöl. Az újdonságok használatát a korábbi feje
 
 # A. függelék: minden parancs és téma
 
-Ugyanez olvasható a gépen a `man` paranccsal. Szögletes zárójelben az elhagyható részek állnak.
+Ugyanez olvasható a gépen a `man` paranccsal, `LANG=EN` beállítással angolul. Szögletes zárójelben az elhagyható részek állnak.
 
 @man

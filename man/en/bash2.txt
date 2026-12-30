@@ -1,0 +1,1034 @@
+@ alias unalias
+alias - a short name for a command
+  alias [name='command']
+  unalias name
+Without an argument it prints the list. If you always need one, put it into bash.rc.
+#Examples
+  $ alias l='ls -l'
+  $ unalias l
+
+@ awk
+awk - processing texts made of columns
+  awk [-F char] [-v name=value] 'program' [file ...]
+  awk -f program.awk [file ...]
+The lines of the program: pattern {statements}. They run for every input line that matches the pattern. The fields of the line are $1, $2, ..., the whole line is $0.
+  NR, NF             number of the line, number of fields
+  BEGIN {} END {}    runs at the beginning, at the end
+  /regex/            only for such lines
+  $2 > 10            only if field 2 is greater
+  print, printf      output
+  s[$1] += $2        array with any index
+Functions: length substr index split sub gsub match sprintf tolower toupper int sqrt sin cos rand
+#Examples
+  $ awk '{print $1, $3}' data.txt
+  $ awk -F: '$2 > 10 {n++} END {print n}' data.txt
+  $ awk '{s[$1] += $2} END {for (k in s) print k, s[k]}' demo/sales.txt
+  $ ls -l | awk '{o += $2} END {print o/1024 " KB"}'
+See: demo/awk.sh, demo/chart.awk
+
+@ baslist
+baslist - listing of a BASIC program
+  baslist [file ...]
+Prints a saved IS-BASIC program the way the LIST command of BASIC does. less, cat and F3 in mc show the same, and grep searches in it.
+Of a file made with SAVE ALL it prints every program.
+#Examples
+  $ baslist game.bas | less
+  $ baslist game.bas > game.txt
+  $ grep -n GOSUB *.bas
+
+@ basename dirname
+basename, dirname - the name and the directory from a path
+  basename path [suffix]
+  dirname path
+#Examples
+  $ basename /demo/hello.sh .sh        (hello)
+  $ dirname /demo/hello.sh             (/demo)
+
+@ basic
+basic - starts IS-BASIC
+  basic [file.bas]       (:basic works too)
+The :bash command of BASIC brings you back here. If the :run command of EPVI took you to BASIC, :epvi takes you back to the text. It loads both tokenised and plain text BASIC programs.
+#Examples
+  $ basic
+  $ basic demo/jatek.bas
+
+@ bc calculator szamologep
+bc - calculator with any precision
+  bc [-l] [-q] [file ...]
+  +  -  *  /  %  ^      scale=20  this many decimals in divisions
+  sqrt(x)  length(x)  scale(x)      last  the previous result
+  ibase  obase          number base of input and output (2-16)
+  if  while  for  define f(x) { return x*x }  arrays: a[i]
+  -l   s(x) c(x) a(x) l(x) e(x): sine, cosine, arc tangent, ln, exp
+Quit: quit or ESC. For whole numbers $((...)) in the shell is enough.
+#Examples
+  $ echo "scale=10; 22/7" | bc
+  $ echo "2^200" | bc
+  $ echo "obase=16; 255" | bc
+  $ echo "4*a(1)" | bc -l
+
+@ cal calendar naptar
+cal - calendar
+  cal [-3] [-s] [[month] year]
+  -3   previous, this and next month     -s   the week begins on Sunday
+#Examples
+  $ cal
+  $ cal 12 2026
+  $ cal 2027 | less
+
+@ cat
+cat - prints files one after the other
+  cat [-nbsE] [file ...]
+  -n    with line numbers     -b   numbers only the lines that are not empty
+  -s    one empty line instead of several     -E   $ at the end of lines
+#Examples
+  $ cat level.txt
+  $ cat a.txt b.txt > both.txt
+  $ cat > new.txt          (type, CTRL+D at the end)
+
+@ cd pwd
+cd, pwd - the current directory
+  cd [directory]     change (HOME without a name)
+  cd -               back to the previous one
+  pwd                prints where you are
+#Examples
+  $ cd /demo
+  $ cd ..
+  $ cd b:/
+
+@ check ellenorzes
+check - checks a card, disk or disk image
+  check [-afdsr] [drive: | directory | image] ...
+  -f   faults of the FAT: damaged, lost or shared areas
+  -d   files that exist twice (same contents)
+  -s   what takes the room: the biggest directories, files, types
+  -r   reads every file to its end too
+  -a   all drives, every partition of the SD card
+Without an option it does all three (-fds), without a name the current drive.
+It only reads: it writes nothing and repairs nothing. On a partition above 32 MB (FAT16) it follows every file, which takes minutes on a full card; STOP stops it. The result ($?) is 1 if there is a fault. Repair it on a PC with fsck.fat, after a backup. In mc: F2, k.
+#Examples
+  $ check
+  $ check -a
+  $ check -d g:/music
+  $ check old.dsk
+
+@ chmod attrib
+chmod - attributes of a file
+  chmod +-[whsa] file ...
+  w writable   h hidden   s system   a archive
+#Examples
+  $ chmod -w important.txt  (write protected)
+  $ chmod +h secret.txt     (only ls -a shows it)
+
+@ clear
+clear - clears the screen
+  clear           (CTRL+L does the same)
+
+@ cmp diff
+cmp, diff - compare files and directories
+  cmp [-s] a b       place of the first different byte
+  diff a b           the different lines
+  -u, -U n           unified form with n lines around (patch knows it)
+  -r                 directories with their subdirectories
+  -N                 a missing file counts as empty
+  -i -b -w           ignore case, number of spaces, all spaces
+  -q                 says only whether they differ
+Two files side by side, with merging: man mcdiff. On the screen deleted lines are yellow, new ones green. - means the input.
+#Examples
+  $ cmp -s a.com b.com && echo same
+  $ diff -u old.txt new.txt > changes.dif
+  $ diff -rq f:/ i:/backup
+
+@ comm
+comm - common and different lines of two sorted files
+  comm [-123] a b
+Three columns: only in the first, only in the second, in both. -1, -2, -3 leave a column out.
+#Example
+  $ comm -12 a.txt b.txt
+
+@ command builtin type which
+type, which, command - what is this command?
+  type name          built in, function, alias or file
+  which name         which file would start
+  command name       calls it, ignoring functions and aliases
+#Examples
+  $ type ls
+  $ which epvi
+
+@ compose zeneszerkeszto
+compose - music editor for the three voices of the Dave
+  compose [music.pt3]
+  z x c v b n m    the notes of one octave, half notes: s d  g h j
+  q w e r t y u    the next octave, half notes: 2 3  5 6 7
+  a  rest     DEL  empty        , .  octave
+  i o k      instrument, chord, volume (backwards with SHIFT)
+  SPACE      plays this pattern from here    ENTER  plays the music
+  V          while playing: the colourful view
+  < >        other place in the order    p  another pattern here
+  f          new place with a new pattern    SHIFT+F  removes it   F6  repeat from here
+  8 9 0      copy, put down, clear the pattern    + -  voice up, down
+  4          how many lines to step after a note
+  F1 help  F2 save  F3 F4 slower, faster  F5 number of lines  F7 title
+  F8 undo  SHIFT+F1 new music  ESC end
+The music is made of patterns; a pattern has 16-64 lines and three voices. The list on the right side says in which order the patterns are played.
+It makes a standard ProTracker 3 file, which play and the players of other machines know. Only files made here can be loaded again.
+With 128 KB of memory there is room for 10 patterns (otherwise 24), and the screen stands still while playing.
+#Examples
+  $ compose song.pt3
+  $ play -v song.pt3
+
+@ cp copy
+cp - copy
+  cp [-riv] source ... target
+  -r   directories too     -i   asks before overwriting     -v   prints the names and the progress of big files
+#Examples
+  $ cp a.txt b.txt
+  $ cp *.txt b:/
+  $ cp -r /demo b:/demo
+
+@ cut
+cut - cuts out columns
+  cut -c list [file ...]            letters
+  cut -f list [-d char] [file ...]  fields (separated by TAB without -d)
+List: 1,3 or 2-5 or 3-
+#Examples
+  $ cut -c 1-8 list.txt
+  $ cut -d: -f 2 data.txt
+
+@ date
+date - date and time
+  date [+format]
+  date -s YYYY-MM-DD | HH:MM[:SS]    set it
+  %Y %m %d year, month, day    %H %M %S hour, minute, second
+#Examples
+  $ date +%Y-%m-%d
+  $ date -s 2026-12-24 18:00
+
+@ df du
+df, du - free room and used room
+  df                 all drives (partitions of the SD card with names)
+  df drive           only this one
+  du [-s] [name ...] size of directories in KB (-s only the sum)
+#Examples
+  $ df b:
+  $ du -s /demo
+
+@ echo printf
+echo, printf - output
+  echo [-n] [-e] text ...
+  -n   no new line at the end   -e   \n, \t, \e work
+  printf 'format' value ...
+  %s text   %d number   %5d aligned right   %-8s left   %x hex
+#Examples
+  $ echo "Hello!"
+  $ echo -e "\e[33myellow\e[0m"
+  $ printf '%-8s %4d\n' apple 12 pear 7
+
+@ env export set unset
+env, export, set, unset - the environment
+  set                prints the variables
+  set -e             stops at an error     set -x   prints the commands
+  set -u             unknown variable is an error   set +x switches off
+  set -o pipefail    a pipe fails if any of its members fails
+  set -- a b c       new $1 $2 $3
+  export name=value  hands it over to the commands
+  env                the exported variables
+  unset name         deletes it
+#Examples
+  $ export EDITOR=edit
+  $ set -x
+
+@ eval exec exit logout . source
+eval, exec, exit, source - other ways to run things
+  . file             runs in the current shell (source is the same)
+  eval text          carries out the text as a command
+  exec program       starts it and does not come back
+  exit [n]           leaves for BASIC (:bash comes back), or leaves the script
+#Examples
+  $ . /bash.rc
+  $ p='ls -l'; eval $p
+
+@ exos
+exos - reads and writes an EXOS variable
+  exos number [value]
+#Examples
+  $ exos 27            (colour of the border)
+  $ exos 27 36
+
+@ expr
+expr - arithmetic and texts the old way
+  expr a + b      + - \* / %  = != \< \<= \> \>=  \| \&  \( \)
+  expr text : pattern          length of the match or the part in \(...\)
+  expr length s   substr s from length   index s letters
+$((...)) is faster and more convenient.
+#Examples
+  $ expr 3 + 4 \* 2
+  $ expr level.txt : '\(.*\)\.txt'
+
+@ false true :
+true, false - always succeeds, never succeeds
+  while true; do ...; done
+  : does nothing, successfully
+#Examples
+  $ while true; do date; sleep 5; done
+
+@ file
+file - what kind of file is this?
+  file name ...
+Recognises programs, BASIC programs, text and data.
+#Examples
+  $ file *
+
+@ find
+find - finds files in directories
+  find [directory ...] [conditions] [action]
+  -name pattern      by name (-iname is the same)
+  -type f | d        file, directory
+  -size +10k         bigger than 10 KB (- smaller)
+  -maxdepth n        this deep
+  -delete            deletes them
+  -exec command {} ; runs it for each one (; needs a \ in front)
+#Examples
+  $ find / -name '*.bak'
+  $ find . -size +50k
+  $ find . -name '*.txt' -exec wc -l {} \;
+
+@ games jatekok
+games - game launcher
+  games              list of the games (looks through the card the first time)
+  games -r           new list (F5), after you have copied games to the card
+  games dir ...      searches only in these
+It looks at the partitions whose names begin with GAME; if there are none, at the whole card.
+  letters     search by the beginning of the title   ENTER   start, comes back here
+  F2          start without coming back        ESC     quit
+  F4          about the game: title, year, publisher, controls, note
+  F6 (INS)    favourite on or off              F5      new list
+  F7          picture of the game
+The games are in groups by their first letters (the first group is for digits):
+  ENTER       opens, closes the group          F3      all of them
+  left        close                            right   open
+  SHIFT+up,down  page                          CTRL+up,down  beginning, end
+With a joystick: the button is ENTER, button with up, down pages, holding the button jumps to the beginning and to the end.
+In front there are the groups of the favourites and of the games started last.
+Titles, years and publishers come from GAMES.DAT (it must be beside BASH.COM), by the file name. They are the data of the Spectrum originals. What is wrong or missing can be changed with F4. Your own data go into games.usr, which an update does not overwrite and which you can give to others.
+Picture (F7): in the pics directory beside the game or beside BASH.COM, with the name of the game and .pic or .scr, such as pics/dizzy.scr.
+#Examples
+  $ games
+  $ games g:/ h:/arcade
+
+@ fold
+fold - breaks long lines
+  fold [-s] [-w columns] [file ...]
+  -w 60   this wide (80 by default)     -s   breaks at spaces
+#Example
+  $ fold -s -w 60 level.txt | less
+
+@ getopts
+getopts - options of a script
+  getopts letters name
+A : after a letter means that it has a value (OPTARG).
+#Example
+  while getopts "vo:" k; do
+    case $k in v) verbose=1;; o) out=$OPTARG;; esac
+  done
+
+@ grep egrep fgrep
+grep - finds lines in a text
+  grep [options] pattern [file ...]
+  -i   ignore case                 -v   lines that do not match
+  -n   with line numbers           -c   only their number
+  -l   only the file names         -o   only the matching part
+  -w   whole word                  -x   whole line
+  -F   text, not a pattern         -E   extended pattern (egrep)
+  -e pattern -e pattern   several patterns at once     -f file   patterns from a file
+  -r   subdirectories too          -q   prints nothing
+  -A 2, -B 2, -C 2   2 lines after, before, around     -m 3   only 3 matches
+The pattern is a regular expression: man regex. In a saved BASIC program it searches the listing.
+#Examples
+  $ grep -in enterprise *.txt
+  $ ls | grep '\.com$'
+  $ grep -r TODO /demo
+  $ grep -q LOAD /exdos.ini && echo yes
+
+@ gunzip zcat gzip gz
+gunzip, zcat - extract a .gz file
+  gunzip [-c] [-k] file.gz ...
+  zcat file.gz
+  -c   to the screen or into a pipe     -k   keeps the .gz
+#Examples
+  $ gunzip level.gz
+  $ zcat log.gz | grep error
+
+@ head tail
+head, tail - the first or the last lines
+  head [-n number] [-c number] [file ...]
+  tail [-n number] [-c number] [file ...]
+  -n   this many lines (10)     -c   this many bytes
+  tail -n +5              from line 5 to the end
+  head -n -5              everything but the last 5 lines
+#Examples
+  $ head -5 level.txt
+  $ ls -t | head -3
+  $ tail -n 20 log.txt
+
+@ history
+history - the earlier commands
+  history [number]   the last this many commands
+  history -c         clears it
+The list is kept in the file bash.his. Search: CTRL+R.
+#Examples
+  $ history 10
+  $ history | grep zip
+
+@ less more
+less, more - read a text page by page
+  less [file ...]          command | less
+  SPACE, b     page forward, back         up, down  one line
+  g, G         beginning, end             1 - 9     10 - 90 percent
+  /word        search                     n, N      next, previous
+  h            hex or text                q         quit
+  d            shows the bytes as Z80 instructions, and back (man dasm)
+  e            in the hex view: edit the bytes (man hexedit)
+In .bas, .asm (.z80, .s, .inc) and .sh files the keywords are bold and the comments blue.
+It reads only the part of the file you see, so it is good for big files too. more is simpler: it only pages forward. Of a saved BASIC program it shows the listing.
+#Examples
+  $ less readme.txt
+  $ ls -lR / | less
+
+@ join
+join - joins two sorted files by a common field
+  join [-t char] [-1 field] [-2 field] [-a 1|2] [-v 1|2] [-i] a b
+  -t :   the separator          -1 2   field 2 in the first file
+  -a 1   lines of the first file without a pair too      -v 1   only those
+#Example
+  $ join -t : names.txt address.txt
+
+@ locate keres
+locate - finds a file on the whole card, from a list
+  locate [-c] [-n number] name or pattern ...
+  locate -u [directory ...]     makes the list again
+  -c   only the number     -n   prints at most this many
+The first time it reads all partitions of the card and writes the names into locate.db beside BASH.COM. After that a search takes almost no time. After copying new files to the card: locate -u. With a directory only that one goes into the list.
+If the pattern contains a /, it is matched against the full name. In mc: CTRL+W.
+#Examples
+  $ locate dizzy
+  $ locate "*.pt3"
+  $ locate "g:/*.bas"
+
+@ ls dir
+ls - contents of a directory
+  ls [-la1htrSdpR] [name ...]
+  -l   in detail            -a   hidden files too
+  -t   by time              -S   by size             -r   reversed
+  -h   size in KB           -1   one in a line       -R   subdirectories too
+  -d   the directory itself -p   a / after directories
+#Examples
+  $ ls -l *.txt
+  $ ls -lt | head -5
+
+@ mapfile readarray
+mapfile - reads lines into an array
+  mapfile [-t] array < file
+  -t   without the ends of the lines
+#Examples
+  $ mapfile -t s < names.txt; echo ${#s[@]} lines, the first: ${s[0]}
+
+@ mcdiff osszehasonlitas
+mcdiff - two text files side by side, with merging
+  mcdiff left right         (in mc CTRL+X CTRL+D)
+  n, p (TAB)        next, previous difference
+  >  (F5)           takes the part on the left over to the right
+  <  (F6)           takes the part on the right over to the left
+  ]  [              takes all of them to the right, to the left
+  u  (F8)   U       undo this one, undo all
+  s  (F2)           save
+  arrows, left, right    scroll, in long lines too
+  ESC, q            quit, asks if there are changes
+In mc it takes the two selected files, or the current one and the file of the same name in the other panel (if there is none, the current one there). Good for up to 16 000 lines a file; about 700 lines with 128 KB. Into a pipe or a file it gives the output of diff.
+#Examples
+  $ mcdiff old.txt new.txt
+
+@ mcview nezo
+mcview - viewer modelled on the Linux mcview (comfortable from 256 KB)
+  mcview [+line] file ...         command | mcview          in mc: F3
+  up, down, k, j   one line        SPACE, f, CTRL+down   page forward   b, CTRL+up   back
+  d, u   half a page               g, G   beginning, end
+  F2     wrap long lines on, off; without wrapping left, right, CTRL+left, CTRL+right
+  F4     hex or text               F5   go to a line, percent, offset
+  F7, /  search forward, ? back: text, regular expression, hex bytes or * ? pattern
+  n, N   next, the same in the other direction        CTRL+S forward, CTRL+R back
+  F8     raw or parsed (BASIC listing)                SHIFT+F1   bold and underlined (nroff)
+  5 m    bookmark (0-9), 5 r  back there              ESC r   ruler
+  CTRL+F, CTRL+B   next, previous file of the directory
+  F3, SHIFT+F2, q, ESC ESC   quit
+In hex: arrows, TAB goes to the text side, F2 edits, F6 saves the changed bytes.
+less is still here (man less). Which one F3 opens in mc: man mc.
+#Examples
+  $ mcview +120 readme.txt
+  $ ls -lR / | mcview
+
+@ mkdir rmdir
+mkdir, rmdir - make and delete directories
+  mkdir [-p] directory ...   -p: the missing parents too
+  rmdir directory ...        deletes only empty directories
+#Examples
+  $ mkdir -p /games/saved
+  $ rm -r old                (deletes a directory that is not empty)
+
+@ mv move rename
+mv - rename and move
+  mv [-iv] source ... target
+  -i   asks before overwriting     -v   prints the names
+#Examples
+  $ mv old.txt new.txt
+  $ mv *.pic /pics
+
+@ nl rev tac paste
+nl, rev, tac, paste - change lines
+  nl [-ba] file      numbers the lines (-ba: the empty ones too)
+  rev file           every line backwards
+  tac file           the lines in reverse order
+  paste [-d char] a b   lines of two files side by side
+  paste -s [-d char] a  the lines one beside the other
+#Examples
+  $ tac log.txt | head -5
+  $ paste -d: names.txt points.txt
+
+@ paint rajzolo
+paint - drawing program, makes and changes .pic pictures
+  paint [-2|-4|-8|-16] [-s WIDTHxHEIGHT] [picture.pic]
+  -16  160x200, 16 colours (the default)   -4  320x200, 4 colours
+  -2   320x200, 2 colours                  -8  320x200, 16 colours, but only two in 8 points
+  arrows    move, by eight with SHIFT (faster while held down)
+  SPACE     draws; marks the two end points of a line, box or circle
+  d draw   l line   r box   c circle (SHIFT+R, SHIFT+C: filled)
+  f fill   s spray   t text (double size from brush 4)
+  1-8 brush   , .  colour   i  the colour under the cursor
+  k  mix the colour   SHIFT+K  only in this row
+  g  cut out (two corners), then SPACE puts it down    v  the same again
+  x y  mirror the cut out part   o  its colour 0 is transparent
+  u  undo, once more: redo   n  clears everything
+  F1 help   F2 save   F3 save as   ESC end
+A magnifier and the colours are at the bottom. The Enterprise 128 can have eight other colours in every row of the picture, so you can mix a colour for a single row.
+It opens the .pic pictures of the pic command (IVIEW, not compressed, up to 256 rows). Undo needs 256 KB.
+#Examples
+  $ paint ship.pic
+  $ paint -4 map.pic
+
+@ patch folt
+patch - applies the output of diff to files
+  patch [-pN] [-R] [-N] [-b] [-F N] [-o file] [--dry-run] [file] <patch     or -i patch
+  -p0     uses the full path in the patch, -p1 without the first directory (otherwise only the name)
+  -R      backwards: makes the old file of the new one     -N   skips what is already in
+  -b      keeps the old file as .org                       -F 0  exact matches only
+  --dry-run  only shows what would happen                  -s   silent
+It knows the normal, -u and -c forms of diff. It finds the place even if the lines have moved. What does not fit goes into a .rej file, and the old file is kept as .org.
+The new text goes into patch0.tmp first; the old one is replaced only if that one is good.
+#Examples
+  $ diff -u old.asm new.asm >change.dif
+  $ patch old.asm <change.dif
+  $ patch -R old.asm <change.dif
+
+@ pic picture pictures kep kepek
+pic - shows pictures
+  pic [-t seconds] picture ...
+  .pic   pictures of IVIEW (epimgconv, not compressed) and VLOAD
+  .scr   ZX Spectrum screen
+  any key: the next one    left: the previous one    ESC: end
+  -t 5   goes on by itself every 5 seconds
+ENTER and F3 in mc start this too; if you select several, it shows them one after the other. On Linux tools/kep.py makes a .pic file of a PC picture (jpg, png).
+#Examples
+  $ pic ship.pic
+  $ pic -t 5 pics/*.pic
+
+@ play music sound zene hang mp3
+play - music and sound player
+  play [-l] [-v] [-z] file or list ...
+  .pt3 .stc  ProTracker 3, Sound Tracker     .psg .ym .vtx  registers of the AY
+  .ay        Spectrum music with its own player code
+  .wav .epa  sound recording                 .m3u  list, one file name in a line
+  -l     repeat        -z   shuffle          -v   starts with the colourful view
+  V      changes the view: text, coloured bars, notes rising from water
+  SPACE  pause       right, left  next, previous      ESC  end
+The Dave has no envelope generator, so some basses sound different. .ym .vtx .stc need at least 192 KB, .ay 256 KB of memory.
+While a recording is playing the machine does nothing else: ESC ends it, the arrows step. What does not fit into the memory is played in parts with short pauses. On Linux tools/hang.py makes an .epa file of an MP3.
+#Examples
+  $ play demo/sail.pt3
+  $ play -v music/*.pt3
+  $ ls music/*.pt3 > best.m3u; play -z best.m3u
+
+@ read
+read - reads a line from the keyboard or a file
+  read [-p prompt] [-s] [-n number] [-a array] [-r] [variable ...]
+  -s   what you type is not shown      -n   ready after this many letters
+#Examples
+  $ read -p "Your name: " name; echo "Hello $name"
+  $ read -n 1 -p "Go on? " v
+  $ while read a b; do echo $b; done < data.txt
+
+@ ren atnevezes
+ren - renames several files by a pattern
+  ren [-n] [-v] [-s first] pattern file ...
+  *      the old name (after the dot: the old extension)
+  ###    number with this many digits   ?   the letter of the old name in this place
+  s/what/with/   replace in the name (with g at the end: everywhere)
+  -n   only shows it      -v   prints the names      -s 10   numbers begin at 10
+If the pattern has no dot, the extension stays. If two files would get the same name, or such a file exists, nothing is renamed. Put the pattern in quotes. In mc: F6 on the selected files. (The # character looks like a pound sign on the screen of the EP.)
+#Examples
+  $ ren "summer##.*" *.pic
+  $ ren "*.bak" *.txt
+  $ ren -n "s/pic/photo/" pic*.*
+
+@ rm delete
+rm - delete
+  rm [-rfiv] file ...
+  -r   directories too, with everything in them    -i   asks
+  -f   says nothing if there is no such file       -v   prints the names
+What you delete with it is gone for good. To be able to bring files back use trash (alias rm=trash).
+#Examples
+  $ rm *.bak
+  $ rm -r old
+
+@ saver screensaver clock kepernyovedo ora
+saver - screen saver and big clock
+  saver [clock | stars | snow | lines | analog | letters]
+  clock, stars, snow, lines, analog clock with hands, letters falling    without a name it chooses one at random
+Any key ends it; that key does not count as typed.
+It starts by itself too if you press nothing for 5 minutes in the command line, in mc or in the viewers. The variable SAVER sets this; you can write it into bash.rc:
+  SAVER=10          after 10 minutes     SAVER=0       never
+  SAVER="5 snow"    always the snow
+Below 192 KB of memory it is off by default.
+#Examples
+  $ saver clock
+  $ echo 'SAVER="3 analog"' >> /bash.rc
+
+@ sed
+sed - changes a text line by line
+  sed [-n] [-E] [-i] 'command' [file ...]
+  s/what/with/g      replace (g: all in the line, i: ignore case)
+  3d   /pattern/d    delete lines
+  5,10p              print (with the option -n)
+  $                  the last line
+  -i                 changes the file itself     -E   extended pattern
+#Examples
+  $ sed 's/dog/cat/g' story.txt
+  $ sed -i '/^$/d' list.txt          (deletes the empty lines)
+  $ sed -n '10,20p' level.txt
+
+@ select
+select - a simple menu
+  select x in words; do ...; done
+The chosen word goes into x, its number into REPLY. The question is PS3. Leave it with break.
+#Examples
+  $ PS3="Which one? "; select j in hami deep; do echo $j; break; done
+
+@ seq
+seq - a sequence of numbers
+  seq [-w] [-s char] [first [step]] last
+  -w   with leading zeros     -s   put this between them
+#Examples
+  $ seq 5
+  $ seq 10 -2 0
+  $ seq -s , 1 5
+
+@ sheet spreadsheet csv tablazat
+sheet - spreadsheet for .csv files (from 256 KB)
+  sheet [-s char] [file.csv]       in mc: ENTER on the .csv file
+  sheet -v [file.csv]              does not open it, only prints the values (results of the formulas)
+Up to 64 columns, 1024 rows, 600 formulas, 250 characters in a cell. The separator can be , ; or TAB; it is recognised, or -s gives it.
+  arrows     move       CTRL+arrows  page        ALT+arrows  to the edge     SHIFT+arrows  select
+  Typing puts new contents into the cell, F4 changes the old ones. ENTER goes on downwards, TAB to the right.
+  ERASE, DEL, F8   clear       F3   selection on, off      F2   save      SHIFT+F2   quit
+  F5, F6     copy and paste. If the target is selected, all of it is filled; references in formulas move with it ($A$1 does not).
+  F7   search       SHIFT+F1   menu: sort, insert and delete rows and columns, column width, go to, save as, save values only, separator
+Formula: =B2*C2   =(A1+3)/2^4   =B2*27%   =A1&" Ft"   =A1>5
+Functions: SUM AVG MIN MAX COUNT (with a range: B2:B9), IF(condition;if yes;if no), ROUND(number;digits), ABS, INT
+In a file with semicolons a decimal comma is good too: 1,5. A number kept as text: '0036
+If the file does not fit in completely, it can only be viewed, not saved.
+#Examples
+  $ sheet shop.csv
+  $ sheet -v shop.csv | awk -F ';' '{s+=$4} END {print s}'
+
+@ shift
+shift - moves the arguments on
+  shift [n]          $2 becomes $1, and so on
+#Examples
+  $ while [ $# -gt 0 ]; do echo $1; shift; done
+
+@ sleep
+sleep - waits
+  sleep seconds
+#Examples
+  $ sleep 3; echo done
+
+@ sort
+sort - sorts lines
+  sort [-rnfubs] [-k field] [-t char] [-o file] [file ...]
+  -n   as numbers      -r   reversed       -u   one of equal ones
+  -f   ignore case                        -k 2   by field 2
+  -t   field separator                    -o   into this file
+  -k 2,2n -k 1,1r   first field 2 as a number, then field 1 reversed
+  -s   lines with equal keys keep their order
+#Examples
+  $ sort -k 2n demo/sales.txt
+  $ sort names.txt -o names.txt
+  $ du | sort -rn | head
+
+@ split
+split - cuts a big file into pieces
+  split [-l lines] [-b size] [-d] [-a letters] [file [name]]
+  -b 700k   size of the pieces (k, m)     -l 100   number of lines
+  -d        numbered pieces (xaa, xab ... by default)
+cat puts them together.
+#Examples
+  $ split -b 700k big.zip b:/big.
+  $ cat big.aa big.ab > big.zip
+
+@ sync backup mentes
+sync - backup of a directory or partition
+  sync [-ndtcq] from to
+Copies only new and changed files, with subdirectories. It deletes nothing unless you ask for it.
+  -n   only shows what it would do
+  -d   deletes from the copy what is no longer in the original
+  -t   the same, but into the trash      -c   compares the contents too
+  -q   silent
+It looks at size and date. If the clock of the machine is not set (1980), it compares the contents by itself. In mc: F2, 8.
+#Examples
+  $ sync -n f:/ i:/backup
+  $ sync f:/ i:/backup
+
+@ tar tgz
+tar - several files in one archive
+  tar tf file.tar               what is in it (tvf in detail)
+  tar xf file.tar [name ...]    extract      (-C directory: into it)
+  tar cf file.tar name ...      create, directories too
+  v    prints the names         f -   from a pipe or into a pipe
+It extracts compressed .tgz files too (without gunzip), but creates only uncompressed ones. Long names are shortened to 8+3 characters.
+#Examples
+  $ tar xvf program.tgz -C /games
+  $ tar cvf b:/backup.tar /demo
+
+@ tee
+tee - output into a file and onwards too
+  command | tee [-a] file ...     -a: to the end of the file
+#Examples
+  $ ls -l | tee list.txt | wc -l
+
+@ time
+time - how long a command runs
+#Examples
+  $ time sort big.txt > /dev/null
+
+@ todo teendok
+todo - list of things to do, with dates too
+  todo              the list      todo -t   only today's and overdue ones
+  todo add [date] text            todo -a   the finished ones too
+  todo done number ...   done     todo rm number ...   delete
+  todo clean        takes out the finished ones
+Date: 2026-12-24, 12-24 (every year), mon tue wed thu fri sat sun (every week), today, tomorrow, +3 (in three days). The list is todo.txt beside BASH.COM (or the file named in the variable TODO); you can edit it too. To see today's tasks when you switch on: todo -t in bash.rc. For dates the clock of the machine must be set (date -s).
+#Examples
+  $ todo add 2026-12-31 back up the card
+  $ todo add fri locate -u
+  $ todo done 2
+
+@ touch
+touch - a new, empty file, or sets the time to now
+  touch file ...
+#Examples
+  $ touch new.txt
+
+@ tr
+tr - replaces and deletes letters
+  tr [-cds] set1 [set2]
+  -d   delete     -s   one instead of repeated ones     -c   what is not in the set
+#Examples
+  $ tr a-z A-Z < level.txt
+  $ tr -d '\r' < pc.txt > ep.txt
+  $ tr -s ' ' < table.txt
+
+@ trash kuka
+trash - deletes into the trash, from where files can come back
+  trash file ...         puts it into the trash, directories too
+  trash -l [drive]       what is in it
+  trash -r number | name    puts it back where it was
+  trash -e [drive]       empties it for good
+The trash is the /trash directory of the drive. F8 in mc offers it too.
+#Examples
+  $ trash old.txt
+  $ trash -l
+  $ trash -r 1
+  $ alias rm=trash           (in bash.rc: always into the trash)
+
+@ trap
+trap - what to do at the exit, at STOP or at an error
+  trap 'commands' EXIT | INT | ERR
+  trap '' INT        STOP does not stop it
+  trap - INT         back to the original
+#Examples
+  $ trap 'rm -f work.tmp' EXIT
+
+@ uname
+uname - name of the system and version of the shell
+  uname [-a]
+
+@ undelete visszahozas
+undelete - brings back a deleted file
+  undelete [-a] [drive:|directory|image]             what can be brought back
+  undelete -i [directory]                            asks and recovers
+  undelete [-k number] [-o where] [directory] name   recovers it
+  -a   shows those too whose place is already taken by others
+  -k   which line of the list    -o   into which directory, with what name
+When a file is deleted, EXDOS only changes the first letter of its name and frees its place. The contents are there until something else is written over them.
+The last column of the list:
+  good         its place is free, very likely complete
+  doubtful     its place is free, but the file may have been in pieces: look at it
+  overwritten  something else is in its place, it cannot be recovered
+There is a ? in place of the first letter if it is not known any more: type the name with the right letter.
+Do not write to the card until the file is back, and if you can, recover it to another drive. undelete never touches the deleted place, it only reads, and writes an ordinary new file. It does not overwrite an existing file.
+What you have put into the trash comes back with trash -r (man trash).
+#Examples
+  $ undelete
+  $ undelete -o e: level.txt
+  $ undelete -i backup.img
+
+@ uniq
+uniq - one of equal lines that follow each other
+  uniq [-cdui] [file]
+  -c   how many there were     -d   only repeated ones     -u   only single ones
+Sort the text first.
+#Examples
+  $ sort names.txt | uniq -c
+
+@ unzip
+unzip - extracts ZIP files and disk images
+  unzip file.zip [name ...] [-d directory]
+  -l   only the list         -t   test
+  -o   overwrites without asking   -n   skips what exists
+  -j   without subdirectories      -p   to the screen or into a pipe     -q   silent
+Long names are shortened to 8+3 characters (if two would be the same, the second is name~2). The list then shows the original name too. It cannot open ZIP files with a password. In mc a ZIP opens like a directory.
+Disk images (.img, .dsk) are extracted in the same way, with the same options.
+#Examples
+  $ unzip -l game.zip
+  $ unzip game.zip -d /games
+  $ unzip disk.img -d /games
+  $ unzip -p docs.zip readme.txt | less
+
+@ wc
+wc - number of lines, words, bytes
+  wc [-lwc] [file ...]
+#Examples
+  $ wc -l *.txt
+  $ ls | wc -l
+
+@ xargs
+xargs - makes arguments of the words of the input
+  command | xargs [-n number] [-I mark] command2
+  -n   hands over this many at once     -I {}   line by line, in place of {}
+#Examples
+  $ find . -name '*.bak' | xargs rm
+  $ ls *.txt | xargs -I {} cp {} b:/{}.old
+
+@ xxd hex hexa
+xxd - bytes in hex
+  xxd [file]
+For a big file less is better, h is the hex view there.
+#Examples
+  $ xxd bash.com | head
+
+@ zip
+zip - makes and changes ZIP files
+  zip [-fjq] [-p directory] file.zip name ...
+  zip -d [-q] file.zip name ...     deletes from the ZIP
+  -j   without directory names     -q   silent
+  -f   begins a new ZIP, the old one is lost
+  -p   puts the files into this directory inside the ZIP
+If the ZIP exists, the files are added and those with the same names are replaced. The old ZIP stays until the new one is ready (zip0.tmp).
+It packs a directory with everything in it. About 2.5 KB a second, a dot for every 8 KB. In mc: F2, 5; into an existing ZIP F5. Extract: unzip.
+#Examples
+  $ zip backup.zip *.txt
+  $ zip b:/demo.zip /demo
+  $ zip -d backup.zip '*.bak'
+
+@ asm assembler z80
+asm - Z80 assembler
+  asm [-r] [-o out.com] [-l list.lst] [-b] [-n] [-q] source.asm
+  -r   runs it right after assembling       -o   name of the program
+  -l   listing with addresses and labels    -b   without a header (.bin)
+  -q   prints nothing if all is well        -n   without a screen
+  asm             (without a file) assembles the project, asm -r runs it
+The program is made beside the source, with the extension .com. At an error you see the file, the line and the reason, and no program is made.
+#One line
+  label:  instruction operands   ; comment
+A label begins in the first column, or has a colon after it. A .name label belongs to the last ordinary label.
+#Numbers and operators
+  10  0FFh  $FF  0xFF  %1010  1010b  'A'      $ = this address
+  + - * / %  & | ^ ~  << >>  ( )
+#Directives
+  org 100h        address of the program (100h for a .com)
+  name equ 5      constant (name = 5 is good too)
+  db 1,"text"     bytes      dw 1000   words
+  ds 10,0         room       end       end of the source
+  include "a.asm"            incbin "pic.bin"
+  exos 5          EXOS call (RST 30h and its number)
+#Macros and conditions
+  ADDK MACRO r,k  name and parameters of the macro, then its lines
+       ENDM       its end. To call it:  ADDK hl,5
+  REPT 8          the lines up to ENDM, eight times
+  IF x-3          if not zero (ELSE, ENDIF too), IFDEF name, IFNDEF name
+  n DEFL n+1      constant that can get a new value
+A .label is separate in a macro and in every round of REPT. A + in the listing marks the lines made by a macro.
+#The program
+If it opens no channel (exos 1), it gets a ready screen (channel 1) and keyboard (channel 2) and ends with RET; you come back after a key. -n leaves this out.
+#Several files: the project
+Put a text file project.prj beside your sources. Every line of it is a source file, in the order of assembling; the labels are common.
+  ; my game             comment
+  out=game.com          name of the program
+  main.asm
+  draw.asm
+:run and :debug build the whole project from any of its files. project.prj must be in the directory of the source or one above. asm -p draw.asm: the project of this file. Sample: demo/projekt.
+#In EPVI
+  :run      saves, assembles, runs; at an error it goes to the faulty line,
+            and the errors are in the file errors.err beside the source too
+  :debug    opens it in EPZ80, the tutor and debugger (.bas files in EPBA)
+#Examples
+  $ asm -r demo/hello.asm
+  $ asm -l hello.lst hello.asm
+
+@ basc basic-compiler compiler basic-fordito fordito
+basc - makes a fast .com of its own from an IS-BASIC program
+  basc program.bas            makes program.com
+  basc -r program.bas         and runs it
+  basc -o new.com program.bas with another name
+  basc -q program.bas         prints only the errors
+The program runs without the shell and BASIC, with 128 KB too. It is faster than BASIC: 35-40 times with whole numbers, 13 times with texts, 4-8 times with decimal numbers, 19-54 times when printing. Compiling needs 256 KB of memory.
+The source is a saved BASIC program or a text with line numbers. At an error you see the file, the place and the reason, and no program is made.
+#From EPVI and mc
+  BASRUN=basc   in bash.rc: the :run command of EPVI runs the program compiled
+  EPVI: :run!   compile and run with one command
+  EPBA: SHIFT+F5   the same from its editor
+  mc: F2, p     compiles the program under the cursor
+#A program of several parts
+  CHAIN "GAME"(1,N$)    starts game.com, PROGRAM "GAME"(P,N$) gets the values
+  RUN "GAME"(1,N$)      the same; both parts must be compiled
+#Left out
+  MERGE, TRACE, CHAIN with a line number and the editing commands (LIST, RENUMBER ...)
+#Differences from BASIC
+WAIT DELAY waits fractions of a second too. RND gives another sequence. The 10th digit may differ now and then. An empty FOR-NEXT delay is too short when compiled: use WAIT DELAY. A program can have about 1000 lines.
+#Examples
+  $ basc -r demo/primek.bas
+See also: man asm
+
+@ dasm disassembler visszafejto
+dasm - disassembler: assembly source of a program
+  dasm [-o out.asm] [-f] [-l] [-c address,address] [-b] [-a address] program.com
+  -o   writes into this file (otherwise to the screen); overwrites an existing one only with -f
+  -l   the address and the bytes at the end of every line
+  -c   these are beginnings of instructions too (hex, with commas)
+  -b   file without a header    -a   it belongs to this address (hex)
+It follows the jumps and calls from address 0100h. What it does not reach is data: DB, text or DS. The labels are named after the original address: L0123.
+asm makes the same bytes of the source again, so you can try it before you change anything.
+#Examples
+  $ dasm game.com | less
+  $ dasm -o game.asm game.com; epvi game.asm
+  $ dasm -l -c 1200,15A0 -o game.asm game.com
+  $ dasm -a C000 rom.bin | less
+#Good to know
+If a part stayed DB although it is code (started from a jump table, for example), give its address after -c. The line L0123 EQU $-1 shows that the program writes into an instruction.
+In mc F2, then a: makes the source and opens it in the editor. In less and in F3 the d key shows the bytes as instructions at once.
+See also: asm, hexedit, less
+
+@ top
+top - what is in the memory and what the processor does
+  top [-b] [-n times] [-d seconds]
+  -b   plain text without clearing the screen (by itself in a pipe)
+One program runs at a time on the machine. So the list shows the loaded parts of the shell: PID is the number of the part (not a process identifier, EXOS has none), SEG the memory segment, S the state (R running, S needed lately, I needed long ago), KB the size.
+The %Cpu line: the work of top, the interrupts (EXOS clock, keyboard), and what is free.
+  q, ESC   quit            k   drop a part from the memory (its number in the PID column)
+  s        sort order      d   time between updates    up, down   scroll
+A dropped part comes back from the disk when it is needed again.
+#Examples
+  $ top
+  $ top -b | grep free
+#See also
+  man sysinfo, man bench
+
+@ sysinfo
+sysinfo - about the machine, on one screen
+  sysinfo
+Processor, memory, clock, EXOS version, channels, the ROMs with their segments and versions, drives with free room. It does not start the floppies.
+#Examples
+  $ sysinfo
+  $ sysinfo > machine.txt
+
+@ memtest
+memtest - tests the memory
+  memtest [-n times]
+It fills the free memory with patterns and reads them back. The used parts are tried byte by byte and everything is put back, so the shell lives on and nothing is lost. 512 KB take about 20 seconds, 1.6 MB about a minute. STOP ends it.
+At an error it prints the segment, the address in it and the wrong bits (hex). The result is 1 then.
+#Examples
+  $ memtest
+  $ memtest -n 10
+
+@ bench benchmark
+bench - how fast the machine is
+  bench [file]
+It measures the processor, copying in memory, the screen and reading from the disk. It takes about a minute. If you give a file, the drive of that file is measured (it should be at least 50 KB). It only reads and does not write to the disk.
+#Examples
+  $ bench
+  $ bench a:/big.zip
+
+@ joystick botkormany
+joystick - the external joystick
+A joystick in connector 1 or 2 works like the built-in one:
+  directions       arrows             button           ENTER (when released)
+  button + up, down   page            button + left    ESC
+  button + right   TAB                button held      menu (SHIFT+F1)
+  2nd button       ESC                3rd button       TAB
+In the list of games holding the button jumps to the beginning, and from there to the end.
+In mc and mcedit button + up, down selects; in mc left, right pages.
+Switch it off with JOY=0, for example if there is a mouse in the connector. To try it: keytest.
+#Example
+  $ echo 'JOY=0' >> /bash.rc
+
+@ keytest
+keytest - test of keys and joysticks
+  keytest
+The screen shows the keyboard of the machine. The key you press lights up, and one that has worked stays yellow. The two external joysticks are at the bottom. The built-in joystick is the same as the arrows.
+HOLD stops the machine, so press it twice. To quit hold ESC for about 2 seconds. At the end it prints the keys that were left out.
+
+@ hexedit
+hexedit - changes the bytes of a file
+  hexedit file        (in mc F3, h, then e)
+  arrows       move         SHIFT+up, down  page
+  0-9 a-f      new value    TAB             hex or text side
+  F2           save         F8              undo
+  F5           go to an address (hex, =100 in decimal)
+  F7           search: 3E 05, or "text      n   next
+  ESC          quit, asks if there are changes
+The length of the file does not change. Until you save, everything on the disk is the old one, and before saving it checks that the file is still the same.
+#Example
+  $ hexedit game.com
+
+@ epz80 oktato
+epz80 - tutor and debugger for Z80 assembly
+  epz80 [source.asm]
+A separate program (EPZ80.COM and EPZ80.DAT in the BIN directory). ENTER on an .asm file in mc opens it, or EPVI if it is not on the card. From EPVI: :debug.
+#See also
+  man asm, man epba
+
+@ epdiag diagnostics diagnosztika
+epdiag - diagnostics program
+  epdiag                full screen
+  epdiag machine.txt    all measurements, tests and data into the file, without the screens (from EPDIAG 1.2)
+A separate program (EPDIAG.COM in the BIN directory). F1 the machine, F2 memory map, F3 EXOS, F4 drives, F5 chips and cards, F6 speed, F7 tests, F8 save as a text file. ESC: back.
+#See also
+  man sysinfo, man memtest
+
+@ epba basicoktato
+epba - tutor and debugger for IS-BASIC
+  epba [program.bas]
+A separate program (EPBA.COM and EPBA.DAT in the BIN directory). Without a name it begins with the lessons, with a name you can step through the BASIC program line by line: F5 one line on, F4 back, F7 run, F1 help. From EPVI: :debug in a .bas file. EPZ80 shows the machine code (USR) of a program.
+#Examples
+  $ epba demo/szorzo.bas
+#See also
+  man basic, man epz80
