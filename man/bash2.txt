@@ -895,6 +895,25 @@ A :run és a :debug a projekt bármelyik fájljából az egészet fordítja. A p
   $ asm -r demo/hello.asm
   $ asm -l hello.lst hello.asm
 
+@ basc basic-fordito compiler fordito
+basc - IS-BASIC programból önálló, gyors .com
+  basc program.bas            elkészíti a program.com-ot
+  basc -r program.bas         le is futtatja
+  basc -o uj.com program.bas  más néven
+  basc -q program.bas         csak a hibákat írja ki
+A kész program a shell és a BASIC nélkül is fut, 128 KB-on is. Egész számokkal 35-40-szer, szövegekkel 13-szor, tizedes számokkal 4-8-szor gyorsabb a BASIC-nél. A fordításhoz 256 KB memória kell.
+A forrás elmentett BASIC-program vagy sorszámozott szöveg. Hiba esetén a fájl, a sor helye és az ok látszik, és nem készül program.
+#Az EPVI-ből és az mc-ből
+  BASRUN=basc   a bash.rc fájlban: az EPVI :run parancsa lefordítva futtat
+  mc: F2, p     a kurzor alatti program fordítása
+#Kimarad
+  CHAIN, MERGE, TRACE és a szerkesztő parancsok (LIST, RENUMBER ...)
+#Eltérések a BASIC-től
+A WAIT DELAY a tört másodpercet is kivárja. Az RND más számsort ad. A 10. számjegy ritkán eltérhet. Az üres FOR-NEXT várakozás lefordítva túl rövid: használj WAIT DELAY-t. Egy program kb. 1000 sor lehet.
+#Példák
+  $ basc -r demo/primek.bas
+Lásd még: man asm
+
 @ dasm visszafejto
 dasm - visszafejtő: programból assembly forrás
   dasm [-o ki.asm] [-f] [-l] [-c cím,cím] [-b] [-a cím] program.com

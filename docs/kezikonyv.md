@@ -32,6 +32,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
 - **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
+- **BASIC-fordító:** egy IS-BASIC programból önálló, 4–40-szer gyorsabb `.COM` program (`basc`).
 - **BASIC:** az EPBA leckékkel tanítja az IS-BASIC-et, és soronként lépteti a programjaidat.
 - **Visszafejtés:** kész programból újrafordítható assembly forrás (`dasm`), és a néző utasításként is mutatja a bájtokat.
 - **Gyorsnézet és színes forráskód:** az `mc` másik panelje mutatja, mi van a kurzor alatti fájlban; a `.bas`, `.asm` és `.sh` fájlok színesek.
@@ -1308,6 +1309,100 @@ Ha az EPVI-ből a `:run` paranccsal fordítasz, a szerkesztő az első hibás so
 
 **Sebesség:** kb. 100 sor másodpercenként. Egy 685 soros program SD-kártyáról 7 másodperc alatt fordul le.
 
+# BASIC-fordító: `basc`
+
+A `basc` egy IS-BASIC programból önálló **`.COM`** programot készít. A kész program gépi kód: a shell és a BASIC nélkül is fut, 128 KB memóriával is, és sokkal gyorsabb. Bárkinek odaadhatod, nem kell hozzá az EPBASH.
+
+```
+basc jatek.bas              # elkészíti a jatek.com programot
+basc -r jatek.bas           # fordítás után rögtön futtatja
+basc -o uj.com jatek.bas    # más néven
+basc -q jatek.bas           # csak a hibákat írja ki
+```
+
+A forrás lehet a BASIC-ben elmentett program (`SAVE`) vagy sorszámozott szöveg az EPVI-ből. A fordításhoz 256 KB memória kell.
+
+![Fordítás: hiba, majd egy jó program](kepek/basc.png) ![A lefordított program fut](kepek/basc_prim.png)
+
+## Próbáld ki
+
+1. `cd /demo`
+2. `basic primek.bas`, majd a BASIC-ben `run`: a prímszámok 10 000-ig, 164 másodperc. Vissza a shellbe: `:bash`.
+3. `basc -r primek.bas`: ugyanez lefordítva 7–8 másodperc. A program végén egy billentyű visszavisz a shellbe.
+
+## Mennyivel gyorsabb?
+
+| Mi fut? | Hányszor gyorsabb a lefordított program? |
+|---|---|
+| egész számok, `IF`, `FOR` | 37-szer |
+| tömbök | 40-szer |
+| `GOSUB` | 35-ször |
+| szövegek | 13-szor |
+| `SQR` | 8-szor |
+| saját függvény (`DEF`) | 7-szer |
+| tizedes számok | 4–5-ször |
+| kiírás a képernyőre | 2–3-szor (a többi időt az EXOS képernyőkezelője viszi el) |
+
+Az emulátorban mért értékek, 128 KB-os gépen.
+
+> Ha a program üres `FOR`–`NEXT` ciklussal várakozik, lefordítva túl gyors lesz. Írj helyette `WAIT DELAY` utasítást, az egész másodperceket mindkettőben kivárja.
+
+## Az EPVI-ből
+
+Írd a `bash.rc` fájlba: `BASRUN=basc`. Ezután az EPVI-ben a **`:run`** a `.bas` fájlt lefordítja, és a kész programot futtatja. Hiba esetén a szerkesztő a hibás sorra áll, és alul kiírja az okot. A változó nélkül a `:run` továbbra is az IS-BASIC-et indítja.
+
+Az `mc`-ben az F2 menü **`p`** pontja fordítja le a kurzor alatti programot.
+
+> Hibát keresni a BASIC-ben vagy az EPBA-ban kényelmesebb, ott soronként léptethetsz. Ha a program jó, fordítsd le.
+
+## Mit ért meg?
+
+- **Adatok:** számok 10 jeggyel, szövegek, tömbök, `NUMERIC`, `STRING`, `DIM`, `DATA`, `READ`, `RESTORE`, szövegrészek: `A$(2:5)`.
+- **Vezérlés:** `IF`, `SELECT CASE`, `FOR`, `DO`–`LOOP`, `GOTO`, `GOSUB`, `ON`, `DEF` egy és több sorban, `REF` paraméterek, `WHEN EXCEPTION`, `HANDLER`.
+- **Képernyő és billentyűzet:** `PRINT` (`AT`, `TAB`, `USING`), `INPUT`, `LINE INPUT`, `GET`, `INKEY$`, `JOY`, `LOOK`.
+- **Rajz és hang:** `GRAPHICS`, `PLOT`, `SET`, `ASK`, `DISPLAY`, `SOUND`, `ENVELOPE`.
+- **Fájlok:** `OPEN`, `CLOSE`, `PRINT #`, `INPUT #`, `GET #`.
+- **Gépi kód:** `PEEK`, `POKE`, `SPEEK`, `SPOKE`, `IN`, `OUT`, `CODE`, `USR`, `ALLOCATE`.
+
+## Mi marad ki?
+
+A fordító ezeknél a sor számával együtt hibát jelez, és nem készít programot:
+
+- **a szerkesztő parancsok** (`LIST`, `RENUMBER`, `DELETE`, `AUTO` és társaik) és a **`MERGE`**: a program szövegével dolgoznak, a `.COM`-ban pedig nincs programszöveg;
+- **`TRACE`**: hibakeresésre az EPBA való;
+- **`CHAIN`**: másik BASIC-programot indítana.
+
+## Eltérések az IS-BASIC-től
+
+- A `WAIT DELAY` a tört másodpercet is kivárja. Az eredeti elhagyja: a `WAIT DELAY .5` ott nem vár semmit.
+- Az `RND` más számsort ad.
+- A 10. számjegy ritkán eltérhet, mert az eredeti néhány rejtett jeggyel tovább számol.
+- A `POS("aalma","alma")` itt 2, az eredetiben hibásan 0.
+- Néhány sort elfogad, amit a BASIC visszautasít, például a `FOR`-t és a `NEXT`-et egy sorban.
+
+## Méretek
+
+- A legkisebb kész program kb. 12 KB: ennyi a közös rész, amely a számokat, a szövegeket és a hibákat kezeli. Minden programsor kb. 30–40 bájttal növeli.
+- Egy program kb. 1000 sor lehet. A kód és az adatok együtt kb. 50 KB-ot foglalhatnak.
+- A fordítás ideje rövid programnál 2–3 másodperc, 1000 sornál kb. 40.
+
+## Hibaüzenetek
+
+Legfeljebb 10 hiba látszik, mindegyik a fájl nevével és a sor helyével: `kod.bas:2: a number and a text cannot be mixed`. A kettőspont utáni szám a sor helye a fájlban, alatta a teljes sor látszik a BASIC-sorszámával.
+
+| Üzenet | Mit jelent? |
+|---|---|
+| `this cannot be understood here` | elírás, hiányzó jel |
+| `the compiler does not know this statement` | elírt vagy nem fordítható utasítás |
+| `there is no such line` | a `GOTO` vagy a `GOSUB` sora hiányzik |
+| `a number and a text cannot be mixed` | számot és szöveget kevertél |
+| `array without DIM, or an array without its subscript` | hiányzó `DIM` vagy zárójel |
+| `this block has no end` | hiányzik a `NEXT`, a `LOOP`, az `END IF` vagy más záró sor |
+| `the line numbers do not go up` | a sorok nem növekvő sorrendben állnak |
+| `the program is too long` | nem fér a memóriába; bontsd részekre |
+
+A futás közbeni hibák ugyanazok, mint a BASIC-ben, például `Variable not initialised.`, alatta a sor száma.
+
 # Programírás: EPVI, shell és EPZ80 együtt
 
 Három program dolgozik egymás kezére. Az **EPVI** szerkesztőben írod meg az assembly programot, az **EPBASH** shell lefordítja és elindítja, az **EPZ80** pedig lépésenként megmutatja, mi történik benne. Egyikből a másikba egyetlen paranccsal jutsz át, és mindig ugyanahhoz a sorhoz kerülsz vissza.
@@ -1457,6 +1552,8 @@ Az EPVI-ben írt programot közvetlenül futtathatod, nem kell a BASIC-et külö
 ![A program az EPVI-ben](kepek/epvi_run.png) ![:run után az IS-BASIC-ben](kepek/basic_run.png)
 
 > Ehhez az EPVI-t a shellből vagy az `mc`-ből kell indítani, és legalább 1.12-esnek kell lennie. A mellékelt EPVI ilyen.
+
+Lefordítva is futtathatod, sokkal gyorsabban: lásd a *BASIC-fordító* fejezetet.
 
 ## BASIC léptetése és tanulása: EPBA
 
@@ -1850,6 +1947,7 @@ mc                       # rögtön az mc induljon
 | `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
 | `VIEWER` | az `mc` F3 nézője: `mcview`, `less` vagy bármilyen parancs | `mcview` |
 | `SAVER` | a képernyővédő percei és képe | `5`, 192 KB alatt `0` |
+| `BASRUN` | `basc`: az EPVI `:run` parancsa lefordítva futtatja a `.bas` fájlt | nincs beállítva |
 | `JOY` | `0`: a külső botkormány kikapcsolva | nincs beállítva |
 | `BASHRET` | visszatérés a programokból, 0 vagy 1 | a memória szerint |
 | `HISTFILE` | az előzmények fájlja, üresen nincs mentés | `bash.his` |

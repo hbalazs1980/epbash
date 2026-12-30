@@ -1,4 +1,4 @@
-EPBASH 1.26: bash-szerű shell Enterprise 128-ra
+EPBASH 1.27: bash-szerű shell Enterprise 128-ra
 
 A csomag tartalma az SD-kártya első partíciójának
 gyökerébe való, úgy, ahogy van.
@@ -39,6 +39,7 @@ Az első parancsok:
   mcdiff a b  két fájl egymás mellett (mc: CTRL+X CTRL+D)
   hexedit f   egy fájl bájtjainak átírása
   asm -r demo/proba.asm   Z80 program fordítása, futtatása
+  basc -r demo/primek.bas BASIC program gyors .com-má fordítása
   dasm p.com | less       program visszafejtése
   saver       képernyővédő, magától 5 perc után
   basic       az IS-BASIC, onnan :bash hoz vissza

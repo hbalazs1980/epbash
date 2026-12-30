@@ -1,4 +1,12 @@
-# Az EPBASH 1.26 újdonságai
+# Az EPBASH 1.27 újdonságai
+
+- **Új parancs: `basc`, BASIC-fordító.** Egy IS-BASIC programból önálló, gyors `.COM` programot készít, amely a BASIC és a shell nélkül is fut. Egész számokkal számoló program 35–40-szer, tizedes számokkal 4–8-szor, szövegekkel kb. 13-szor gyorsabb, mint a BASIC-ben. `basc -r jatek.bas` rögtön el is indítja.
+- **Az EPVI-ből is:** ha a `bash.rc`-ben `BASRUN=basc` áll, a `:run` egy `.bas` fájlt lefordítva futtat, hiba esetén a hibás sorra áll. Nem kell hozzá új EPVI.
+- Az `mc` F2 menüjében a `p` lefordítja a BASIC-programot. Ha saját `MC.MNU` fájlod van, a sort át kell venned a csomagban lévőből.
+- Új minta: `demo/primek.bas`, prímszámok 10 000-ig: a BASIC-ben 164, lefordítva 7–8 másodperc.
+- A `basc` 256 KB memóriától működik. A 720 KB-os lemezképen (`epbash720.img`) helyhiány miatt nincs benne.
+
+## Az 1.26 újdonságai
 
 - Gyorsabb `games`: a lista összerakása 1005 programnál 208 helyett 78 másodperc (SD-kártya, 1,6 MB memória). A lista tartalma ugyanaz.
 - Gyorsabb másolás sok kis fájlnál: 180 fájl egy könyvtárban 180 helyett 108 másodperc, az `mc`-ben (F5) is. A nagy fájlok ideje nem változott. Az EXDOS továbbra is minden kiírt szektort ellenőriz.
