@@ -195,7 +195,7 @@ Megváltozott billentyűk az `mc`-ben: rendezés ESC `t` (F9 helyett), két fáj
 ## Új volt az 1.12-ben
 
 - **Z80 assembler a gépen: `asm`.** A teljes Z80-készlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r hello.asm` lefordítja és rögtön futtatja a programot. Az egyszerű programok kész képernyőt és billentyűzetet kapnak, és `RET`-tel érnek véget.
-- **Írás, fordítás, futtatás, hibakeresés egy helyen.** Az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, és a végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul az okkal. A `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg, ahol lépésenként futtathatod.
+- **Írás, fordítás, futtatás, hibakeresés egy helyen.** Az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, és a végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul az okkal. A `:debug` az **EPZ80** oktató- és debuggerprogramban nyitja meg, ahol lépésenként futtathatod.
 - **EPZ80 a csomagban.** Leckék az alapoktól, a regiszterek és a memória lépésenként. Az `mc`-ben ENTER egy `.asm` fájlon ezt indítja.
 - **Hexa szerkesztő: `hexedit`.** Az `mc`-ben F3, `h`, majd `e`. Bájtok átírása hexában vagy szövegként, keresés, visszavonás. Mentésig semmi sem kerül a lemezre.
 - **`diff` és `mcdiff` nagy fájlokra.** 16 000 sorig (eddig kb. 700), és gyorsabb.
