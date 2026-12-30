@@ -21,7 +21,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Z80 assembler (`asm`):** teljes utasításkészlet, címkék, kifejezések, `include`, `incbin`, fordítási lista. `asm -r` rögtön futtatja a programot.
 - **BASIC-fordító (`basc`):** egy IS-BASIC programból önálló, 4–40-szer gyorsabb `.COM` programot készít. A shell és a BASIC nélkül is fut. `basc -r` rögtön indítja, `BASRUN=basc` esetén az EPVI `:run` parancsa is ezt használja.
 - **Több fájlból álló program (projekt):** a `PROJECT.PRJ` felsorolja a forrásokat; az `asm`, a `:run` és a `:debug` bármelyik fájlból a teljes programot fordítja, hiba esetén a hibás fájl nyílik meg.
-- **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és hibakereső programban nyitja meg.
+- **Programírás egy helyen:** az EPVI-ben a `:run` lefordítja és futtatja az assembly forrást, hiba esetén a hibás sorra áll; a `:debug` az **EPZ80** oktató- és debuggerprogramban nyitja meg.
 - **BASIC tanulás és hibakeresés:** az **EPBA** leckékkel tanítja az IS-BASIC-et, és soronként előre-hátra léptet egy `.bas` programot (`epba jatek.bas`, az EPVI-ben `:debug`). A benne lévő gépi kódot az EPZ80 mutatja, az eredmény visszakerül a BASIC-be.
 - **Visszafejtő (`dasm`):** egy `.com` programból olvasható assembly forrást készít címkékkel, amelyet átírhatsz, és az `asm` újra lefordít. A nézőben a `d` gomb azonnal utasításként mutatja a bájtokat.
 - **Gyorsnézet az `mc`-ben (CTRL+Q):** a másik panel mindig azt mutatja, amin a kurzor áll: szöveg eleje, ZIP tartalma, játék címe és éve, zene szerzője, kép mérete.
@@ -778,11 +778,11 @@ Gyors ránézéshez nem kell fájlt készíteni: a `less`-ben a **`d`** gomb azo
 | Az EPVI-ben | Mi történik |
 |---|---|
 | `:run` | menti a forrást, lefordítja és futtatja. A program végén ugyanoda jössz vissza. Hiba esetén a hibás sorra áll, alul a hiba szövegével |
-| `:debug` | menti a forrást, és megnyitja az **EPZ80** oktató- és hibakereső programban, ahol lépésenként futtathatod, és látod a regisztereket és a memóriát. Kilépés után visszajössz a szövegbe |
+| `:debug` | menti a forrást, és megnyitja az **EPZ80** oktató- és debuggerprogramban, ahol lépésenként futtathatod, és látod a regisztereket és a memóriát. Kilépés után visszajössz a szövegbe |
 
 Az EPZ80 külön program (`EPZ80.COM`, `EPZ80.DAT`), saját kézikönyvvel; a kártyán a `BIN` könyvtárban a helye. Az `epz80 prog.asm` parancs és az `mc`-ben az ENTER egy `.asm` fájlon szintén ezt indítja; ha nincs a kártyán, az EPVI nyílik meg.
 
-**BASIC programok (`.bas`):** a `:run` az IS-BASIC-ben futtatja (onnan `:epvi` hoz vissza), a `:debug` pedig az **EPBA** oktató- és hibakereső programban nyitja meg, ugyanannál a sornál. Az EPBA az `epba` paranccsal is indul: név nélkül a leckékkel, névvel a debuggerrel (TAB a `.bas` neveket kínálja). Az `mc`-ben F2, majd `d`. Ha a kurzor gépi kódos soron áll (`CODE`, `USR`), a `:debug` az EPZ80-at hozza be a program valódi állapotával; onnan az **E** az EPVI-be visz, a következő `:debug` pedig az EPBA-ban folytatja. Az EPBA is külön program (`EPBA.COM`, `EPBA.DAT`), saját kézikönyvvel.
+**BASIC programok (`.bas`):** a `:run` az IS-BASIC-ben futtatja (onnan `:epvi` hoz vissza), a `:debug` pedig az **EPBA** oktató- és debuggerprogramban nyitja meg, ugyanannál a sornál. Az EPBA az `epba` paranccsal is indul: név nélkül a leckékkel, névvel a debuggerrel (TAB a `.bas` neveket kínálja). Az `mc`-ben F2, majd `d`. Ha a kurzor gépi kódos soron áll (`CODE`, `USR`), a `:debug` az EPZ80-at hozza be a program valódi állapotával; onnan az **E** az EPVI-be visz, a következő `:debug` pedig az EPBA-ban folytatja. Az EPBA is külön program (`EPBA.COM`, `EPBA.DAT`), saját kézikönyvvel.
 
 **Táblázatkezelő: `sheet fájl.csv`, az `mc`-ben ENTER a `.csv` fájlon**
 
@@ -1267,7 +1267,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - A mellékelt EPZ80 1.7.3-as. A tudása ugyanaz, a forrása könnyebben lefordul más gépeken.
 
 **1.19** (2026-12-27)
-- Új a csomagban: **EPBA 1.0, IS-BASIC oktató- és hibakereső program.** Az `epba` parancs indítja, az EPVI-ben a `:debug` egy `.bas` fájlban ezt nyitja meg, az `mc`-ben F2, majd `d`. A BASIC programba épített gépi kódot az EPZ80 lépteti, az eredménnyel a BASIC folytatódik.
+- Új a csomagban: **EPBA 1.0, IS-BASIC oktató- és debuggerprogram.** Az `epba` parancs indítja, az EPVI-ben a `:debug` egy `.bas` fájlban ezt nyitja meg, az `mc`-ben F2, majd `d`. A BASIC programba épített gépi kódot az EPZ80 lépteti, az eredménnyel a BASIC folytatódik.
 - **Gyorsabb váltás a programok között.** 128 KB-on az EPVI `:debug` parancsától a következő program indulásáig 58 helyett 8 másodperc telik el, nagyobb memóriával minden váltás kb. 2 másodperccel rövidebb. A csak megjegyzésekből, `NÉV=érték` és `alias` sorokból álló `bash.rc` is gyorsabban lefut.
 - Javítás: 640 KB alatt, tele lemeznél a programok nem indultak el (`pipe: Disk full`).
 - Javítás: a hibátlan `asm` mindig törli a régi `ERRORS.ERR` fájlt, nem csak a `:run`.
@@ -1366,7 +1366,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - A mellékelt EPZ80 1.0-s, 24 leckével.
 
 **1.12** (2026-12-24)
-- Új: `asm`, Z80 assembler. Az EPVI-ben a `:run` az assembly forrást is lefordítja és futtatja, hiba esetén a hibás sorra áll; a `:debug` az EPZ80 oktató- és hibakereső programban nyitja meg (EPVI 1.13).
+- Új: `asm`, Z80 assembler. Az EPVI-ben a `:run` az assembly forrást is lefordítja és futtatja, hiba esetén a hibás sorra áll; a `:debug` az EPZ80 oktató- és debuggerprogramban nyitja meg (EPVI 1.13).
 - Új: `hexedit`, hexa szerkesztő; az `mc` nézőjéből az `e` gomb.
 - `diff` és `mcdiff`: 16 000 soros fájlokig (eddig kb. 700), és gyorsabb.
 - `check`: a 32 MB feletti FAT16 partíciókat is ellenőrzi (EXDOS 3.0).

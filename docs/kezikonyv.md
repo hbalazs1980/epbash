@@ -31,7 +31,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 - **A gép vizsgálata:** adatlap, élő memóriakép, memóriateszt, sebességmérés, billentyűzetpróba (`sysinfo`, `top`, `memtest`, `bench`, `keytest`), és az EPDIAG, a teljes képernyős diagnosztikai program.
 - **Segédek:** számológép, naptár, teendőlista, képernyővédő nagy órával.
 - **Programozás:** teljes parancsfájlnyelv tömbökkel, függvényekkel, reguláris kifejezésekkel.
-- **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és hibakereső programmal együtt.
+- **Programírás:** Z80 assembler makrókkal (`asm`), az EPVI-vel és az EPZ80 oktató- és debuggerprogrammal együtt.
 - **BASIC-fordító:** egy IS-BASIC programból önálló, 4–40-szer gyorsabb `.COM` program (`basc`).
 - **BASIC:** az EPBA leckékkel tanítja az IS-BASIC-et, és soronként lépteti a programjaidat.
 - **Visszafejtés:** kész programból újrafordítható assembly forrás (`dasm`), és a néző utasításként is mutatja a bájtokat.
@@ -153,7 +153,7 @@ A fordításhoz 256 KB memória kell. A részletek a 12. fejezetben vannak.
 
 Kétféleképpen telepíthetsz:
 
-- **Az egész programcsalád egyszerre: EPSUITE.** A csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és hibakereső program meg az EPDIAG diagnosztikai program is benne van. A saját telepítője a gépen megmutatja, melyikből van frissebb, és kipipálhatod, mit tegyen fel. A leírása az EPSUITE kézikönyvében van.
+- **Az egész programcsalád egyszerre: EPSUITE.** A csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és debuggerprogram meg az EPDIAG diagnosztikai program is benne van. A saját telepítője a gépen megmutatja, melyikből van frissebb, és kipipálhatod, mit tegyen fel. A leírása az EPSUITE kézikönyvében van.
 - **Csak a shell: az EPBASH saját csomagja.** Erről szól ez a fejezet. A shell a többi program nélkül is teljes, a saját szerkesztőjével (`mcedit`) és fordítójával (`asm`).
 
 | Fájl | Mire való |
@@ -1571,7 +1571,7 @@ Lefordítva is futtathatod, sokkal gyorsabban: lásd a *BASIC-fordító* fejezet
 
 ## BASIC léptetése és tanulása: EPBA
 
-Az **EPBA** az IS-BASIC oktató- és hibakereső programja. Leckéi az első PRINT-től a saját játékig vezetnek, a debugger pedig soronként mutatja meg, mit csinál a programod. A gép igazi IS-BASIC-je fut benne.
+Az **EPBA** az IS-BASIC oktató- és debuggerprogramja. Leckéi az első PRINT-től a saját játékig vezetnek, a debugger pedig soronként mutatja meg, mit csinál a programod. A gép igazi IS-BASIC-je fut benne.
 
 | Honnan | Hogyan |
 |---|---|

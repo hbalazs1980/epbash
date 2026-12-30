@@ -890,7 +890,7 @@ A :run és a :debug a projekt bármelyik fájljából az egészet fordítja. A p
 #Az EPVI-ben
   :run      menti, lefordítja, futtatja; hibánál a hibás sorra áll,
             a hibák a forrás melletti errors.err fájlban is ott vannak
-  :debug    megnyitja az EPZ80 oktató- és hibakereső programban (.bas fájlt az EPBA-ban)
+  :debug    megnyitja az EPZ80 oktató- és debuggerprogramban (.bas fájlt az EPBA-ban)
 #Példák
   $ asm -r demo/hello.asm
   $ asm -l hello.lst hello.asm
@@ -1005,7 +1005,7 @@ A fájl hossza nem változik. Mentésig a lemezen minden a régi, és mentés el
   $ hexedit jatek.com
 
 @ epz80 oktato
-epz80 - Z80 assembly oktató- és hibakereső program
+epz80 - Z80 assembly oktató- és debuggerprogram
   epz80 [forrás.asm]
 Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
 #Lásd még
@@ -1018,7 +1018,7 @@ Külön program (EPDIAG.COM a BIN könyvtárban). F1 a gép, F2 memóriatérkép
 #Lásd még
   man sysinfo, man memtest
 @ epba basicoktato
-epba - IS-BASIC oktató- és hibakereső program
+epba - IS-BASIC oktató- és debuggerprogram
   epba [program.bas]
 Külön program (EPBA.COM és EPBA.DAT a BIN könyvtárban). Név nélkül a leckékkel indul, névvel a BASIC program soronként léptethető: F5 egy sor előre, F4 vissza, F7 fut, F1 súgó. Az EPVI-ből :debug egy .bas fájlban. A program gépi kódját (USR) az EPZ80 mutatja.
 #Példák
