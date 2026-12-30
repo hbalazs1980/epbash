@@ -118,7 +118,7 @@ done
 
 ## BASIC-programból gyors programot készítesz
 
-1. Írd be: `cd /demo`, majd `basic primek.bas`. A BASIC-ben a `run` megkeresi a prímszámokat 10 000-ig; ez majdnem 3 perc. A `:bash` hoz vissza a shellbe.
+1. Írd be: `cd /demo`, majd `basic primek.bas`. Elindul a BASIC, és a program megkeresi a prímszámokat 10 000-ig; ez majdnem 3 perc. A `:bash` hoz vissza a shellbe.
 2. Most fordítsd le, és futtasd: `basc -r primek.bas`. Ugyanaz a program kb. 7 másodperc alatt végez. A végén egy billentyű visszavisz a shellbe.
 3. A kész `primek.com` ott marad a könyvtárban. Bármikor elindíthatod, a shell és a BASIC nélkül is fut.
 
@@ -146,7 +146,8 @@ A fordításhoz 256 KB memória kell. A részletek a 12. fejezetben vannak.
 | fájlok, partíciók, keresés, kuka | 6. fejezet |
 | az `mc` összes billentyűje | 7. fejezet |
 | szövegek nézése, szerkesztése, keresése | 8. fejezet |
-| Z80 programot írni és futtatni | 10. és 11. fejezet |
+| Z80 programot írni és futtatni | 11. és 13. fejezet |
+| BASIC-programot fordítani, futtatni | 12. és 14. fejezet |
 
 # Telepítés
 
@@ -343,7 +344,7 @@ IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod 
 
 ## Kilépés és visszatérés
 
-Részletesen a 12. fejezetben.
+Részletesen a 14. fejezetben.
 
 | Hol vagy | Mit írj be | Hova jutsz |
 |---|---|---|
@@ -407,7 +408,7 @@ ALT + magánhangzó. Ugyanazt többször nyomva a következő változat jön, a 
 
 A parancssorban, az `mc` parancssorában és az `edit` szerkesztőben működik. A fájlba UTF-8 kódolással kerül, ahogy a Linux is menti. Az EPVI az 1.21-es verziótól ugyanígy kezeli. A fájlnevekben nincs ékezet.
 
-Német billentyűzeten a jelek helye: 19. fejezet.
+Német billentyűzeten a jelek helye: 21. fejezet.
 
 ## A £ és a #
 
@@ -658,7 +659,7 @@ A fejlécben `List:` áll. A CTRL+R újra megnézi, megvannak-e még a fájlok; 
 | a | a kurzor alatti program assembly forrása (`dasm`), megnyitva az EPVI-ben |
 | k | a meghajtó ellenőrzése |
 
-Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (17. fejezet).
+Fölötte a saját parancsaid állnak, ezeket az `mc.mnu` fájl tartalmazza (19. fejezet).
 
 ## Gyorsnézet
 
@@ -1337,7 +1338,7 @@ A forrás lehet a BASIC-ben elmentett program (`SAVE`) vagy sorszámozott szöve
 ## Próbáld ki
 
 1. `cd /demo`
-2. `basic primek.bas`, majd a BASIC-ben `run`: a prímszámok 10 000-ig, 164 másodperc. Vissza a shellbe: `:bash`.
+2. `basic primek.bas`: a program a BASIC-ben megkeresi a prímszámokat 10 000-ig, 164 másodperc. Vissza a shellbe: `:bash`.
 3. `basc -r primek.bas`: ugyanez lefordítva 7–8 másodperc. A program végén egy billentyű visszavisz a shellbe.
 
 ## Mennyivel gyorsabb?
@@ -1604,7 +1605,7 @@ pic -t 5 kepek/*.pic     # vetítés, 5 másodpercenként
 
 ![Képnézegető](kepek/pic.png)
 
-Ismeri az IVIEW és a VLOAD képeit, 2, 4 és 16 színben, váltottsoros módban is, valamint a Spectrum `.scr` képernyőit. Bármelyik gomb a következő, a balra nyíl az előző kép, az ESC kilép. PC-s képből a `tools/kep.py` készít EP128-as képet (16. fejezet).
+Ismeri az IVIEW és a VLOAD képeit, 2, 4 és 16 színben, váltottsoros módban is, valamint a Spectrum `.scr` képernyőit. Bármelyik gomb a következő, a balra nyíl az előző kép, az ESC kilép. PC-s képből a `tools/kep.py` készít EP128-as képet (20. fejezet).
 
 ## Rajzolás: `paint`
 
@@ -1658,7 +1659,7 @@ Szabványos ProTracker 3 fájl készül. Visszatölteni csak az ezzel készült 
 
 ## Hangfelvétel MP3-ból
 
-MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (18. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
+MP3-at az Enterprise nem tud lejátszani, ahhoz túl lassú. Linuxon viszont átalakíthatod `.epa` fájllá, és azt a `play` lejátssza (20. fejezet). Hangfelvétel közben a gép mással nem foglalkozik: ESC a vége, a nyilak léptetnek.
 
 # Tömörítés és lemezképek
 
@@ -2098,7 +2099,7 @@ A többi jel ott van, ahová a billentyűre írták:
 
 ## Az IS-BASIC
 
-A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (12. fejezet). A BASIC-ben a német betűkészlet látszik: amit a shell `\` jelnek mutat, az ott Ö.
+A `basic` parancs a német IS-BASIC-et indítja, a `:bash` onnan is visszahoz (14. fejezet). A BASIC-ben a német betűkészlet látszik: amit a shell `\` jelnek mutat, az ott Ö.
 
 # A gép vizsgálata
 
@@ -2223,7 +2224,7 @@ A HOLD megállítja a gépet, ezért kétszer kell megnyomni. Kilépéshez tarts
 | Üres a játékok címe | A `GAMES.DAT` hiányzik a `BASH.COM` mellől, vagy a fájlnév nem ismerhető fel. F4-gyel beírhatod. |
 | A `locate` nem talál egy új fájlt | `locate -u` frissíti a listát. |
 | Rossz a dátum | `date -s 2026-12-24`, majd `date -s 18:30`. |
-| Gyanús, hogy a gép hibás | `memtest` a memóriát, `keytest` a billentyűzetet, `check` a kártyát ellenőrzi (20. fejezet). |
+| Gyanús, hogy a gép hibás | `memtest` a memóriát, `keytest` a billentyűzetet, `check` a kártyát ellenőrzi (22. fejezet). |
 | Zavar a képernyővédő | `SAVER=0` a `bash.rc`-ben. |
 | „The file is open” | A shell éppen írja ezt a fájlt (például `exec 3>fájl` után), vagy ez a futó `BASH.COM`, és kevés a memória. Zárd le (`exec 3>&-`), vagy cseréld a fájlt a PC-n. |
 | Furcsa fájlnevek, elveszett fájlok | `check` megmutatja a kártya hibáit. |
