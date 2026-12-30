@@ -284,10 +284,16 @@ fire:	ld	(back), a
 	ld	de, #0x200
 	ldir
 	push	hl
+	ld	a, (0x201)		; "LOAD" from an SD card (ret_arm writes "load" for a floppy, whose motor needs the interrupt): no interrupt
+	cp	#'L'			; may come while the EXOS loads us, or it sometimes hangs. `first` in crt.s lets them come again
+	ld	d, #0
+	call	z, irqen
 	ld	de, #0x200
 	ld	bc, #0
 	rst	#0x30
 	.db	26
+	ld	d, #0x14		; it failed (14h: what the EXOS has after its start)
+	call	irqen
 	pop	hl
 	jr	1$
 2$:	ld	(back), a
@@ -302,6 +308,10 @@ fire:	ld	(back), a
 	ld	c, #0x80
 	rst	#0x30
 	.db	0
+irqen:	ld	bc, #0x0100		; EXOS variable 0 (IRQ_ENABLE) = D
+	rst	#0x30
+	.db	16
+	ret
 mine:	.ascii	"BASHR"
 basicl:	.db	5
 basic:	.ascii	"BASIC"

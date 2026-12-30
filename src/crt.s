@@ -902,7 +902,17 @@ first:	di				; The EXOS starts a loaded program with the interrupts on while its
 3$:	ld	sp, #fstk
 	im	1
 	ei
-	ld	bc, #0
+	ld	bc, #0			; ret.s stops the interrupts while the EXOS loads us (IRQ_ENABLE = 0): they come again
+	rst	#0x30
+	.db	16
+	ld	a, d
+	or	a
+	jr	nz, 4$
+	ld	bc, #0x0100
+	ld	d, #0x14
+	rst	#0x30
+	.db	16
+4$:	ld	bc, #0
 	rst	#0x30			; EXOS 24: a segment for the data (page 3)
 	.db	24
 	or	a

@@ -51,6 +51,8 @@ static void lstr(Sb *b, cc *a, cc *s, u16 n) {
   sb_c(b, (char)(strlen(a) + n)); sb_s(b, a);
   for (; n; n--, s++) sb_c(b, *s == '/' ? BS : *s);
 }
+/* "load": a floppy, its motor needs the interrupts; "LOAD": ret.s stops them, or the EXOS sometimes hangs while it loads (its stack and the one of the interrupt meet) */
+#define LOADC ((*p | 32) < 'e' ? "load " : "LOAD ")
 /* before a program starts: bas = the BASIC (back with :bash), keys = what it gets as typed.
    1 = it must not start (bash.rc after a return), 2 = the keys can't be given */
 static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the path of EPVI; cm: one of our three programs, they surely come back; sim: a small program, it leaves enough memory */
@@ -66,7 +68,7 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the pa
   if (!seg) seg = install(p, &a);
   if (!seg) { xf(p); return 2; }
   sb_init(&b); n = strlen(p) - 9;
-  lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, "LOAD ", p + n + 1, 8); sb_c(&b, 0);
+  lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, LOADC, p + n + 1, 8); sb_c(&b, 0);
   n = b.n; sb_c(&b, 0); sb_c(&b, 0);    /* here comes the length of the rest */
   snap_put(&b, STORE - HEAD - 500);
   if ((q = mc_state()) != 0) { sb_s(&b, q); xf(q); }
@@ -214,7 +216,7 @@ void BANKED(ret_exit)(void) {
   if (!seg) seg = install(p, &a);
   if (seg) {
     sb_init(&b); n = strlen(p) - 9;
-    lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, "LOAD ", p + n + 1, 8); sb_c(&b, 0); sb_c(&b, 0); sb_c(&b, 0);
+    lstr(&b, "CD ", p, n > 2 ? n : 3); lstr(&b, "", p, 2); lstr(&b, LOADC, p + n + 1, 8); sb_c(&b, 0); sb_c(&b, 0); sb_c(&b, 0);
     far_wr(seg, a + HEAD, b.p, b.n); memset(pc, 0, HEAD); pc[2] = 2; far_wr(seg, a, pc, HEAD); xf(sb_done(&b));
   }
   xf(p);
