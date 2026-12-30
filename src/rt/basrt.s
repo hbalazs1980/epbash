@@ -5290,7 +5290,7 @@ mkp	= RV+225
 irow	= RV+226		; the row where the INPUT begins (scrolling moves it)
 icol	= RV+227
 ssp	= RV+228
-cnt2	= RV+232
+cnt2	= RV+252
 sav	= RV+234
 stp	= RV+244
 gl_	= RV+236		; INPUT: characters, the cursor
@@ -5298,7 +5298,7 @@ gp	= RV+237
 inkd	= RV+238		; a colour was used: the EDITOR draws the rest of a line again and again
 lrow	= RV+239		; the last row that was used
 fresh	= RV+241		; the page is empty: the first text has the INK 1 (the EDITOR does that)
-rsta	= RV+242		; where the last piece of text began
+newr	= RV+232		; the row was not in use before
 wrt	= RV+240		; something was written since the cursor was moved
 rmax	= 27
 ; NZ: the page is not as expected
@@ -5623,7 +5623,6 @@ cnext:	ld	a, b
 	pop	hl
 	pop	bc
 	ld	a, (ccol)
-	ld	(rsta), a
 	add	a, c
 	ld	(ccol), a
 	ld	a, b
@@ -5749,10 +5748,15 @@ used:	ld	a, (inkd)
 	pop	hl
 	jr	2$
 3$:	inc	a
+	ld	c, #0
 	cp	(hl)
 	jr	c, 4$
+	jr	z, 4$
 	ld	(hl), a
-4$:	pop	bc
+	inc	c			; a new row
+4$:	ld	a, c
+	ld	(newr), a
+	pop	bc
 	pop	hl
 	or	#1
 	ret
@@ -5768,20 +5772,11 @@ tail:	push	hl
 	or	a
 	ld	a, c
 	jr	z, tail2
-	ld	a, (crow)		; 80 columns: the blanks before it as well if it is alone in the row
-	ld	b, a
-	call	rowad
-	ld	a, (rsta)
-	ld	b, a
-1$:	dec	b
-	ld	a, #1
-	jr	z, tail2
-	ld	a, (hl)
-	inc	hl
-	and	#0x7F
-	cp	#' '
-	jr	z, 1$
+	ld	a, (newr)		; 80 columns: the blanks before it as well if the row is new
+	or	a
 	ld	a, c
+	jr	z, tail2
+	ld	a, #1
 	jr	tail2
 9$:	pop	bc
 	pop	hl
@@ -6148,6 +6143,7 @@ pt3:	ld	a, (de)
 pfl:	or	#0
 	ld	l, a
 	ld	a, (hl)
+	and	#0x7E			; (the outer points are bits of the colour)
 pfm:	or	#0
 	ld	(bc), a
 	inc	bc
