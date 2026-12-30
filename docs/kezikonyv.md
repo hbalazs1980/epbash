@@ -148,7 +148,7 @@ Kétféleképpen telepíthetsz:
 |---|---|
 | `epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit` nélkül |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 A fájlok a kiadás mellett tölthetők le. A forrásból a `./release.sh` készíti el őket a `build/` mappába; a git tárolóban nincsenek benne.

@@ -4,6 +4,7 @@
 - Gyorsabb másolás sok kis fájlnál: 180 fájl egy könyvtárban 180 helyett 108 másodperc, az `mc`-ben (F5) is. A nagy fájlok ideje nem változott. Az EXDOS továbbra is minden kiírt szektort ellenőriz.
 - Gyorsabb parancsok: `cut -c1` 800 soron 17 helyett 3,3 másodperc, `sort -n -k2` 800 soron 23 helyett 19, `grep "a.*b.*c.*z$"` 95 KB szövegen 31 helyett 21.
 - Javítás: ha a `cp -r` egy könyvtárat lemezhiba miatt nem tud végigolvasni, hibát jelez. Eddig szó nélkül abbahagyta, és egy másik meghajtóra szóló `mv` ezután törölhette az eredetit.
+- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt a `compose` is lekerült.
 
 ## Az 1.25.1 újdonságai
 

@@ -77,7 +77,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 |---|---|
 | `epbash_1.26_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet` és a `top` nélkül, kevesebb mintával |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `GAMES.DAT` | csak a shell, a kézikönyve és a játékok adatai, például frissítéshez |
 
@@ -1008,7 +1008,7 @@ A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője
 - **Mentés:** alapból előbb ideiglenes fájlba ír, és csak a kész fájllal cseréli ki a régit. Betelt lemeznél a régi fájl marad meg.
 - A beállítások (SHIFT+F1, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
 - Amíg nyitva van, `.com` program nem indítható belőle, a shell saját parancsai igen.
-- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch`, a `sheet` és a `top`.
+- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch`, a `sheet`, a `top` és a `compose`.
 - Ami nincs meg: levélküldés, helyesírás-ellenőrzés, kódlapválasztás, átméretezhető ablakok.
 
 ### `edit fájl`
@@ -1105,6 +1105,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - Gyorsabb másolás sok kis fájlnál: 180 fájl egy könyvtárban 180 helyett 108 másodperc, az `mc`-ben (F5) is. A nagy fájlok ideje nem változott. Az EXDOS továbbra is minden kiírt szektort ellenőriz.
 - Gyorsabb parancsok: `cut -c1` 800 soron 17 helyett 3,3 másodperc, `sort -n -k2` 800 soron 23 helyett 19, `grep "a.*b.*c.*z$"` 95 KB szövegen 31 helyett 21.
 - Javítás: ha a `cp -r` egy könyvtárat lemezhiba miatt nem tud végigolvasni, hibát jelez. Eddig szó nélkül abbahagyta, és egy másik meghajtóra szóló `mv` ezután törölhette az eredetit.
+- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt a `compose` is lekerült.
 
 **1.25.1** (2026-12-30)
 
