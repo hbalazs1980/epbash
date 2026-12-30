@@ -2,13 +2,10 @@
 
 @VER@
 
-Kézikönyv az Enterprise 128-hoz
-
 Bash-szerű parancsértelmező beépített, Midnight Commander-szerű fájlkezelővel, játékindítóval, kép- és zenelejátszóval, több mint 130 paranccsal.
 
 ![Az mc, a Midnight Commander-szerű fájlkezelő](kepek/mc.png)
 
-Telepítés, indítás, használat és az összes parancs leírása, képernyőképekkel.
 ---
 
 # Mi az EPBASH?
