@@ -64,7 +64,10 @@ def img(lo, hi):
     k = [a for a in mem if lo <= a < hi]
     return bytearray(mem.get(a, 0) for a in range(lo, max(k) + 1)) if k else bytearray()
 core = img(0x100, 0x10000)
-top = 0x100 + len(core)
+# The EXOS 2.x starts a .COM with the interrupts on; one in the wrong 0.1 ms hangs the machine, and the length of the file decides the moment.
+# So this fills the core up to a length that has been tried (test/indit.py; crt.s: first). After a change of it: all RAM sizes, German ROMs too.
+PAD = int(os.environ.get('PAD', '0'))
+core += bytes(max(0, PAD - len(core))); top = 0x100 + len(core)
 if top > 0x8000: print('CORE TOO BIG by', top - 0x8000)
 out = bytearray(); tab = []
 for b in BANK:

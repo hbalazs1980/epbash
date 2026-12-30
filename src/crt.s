@@ -4,33 +4,7 @@
 	.area	_CODE
 B2	= 0xB2
 B3	= 0xB3
-start:
-	ld	sp, #fstk
-	im	1
-	ld	bc, #0
-	rst	#0x30			; EXOS 24: a segment for the data (page 3)
-	.db	24
-	or	a
-	jr	z, 1$
-	jp	quit0			; (a shared one is no good either)
-1$:	ld	a, c
-	ld	(_dseg), a
-	out	(B3), a
-	ld	hl, #0xC000
-	ld	de, #0xC001
-	ld	bc, #0x3FFF
-	ld	(hl), #0
-	ldir
-	ld	sp, #0xFFF0
-	ld	bc, #l__INITIALIZER
-	ld	a, b
-	or	c
-	jr	z, 2$
-	ld	de, #s__INITIALIZED
-	ld	hl, #s__INITIALIZER
-	ldir
-2$:	call	_hal_init		; (exits when we can't run)
-	jp	_main
+	jp	first
 ; back to the BASIC
 quit:
 _hal_exit2::
@@ -909,7 +883,51 @@ _selfm:: .ds	48
 _pb::	.ds	140
 _pc::	.ds	140
 bstk::	.ds	192
-bstke::	.ds	400
+bstke::
+; the start; it lies in the lowest part of the stack for the EXDOS calls, which comes into use later
+first:	di				; The EXOS starts a loaded program with the interrupts on while its mark "80h: on the stack of the system" is still set
+	xor	a			; (32 79 BF at 15Dh of its ROM, 2.1 to 2.4): an interrupt in the last part of that time leaves the mark there, then
+	out	(B2), a			; every EXOS call fails or the machine hangs. So we wipe it: where it is, that ROM tells
+	ld	a, (0x815D)
+	ld	hl, (0x815E)
+	sub	#0x32
+	ld	b, a
+	ld	a, #0xFF
+	out	(B2), a
+	ld	a, h
+	sub	#0xBF
+	or	b
+	jr	nz, 3$
+	ld	(hl), a
+3$:	ld	sp, #fstk
+	im	1
+	ei
+	ld	bc, #0
+	rst	#0x30			; EXOS 24: a segment for the data (page 3)
+	.db	24
+	or	a
+	jr	z, 1$
+	jp	quit0			; (a shared one is no good either)
+1$:	ld	a, c
+	ld	(_dseg), a
+	out	(B3), a
+	ld	hl, #0xC000
+	ld	de, #0xC001
+	ld	bc, #0x3FFF
+	ld	(hl), #0
+	ldir
+	ld	sp, #0xFFF0
+	ld	bc, #l__INITIALIZER
+	ld	a, b
+	or	c
+	jr	z, 2$
+	ld	de, #s__INITIALIZED
+	ld	hl, #s__INITIALIZER
+	ldir
+2$:	ld	hl, #_main		; (behind _hal_init, which exits when we can't run)
+	push	hl
+	jp	_hal_init
+	.ds	400 - (. - bstke)
 fstk::
 	.area	_THUNK
 	.area	_HOME
