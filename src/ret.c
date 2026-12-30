@@ -138,16 +138,17 @@ u8 ret_init(cc *cwd) {
   return ret_st;
 }
 /* What EPVI or EPZ80 wants, in t: "RUNB", the path, 0, keys, 0 = run this BASIC program or assembler source ("RUNC", or BASRUN=basc in bash.rc: compile the BASIC program and run that); "DBUG" = the same source in
-   EPZ80, a .bas in EPBA (all three may ask: EPVI, EPBA for the machine code of a program, EPZ80 to go back from it); "EDIT" = this file in EPVI. m = the lines which are waiting; new lines come before them */
+   EPZ80, a .bas in EPBA (all three may ask: EPVI, EPBA for the machine code of a program, EPZ80 to go back from it); "EDIT" = this file in EPVI; "RUNA" = RUNC, but EPBA asks and EPBA comes back. m = the lines which are waiting; new lines come before them */
 static char *want(char *t, char *m) {
   char *q, *vi = 0, *k = t + strlen(t) + 1, *f = t + 4; Sb b; u8 a;
-  a = !memcmp(t, "RUNB", 4) ? 1 : !memcmp(t, "RUNC", 4) ? 4 : !memcmp(t, "DBUG", 4) ? 2 : !memcmp(t, "EDIT", 4) ? 3 : 0;
+  a = !memcmp(t, "RUNB", 4) ? 1 : !memcmp(t, "RUNC", 4) ? 4 : !memcmp(t, "RUNA", 4) ? 5 : !memcmp(t, "DBUG", 4) ? 2 : !memcmp(t, "EDIT", 4) ? 3 : 0;
   if (!a) return m;
   q = t; while ((q = strchr(q, BS)) != 0) *q = '/';
   if (a == 1 && (extis(f, ".asm") || extis(f, ".z80") || extis(f, ".s") || extis(f, ".inc"))) a = 0;
   if (a == 1 && *(q = vgets("BASRUN"))) a = eq(q, "basc") ? 4 : 1;
   q = m;
-  if (!memcmp(m, "asm -E '", 8)) {      /* this line would start EPVI, too */
+  if (a == 5) vi = "epba";              /* EPBA comes back, and after it whatever was waiting */
+  else if (!memcmp(m, "asm -E '", 8)) {      /* this line would start EPVI, too */
     vi = m + 8; q = strchr(vi, '\''); if (q) *q++ = 0;
     if (q && (q = strchr(q, '\n')) != 0) q++; else q = vi + strlen(vi);
   } else {
@@ -157,7 +158,7 @@ static char *want(char *t, char *m) {
   }
   sb_init(&b);
   if (a == 1) { sb_s(&b, "basic '"); sb_s(&b, f); sb_s(&b, "'\n#v '"); }
-  else if (!a || a == 4) { sb_s(&b, a ? "basc -er '" : "asm -epr '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
+  else if (!a || a >= 4) { sb_s(&b, a ? "basc -er '" : "asm -epr '"); sb_s(&b, f); sb_s(&b, "'\nasm -E '"); }
   else if (a == 2) {
     cc *d = extis(f, ".bas") ? "epba" : "epz80";
     sb_s(&b, d); sb_s(&b, " '"); sb_s(&b, f); sb_s(&b, "' '\033"); sb_s(&b, k); sb_c(&b, '\'');
