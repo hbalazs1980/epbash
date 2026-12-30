@@ -4804,9 +4804,16 @@ flsh::	ld	a, (ocnt)
 	ld	(ocnt), a
 	ld	de, #obuf
 	ld	a, (chn)
-	rst	#0x30
+	or	a
+	jr	nz, 1$
+	ld	a, (fst)
+	or	a
+	jr	z, 1$
+	call	con
+	jr	2$
+1$:	rst	#0x30
 	.db	8
-	pop	hl
+2$:	pop	hl
 	pop	de
 	pop	bc
 	jr	exo
@@ -4856,9 +4863,43 @@ outs:	ld	a, b
 	ret
 2$:	call	flsh
 	ld	a, (chn)
-	rst	#0x30
+	or	a
+	jr	nz, 3$
+	ld	a, (fst)
+	or	a
+	jr	nz, 4$
+3$:	rst	#0x30
 	.db	8
 	jp	exo
+4$:	push	bc			; the text page: piece by piece
+	ld	a, b
+	or	a
+	jr	nz, 5$
+	ld	a, c
+	cp	#OBN+1
+	jr	c, 6$
+5$:	ld	c, #OBN
+6$:	ld	b, #0
+	ld	a, c
+	ld	(ocnt), a
+	ld	hl, #obuf
+	ex	de, hl
+	ldir
+	pop	bc
+	push	hl
+	ld	h, b
+	ld	l, c
+	ld	c, a
+	ld	b, #0
+	or	a
+	sbc	hl, bc
+	ld	b, h
+	ld	c, l
+	pop	de
+	ld	a, b
+	or	c
+	ret	z
+	jr	2$
 outz:	ld	a, (hl)
 	inc	hl
 	or	a
@@ -4900,7 +4941,7 @@ prnum::	call	ntos
 	ld	(hl), #' '
 	inc	bc
 	pop	de
-	jr	outs
+	jp	outs
 prnl::	ld	de, #scrlf
 	ld	bc, #2
 	jp	outs
@@ -5072,6 +5113,10 @@ vtab:	ld	c, (hl)
 	jr	vtab
 close1:	rst	#0x30			; (it may not be open)
 	.db	3
+vdy:	push	af
+	ld	a, #1
+	ld	(vdty), a
+	pop	af
 	ret
 ; the text page: A = its rows, C = its mode, B: where it stands
 tpage:	push	af
@@ -5099,9 +5144,7 @@ tpage:	push	af
 	ld	a, #102
 	ld	de, #dvid
 	call	opn1
-	xor	a
-	ld	de, #dedi
-	call	opn1
+	call	vnew
 	pop	bc
 	pop	de			; D = rows
 	ld	e, b
@@ -5112,6 +5155,7 @@ disp:	rst	#0x30
 	jp	exo
 opn1:	rst	#0x30
 	.db	1
+	call	vdy
 	jp	exo
 vtx:	.db	24, 40, 23, 0, 29, 102, 30, 105, 0
 dvid:	.db	6
@@ -5213,6 +5257,1522 @@ cfont::	ld	b, #4			; CLEAR FONT
 	jp	disp
 ; SET CHARACTER, PALETTE, ...: one after the other by the compiler with oesc, oby
 
+;======== the text page, drawn straight into the video memory =========
+; The EDITOR of the EXOS needs 2 ms for a character and 40 ms for a new line. The page belongs to the channel 102 (VIDEO); its variables
+; stand behind its characters in the segment FFh (vp): 54 words: where the rows begin (scrolling turns them round); 6Fh / 70h the bits of
+; the ink for the points / the character, 75h / 76h the row and the column, 77h / 78h the rows and the columns.
+; A page of 80 columns has the points as well, 9 rows of 80 bytes for a row of text.
+; It does what the EDITOR does: lines end two columns before the edge, a word that does not fit goes to the next line, which is
+; inserted there (soft: the row goes on in the next one). fst = 0: the EDITOR is there, as channel 0.
+fst	= RV+182
+crow	= RV+183
+ccol	= RV+184
+vdty	= RV+185		; a channel was opened or closed: the page may have moved
+vp	= RV+186
+sh	= RV+188		; the characters, in page 2
+px	= RV+190		; the points or the characters, for the line table
+rws	= RV+192
+cls_	= RV+193
+est	= RV+194		; an ESC was the last character
+m80	= RV+195
+soft	= RV+196		; 28 rows, the first one is 1
+mkc	= RV+224		; the bits of the colour
+mkp	= RV+225
+irow	= RV+226		; the row where the INPUT begins (scrolling moves it)
+icol	= RV+227
+ssp	= RV+228
+cnt2	= RV+232
+sav	= RV+234
+stp	= RV+244
+gl_	= RV+236		; INPUT: characters, the cursor
+gp	= RV+237
+inkd	= RV+238		; a colour was used: the EDITOR draws the rest of a line again and again
+lrow	= RV+239		; the last row that was used
+fresh	= RV+241		; the page is empty: the first text has the INK 1 (the EDITOR does that)
+rsta	= RV+242		; where the last piece of text began
+wrt	= RV+240		; something was written since the cursor was moved
+rmax	= 27
+; NZ: the page is not as expected
+vadr:	ld	a, #102
+	ld	b, #2
+	rst	#0x30
+	.db	11
+	or	a
+	ret	nz
+	ld	a, d
+	cp	#1
+	jr	z, 9$
+	cp	#3
+	jr	nc, 9$
+	ld	(m80), a
+	ld	a, c
+	ld	(rws), a
+	cp	#rmax+1
+	jr	nc, 9$
+	ld	a, b
+	ld	(cls_), a
+	ld	a, #102
+	ld	b, #3
+	rst	#0x30
+	.db	11
+	or	a
+	ret	nz
+	ld	(px), bc
+	ld	a, (m80)
+	or	a
+	jr	nz, 1$
+	ld	d, b
+	ld	e, c
+1$:	ld	a, d
+	cp	#0xC0
+	jr	c, 9$
+	res	6, d
+	ld	(sh), de
+	ld	a, (cls_)
+	ld	l, a
+	ld	h, #0
+	ex	de, hl
+	ld	a, (rws)
+	ld	b, a
+2$:	add	hl, de
+	djnz	2$
+	ld	(vp), hl
+	ld	a, h
+	cp	#0xBF
+	jr	nc, 9$
+	in	a, (0xB2)
+	push	af
+	ld	a, #0xFF
+	out	(0xB2), a
+	ld	de, #0x77
+	add	hl, de
+	ld	a, (rws)
+	cp	(hl)
+	jr	nz, 3$
+	inc	hl
+	ld	a, (cls_)
+	cp	(hl)
+3$:	ld	h, a
+	pop	bc
+	ld	a, b
+	out	(0xB2), a
+	ld	a, h
+	jr	nz, 9$
+	xor	a
+	ld	(vdty), a
+	ret
+9$:	or	#0xFF
+	ret
+; the page is new
+vnew:	call	vadr
+	jr	nz, vslow
+	ld	a, #1
+	ld	(fst), a
+	ld	(crow), a
+	ld	(ccol), a
+	call	vcof
+sofz:	ld	hl, #soft
+	ld	b, #rmax+1
+	xor	a
+1$:	ld	(hl), a
+	inc	hl
+	djnz	1$
+	inc	a
+	ld	(lrow), a
+	ld	(fresh), a
+	ret
+; the first text of an empty page
+frsh:	push	hl
+	push	de
+	push	bc
+	xor	a
+	ld	(fresh), a
+	ld	de, #sink
+	ld	bc, #3
+	ld	a, #102
+	rst	#0x30
+	.db	8
+	call	inkm
+	pop	bc
+	pop	de
+	pop	hl
+	ret
+sink:	.db	27, 'I', 1
+vslow:	xor	a
+	ld	(fst), a
+	ld	d, #28			; INPUT: from the cursor on, not the whole line
+	ld	bc, #0x0120
+	call	vset1
+	xor	a
+	ld	de, #dedi
+	jp	opn1
+; the EDITOR has to go on (a code which only it knows): it gets the text of the page
+toslow:	ld	a, (vdty)
+	or	a
+	call	nz, vadr
+	ld	hl, (arp)		; it is kept in the free memory: the EDITOR clears the page
+	ld	(stp), hl
+	ld	de, #2200
+	add	hl, de
+	jp	c, vslow
+	sbc	hl, sp
+	jp	nc, vslow
+	ld	b, #1
+1$:	push	bc
+	ld	a, b
+	ld	(cnt2), a
+	call	con0
+	ld	a, (cnt2)
+	ld	b, a
+	call	rowad
+	ld	de, #lbuf
+	ld	a, (cls_)
+	ld	c, a
+	ld	b, #0
+	push	bc
+	ldir
+	pop	bc
+	call	con9
+	ld	de, (stp)
+	ld	hl, #lbuf
+	ld	a, (cls_)
+	ld	c, a
+	ld	b, #0
+	ldir
+	ld	(stp), de
+	pop	bc
+	inc	b
+	ld	a, (rws)
+	cp	b
+	jr	nc, 1$
+	call	vslow
+	ld	hl, (arp)
+	ld	(stp), hl
+	ld	b, #1
+2$:	push	bc
+	call	toat
+	ld	a, (cls_)
+	sub	#2
+	ld	c, a			; without the blanks at the end
+	ld	b, #0
+	ld	hl, (stp)
+	add	hl, bc
+3$:	dec	hl
+	ld	a, (hl)
+	and	#0x7F
+	cp	#' '
+	jr	nz, 4$
+	dec	c
+	jr	nz, 3$
+	jr	7$
+4$:	ld	hl, (stp)
+	push	bc
+	ld	b, c
+5$:	ld	a, (hl)
+	and	#0x7F
+	cp	#' '
+	jr	nc, 6$
+	or	#0x80
+6$:	ld	(hl), a
+	inc	hl
+	djnz	5$
+	pop	bc
+	ld	de, (stp)
+	xor	a
+	rst	#0x30
+	.db	8
+7$:	ld	hl, (stp)
+	ld	a, (cls_)
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	ld	(stp), hl
+	pop	bc
+	inc	b
+	ld	a, (rws)
+	cp	b
+	jr	nc, 2$
+	ld	bc, (crow)
+	ld	a, b
+	ld	b, c
+	ld	c, a
+	jr	toat1
+toat:	ld	c, #1
+; row B, column C for the EDITOR
+toat1:	ld	hl, #xbuf+100
+	push	hl
+	ld	(hl), #27
+	inc	hl
+	ld	(hl), #'='
+	inc	hl
+	ld	a, b
+	add	a, #' '
+	ld	(hl), a
+	inc	hl
+	ld	a, c
+	add	a, #' '
+	ld	(hl), a
+	pop	de
+	ld	bc, #4
+	xor	a
+	rst	#0x30
+	.db	8
+	ret
+; the segments of the page, a stack which is not in them
+con0:	pop	de
+	ld	(ssp), sp
+	ld	sp, #obuf
+	in	a, (0xB1)
+	ld	c, a
+	in	a, (0xB2)
+	ld	b, a
+	push	bc
+	ld	a, #0xFF
+	out	(0xB2), a
+	push	de
+	ret
+con9:	pop	de
+	pop	bc
+	ex	af, af'
+	ld	a, c
+	out	(0xB1), a
+	ld	a, b
+	out	(0xB2), a
+	ex	af, af'
+	ld	sp, (ssp)
+	push	de
+	ret
+; C characters from obuf -> A = the error of the EXOS
+con:	ld	a, (vdty)
+	or	a
+	jr	z, 1$
+	push	bc
+	call	vadr
+	pop	bc
+	jr	z, 1$
+	push	bc			; (it is gone or somewhere else)
+	call	vslow
+	pop	bc
+	jp	cslow
+1$:	ld	a, c
+	ld	(cnt2), a
+	call	con0
+	push	ix
+	ld	a, (cnt2)
+	ld	b, a
+	call	inkm
+	ld	hl, #obuf
+	ld	a, (est)
+	or	a
+	jp	nz, cesc
+cnext:	ld	a, b
+	or	a
+	jr	z, cend
+; the characters which can be put at once: DE = the first one, C = how many
+	ld	a, (cls_)
+	dec	a
+	ld	c, a
+	ld	a, (ccol)
+	sub	c
+	jr	nc, cone		; behind the edge
+	neg
+	ld	c, a
+	cp	b
+	jr	c, 1$
+	ld	c, b
+1$:	ld	d, h
+	ld	e, l
+	push	bc
+	ld	b, c
+	ld	c, #0
+2$:	ld	a, (hl)
+	sub	#0x20
+	cp	#0x80
+	jr	nc, 3$
+	inc	hl
+	inc	c
+	djnz	2$
+3$:	ld	a, c
+	pop	bc
+	or	a
+	jr	z, cone
+	ld	c, a
+	ld	a, (fresh)
+	or	a
+	call	nz, frsh
+	push	bc
+	push	hl
+	call	putr
+	pop	hl
+	pop	bc
+	ld	a, (ccol)
+	ld	(rsta), a
+	add	a, c
+	ld	(ccol), a
+	ld	a, b
+	sub	c
+	ld	b, a
+	ld	a, #1
+	ld	(wrt), a
+	call	used
+	call	nz, tail
+	jp	cnext
+cend:	xor	a
+cend1:	pop	ix
+	call	con9
+	ret
+cone:	ld	a, (hl)
+	inc	hl
+	dec	b
+	push	hl
+	push	bc
+	ld	hl, #cone9
+	push	hl
+	cp	#13
+	jr	z, cnl
+	cp	#9
+	jp	z, ctab
+	cp	#26
+	jp	z, cclr
+	cp	#27
+	jp	z, cesc0
+	cp	#25
+	jr	z, cbad
+	cp	#24
+	jr	z, cbad
+	cp	#0x20
+	ret	c
+	cp	#0xA0
+	jr	nc, chigh
+	jp	covf
+cone9:	pop	bc
+	pop	hl
+	jp	cnext
+chigh:	cp	#0xC0
+	jr	c, cbad
+	cp	#0xF0
+	ret	c
+; only the EDITOR knows it: the rest goes there
+cbad:	pop	hl
+	pop	bc
+	pop	hl
+	inc	b
+	dec	hl
+	ld	(sav), hl
+	ld	a, b
+	ld	(cnt2+1), a
+	pop	ix
+	call	con9
+	call	toslow
+	ld	de, (sav)
+	ld	bc, (cnt2)
+	ld	c, b
+	ld	b, #0
+	xor	a
+	rst	#0x30
+	.db	8
+	ret
+cslow:	ld	b, #0
+	ld	de, #obuf
+	xor	a
+	rst	#0x30
+	.db	8
+	ret
+cnl:	ld	a, (fresh)
+	or	a
+	call	nz, frsh
+	call	used
+	ld	a, (wrt)
+	jr	nz, 0$
+	inc	a
+0$:	or	a
+	call	z, tail1
+	xor	a
+	ld	(wrt), a
+	ld	a, #1
+	ld	(ccol), a
+	ld	a, (rws)
+	ld	c, a
+	ld	a, (crow)
+	cp	c
+	jr	nc, 1$
+	inc	a
+	ld	(crow), a
+	call	used
+	ret	z
+	ld	c, #1
+	jp	redr
+1$:	ld	b, #1
+	jp	scup
+; the row crow is in use: the ones before it as well. NZ: a colour was used
+used:	ld	a, (inkd)
+	or	a
+	ld	a, (crow)
+	jr	nz, 1$
+	push	hl
+	ld	hl, #lrow
+	cp	(hl)
+	jr	c, 0$
+	ld	(hl), a
+0$:	pop	hl
+	xor	a
+	ret
+1$:	push	hl
+	push	bc
+	ld	hl, #lrow
+2$:	ld	a, (crow)
+	dec	a
+	cp	(hl)
+	jr	c, 3$
+	jr	z, 3$
+	inc	(hl)
+	push	hl
+	ld	b, (hl)
+	call	rowc
+	pop	hl
+	jr	2$
+3$:	inc	a
+	cp	(hl)
+	jr	c, 4$
+	ld	(hl), a
+4$:	pop	bc
+	pop	hl
+	or	#1
+	ret
+; the blanks behind the cursor (tail: only if there is nothing else) have the colour of now
+tail:	push	hl
+	push	bc
+	call	tlen
+	ld	a, (ccol)
+	cp	c
+	jr	c, 9$
+	ld	c, a
+	ld	a, (m80)
+	or	a
+	ld	a, c
+	jr	z, tail2
+	ld	a, (crow)		; 80 columns: the blanks before it as well if it is alone in the row
+	ld	b, a
+	call	rowad
+	ld	a, (rsta)
+	ld	b, a
+1$:	dec	b
+	ld	a, #1
+	jr	z, tail2
+	ld	a, (hl)
+	inc	hl
+	and	#0x7F
+	cp	#' '
+	jr	z, 1$
+	ld	a, c
+	jr	tail2
+9$:	pop	bc
+	pop	hl
+	ret
+tail1:	push	hl
+	push	bc
+	call	tlen
+	ld	a, (ccol)
+	cp	c
+	jr	nc, tail2
+	ld	a, c
+tail2:	ld	c, a
+	call	redr
+	pop	bc
+	pop	hl
+	ret
+; C = the column behind the last character of the row crow
+tlen:	ld	a, (crow)
+	ld	b, a
+	call	rowad
+	ld	a, (cls_)
+	ld	c, a
+	ld	b, #0
+	add	hl, bc
+	inc	c
+1$:	dec	hl
+	ld	a, (hl)
+	and	#0x7F
+	cp	#' '
+	ret	nz
+	dec	c
+	ld	a, c
+	dec	a
+	jr	nz, 1$
+	ret
+; the row crow from the column C on in the colour of now
+redr:	ld	a, (cls_)
+	sub	c
+	ret	c
+	inc	a
+	ld	b, a			; characters
+	push	bc
+	ld	a, (crow)
+	ld	b, a
+	call	rowad
+	pop	bc
+	ld	d, #0
+	ld	e, c
+	dec	e
+	add	hl, de
+	ld	a, (ccol)
+	push	af
+	ld	a, c
+	ld	(ccol), a
+	ld	c, b
+	ld	b, #0
+	push	bc
+	ld	de, #xbuf+90
+	push	de
+	ldir
+	pop	de
+	pop	bc
+	call	putr
+	pop	af
+	ld	(ccol), a
+	ret
+ctab:	ld	a, (ccol)
+	dec	a
+	and	#0xF8
+	add	a, #9
+	ld	c, a
+	ld	a, (cls_)
+	sub	#2
+	cp	c
+	jr	nc, 1$
+	ld	hl, (lrow)
+	ld	a, (crow)
+	cp	l
+	jp	c, cnl
+	call	cnl			; the last row of the text: it goes on in a new one
+	ld	hl, (crow)
+	ld	h, #0
+	ld	de, #soft-1
+	add	hl, de
+	ld	(hl), #1
+	ret
+1$:
+	ld	a, c
+	ld	(ccol), a
+	ret
+; ESC: only the cursor is ours, the VIDEO gets the others with all that follows
+cesc0:	pop	hl
+	pop	bc
+	pop	hl
+	inc	b
+	dec	hl
+cesc:	ld	a, (est)
+	or	a
+	jr	nz, 1$
+	ld	a, b
+	cp	#4
+	jr	c, 1$
+	inc	hl
+	ld	a, (hl)
+	dec	hl
+	cp	#'='
+	jr	nz, 1$
+	push	hl
+	push	bc
+	inc	hl
+	inc	hl
+	ld	a, (hl)
+	sub	#' '
+	ld	b, a
+	inc	hl
+	ld	a, (hl)
+	sub	#' '
+	ld	c, a
+	ld	a, (rws)
+	cp	b
+	jr	c, 2$
+	ld	a, (cls_)
+	cp	c
+	jr	c, 2$
+	ld	a, b			; 0 = as it is
+	or	a
+	jr	z, 3$
+	ld	(crow), a
+3$:	ld	a, c
+	or	a
+	jr	z, 4$
+	ld	(ccol), a
+4$:	xor	a
+	ld	(wrt), a
+	pop	bc
+	pop	hl
+	inc	hl
+	inc	hl
+	inc	hl
+	inc	hl
+	ld	a, b
+	sub	#4
+	ld	b, a
+	jp	cnext
+2$:	pop	bc
+	pop	hl
+1$:	ex	de, hl
+	ld	c, b
+	ld	b, #0
+	ld	a, c
+	cp	#2
+	ld	a, #0
+	jr	nc, 5$
+	inc	a
+5$:	ld	(est), a
+	ld	ix, (vp)
+	ld	a, (crow)
+	ld	0x75(ix), a
+	ld	a, (ccol)
+	ld	0x76(ix), a
+	ld	a, #102
+	rst	#0x30
+	.db	8
+	ld	c, a
+	ld	a, 0x75(ix)
+	ld	(crow), a
+	ld	a, 0x76(ix)
+	ld	(ccol), a
+	ld	a, c
+	jp	cend1
+inkm:	push	hl
+	push	de
+	ld	hl, (vp)
+	ld	de, #0x6F
+	add	hl, de
+	ld	a, (hl)
+	inc	hl
+	ld	h, (hl)
+	ld	l, a
+	ld	a, h
+	ld	h, l
+	ld	l, a
+	ld	(mkc), hl
+	ld	a, h
+	or	l
+	jr	z, 1$
+	ld	(inkd), a
+1$:	pop	de
+	pop	hl
+	ret
+cclr:	call	sofz
+	ld	hl, #0x0101
+	ld	(crow), hl
+	ld	b, #0
+1$:	inc	b
+	push	bc
+	call	rowc
+	pop	bc
+	ld	a, (rws)
+	cp	b
+	jr	nz, 1$
+	ret
+; row B: HL = its characters. Keeps BC
+rowof:	ld	hl, (vp)
+	ld	a, b
+	dec	a
+	add	a, a
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ret
+rowad:	call	rowof
+	ld	hl, (sh)
+	add	hl, de
+	ret
+; DE = offset of a row -> HL = its address for the Nick. Keeps BC, DE
+rown:	ld	hl, (px)
+	ld	a, (m80)
+	or	a
+	jr	z, 1$
+	push	de
+	add	hl, de
+	ex	de, hl			; + 9 * DE
+	pop	hl
+	push	hl
+	add	hl, hl
+	add	hl, hl
+	add	hl, hl
+	add	hl, de
+	pop	de
+	ret
+1$:	add	hl, de
+	ret
+; HL = an address of the Nick: its segment into page 1
+map1:	ld	a, h
+	rlca
+	rlca
+	or	#0xFC
+	out	(0xB1), a
+	res	7, h
+	set	6, h
+	ret
+; clears the row B
+rowc:	call	rowad
+	push	de
+	ld	d, h
+	ld	e, l
+	inc	de
+	ld	a, (cls_)
+	ld	c, a
+	dec	c
+	ld	b, #0
+	ld	a, (mkc)
+	or	#' '
+	ld	(hl), a
+	ldir
+	pop	de
+	ld	a, (mkp)
+	ld	c, a
+	ld	a, (m80)
+	or	a
+	ret	z
+	call	rown
+	ld	b, #9			; 9 * 80 bytes
+1$:	push	bc
+	push	hl
+	call	map1
+	ld	a, h
+	cp	#0x7F
+	jr	nc, 3$
+2$:	ld	(hl), c
+	ld	d, h
+	ld	e, l
+	inc	de
+	ld	bc, #79
+	ldir
+	jr	4$
+3$:	ld	b, #80			; (perhaps into the next segment)
+31$:	ld	(hl), c
+	inc	hl
+	bit	7, h
+	call	nz, nseg
+	djnz	31$
+4$:	pop	hl
+	ld	de, #80
+	add	hl, de
+	pop	bc
+	djnz	1$
+	ret
+nseg:	in	a, (0xB1)
+	inc	a
+	out	(0xB1), a
+	ld	h, #0x40
+	ret
+; C characters from DE at the cursor
+putr:	push	de
+	push	bc
+	ld	a, (crow)
+	ld	b, a
+	call	rowad
+	push	de
+	ld	a, (ccol)
+	dec	a
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	pop	de
+	ex	(sp), hl		; (the count)
+	ld	c, l
+	ld	b, l
+	pop	hl
+	ex	de, hl			; DE = the place, HL = the offset
+	ex	(sp), hl		; HL = the text
+	push	hl
+	push	bc
+	ld	a, (mkc)
+	ld	c, a
+1$:	ld	a, (hl)
+	and	#0x7F
+	or	c
+	ld	(de), a
+	inc	hl
+	inc	de
+	djnz	1$
+	pop	bc
+	pop	hl
+	pop	de			; the offset
+	ld	a, (m80)
+	or	a
+	ret	z
+	push	hl
+	call	rown
+	ld	a, (ccol)
+	dec	a
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	pop	de			; DE = the text, HL = the points, C = how many
+	ld	b, #9
+	ld	a, #0xB4
+	ld	(pfh+1), a
+	ld	a, #0x80
+	ld	(pfl+1), a
+	ld	a, (mkp)
+	ld	(pfm+1), a
+pt2:	push	bc
+	push	hl
+	push	de
+	call	map1
+	ld	b, c
+	ld	c, l
+	ld	a, h
+	ld	l, b			; BC = the points, IXH = how many
+	ld	b, a
+	ld	a, l
+	.db	0xDD, 0x67		; ld ixh, a
+pfh:	ld	h, #0
+pt3:	ld	a, (de)
+	inc	de
+	and	#0x7F
+pfl:	or	#0
+	ld	l, a
+	ld	a, (hl)
+pfm:	or	#0
+	ld	(bc), a
+	inc	bc
+	bit	7, b
+	jr	z, pt4
+	in	a, (0xB1)
+	inc	a
+	out	(0xB1), a
+	ld	b, #0x40
+pt4:	.db	0xDD, 0x25		; dec ixh
+	jr	nz, pt3
+	ld	hl, #pfl+1
+	ld	a, (hl)
+	xor	#0x80
+	ld	(hl), a
+	jp	m, pt5
+	ld	hl, #pfh+1
+	inc	(hl)
+pt5:	pop	de
+	pop	hl
+	ld	bc, #80
+	add	hl, bc
+	pop	bc
+	djnz	pt2
+	ret
+; the character A does not fit into the line: the next one, with the word before it
+covf:	cp	#' '			; a blank may stand in the last column but one
+	jr	nz, 0$
+	ld	hl, (ccol)
+	ld	a, (cls_)
+	dec	a
+	cp	l
+	ld	a, #' '
+	jr	nz, 0$
+	ld	hl, #xbuf
+	ld	(hl), a
+	ex	de, hl
+	ld	c, #1
+	call	putr
+	ld	hl, #ccol
+	inc	(hl)
+	ld	a, #1
+	ld	(wrt), a
+	call	used
+	ret	z
+	jp	tail
+0$:	push	af
+	ld	hl, #soft
+	ld	a, (crow)
+	ld	b, a
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	ld	a, (hl)
+	or	a
+	jr	nz, 2$			; it goes on in the next row
+	ld	a, (rws)
+	cp	b
+	jr	nz, 1$
+	push	bc
+	ld	b, #1
+	call	scup
+	pop	bc
+	dec	b
+	ld	a, b
+	ld	(crow), a
+	jr	11$
+1$:	push	bc
+	inc	b
+	ld	a, (lrow)
+	cp	b
+	jr	c, 10$
+	inc	a
+	ld	(lrow), a
+10$:	call	scdn
+	pop	bc
+11$:	ld	hl, #soft
+	ld	e, b
+	ld	d, #0
+	add	hl, de
+	ld	(hl), #1
+2$:	ld	hl, (ccol)		; from the last column: nothing moves
+	ld	a, (cls_)
+	cp	l
+	jr	nz, 20$
+	call	covi
+	jr	7$
+20$:
+	call	rowad
+	ld	a, (cls_)
+	sub	#2
+	ld	c, a
+	ld	e, a
+	ld	d, #0
+	add	hl, de			; (behind the last one)
+	ld	b, #0
+3$:	dec	hl
+	ld	a, (hl)
+	call	wchr
+	jr	nc, 4$
+	inc	b
+	dec	c
+	jr	nz, 3$
+	ld	b, #0			; one word fills the line
+4$:	ld	a, c			; the place is blank
+	inc	a
+	ld	(ccol), a
+	ld	a, b
+	or	a
+	push	bc
+	push	hl
+	call	z, covi
+	pop	hl
+	pop	bc
+	jr	z, 7$
+	inc	hl
+	ld	de, #xbuf
+	push	bc
+	ld	c, b
+	ld	b, #0
+	ldir
+	pop	bc
+	push	bc
+	call	blan
+	call	covi
+	pop	bc
+	push	bc
+	call	cov9
+	ld	c, b
+	ld	de, #xbuf
+	call	putr
+	pop	bc
+	ld	a, b
+	inc	a
+	ld	(ccol), a
+	jr	71$
+7$:	call	cov9
+71$:	pop	af
+	pop	hl			; the character once more
+	pop	bc
+	pop	hl
+	inc	b
+	dec	hl
+	jp	cnext
+covi:	ld	a, (inkd)
+	or	a
+	ld	a, (ccol)
+	ld	c, a
+	call	nz, redr
+	xor	a
+	ret
+cov9:	ld	hl, #crow
+	inc	(hl)
+	ld	a, #1
+	ld	(ccol), a
+	ret
+; carry: A belongs to a word for the EDITOR
+wchr:	and	#0x7F
+	cp	#0x27
+	jr	z, 1$
+	cp	#'.'
+	jr	z, 1$
+	cp	#'0'
+	ccf
+	ret	nc
+	cp	#'9'+1
+	ret	c
+	and	#0xDF
+	cp	#'A'
+	ccf
+	ret	nc
+	cp	#'Z'+1
+	ret
+1$:	scf
+	ret
+; B blanks at the cursor
+blan:	ld	c, b
+	ld	hl, #xbuf+90
+	ld	d, h
+	ld	e, l
+1$:	ld	(hl), #' '
+	inc	hl
+	djnz	1$
+	jp	putr
+; the rows B ... the last one go up / down, one row is blank then
+scup:	ld	a, (irow)
+	dec	a
+	ld	(irow), a
+	call	lpt
+	jr	nz, sexu
+	push	bc
+	call	rowof			; DE = the first one, it will be the last one
+	ld	a, (rws)
+	sub	b
+	jr	z, 2$
+	push	de
+	dec	hl
+	ld	d, h
+	ld	e, l
+	inc	hl
+	inc	hl
+	add	a, a
+	ld	c, a
+	push	bc
+	ld	b, #0
+	ldir
+	pop	bc
+	ex	de, hl
+	pop	de
+	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	ld	hl, #soft		; soft: the same
+	ld	e, b
+	ld	d, #0
+	add	hl, de
+	ld	d, h
+	ld	e, l
+	inc	hl
+	srl	c
+	ld	b, #0
+	ldir
+2$:	pop	bc
+	call	lput
+	ld	a, (rws)
+	jr	snew
+scdn:	call	lpt
+	jr	nz, sexd
+	push	bc
+	ld	c, b
+	ld	a, (rws)
+	ld	b, a
+	call	rowof			; DE = the last one, it will be the first one
+	ld	a, b
+	sub	c
+	jr	z, 2$
+	push	de
+	ld	d, h
+	ld	e, l
+	dec	hl
+	dec	hl
+	add	a, a
+	ld	c, a
+	ld	b, #0
+	push	bc
+	lddr
+	pop	bc
+	ex	de, hl
+	pop	de
+	ld	(hl), d
+	dec	hl
+	ld	(hl), e
+	ld	hl, #soft
+	ld	a, (rws)
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	push	hl
+	ld	d, h
+	ld	e, l
+	dec	hl
+	srl	c
+	lddr
+	pop	hl
+	ld	(hl), b			; (its other half has gone)
+2$:	pop	bc
+	call	lput
+	ld	a, b
+; the row A is a new one
+snew:	ld	b, a
+	ld	hl, #soft
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	ld	(hl), d
+	jp	rowc
+; the page is not on the screen as we think: the VIDEO does it
+sexu:	ld	a, #'U'
+	jr	sexd1
+sexd:	ld	a, #'D'
+sexd1:	ld	hl, #xbuf+100
+	push	hl
+	ld	(hl), #27
+	inc	hl
+	ld	(hl), a
+	inc	hl
+	ld	a, b
+	add	a, #' '
+	ld	(hl), a
+	inc	hl
+	ld	a, (rws)
+	add	a, #' '
+	ld	(hl), a
+	pop	de
+	ld	bc, #4
+	ld	a, #102
+	rst	#0x30
+	.db	8
+	ret
+; the entries of the line table for the rows from B on: HL = the address in the first one, at lptp. NZ: they are not one after the other
+lptp	= RV+230
+lpt:	push	bc
+	call	rowof
+	call	rown
+	ex	de, hl			; DE = the address of the row
+	ld	hl, #0xB914
+	ld	c, #27
+1$:	ld	a, (hl)
+	inc	hl
+	cp	e
+	jr	nz, 2$
+	ld	a, (hl)
+	cp	d
+	jr	z, 3$
+2$:	ld	a, l
+	add	a, #15
+	ld	l, a
+	jr	nc, 21$
+	inc	h
+21$:	dec	c
+	jr	nz, 1$
+	pop	bc
+	inc	c
+	ret
+3$:	dec	hl
+	ld	(lptp), hl
+4$:	ld	a, (rws)		; the others
+	cp	b
+	jr	z, 6$
+	inc	b
+	ld	de, #16
+	add	hl, de
+	push	hl
+	call	rowof
+	call	rown
+	ex	de, hl
+	pop	hl
+	ld	a, (hl)
+	cp	e
+	jr	nz, 6$
+	inc	hl
+	ld	a, (hl)
+	dec	hl
+	cp	d
+	jr	z, 4$
+6$:	pop	bc
+	ret
+lput:	push	bc
+	ld	hl, (lptp)
+1$:	push	hl
+	call	rowof
+	call	rown
+	ex	de, hl
+	pop	hl
+	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	ld	de, #15
+	add	hl, de
+	ld	a, (rws)
+	cp	b
+	jr	z, 2$
+	inc	b
+	jr	1$
+2$:	pop	bc
+	ret
+; ---- INPUT from the keyboard, a line into lbuf: the keys which the EDITOR knows
+ged:	call	flsh
+	xor	a
+	ld	(gl_), a
+	ld	(gp), a
+	ld	bc, (crow)
+	ld	(irow), bc
+gkey:	call	gcon
+	ld	a, #105
+	rst	#0x30
+	.db	5
+	or	a
+	ret	nz
+	push	bc
+	call	gcof
+	pop	bc
+	ld	hl, #gkey
+	push	hl
+	ld	a, b
+	ld	bc, (gl_)		; C = the length, B = the place
+	ld	hl, #lbuf
+	ld	e, b
+	ld	d, #0
+	add	hl, de			; the character under the cursor
+	cp	#13
+	jr	z, gret
+	cp	#0xA4
+	jr	z, gera
+	cp	#0xA0
+	jp	z, gdel
+	cp	#0xA8
+	jp	z, gins
+	cp	#0xB8
+	jp	z, glef
+	cp	#0xBC
+	jp	z, grig
+	cp	#0x20
+	ret	c
+	cp	#0xA0
+	ret	nc
+	ld	e, a			; a character: in place of the old one
+	ld	a, b
+	cp	c
+	jr	c, 1$
+	cp	#250
+	ret	nc
+	inc	a
+	ld	(gl_), a
+1$:	ld	(hl), e
+	ld	hl, #gp
+	inc	(hl)
+	ld	a, e
+	call	outc
+	jp	flsh
+gret:	pop	hl
+	ld	b, #0
+	ld	hl, #lbuf
+	add	hl, bc
+	ld	(hl), b
+	call	gfit
+	call	c, gpos0
+	call	prnl
+	call	flsh
+	xor	a
+	ret
+gera:	ld	a, b
+	or	a
+	ret	z
+	call	gfit
+	jr	nc, 2$
+	call	glef
+	dec	hl
+	ld	bc, (gl_)
+	jr	gdel
+2$:	ld	hl, #gl_		; more than one row: only at the end
+	dec	(hl)
+	inc	hl
+	dec	(hl)
+	ld	hl, (crow)		; L = the row, H = the column
+	dec	h
+	jr	nz, 3$
+	dec	l
+	ld	(crow), hl
+	call	con0
+	call	gend
+	call	con9
+3$:	ld	a, h
+	ld	(ccol), a
+	push	hl
+	ld	a, #' '
+	call	outc
+	call	flsh
+	pop	hl
+	ld	(crow), hl
+	ret
+gdel:	ld	a, c
+	sub	b
+	ret	z
+	call	gfit
+	ret	nc
+	ld	d, h
+	ld	e, l
+	inc	hl
+	push	bc
+	ld	c, a
+	ld	b, #0
+	ldir
+	pop	bc
+	dec	c
+	ld	a, c
+	ld	(gl_), a
+; the line from B on once more, a blank at the end
+gtail:	ld	a, #' '
+	ld	hl, #lbuf
+	ld	e, c
+	ld	d, #0
+	add	hl, de
+	ld	(hl), a
+	ld	e, b
+	ld	hl, #lbuf
+	add	hl, de
+	ex	de, hl
+	ld	a, c
+	sub	b
+	inc	a
+	ld	c, a
+	ld	b, #0
+	call	outs
+	call	flsh
+	ld	a, (gp)
+	jr	gposa
+gins:	ld	a, b
+	cp	c
+	ret	z
+	inc	c
+	call	gfit
+	ret	nc
+	ld	a, c
+	ld	(gl_), a
+	push	bc
+	ld	hl, #lbuf
+	ld	b, #0
+	add	hl, bc
+	ld	d, h
+	ld	e, l
+	dec	hl
+	pop	bc
+	push	bc
+	ld	a, c
+	sub	b
+	ld	c, a
+	ld	b, #0
+	lddr
+	ld	a, #' '
+	ld	(de), a
+	pop	bc
+	jr	gtail
+glef:	ld	a, b
+	or	a
+	ret	z
+	dec	a
+	jr	gpos
+grig:	ld	a, b
+	cp	c
+	ret	z
+	inc	a
+gpos:	ld	c, a
+	call	gfit
+	ret	nc
+	ld	a, c
+gposa:	ld	(gp), a
+gposb:	ld	hl, (irow)
+	add	a, h
+	ld	h, a
+	ld	(crow), hl
+	ret
+gpos0:	ld	a, (gl_)
+	jr	gposb
+; carry: C characters (or the whole line) end in the row where they begin
+gfit:	push	af
+	push	bc
+	ld	a, (gl_)
+	cp	c
+	jr	nc, 1$
+	ld	a, c
+1$:	ld	b, a
+	ld	a, (icol)
+	add	a, b
+	jr	c, 2$
+	ld	b, a
+	ld	a, (cls_)
+	cp	b
+	ccf
+	jr	3$
+2$:	or	a
+3$:	pop	bc
+	jr	c, 4$
+	pop	af
+	or	a
+	ret
+4$:	pop	af
+	scf
+	ret
+; HL = the row L: H = the column of the last character there
+gend:	push	hl
+	ld	b, l
+	call	rowad
+	ld	a, (cls_)
+	sub	#2
+	ld	c, a
+	ld	b, #0
+	add	hl, bc
+1$:	dec	hl
+	ld	a, (hl)
+	and	#0x7F
+	cp	#' '
+	jr	nz, 2$
+	dec	c
+	jr	nz, 1$
+	inc	c
+2$:	pop	hl
+	ld	h, c
+	ret
+; the cursor: gch = the character under it
+gch	= RV+243
+gcon:	call	con0
+	push	ix
+	call	gcel
+	ld	a, (hl)
+	ld	(gch), a
+	ld	hl, (vp)
+	ld	de, #0x71
+	add	hl, de
+	ld	a, (hl)			; its colour
+	ld	(mkp), a
+	inc	hl
+	ld	a, (hl)
+	and	#0x80
+	ld	(mkc), a
+	ld	de, #gcch
+gput:	ld	c, #1
+	call	putr
+	pop	ix
+	call	con9
+	ret
+gcch:	.db	0x0E
+gcof:	call	con0
+	push	ix
+	call	inkm
+	ld	de, #gch
+	ld	a, (m80)
+	or	a
+	jr	nz, gput
+	ld	a, (de)
+	and	#0x80
+	ld	(mkc), a
+	jr	gput
+; HL = the place of the cursor
+gcel:	ld	a, (crow)
+	ld	b, a
+	call	rowad
+	ld	a, (ccol)
+	dec	a
+	ld	e, a
+	ld	d, #0
+	add	hl, de
+	ret
+; the cursor of the VIDEO off
+vcof:	ld	de, #sco
+	ld	bc, #2
+	ld	a, #102
+	rst	#0x30
+	.db	8
+	ret
+sco:	.db	27, 'o'
+
 ; ---- keys
 getk::	ld	a, #105			; GET, INKEY$: a text, empty when there is no key
 	rst	#0x30
@@ -5231,7 +6791,13 @@ getk::	ld	a, #105			; GET, INKEY$: a text, empty when there is no key
 ; GET £n
 getc::	call	toint
 	ld	a, l
-	rst	#0x30
+	or	a
+	jr	nz, 1$
+	ld	a, (fst)
+	or	a
+	call	nz, toslow
+	xor	a
+1$:	rst	#0x30
 	.db	5
 	call	exo
 	ld	a, b
@@ -5294,6 +6860,18 @@ inpb::	call	prstr
 inp0::	call	flsh
 	ld	hl, #lbuf
 	ld	(bufp), hl
+	ld	a, (chn)
+	or	a
+	jr	nz, 5$
+	ld	a, (fst)
+	or	a
+	jr	z, 5$
+	call	ged
+	call	exo
+	xor	a
+	ld	(misf), a
+	ret
+5$:	ld	hl, #lbuf
 	ld	b, #0			; characters
 1$:	push	bc
 	push	hl
@@ -5475,12 +7053,19 @@ open::	call	chks
 	jr	z, 1$
 	rst	#0x30
 	.db	2
+	call	vdy
 	jp	exo
 1$:	jp	opn1
 close::	call	toint
 	ld	a, l
-	rst	#0x30
-	.db	3
+	or	a
+	jr	nz, 1$
+	ld	hl, #fst		; £0: only the EDITOR is one of the EXOS
+	ld	c, (hl)
+	ld	(hl), a
+	dec	c
+	ret	z
+1$:	call	close1
 	jp	exo
 
 ; ---- sound: the block of 12 bytes
