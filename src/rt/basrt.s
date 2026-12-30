@@ -47,7 +47,11 @@ nb1	= RV+175		; nb + 1
 misf	= RV+174		; INPUT IF MISSING
 allo	= RV+170		; ALLOCATE: the next free byte, the end
 alle	= RV+172
-hstk	= RV+176		; 8 * 8
+usfm	= RV+176		; PRINT USING: the text
+wcur	= RV+178		; the running handler: its entry in hstk, 1 ... 9, 0 = none
+usng	= RV+179		; PRINT USING: the sign of the number
+hstk	= RV-128		; 9 entries of WHEN, 14 bytes each: the handler, the stack, frame, base, the place behind END WHEN, exad of
+				; the error, the state (0 waits, 1 its handler runs, 2 left with EXIT HANDLER), the handler that ran before
 nbuf	= RV+256		; length, characters
 lbuf	= RV+320		; 256
 xbuf	= RV+576		; 256: names for EXOS
@@ -77,10 +81,16 @@ ldf::	pop	hl
 	inc	hl
 	ld	d, (hl)
 	ex	de, hl
+	ld	a, (hl)
+	inc	a
+	jr	z, 1$
 	call	ldn
 	pop	bc
 	pop	de
 	ret
+1$:	pop	hl			; (the kept DE and BC may look like the address of a line)
+	pop	hl
+	jp	enoini
 ; the number at HL
 ldn::	ld	a, (hl)
 	or	a
@@ -3063,31 +3073,26 @@ sapp:	ld	c, (hl)
 	ldir
 	ret
 ; compare DE with HL: flags as after ncmp
+; the IS-BASIC holds the longer text for the greater one, whatever is in it; equal lengths: letter by letter
 scmp::	call	chks
 	ex	de, hl
 	call	chks			; HL = the left one
 	ld	b, (hl)
 	ld	a, (de)
 	ld	c, a
+	ld	a, b
+	cp	c
+	ret	nz
+	or	a
+	ret	z
 1$:	inc	hl
 	inc	de
-	ld	a, b
-	or	a
-	jr	z, 2$
-	ld	a, c
-	or	a
-	jr	z, 3$			; the right one is at its end: the left one is greater
 	ld	a, (de)
 	cp	(hl)
-	jr	nz, 4$
-	dec	b
-	dec	c
-	jr	1$
-2$:	cp	c			; Z: both at the end, C: the left one is shorter
+	jr	nz, 2$
+	djnz	1$
 	ret
-3$:	inc	a			; not Z, no carry
-	ret
-4$:	ccf				; (right < left: carry)
+2$:	ccf				; (right < left: carry)
 	ret
 ; pieces: the text has been pushed. (n), (n:), (:n), (n:m)
 sslf::	ld	de, #255		; from A, HL to the end
@@ -4139,15 +4144,44 @@ err::	push	hl
 	inc	hl
 	ld	d, (hl)
 	ld	(exln), de
-	ld	hl, (hsp)
-	ld	de, #hstk
+wfind:	ld	hl, (exty)		; STOP is for no handler
+	ld	a, h
+	or	l
+	jr	z, emsg
+	ld	hl, (hsp)		; the newest WHEN that waits
+1$:	ld	de, #hstk
 	or	a
 	sbc	hl, de
 	jr	z, emsg
-	add	hl, de			; to the handler. Until its end it is not in use itself
+	add	hl, de
+	dec	hl
+	dec	hl
+	ld	a, (hl)
+	or	a
+	jr	z, 2$
+	ld	de, #-12
+	add	hl, de
+	jr	1$
+2$:	inc	(hl)
+	inc	hl
+	ld	a, (wcur)
+	ld	(hl), a
+	dec	hl
+	dec	hl
+	ld	de, (exad)
+	ld	(hl), d
+	dec	hl
+	ld	(hl), e
 	ld	de, #-10
 	add	hl, de
-	ld	(hsp), hl
+	ld	a, l
+	sub	#<hstk
+	ld	b, #0
+3$:	inc	b
+	sub	#14
+	jr	nc, 3$
+	ld	a, b
+	ld	(wcur), a
 	ld	e, (hl)
 	inc	hl
 	ld	d, (hl)
@@ -4159,6 +4193,8 @@ err::	push	hl
 emsg:	ld	sp, (p_vbot)
 	ld	hl, #hstk
 	ld	(hsp), hl
+	xor	a
+	ld	(wcur), a
 	xor	a
 	ld	(chn), a
 	ld	hl, (exty)
@@ -4325,65 +4361,134 @@ whon::	pop	hl
 	inc	hl
 	ld	b, (hl)
 	inc	hl
-	push	bc
-	ex	(sp), ix
-	ex	de, hl			; HL = the handler, DE = on
 	ld	(tmp), hl
+	ld	(tmp2), sp
 	ld	hl, (hsp)
 	ld	a, l
-	cp	#<(hstk+60)
-	jp	z, estk
-	ld	bc, (tmp)
-	ld	(hl), c
+	cp	#<(hstk+126)
+	call	z, wdrop
+	call	10$			; the handler
+	ld	de, (tmp2)
+	call	10$
+	ld	de, (frame)
+	call	10$
+	ld	de, (base)
+	call	10$
+	ld	e, c
+	ld	d, b
+	call	10$
 	inc	hl
-	ld	(hl), b
 	inc	hl
-	push	hl
-	ld	hl, #4
-	add	hl, sp
-	ld	b, h
-	ld	c, l
-	pop	hl
-	ld	(hl), c
+	ld	(hl), #0
 	inc	hl
-	ld	(hl), b
-	inc	hl
-	ld	bc, (frame)
-	ld	(hl), c
-	inc	hl
-	ld	(hl), b
-	inc	hl
-	ld	bc, (base)
-	ld	(hl), c
-	inc	hl
-	ld	(hl), b
-	inc	hl
-	push	ix
-	pop	bc
-	ld	(hl), c
-	inc	hl
-	ld	(hl), b
 	inc	hl
 	ld	(hsp), hl
-	pop	ix
-	ex	de, hl
+	ld	hl, (tmp)
 	jp	(hl)
+10$:	ld	(hl), e
+	inc	hl
+	ld	(hl), d
+	inc	hl
+	ret
+; no more room: the oldest one goes (a GOTO out of a WHEN leaves it here). HL = the new end. Keeps BC, DE
+wdrop:	push	bc
+	push	de
+	ld	hl, #hstk+14
+	ld	de, #hstk
+	ld	bc, #112
+	ldir
+	push	de
+	ld	hl, #hstk+13
+	ld	de, #14
+	ld	b, #8
+1$:	ld	a, (hl)
+	or	a
+	jr	z, 2$
+	dec	(hl)
+2$:	add	hl, de
+	djnz	1$
+	ld	hl, #wcur
+	ld	a, (hl)
+	or	a
+	jr	z, 3$
+	dec	(hl)
+3$:	pop	hl
+	pop	de
+	pop	bc
+	ret
+; the entry of the running handler: HL, A = its number
+wce:	ld	a, (wcur)
+	or	a
+	jp	z, eunexp
+; the entry A
+wen:	ld	hl, #hstk-14
+	ld	de, #14
+	ld	b, a
+1$:	add	hl, de
+	djnz	1$
+	ret
+; the running handler ends: state C, the one before it runs again. exad is that of its error
+wend:	call	wce
+	ld	de, #10
+	add	hl, de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	(exad), de
+	inc	hl
+	ld	(hl), c
+	inc	hl
+	ld	a, (hl)
+	ld	(wcur), a
+	ret
 ; END WHEN
 whof::	ld	hl, (hsp)
-	ld	de, #-10
+	ld	a, l
+	cp	#<hstk
+	ret	z			; (it was dropped)
+	ld	de, #-14
 	add	hl, de
 	ld	(hsp), hl
 	ret
-; END HANDLER, EXIT HANDLER: on behind END WHEN
-hend::	ld	hl, (hsp)		; the frame in which the WHEN was
+; EXIT HANDLER: the error goes to the next WHEN outside
+hexi::	ld	c, #2
+	call	wend
+	ld	hl, (exad)
 	inc	hl
 	inc	hl
 	ld	e, (hl)
 	inc	hl
 	ld	d, (hl)
-	ld	(tmp), de
+	ld	(exln), de
+	jp	wfind
+; END HANDLER: on behind END WHEN
+hend::	call	wce
+	ld	(hsp), hl		; it and those which came after it are gone
+	push	hl
+	ld	c, a
+3$:	call	wen
+	ld	de, #13
+	add	hl, de
+	ld	a, (hl)
+	cp	c
+	jr	nc, 3$
+	ld	(wcur), a
+	pop	hl
+	inc	hl
 	inc	hl
 	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	inc	hl
+	push	hl
+	ld	hl, (stsp)		; the stack: the higher one (a RETURN may have left the WHEN)
+	or	a
+	sbc	hl, de
+	jr	c, 4$
+	ld	de, (stsp)
+4$:	ld	(tmp), de
+	pop	hl
+	ld	e, (hl)			; the frame in which the WHEN was
 	inc	hl
 	ld	d, (hl)
 	inc	hl
@@ -4398,6 +4503,9 @@ hend::	ld	hl, (hsp)		; the frame in which the WHEN was
 1$:	pop	de
 	push	de
 	ld	hl, (frame)
+	ld	a, h
+	or	l
+	jr	z, 2$
 	or	a
 	sbc	hl, de
 	jr	z, 2$
@@ -4408,20 +4516,20 @@ hend::	ld	hl, (hsp)		; the frame in which the WHEN was
 	ld	(arp), hl
 	ret
 ; RETRY, CONTINUE
-hret::	ld	hl, (exad)
+hret::	call	hpre
 	jr	hgo
-hcon::	ld	hl, (exad)
+hcon::	call	hpre
 	ld	bc, #4
 	add	hl, bc
 hgo:	ld	c, (hl)
 	inc	hl
 	ld	b, (hl)
-	ld	hl, (hsp)
-	ld	de, #10
-	add	hl, de
-	ld	(hsp), hl
 	ld	sp, (stsp)
 	push	bc
+	ret
+hpre:	ld	c, #0
+	call	wend
+	ld	hl, (exad)
 	ret
 
 ;======== the flow of the program ======================================
@@ -5873,7 +5981,7 @@ aub::	push	de
 	ret
 
 ;======== PRINT USING ==================================================
-usfm	= hstk+64		; the text; usin, usat: the place in it, the characters left; usn: 1 = something has been printed with it
+; usin, usat: the place in the text, the characters left; usn: 1 = something has been printed with it
 usb::	call	chks
 	ld	(usfm), hl
 	xor	a
@@ -6079,6 +6187,7 @@ usnu::	push	af
 	push	bc
 	push	ix
 	ld	a, (FA)			; the sign
+	ld	(usng), a
 	push	af
 	xor	a
 	ld	(FA), a
@@ -6180,12 +6289,34 @@ usnu::	push	af
 	cp	#','
 	jr	z, 19$
 	dec	b
+	ld	a, (FA+1)		; 0.5: the 0
+	cp	#0x40
+	ld	a, #0xFF
+	jr	c, 111$
 	ld	a, b
-	call	usdig
+111$:	call	usdig
 	jr	19$
-12$:	cp	#'%'
-	jr	z, 13$
+12$:	cp	#','
+	jr	nz, 120$
+	ld	a, -1 (iy)		; (like the place before it)
+120$:	ld	(tmp), a
+	cp	#'%'
+	jr	z, 122$
+	cp	#'*'
+	jr	nz, 121$
+122$:
+	ld	a, c			; the sign and the $ need the last places
+	dec	a
+	jr	z, 121$
+	dec	a
+	jr	nz, 123$
 	ld	a, d
+	or	a
+	jr	z, 123$
+	ld	a, e
+	or	a
+	jr	z, 123$
+121$:	ld	a, d
 	ld	d, #0
 	or	a
 	jr	nz, 19$
@@ -6193,12 +6324,13 @@ usnu::	push	af
 	ld	e, #0
 	or	a
 	jr	nz, 19$
-	ld	a, 0 (iy)
+123$:	ld	a, (tmp)
 	cp	#'*'
 	jr	z, 19$
+	cp	#'%'
 	ld	a, #' '
-	jr	19$
-13$:	ld	a, #'0'
+	jr	nz, 19$
+	ld	a, #'0'
 19$:	ld	(hl), a
 	dec	c
 	jr	nz, 10$
@@ -6294,10 +6426,26 @@ usrnd:	ld	a, (FA+1)
 	cp	#0x4A
 	jr	nc, 1$
 	push	bc
-	ld	hl, #khalf
+	ld	a, (usng)		; a negative one with exactly .5: towards 0
+	or	a
+	jr	z, 3$
+	ld	a, (FA+1)
+	sub	#0x3F
+	ld	b, a
+	call	usdig
+	cp	#'5'
+	jr	nz, 3$
+2$:	inc	b
+	ld	a, b
+	cp	#16
+	jr	z, 4$
+	call	usdig
+	cp	#'0'
+	jr	z, 2$
+3$:	ld	hl, #khalf
 	call	ldcb
 	call	fadd
-	call	fip
+4$:	call	fip
 	pop	bc
 	ld	a, (FA+1)
 	or	a
@@ -6368,6 +6516,8 @@ rerun::
 	ld	(arp), hl
 	ld	hl, #hstk
 	ld	(hsp), hl
+	xor	a
+	ld	(wcur), a
 	ld	hl, #0x1234
 	ld	(rnds), hl
 	ld	(rnds+2), hl

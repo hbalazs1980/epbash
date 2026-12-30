@@ -298,6 +298,7 @@ static void select(void) {
   k = open_('S'); if (!kw("CASE")) er(X_SYN);
   t = expr(); if (!t) return;
   s = hidden(t == E_STR); store(s); k->s = s; if (t == E_STR) b->usd = 1;
+  k->f = 1; k->y = jmp(JP, 0);         /* (CONTINUE after an error in this line comes to the first CASE: behind the END SELECT) */
 }
 static void slotcmp(Sym *s, u8 v) {     /* the value of the SELECT against an expression */
   if (s->s) { op_(0x21, s->a + 1); by(0xE5); str(); by(0xD1); call(R_scmp); return; }
@@ -353,7 +354,7 @@ static void exit_(void) {
     k = &b->b[--i]; if (k->t == t) break;
     if (k->t == 'E' || k->t == 'H') { er(X_BLOCK); return; }
   }
-  if (t == 'H') { op_(JP, R_hend); return; }
+  if (t == 'H') { op_(JP, R_hexi); return; }
   unwhen(t == 'W' ? i : i + 1);
   if (t == 'E') k->y = jmp(JP, k->y); else k->x = jmp(JP, k->x);
 }

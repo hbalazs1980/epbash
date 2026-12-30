@@ -92,7 +92,7 @@ i16 BANKED(c_basc)(i16 n, char **v) {
   t = sdup("ASMERR"); if (b->eset) var_unset(t); xf(t);
   b->sg = str_mem(); b->sg->segs = xm(4); b->cs = b->sg->segs + 1; b->dl = xm(500); memset(b->dl, 0, 500);
   for (k = 0; k < 2; k++) { u8 g = (u8)seg_mc(); if (!g) { errs("basc", 0, msg(X_MEM)); st = 1; goto end; } b->sg->segs[k] = g; b->sg->nseg = k + 1; }
-  b->lsg = b->sg->segs[0]; b->nm = f; b->vtop = 0xFC00;
+  b->lsg = b->sg->segs[0]; b->nm = f; b->vtop = 0xFB80;
   b->code = b->pc = b->pb = 0x100 + RT_SIZE;
   for (k = 0; k < RT_SIZE; k += 128) { char h[128]; u16 m = RT_SIZE - k > 128 ? 128 : RT_SIZE - k; rt_get(k, h); far_wr(b->cs[0], k, h, m); }
   if (!pass(b, f, BS_PRE) || (!b->nerr && !pass(b, f, BS_LINE))) st = 1;
