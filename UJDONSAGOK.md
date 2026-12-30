@@ -1,4 +1,18 @@
-# Az EPBASH 1.27 újdonságai
+# Az EPBASH 1.27.1 újdonságai
+
+Hibajavító kiadás.
+
+- **A `basc` pontosabban követi az IS-BASIC-et.** Több száz véletlen programot futtattam az eredeti BASIC-ben és lefordítva is, ezek a hibák derültek ki, és mind javítva vannak:
+  - `<` és `>` két szöveg között: az IS-BASIC-ben a hosszabb szöveg a nagyobb, és csak az egyforma hosszúak számítanak betűrendben. A lefordított program eddig mindig betűrendben hasonlított. A `SELECT CASE` szöveggel ugyanígy.
+  - `HEX$`: több szám vesszővel elválasztva, hibás jegynél hibaüzenet.
+  - Egymásba ágyazott `WHEN … USE` blokkok, `EXIT HANDLER`, hiba a hibakezelőben, `GOTO` a blokkból, `STOP` a blokkban, `CONTINUE` a `SELECT CASE` sorában történt hiba után.
+  - `EXLINE` és a hibaüzenet ritkán rossz sorszámot adott, ha a változónak még nem volt értéke.
+  - `PRINT USING`: a `%` és `*` jeles mezők, a negatív számok kerekítése, és az 1-nél kisebb számok (a .5 helyett 5.5 jelent meg).
+- **128 KB memóriánál** az EPVI `:run` parancsa egy `.asm` fájlra az 1.27-ben „out of memory” üzenettel a BASIC-be lépett ki. Most újra működik.
+- 128 KB-nál, `BASRUN=basc` mellett a `:run` egy `.bas` fájlra szó nélkül visszatért az EPVI-be. Most kiírja, hogy kevés hozzá a memória.
+- **Indulás:** az EXOS egy program indítása közben is enged megszakítást, és ez ritkán megakasztja a gépet, bármelyik programnál. Az EPBASH a rossz állapot egy részét most helyreállítja, így ritkábban áll meg.
+
+## Az 1.27 újdonságai
 
 - **Új parancs: `basc`, BASIC-fordító.** Egy IS-BASIC programból önálló, gyors `.COM` programot készít, amely a BASIC és a shell nélkül is fut. Egész számokkal számoló program 35–40-szer, tizedes számokkal 4–8-szor, szövegekkel kb. 13-szor gyorsabb, mint a BASIC-ben. `basc -r jatek.bas` rögtön el is indítja.
 - **Az EPVI-ből is:** ha a `bash.rc`-ben `BASRUN=basc` áll, a `:run` egy `.bas` fájlt lefordítva futtat, hiba esetén a hibás sorra áll. Nem kell hozzá új EPVI.

@@ -1389,7 +1389,10 @@ A fordító ezeknél a sor számával együtt hibát jelez, és nem készít pro
 - Az `RND` más számsort ad.
 - A 10. számjegy ritkán eltérhet, mert az eredeti néhány rejtett jeggyel tovább számol.
 - A `POS("aalma","alma")` itt 2, az eredetiben hibásan 0.
-- Néhány sort elfogad, amit a BASIC visszautasít, például a `FOR`-t és a `NEXT`-et egy sorban.
+- A `PRINT USING` az 1-nél kisebb számokat is jól írja ki. Az eredeti a `.5`-öt a `###.#` mezőben 5.0-nak mutatja.
+- Néhány sort elfogad, amit a BASIC visszautasít, például a `FOR`-t és a `NEXT`-et vagy az `IF … THEN … ELSE`-t egy sorban.
+
+Ami elsőre meglepő, de az eredetiben is így van: két szöveg közül a hosszabb a nagyobb, tehát `"b" < "ab"` igaz. Csak az egyforma hosszúak számítanak betűrendben.
 
 ## Méretek
 
