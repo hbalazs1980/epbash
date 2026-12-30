@@ -7,6 +7,7 @@ body { font: 9.6pt/1.45 "DejaVu Sans", Arial, sans-serif; color: #1b1e24; margin
 .cover h1 + p { font-size: 15pt; color: #ffd84a; margin: 1mm 0 10mm; }
 .cover p { font-size: 10.5pt; }
 .cover img { border: 1.2mm solid #2b3f78 !important; }
+.cover .figs { margin-top: 8mm; }
 .cover figcaption { display: none; }
 .cover .logo { position: absolute; left: 60mm; width: 90mm; bottom: 18mm; } .cover .logo svg { display: block; width: 90mm; height: auto; }
 .toc { break-after: page; }
