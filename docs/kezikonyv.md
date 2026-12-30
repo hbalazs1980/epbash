@@ -116,6 +116,16 @@ done
 
 ![mcedit: mentés](kepek/qs_edit.png) ![Futtatás](kepek/qs_run.png)
 
+## BASIC-programból gyors programot készítesz
+
+1. Írd be: `cd /demo`, majd `basic primek.bas`. A BASIC-ben a `run` megkeresi a prímszámokat 10 000-ig; ez majdnem 3 perc. A `:bash` hoz vissza a shellbe.
+2. Most fordítsd le, és futtasd: `basc -r primek.bas`. Ugyanaz a program kb. 7 másodperc alatt végez. A végén egy billentyű visszavisz a shellbe.
+3. A kész `primek.com` ott marad a könyvtárban. Bármikor elindíthatod, a shell és a BASIC nélkül is fut.
+
+![basc -r primek.bas](kepek/basc_prim.png)
+
+A fordításhoz 256 KB memória kell. A részletek a 12. fejezetben vannak.
+
 ## Játékot indítasz
 
 1. Írd be: `games`. Első alkalommal végignézi a kártyát, ez eltarthat egy ideig.
