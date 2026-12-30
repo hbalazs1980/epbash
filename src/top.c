@@ -3,7 +3,7 @@
    The variables are in this bank (--dataseg in tools/link.py): banklk keeps it in the memory while top runs */
 #include "sh.h"
 #ifdef HOST
-#define NBK 51
+#define NBK 54
 static u8 banklk, bankseg[NBK] = { 0, 1, 1 }, bankuse[NBK] = { 0, 1 }, curbank = 48; static struct { u32 off; u16 size; } banktab[NBK];
 #else
 #include "hal.h"
