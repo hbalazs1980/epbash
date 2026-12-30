@@ -3,7 +3,7 @@
 #   ./mkdisk.sh [file | directory ...]     files go to /BIN, a directory goes to the root with everything in it;
 #                                          no .YM and .M3U (SD package only), the pictures of the demo go last, if there is room
 #   SIZE=720 ./mkdisk.sh                   build/epbash720.img: a 720 KB disk for a real drive (there is no room for EPVI, mcedit, mcview, patch, sheet and top)
-#   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80, EPBA and a game fit together
+#   SIZE=2880 ./mkdisk.sh FILE...          2.88 MB, only for the emulator: EPVI, EPZ80 and EPBA fit together
 set -e
 command -v mformat >/dev/null || { echo "mtools kell hozza (Manjaro: sudo pacman -S mtools)"; exit 1; }
 H="$(cd "$(dirname "$0")" && pwd)"; B="$H/build"; S=${SIZE:-1440}; I="$B/epbash.img"; [ "$S" != 720 ] || I="$B/epbash720.img"

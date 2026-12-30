@@ -1063,9 +1063,9 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 
    Az adatfájlos játékot (mint a HAMI) a saját könyvtárából indítsd: `cd /bin`, majd `hami`. Mappaként feltéve a `games` listájában is ott van.
 
-   Mind a négy program (EPVI, EPZ80, EPBA és a HAMI) együtt nem fér el 1,44 MB-on. Az emulátorhoz készülhet 2,88 MB-os lemezkép is, valódi meghajtóba ez nem való:
+   Az EPVI, az EPZ80 és az EPBA együtt nem fér el 1,44 MB-on. Az emulátorhoz készülhet 2,88 MB-os lemezkép is, valódi meghajtóba ez nem való:
 
-       SIZE=2880 ./mkdisk.sh ../epvi/build/epvi.com ../hami/build/HAMI.* ../epz80/build/EPZ80.{COM,DAT,CFG} ../epba/build/EPBA.{COM,DAT,CFG}
+       SIZE=2880 ./mkdisk.sh ../epvi/build/epvi.com ../epz80/build/EPZ80.{COM,DAT,CFG} ../epba/build/EPBA.{COM,DAT,CFG}
 
    A lemezkép alapból 1,44 MB-os. Valódi hajlékonylemezhez 720 KB-os készül így (`build/epbash720.img`):
 
