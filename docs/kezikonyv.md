@@ -2190,13 +2190,15 @@ Ha segítséget kérsz valakitől, a `sysinfo > gepem.txt` fájlba menti az egé
 
 Az Enterprise 128-on egyszerre egy program fut, ezért a lista nem a futó programokat, hanem a shell betöltött részeit mutatja.
 
+> **A PID itt nem folyamatazonosító.** A Linuxon minden futó programnak saját PID-je van. Az EXOS nem kezel folyamatokat, így ilyen szám az Enterprise 128-on nem létezik. A `top` PID oszlopa az EPBASH saját sorszáma: a shell több mint 50 részből áll, ezek a lemezről töltődnek be, amikor kellenek, és a PID azt mondja meg, hányadik rész van a sorban. A 9-es például mindig az `mc` paneljei. Az oszlop csak azért kapta ezt a nevet, hogy a lista a linuxos `top`-ra hasonlítson. Ugyanígy a `k` sem folyamatot állít le, hanem egy részt dob ki a memóriából.
+
 | Sor vagy oszlop | Jelentése |
 |---|---|
-| `Tasks` | a shell 50 részéből hány van a memóriában, hány fájl van nyitva, melyik EXOS-csatornák élnek |
+| `Tasks` | a shell részeiből hány van a memóriában, hány fájl van nyitva, melyik EXOS-csatornák élnek |
 | `%Cpu` | mennyit dolgozik a `top`, mennyit visznek el a megszakítások (óra, billentyűzet, képernyő), és mennyi marad szabadon |
 | `KB Mem` | a gép teljes, szabad és foglalt memóriája |
 | `Heap` | a változóknak, soroknak jutó hely |
-| `PID` | a rész száma |
+| `PID` | a shell részének sorszáma, nem folyamatazonosító |
 | `SEG` | melyik memóriaszegmensben van (hexában) |
 | `S` | `R` most fut, `S` nemrég kellett, `I` régen kellett, ezt dobja el legelőször, ha kevés a memória |
 | `COMMAND` | a rész feladata és a benne lévő parancsok |
@@ -2207,7 +2209,7 @@ Az Enterprise 128-on egyszerre egy program fut, ezért a lista nem a futó progr
 | SPACE | azonnali frissítés |
 | `s` | rendezés méret vagy szám szerint |
 | `d` | hány másodpercenként frissüljön |
-| `k` | egy rész eldobása: írd be a PID-et. Ha újra kell, a lemezről visszajön. |
+| `k` | egy rész eldobása a memóriából: írd be a számát a PID oszlopból. Ha újra kell, a lemezről visszajön. |
 | fel, le | görgetés, ha nem fér ki a lista |
 
 Csőben is használható: `top -b | grep free`. A `top -n 5 -d 10` tízmásodpercenként ötször mér.

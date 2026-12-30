@@ -941,9 +941,9 @@ Lásd még: asm, hexedit, less
 top - mi van a memóriában, és mit csinál a processzor
   top [-b] [-n ennyiszer] [-d másodperc]
   -b   egyszerű szöveg képernyőtörlés nélkül (csőben magától ilyen)
-A gépen egyszerre egy program fut. A lista ezért a shell betöltött részeit mutatja: PID a rész száma, SEG a memóriaszegmens, S az állapot (R fut, S nemrég kellett, I régen kellett), KB a mérete.
+A gépen egyszerre egy program fut. A lista ezért a shell betöltött részeit mutatja: PID a rész sorszáma (nem folyamatazonosító, olyan az EXOS-ban nincs), SEG a memóriaszegmens, S az állapot (R fut, S nemrég kellett, I régen kellett), KB a mérete.
 A %Cpu sor: a top munkája, a megszakítások (EXOS óra, billentyűzet), és ami szabad.
-  q, ESC   kilépés         k   egy rész eldobása a memóriából (PID)
+  q, ESC   kilépés         k   egy rész eldobása a memóriából (a PID oszlop száma)
   s        rendezés        d   frissítés ideje       fel, le   görgetés
 Az eldobott rész a lemezről jön vissza, amikor megint kell.
 #Példák
