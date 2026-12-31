@@ -81,7 +81,7 @@ LOAD "\EPSUITE\EPSUITE.COM"
 6. **ENTER** indítja a telepítést. Ha a shell most kerül először a kártyára, egy képernyőn megkérdezi a beállításait: a nyelvet, az `mc` F3 nézőjét és F4 szerkesztőjét meg a képernyővédőt. Az ajánlott értékek már be vannak állítva, ENTER elfogadja őket.
 7. A végén **ENTER** újraindítja a gépet.
 
-**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul: `/epsuite/epsuite`.
+**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul, bármelyik könyvtárból: `epsuite`. Hogy most melyik programból milyen verzió van a kártyán, azt az `epsuite ver` írja ki.
 
 A telepítő többi funkcióját (mentés, eltávolítás, takarítás) az EPSUITE kézikönyve írja le.
 
@@ -2224,6 +2224,18 @@ Az **EPDIAG** önálló, teljes képernyős diagnosztikai program. Nem része a 
 A nyilak lapoznak a nézetek között, az **L** a nyelvet váltja. Tartósan az `EPDIAG.CFG` állítja: `LANG=HU` vagy `LANG=EN`. Lemezre csak az F8 ír. A részletek az EPDIAG kézikönyvében vannak.
 
 A következő parancsok a shellbe vannak beépítve. Akkor jók, ha gyors válasz kell, vagy ha az eredményt csőbe vagy fájlba küldöd.
+
+## Melyik verzió van telepítve: `epsuite ver`
+
+![epsuite ver: minden program verziója, partíciója és fájlja](kepek/epsuite_ver.png)
+
+Az `epsuite ver` kiírja, hogy az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG melyik verziója melyik partíción van. Minden partíció gyökerét és `BIN` könyvtárát megnézi, ezért bármelyik partícióról és könyvtárból hívva ugyanazt mutatja, az `mc` parancssorából is. A floppykat nem indítja el.
+
+- Ha egy program több partíción is megvan, minden példány külön sort kap. A `*` jelzi, melyik indul, ha a nevét beírod. Az EPBASH-nál a `*` a most futó shell.
+- `not installed`: ez a program nincs a kártyán.
+- `old`: régi kiadás, amelyikben még nincs verziószám.
+
+Az `epsuite` magában a telepítőt indítja, ha a kártyán van az `EPSUITE` mappa.
 
 ## A gép adatai: `sysinfo`
 

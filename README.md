@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.30.4)
+## Mit tud? (1.31)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -42,6 +42,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **Diagnosztika teljes képernyőn (EPDIAG, `epdiag`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
+- **Telepített verziók:** az `epsuite ver` kiírja, melyik programból milyen verzió van, és melyik partíción.
 - **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `/bin` könyvtárban indítható (`epvi`, `epz80`, `epba`, `epdiag` és a többi).
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L listájában a meghajtó betűje azonnal odavisz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
@@ -76,7 +77,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.30.4_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.31_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -94,7 +95,7 @@ Frissíteni is így a legegyszerűbb, a beállításaid megmaradnak. Az EPBASH a
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.30.4_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.31_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -886,6 +887,7 @@ Az EPVI és a fájlnevek nem kezelik őket.
 | Parancs | Mit csinál |
 |---|---|
 | `epdiag` | önálló program: minden adat teljes képernyőn, F1–F8 nézetek, tesztek, mentés szövegfájlba |
+| `epsuite ver` | az EPBASH, EPVI, EPZ80, EPBA és EPDIAG verziója, partíciója és fájlja; `epsuite` magában a telepítőt indítja |
 | `sysinfo` | processzor, memória, óra, EXOS, ROM-ok a verziójukkal, meghajtók szabad hellyel egy képernyőn |
 | `top [-b] [-n ennyiszer] [-d másodperc]` | a shell betöltött részei, szabad memória, a processzor terhelése, élőben. `q` kilépés, `s` rendezés, `k` egy rész eldobása, `d` a frissítés ideje. |
 | `memtest [-n ennyiszer]` | a teljes memória ellenőrzése, a használt részeké is, adatvesztés nélkül. 512 KB kb. 20 másodperc, 1,6 MB egy perc. |
@@ -1141,6 +1143,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.31** (2026-12-31)
+
+- **Új parancs: `epsuite ver`.** Kiírja, hogy az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG melyik verziója melyik partíción van, a fájl helyével együtt. Bármelyik partícióról és könyvtárból hívva ugyanazt mutatja, az `mc` parancssorából is. Ha egy program több helyen is megvan, mindegyiket felsorolja, és `*` jelzi, melyik indul a nevével.
+- Az `epsuite` magában a telepítőt indítja, bármelyik partíción van az `EPSUITE` mappa.
 
 **1.30.4** (2026-12-31)
 

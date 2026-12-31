@@ -1,4 +1,9 @@
-# Az EPBASH 1.30.4 újdonságai
+# Az EPBASH 1.31 újdonságai
+
+- **Új parancs: `epsuite ver`.** Kiírja, hogy az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG melyik verziója melyik partíción van, a fájl helyével együtt. Bármelyik partícióról és könyvtárból hívva ugyanazt mutatja, az `mc` parancssorából is. Ha egy program több helyen is megvan, mindegyiket felsorolja, és `*` jelzi, melyik indul a nevével.
+- Az `epsuite` magában a telepítőt indítja, bármelyik partíción van az `EPSUITE` mappa.
+
+## Az 1.30.4 újdonságai
 
 - **`mc`, meghajtóváltás (CTRL+L):** a listában elég leütni a meghajtó betűjelét, például `f`, és a panel azonnal átvált. Eddig a rövid leütés többnyire elveszett, amíg a lista a partíciók szabad helyét számolta. A lista alatt most egy sor is emlékeztet erre.
 - Javítás: ha ESC-kel zártad be a listát, a felirata ott maradt a parancssor helyén.

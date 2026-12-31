@@ -218,3 +218,8 @@
 
 - EXDOS call 21 (free space) counts a whole partition without looking at the keyboard, a press under ~0.2 s is lost. drv.c dfree() counts the FAT itself, a sector
   at a time, and stops at a key; EXDOS counts when the FAT is not a plain one or the partition is above 32 MB. Test: test/drvkey.py. man.c is in bank 45 now.
+
+## 1.31: epsuite ver
+
+- src/epsu.c (bank 50): looks for the five programs in \BIN and \ of every partition (and in sdir) and reads "version  build N " from their first 34 KB. The * goes by
+  PATH without the current directory, so the output is the same everywhere; EPBASH: selfp. Test: test/epsver.py (needs an unpacked EPSUITE card).
