@@ -99,6 +99,10 @@ stub:	ld	sp, #0x100		; it stays there: the EXOS starts a program with its own st
 	ld	d, #0x14
 	rst	#0x30
 	.db	16
+	ld	a, #0x3C		; EXOS 2.0 does not write the port itself
+	out	(0xB4), a
+	ld	a, #0x14
+	out	(0xB4), a
 	pop	hl
 	pop	de
 	pop	bc
@@ -369,6 +373,13 @@ fire:	ld	(back), a
 irqen:	ld	bc, #0x0100		; EXOS variable 0 (IRQ_ENABLE) = D
 	rst	#0x30
 	.db	16
+	ld	a, d			; 14h: on again, EXOS 2.0 does not write the port itself
+	or	a
+	ret	z
+	ld	a, #0x3C
+	out	(0xB4), a
+	ld	a, #0x14
+	out	(0xB4), a
 	ret
 mine:	.ascii	"BASHR"
 basicl:	.db	5

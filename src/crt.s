@@ -38,6 +38,8 @@ _hal_go::
 	ld	d, #0x14
 	rst	#0x30
 	.db	16
+	ld	a, #0x14		; (EXOS 2.0)
+	out	(0xB4), a
 	jr	_hal_exit2
 basic:	.db	5
 	.ascii	"BASIC"
@@ -921,6 +923,10 @@ first:	di				; The EXOS starts a loaded program with the interrupts on while its
 	ld	d, #0x14
 	rst	#0x30
 	.db	16
+	ld	a, #0x3C		; EXOS 2.0 does not write the port itself
+	out	(0xB4), a
+	ld	a, #0x14
+	out	(0xB4), a
 4$:	ld	bc, #0
 	rst	#0x30			; EXOS 24: a segment for the data (page 3)
 	.db	24

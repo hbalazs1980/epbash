@@ -1,4 +1,8 @@
-# Az EPBASH 1.32.1 újdonságai
+# Az EPBASH 1.32.2 újdonságai
+
+- Javítás: EXOS 2.0-s gépen (az első gépek ROM-ja) a shell az IS-BASIC-ből vagy az `EXDOS.INI`-ből indítva kiírta a promptot, de nem fogadott billentyűt. A hibát az indulás 1.30.3-ban bekerült védelme okozta. EXOS 2.1-től minden jól működött, ott nincs változás.
+
+## Az 1.32.1 újdonságai
 
 - **Indulási próba az EPSUITE-hoz:** az EPSUITE telepítője a telepítés után meg tudja nézni, hogy a shell elindul-e. A próba alatt a shell elindul, kiszámol valamit, jelzi, hogy minden rendben, és magától visszaadja a vezérlést a telepítőnek. A kártyára nem ír semmit, és a `bash.rc` parancsai (például egy `mc` sor) ilyenkor nem futnak le.
 

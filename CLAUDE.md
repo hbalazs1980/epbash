@@ -239,3 +239,9 @@
   `first` in crt.s reads the typed keys while SP is still in page 0: the hook of ret.s puts its segment into page 3, where our stack is later, so any EXOS call after that would hang
   while something is left to read. once() sets noret (ret_init leaves the store of an older resident part alone), does only the simple lines of bash.rc, no history, nothing written.
 - Test: test/eptest.py (needs an outer shell that types it: in ret.c channel 42 for keys beginning with ":ep", and `n && v[0][0] == ':'` typed as it is).
+
+## 1.32.2: EXOS 2.0
+
+- guard.s of EPDIAG (171 bytes): the head of the extension list is at BFC4h there, not BFC0h. EXOS 2.0 does not write port B4h when variable 0 is set, so whoever puts 14h back
+  (first and _hal_go in crt.s, stub and irqen in ret.s) also writes the port. Test: EP_EXOS=exos20.rom W=2500 test/exos20.py IMG TAG RAM (W: the memory test at the start is slow).
+- EPVI 1.23 started from the shell takes no key there from 256 KB up: its own fault (USER_ISR at BFEDh), its thread knows.
