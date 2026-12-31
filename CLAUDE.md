@@ -255,10 +255,13 @@
 
 - vfast (scrn.c): 0, or the high byte of EXOS's line parameter table: 39h, with EXOS 2.0 3Bh. LPT in sh.h; the font is 200h higher there as well. Never write 3910h/3914h again.
 - cwd_ (b0.c): the German EXDOS gives the current directory with ' between the parts. No EXDOS allows ' in a name.
-- rare.c (bank 35): dashes() takes `--` out before a command starts (bi_cmd in parse.c looks for it; lists nW, nN, nE say which commands are different), memo() keeps the hopeless
+- rare.c (bank 35): dashes() takes `--` out before a command starts (run_argv looks for it; lists nW, nN, nE say which commands are different), memo() keeps the hopeless
   places of a hard regular expression (from 4096 steps on; re.h has the structures). Strings of a bank cannot be handed to a command in another bank: sdup first (the host build does not show it).
-- pack() in parse.c: heap_pack() between the commands of the prompt and of the outermost script (run_line_), there only with less than 3000 bytes in one piece and only for
-  variables. Nothing else may hold a pointer to a variable at that point: that is why scripts in $(...) and in functions (depth) do not do it. Test: test/packfuzz.py.
-- parse_cmd (scripts and strings, not the prompt) gives back a part of a line at a ; when less than 7700 bytes of the heap are free, so a very long line runs in pieces.
+- 128 KB: only one bank is in the memory, every call into another one loads it from the disk (0.2 s SD card, more from a floppy). So nothing that runs for every block, word or line
+  may call another bank: heap_pack() with heap_big() for every variable made the return after a program 16 s slower (found by the EPSUITE thread, repaired in build 310). Measure with
+  test/ret128.py and `time sh script` at 128 KB, against the version before. To see the loads: write b into a ring at 80h in bank_load().
+- heap_pack(): pack() in recov.c (run_line_, run_top: the outermost script, only variables) and heap_sweep() in pack.c (the prompt). Nothing else may hold a pointer to a variable at that
+  point: that is why scripts in $(...) and in functions (depth) do not do it. run_line_ cuts a line only behind commands that may make a big variable (grows). Test: test/packfuzz.py.
+- parse_cmd (scripts and strings, not the prompt) gives back a part of a line at a ; when less than 7700 bytes of the heap are free and the line has taken 300, so a very long line runs in pieces.
 - patch.c: only the changed lines are written, the context stays with the file (the next hunk may need it); a line with and one without LF are different; "already applied" is looked for at every fuzz.
 - Tests: test/matrix.py (a user's way through all six programs), test/kor.py, test/patchfuzz.py keeps c.txt of a bad case.

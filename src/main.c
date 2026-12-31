@@ -46,7 +46,7 @@ void main(void) {
   for (;;) {
     con_flush(); if (con_x) nl();
     n = parse_cmd(&eof);
-    if (n) { run_line_(n); node_free(n); }
+    if (n) { if (n->t == N_SEQ) run_line_(n); else exec(n); node_free(n); }
     if (flow == FL_EXIT || (eof && !tt.p)) once(1);
     flow = 0; pos0 = pos;
     if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */

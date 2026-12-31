@@ -286,7 +286,7 @@ void alias_set(cc *name, cc *text);
 void alias_del(cc *name);
 typedef i16 (*Bfn)(i16 argc, char **argv);
 u8 bi_find(cc *name);                   /* (table.c) */
-u8 bi_cmd(char **v, u16 n);             /* (parse.c) */
+i16 exos_cmd(char **v, u16 n);          /* (parse.c) */
 u8 dashes(char **v, u16 n);             /* (rare.c) */
 u8 t_isset(char *s);                    /* (u1.c) */
 u8 t_newer(u8 k, char *a, char *b);

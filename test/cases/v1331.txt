@@ -17,4 +17,4 @@ printf 'a\nb\nend\n' > f.txt; printf '1c1\n< a\n---\n> x\n3c3\n< end\n---\n> end
 x[2]=1; [[ -v x[2] ]] && echo set; [[ -v x[3] ]] || echo unset; [[ -v nix ]] || echo no; echo a > o; [ o -nt nix ] && echo newer; [ o -ef o ] && echo same
 
 ###
-printf "%4608s\n" q | cut -c1-900 >n; cat n n | wc -l; printf "%8193s|\n" q | cut -c8192-; y=; for i in 1 2 3 4; do y=$y$(seq 180); done; echo "$y" | tail -1
+printf "%4608s\n" q | cut -c1-900 >n; cat n n | wc -l; printf "%8193s|\n" q | cut -c8192-; y=; for i in 1 2 3; do y=$y$(seq 180); done; echo "$y" | tail -1

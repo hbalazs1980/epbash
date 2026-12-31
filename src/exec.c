@@ -263,12 +263,15 @@ extern u8 bc_bank;
 i16 bcall_(i16 argc, char **argv);
 #endif
 i16 run_argv(char **v, u16 n) {
-  Func *f; u8 b; char *p;
+  Func *f; u8 b; char *p; u16 i;
   chkint();
   if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
   if (v[0][0] == ':' && (eq(p = v[0] + 1, "basic") || eq(p, "epvi"))) v[0] = strcpy(v[0], p);    /* (the way back works only so) */
-  if ((b = bi_cmd(v, n)) != 0) {
-    if (b == 255) return status;         /* (it had a --, and has run) */
+  if ((b = bi_find(v[0])) != 0) {
+    for (i = 1; i < n; i++) if (*(u16 *)v[i] == 0x2D2D && !v[i][2]) {     /* -- among the words: dashes() of rare.c takes care of it (255: it has run) */
+      if ((b = dashes(v, n)) == 255) return status;
+      break;
+    }
 #ifdef HOST
     status = b & 128 ? leaf(b, n, v) : bc_fn(n, v);
 #else
@@ -279,14 +282,7 @@ i16 run_argv(char **v, u16 n) {
   }
   if (v[0][0] && v[0][1] == ':' && !v[0][2]) { char *c[3]; c[0] = "cd"; c[1] = v[0]; c[2] = 0; return run_argv(c, 2); }     /* b: = the other drive */
   if (v[0][0] == ':' && v[0][1]) { /* :command = an EXOS / EXDOS command */
-    Sb s; u16 i;
-    sb_init(&s); sb_s(&s, v[0] + 1);
-    for (i = 1; i < n; i++) { sb_c(&s, ' '); sb_s(&s, v[i]); }
-    p = sb_done(&s); con_flush();
-    scr_sync(1); status = hal_ext(p); scr_sync(2);
-    if (status) errs(p, 0, "not understood");
-    xf(p);
-    return status;
+    return exos_cmd(v, n);
   }
   p = find_cmd(v[0]);
   if (!p) { errs(v[0], 0, "command not found"); return status = 127; }

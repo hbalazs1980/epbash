@@ -1068,7 +1068,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Nincs párhuzamos futás: a cső tagjai egymás után futnak, a `&` végén álló parancs előtérben fut. A cső utolsó tagja az aktuális shellben fut
   (mint `shopt -s lastpipe` esetén).
 - A shell változói és függvényei kb. 10 KB-ban férnek el, ezért nagy fájlt ne tölts változóba (`x=$(cat nagy.txt)`), csővel viszont bármekkora mehet.
-- Egy sor vagy változó legfeljebb kb. 3 KB lehet (`x+=...` módon növelve kb. 4,5 KB), 128 KB-os gépen kevesebb. Ha elfogy a memória, a parancs `out of memory` hibával leáll, a shell fut tovább.
+- Egy sor vagy változó legfeljebb kb. 2,5 KB lehet (`x+=...` módon növelve kb. 4,5 KB), 128 KB-os gépen kb. 2 KB. Ha elfogy a memória, a parancs `out of memory` hibával leáll, a shell fut tovább.
 - A függvények legfeljebb 20 szint mélyen hívhatják egymást.
 - Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
 - `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.

@@ -12,12 +12,10 @@ i16 bcall_(i16 argc, char **argv);
 #endif
 extern u8 depth, cond, ron, lon, rbk, rin; extern jmp_buf rj, lj; extern Sub *subs, *rsub, rsb;
 extern Str *strs; extern char *rov;
-void BANKED(heap_sweep)(void) {
-  char *p = hbeg; hs s; Str *f;
-  for (f = strs; f; f = f->next) { xkeep(f); if (f->buf) xkeep(f->buf); if (f->segs) xkeep(f->segs); }      /* exec 3>file: it stays open */
-  while (p < hend) { s = H(p); if ((s & 1) && !(s & PERM)) H(p) = SZ(s); p += SZ(s); }
-  rov = hbeg;
-}
+/* the free memory becomes one piece when a big block has no room. Between two commands of the prompt nothing else points to a variable (all = 1), and
+   nothing in the outermost script either (a script in $(...) may stand in the middle of ${x#...}: depth). All this is in the bank of run_top:
+   at 128 KB a call of another bank for every line loads it from the disk */
+static void pack(u8 all) { u16 b = heap_big(); if ((all || b < 4500) && heap_free() - b > 1500) heap_pack(all); }
 u16 BANKED(heap_free)(void) {
   char *p = hbeg; hs s, t = 0;
   while (p < hend) { s = H(p); if (!(s & 1)) t += s; p += SZ(s); }
@@ -50,6 +48,25 @@ static void sweep(char **t) {
     if (!keep) xf(q);
   }
 }
+/* may it make a big variable? */
+static u8 grows(Node *n) {
+  Word *w; cc *s;
+  if (n->t == N_PIPE) return 0;
+  if (n->t != N_CMD) return 1;
+  for (w = n->w; w && is_assign(w->s); w = w->next) for (s = w->s; *s; s++) if (*s == '`' || *s == '$' && !(s[1] == '(' && s[2] == '(')) return 1;
+  return 0;
+}
+void BANKED(run_line_)(Node *n) {
+  Node *m, *b;
+  for (;;) {                            /* (in as few pieces as possible: after each one this bank is needed again) */
+    for (m = n; m->t == N_SEQ && !grows(m->a); m = m->b) ;
+    if (m->t != N_SEQ) break;
+    b = m->b; m->b = 0; exec(n); m->b = b; n = b;
+    if (flow) return;
+    if (src->kind == SRC_TTY) pack(1); else if (depth == 1) pack(0);
+  }
+  exec(n);
+}
 Src *rsrc;                              /* the text of the outermost script */
 void BANKED(run_top)(void) {
   static u8 eof, dp, sl, in, bk, par; static Str *f[10], *m; static Args p; static u16 bs; static Node *n; static char **sn; static Args *op; static u8 ol, rf[10];
@@ -72,6 +89,7 @@ void BANKED(run_top)(void) {
   while (!eof && !flow) {
     if (tr_pend) { tr_pend = 0; trap_run(1); if (flow) break; }
     memcpy(f, fd, sizeof(f)); { u8 i; for (i = 0; i < 10; i++) if (f[i]) rf[i] = f[i]->refs; } m = str_mark(); p = pos; n = 0;
+    if (depth == 1) pack(0);
     par = 1; n = parse_cmd(&eof); par = 0;
     if (n) { run_line_(n); node_free(n); }
   }
