@@ -132,8 +132,8 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
 }
 /* at the start: 1 = a program has just ended */
 u8 ret_init(void) {
-  u16 a; u8 seg = query(&a);
-  if (!seg) return 0;
+  u16 a; u8 seg;
+  if (noret || !(seg = query(&a))) return 0;       /* (noret: :eptest, see once) */
   far_rd(seg, a, pc, 2); ret_st = pc[1];
   memset(pc, 0, 5); far_wr(seg, a, pc, 5);
   if (ret_st == 1) outln("bash: the program could not be loaded (too big?)");

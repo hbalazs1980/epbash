@@ -75,12 +75,23 @@ static u8 rcfast(cc *f) {
   if (s) { while (r && (l = sgets_(s)) != 0) { r = rcline(l); xf(l); } str_close(s); }
   return r;
 }
+/* The installer of EPSUITE starts every program for a check, with ":eptest" CR typed for it. The program does what it does at a start, writes nothing, tells
+   "EPTEST" to the EXOS when everything is all right, and ends. The installer may have been started from a shell, whose resident part waits for the way
+   back: ret_init must not touch it (noret). Only the simple lines of bash.rc are done: the others could start mc or a game */
+extern u8 ta[32], keysw, noret;
 void BANKED(once)(u8 end) {
   Ent *e; char *t; i16 st;
   if (end) { flow = 0; if (tr_set & 1) trap_run(0); hist_save(); con_flush(); ret_exit(); hal_exit(); }
+  noret = keysw > 7 && !memcmp(ta, ":eptest\r", 8);
   init_env(); hist_init();
   t = joinpath(sdir, "bash.rc"); e = xm(sizeof(Ent)); st = fs_stat(t, e); xf(e);
-  if (!st && !rcfast(t)) run_file(t, 0, 0, 0);
-  xf(t); epath(!ret_st); ret_back(); flow = 0;
+  if (!st && !rcfast(t) && !noret) run_file(t, 0, 0, 0);
+  xf(t); epath(!ret_st);
+  if (noret) {
+    t = sdup("x=$((6*7))"); run_string(t); xf(t);
+    con_flush(); if (eq(vgets("x"), "42")) hal_ext("EPTEST");
+    hal_exit();
+  }
+  ret_back(); flow = 0;
 }
 #endif

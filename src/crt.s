@@ -1,6 +1,6 @@
 ; EPBASH start-up, EXOS and FISH (EXDOS file system) calls, code banks
 	.module crt
-	.globl	_main, _bank_load, _hal_init, l__INITIALIZER, s__INITIALIZER, s__INITIALIZED, s__DATA, l__DATA
+	.globl	_ta, _keysw, _main, _bank_load, _hal_init, l__INITIALIZER, s__INITIALIZER, s__INITIALIZED, s__DATA, l__DATA
 	.area	_CODE
 B2	= 0xB2
 B3	= 0xB3
@@ -935,7 +935,28 @@ first:	di				; The EXOS starts a loaded program with the interrupts on while its
 	ld	bc, #0x3FFF
 	ld	(hl), #0
 	ldir
-	ld	sp, #0xFFF0
+	ld	hl, #_ta		; What a resident part has typed for us (":eptest" of EPSUITE's installer, see once() in start.c) has to be read now, before the
+	ld	b, #32			; stack goes to page 3: its hook of the EXOS entry (hookin in ret.s) puts its own segment there. It answers for channel 42,
+5$:	push	bc			; which is not open yet, so without it there is only an error
+	push	hl
+	ld	a, #42
+	rst	#0x30
+	.db	9
+	or	a
+	or	c
+	jr	nz, 6$
+	ld	a, #42
+	rst	#0x30
+	.db	5
+	ld	a, b
+	ld	hl, #_keysw
+	inc	(hl)
+	pop	hl
+	ld	(hl), a
+	inc	hl
+	pop	bc
+	djnz	5$
+6$:	ld	sp, #0xFFF0
 	ld	bc, #l__INITIALIZER
 	ld	a, b
 	or	c

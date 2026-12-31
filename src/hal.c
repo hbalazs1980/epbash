@@ -9,7 +9,7 @@ void hal_exit2(void); void hal_go(void); void hal_wait(void);
 #define CV 41
 #define CK 42
 u8 fs_err; volatile u8 intr;
-static u8 ta[32], tax; u8 keysw;            /* typed ahead */
+u8 ta[32]; static u8 tax; u8 keysw;            /* typed ahead */
 u32 t0;
 
 /* ---- console ------------------------------------------------------ */

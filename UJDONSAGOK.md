@@ -1,4 +1,8 @@
-# Az EPBASH 1.32 újdonságai
+# Az EPBASH 1.32.1 újdonságai
+
+- **Indulási próba az EPSUITE-hoz:** az EPSUITE telepítője a telepítés után meg tudja nézni, hogy a shell elindul-e. A próba alatt a shell elindul, kiszámol valamit, jelzi, hogy minden rendben, és magától visszaadja a vezérlést a telepítőnek. A kártyára nem ír semmit, és a `bash.rc` parancsai (például egy `mc` sor) ilyenkor nem futnak le.
+
+## Az 1.32 újdonságai
 
 - **Verziószám `-v` és `--version` kapcsolóval:** az `epvi -v`, `epz80 -v`, `epba -v`, `epdiag -v`, `epsuite -v` és `bash -v` (vagy `epbash -v`) egy sorban kiírja a verziószámot, és rögtön a prompt következik. A shell a számot a program fájljából olvassa ki, magát a programot nem indítja el. Ezért 128 KB-on, csőben és `$(epvi -v)` alakban is működik, a már telepített régebbi verziókkal is.
 - **`epsuite --all-versions`** a neve annak, ami az 1.31-ben `epsuite ver` volt: kiírja, melyik programból milyen verzió melyik partíción van (EPSUITE 1.14-től). Más szóra az `epsuite` a rövid használatát írja ki.

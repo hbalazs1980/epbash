@@ -232,3 +232,10 @@
 - His wish: every program answers -v / --version with its number alone and the prompt comes back. progver() in epsu.c, called by run_prog, reads "1.14  build 123  git" from the
   first 32 KB of the .COM and does not start it (any .com with this text); without the text the word goes to the program as before. `bash -v` is in c_bash; `epbash` = `bash` in table.h (help leaves it out).
 - `epsuite ver` became `epsuite --all-versions` (his wish); other words print the usage. Test: test/path.py.
+
+## 1.32.1: :eptest
+
+- EPSUITE's installer starts every program for a check (its proba/eptest.md): ":eptest" CR typed on channel 42, the program sends EXOS 26 "EPTEST" when it is all right and ends.
+  `first` in crt.s reads the typed keys while SP is still in page 0: the hook of ret.s puts its segment into page 3, where our stack is later, so any EXOS call after that would hang
+  while something is left to read. once() sets noret (ret_init leaves the store of an older resident part alone), does only the simple lines of bash.rc, no history, nothing written.
+- Test: test/eptest.py (needs an outer shell that types it: in ret.c channel 42 for keys beginning with ":ep", and `n && v[0][0] == ':'` typed as it is).
