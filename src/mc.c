@@ -319,7 +319,7 @@ static void cd(char *d) {               /* the active panel goes there; d is fre
 }
 static void drive(void) {
   char *b = xm(3); save(); b[0] = mc_drv(); b[1] = ':'; b[2] = 0; li = 0;
-  if (b[0]) { pic = 0; cd(b); } else { xf(b); b_mc_rest(0); }
+  if (b[0]) { pic = 0; cd(b); } else { xf(b); b_mc_rest(0); cmdline(); }
 }
 static void wait_(cc *s) { at(22, 0); ik(3); op(s, 78); oc(25); of(); }
 static void run_(char *t) { leave(); run_safe(t, 0); xf(t); if (flow) flow = 0; cwdp(); back(1); }

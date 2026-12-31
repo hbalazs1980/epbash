@@ -213,3 +213,8 @@
 - src/guard.s (from EPBA, the same file): a type 7 module of 155 bytes at the beginning of BASH.COM, bytes 14-15 = the offset of the 00 05 header. It stops the
   interrupts for the bad place in the EXOS and takes itself out of the memory. All file offsets (banktab, cut720.py) contain its length.
 - The storm test (test/storm.py, test/stormstart.py) must give interrupts only while port B4h has one enabled, or it "hangs" the guarded start, too.
+
+## 1.30.4: keys in the list of the drives
+
+- EXDOS call 21 (free space) counts a whole partition without looking at the keyboard, a press under ~0.2 s is lost. drv.c dfree() counts the FAT itself, a sector
+  at a time, and stops at a key; EXDOS counts when the FAT is not a plain one or the partition is above 32 MB. Test: test/drvkey.py. man.c is in bank 45 now.

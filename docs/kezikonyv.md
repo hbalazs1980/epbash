@@ -685,6 +685,8 @@ A fejlécben `List:` áll. A CTRL+R újra megnézi, megvannak-e még a fájlok; 
 
 ![CTRL+L: a partíciók névvel és szabad hellyel](kepek/drives.png)
 
+A **CTRL+L** listájában elég leütni a meghajtó betűjelét, például `f`: a panel azonnal átvált rá, ENTER nem kell. A fel és le nyíl meg az ENTER is választ, az ESC bezárja a listát. A szabad helyet közben számolja ki, nem kell megvárni.
+
 ## Az F2 menü
 
 ![Az F2 menü](kepek/mc_menu.png)

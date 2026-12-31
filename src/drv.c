@@ -12,7 +12,7 @@ B(c_df) {
 #else
 #include "hal.h"
 #include "mc.h"
-extern u8 fs_seg, wdrv; void fldrv(u8 d);
+extern u8 fs_seg, wdrv; void fldrv(u8 d); extern u8 fseg, dseg;
 
 /* ---- the drives --------------------------------------------------- */
 #define FLOPPY 1                        /* kinds: EXDOS numbers its own units first, then those of the SD card or the hard disk */
@@ -76,6 +76,42 @@ static void opr(cc *s, u8 w) { u8 n = strlen(s); for (; w > n; w--) oc(' '); os(
 static void rep(char c, u8 n) { while (n--) oc(c); }
 static i16 key(void) { i16 c; of(); ed_on = 1; c = con_key(); ed_on = 0; if (intr) { intr = 0; return 27; } return c; }
 
+/* The free space, sector by sector: EXDOS counts a whole partition in one call, and the keys pressed meanwhile are lost */
+static u8 rd(u8 d, u16 n, u8 *b) {      /* one sector */
+  u8 e; fr.de = n; fr.hl = 0x100 | d; fr.ix = ((u16)b & 0x3FFF) | 0x4000; fseg = dseg; e = fish(18); fseg = 0; return e;
+}
+/* 0: ready, 1: the disk can't be read, 2: a key was pressed */
+static u8 dfree(u8 d, u32 *t, u32 *f) {
+  u8 *b = xm(512), *q, ph = 0, h = 0, c, spc, r = 0; u16 s, ns, left, fr0 = 0, i, e; u32 tot;
+  if (rd(d, 0, b)) goto dos;
+  spc = b[13]; ns = b[22] | (u16)b[23] << 8; s = b[14] | (u16)b[15] << 8; e = b[17] | (u16)b[18] << 8;
+  tot = b[19] | (u16)b[20] << 8;        /* (above 32 MB EXDOS does not read the FAT by its number) */
+  if (b[11] || b[12] != 2 || !spc || (spc & (spc - 1)) || !b[16] || b[16] > 2 || !ns || ns > 256 || !s || !e || !tot) goto dos;
+  i = s + b[16] * ns + ((e + 15) >> 4); if (tot <= i) goto dos;
+  tot = (tot - i) / spc; left = (u16)tot + 2;
+  if (tot > 65524ul || (tot < 4085 && !memcmp(b + 54, "FAT16", 5)) || (u32)ns * 512 < (tot < 4085 ? (u32)left * 3 / 2 : (u32)left * 2)) goto dos;
+  i = left;                             /* the first two entries are never 0 */
+  for (; i; s++) {
+    con_brk(); if (keysw || intr) { r = 2; goto out; }
+    if (rd(d, s, b)) goto dos;
+    q = b;
+    if (tot < 4085) {                   /* 12 bits: three bytes are two entries, they may lie in two sectors */
+      for (e = 512; e; e--) {
+        c = *q++;
+        if (!ph) { h = c; ph = 1; }
+        else if (ph == 1) { if (!h && !(c & 15)) fr0++; if (!--i) break; h = c >> 4; ph = 2; }
+        else { if (!h && !c) fr0++; if (!--i) break; ph = 0; }
+      }
+    } else for (e = 256; e; e--) { if (!*q && !q[1]) fr0++; q += 2; if (!--i) break; }
+  }
+  *t = tot * spc * 512; *f = (u32)fr0 * spc * 512;
+  goto out;
+dos:
+  r = fs_df(d, t, f) != 0;
+out:
+  xf(b); return r;
+}
+
 /* the list of the drives in mc: the chosen letter or 0. The free space is filled in while no key is pressed */
 #define DW 46
 u8 BANKED(mc_drv)(void) {
@@ -91,6 +127,7 @@ u8 BANKED(mc_drv)(void) {
     oc(' ');
   }
   at(y, 34); os(" Drives "); at(y + 1, 18); os("    Name           Size K     Free K");
+  at(22, 0); ik(3); op("The letter of a drive, or the arrows and ENTER", 78);
   for (;;) {
     for (i = 0; i < h; i++) {
       at(y + 2 + i, 18); ik(i == cur ? 1 : 5); d = dr[i];
@@ -103,7 +140,8 @@ u8 BANKED(mc_drv)(void) {
     while (!keysw) {
       for (i = 0; i < h && st[i]; i++) ;
       if (i == h) break;
-      st[i] = space(dr[i], sz + i * 2, sz + i * 2 + 1) ? 2 : 1;
+      k = dfree(dr[i], sz + i * 2, sz + i * 2 + 1); if (k == 2) break;    /* a key: at once */
+      sz[i * 2] >>= 10; sz[i * 2 + 1] >>= 10; st[i] = k ? 2 : 1;
       at(y + 2 + i, 36); ik(i == cur ? 1 : 5);
       if (st[i] == 1) { ltoa10(sz[i * 2], t); opr(t, 8); ltoa10(sz[i * 2 + 1], t); opr(t, 11); } else op("  not readable", 19);
       of(); con_brk();

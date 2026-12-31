@@ -338,6 +338,7 @@ It is used like the Linux mc. Instead of ALT press ESC, then the letter (ESC h =
   CTRL+X !  makes a panel list from the file names a command prints, such as  grep -l word *.txt
   CTRL+O  command line in the current directory, CTRL+O again (or exit) comes back
   CTRL+U  swap the panels   CTRL+R  read again    CTRL+L  list of drives
+          in the list the letter of a drive goes there at once (or arrows and ENTER)
   CTRL+K  directory tree: ENTER opens and closes, TAB takes the panel there
   CTRL+\  directory hotlist   CTRL+X h  adds this one to it
   ESC c   quick cd      ESC y  previous directory    ESC t  sort order

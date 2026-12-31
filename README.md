@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.30.3)
+## Mit tud? (1.30.4)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -43,7 +43,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **Diagnosztika teljes képernyőn (EPDIAG, `epdiag`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
 - **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `/bin` könyvtárban indítható (`epvi`, `epz80`, `epba`, `epdiag` és a többi).
-- **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L-lel listából választasz.
+- **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L listájában a meghajtó betűje azonnal odavisz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
 - **EXDOS 3.0 és FAT16:** 32 MB-nál nagyobb partíciókkal is működik, a `check` ezeket is ellenőrzi (az emulátorban kipróbálva).
@@ -76,7 +76,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.30.3_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.30.4_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -94,7 +94,7 @@ Frissíteni is így a legegyszerűbb, a beállításaid megmaradnak. Az EPBASH a
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.30.3_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.30.4_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -170,7 +170,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 
 ## 2. A legfontosabb tudnivalók
 
-- **Meghajtóváltás:** `f:` vagy `cd f:/`. Több partíciós SD-kártyán minden partíció külön meghajtó; a `df` kiírja mindegyik nevét, méretét és szabad helyét (`df g:` csak egyet), az `mc`-ben a CTRL+L listából választ.
+- **Meghajtóváltás:** `f:` vagy `cd f:/`. Több partíciós SD-kártyán minden partíció külön meghajtó; a `df` kiírja mindegyik nevét, méretét és szabad helyét (`df g:` csak egyet), az `mc`-ben a CTRL+L listájában elég a meghajtó betűjelét leütni.
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
   (alapérték: `.;/bin`). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
 - **BASIC:** a `basic` (vagy `:basic`) átvisz az IS-BASIC-be, a `jatek.bas` vagy a `basic jatek.bas` be is tölti és elindítja a programot. A BASIC-ből a **`:bash`** hoz vissza (lásd lejjebb).
@@ -1141,6 +1141,11 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.30.4** (2026-12-31)
+
+- **`mc`, meghajtóváltás (CTRL+L):** a listában elég leütni a meghajtó betűjelét, például `f`, és a panel azonnal átvált. Eddig a rövid leütés többnyire elveszett, amíg a lista a partíciók szabad helyét számolta. A lista alatt most egy sor is emlékeztet erre.
+- Javítás: ha ESC-kel zártad be a listát, a felirata ott maradt a parancssor helyén.
 
 **1.30.3** (2026-12-31)
 

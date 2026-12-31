@@ -1,4 +1,9 @@
-# Az EPBASH 1.30.3 újdonságai
+# Az EPBASH 1.30.4 újdonságai
+
+- **`mc`, meghajtóváltás (CTRL+L):** a listában elég leütni a meghajtó betűjelét, például `f`, és a panel azonnal átvált. Eddig a rövid leütés többnyire elveszett, amíg a lista a partíciók szabad helyét számolta. A lista alatt most egy sor is emlékeztet erre.
+- Javítás: ha ESC-kel zártad be a listát, a felirata ott maradt a parancssor helyén.
+
+## Az 1.30.3 újdonságai
 
 Hibajavító kiadás.
 

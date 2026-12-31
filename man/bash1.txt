@@ -338,6 +338,7 @@ A kezelése a linuxos mc-ét követi. Az ALT helyett ESC, majd a betű (ESC h = 
   CTRL+X !  egy parancs kiírt fájlneveiből lesz lista a panelben, például  grep -l szo *.txt
   CTRL+O  parancssor az aktuális könyvtárban, újabb CTRL+O (vagy exit) visszahoz
   CTRL+U  panelcsere    CTRL+R  újraolvasás    CTRL+L  meghajtók listája
+          a listában a meghajtó betűje azonnal odavisz (vagy nyilak és ENTER)
   CTRL+K  könyvtárfa: ENTER nyit és csuk, TAB odaviszi a panelt
   CTRL+\  könyvtárak gyorslistája   CTRL+X h  ezt is felveszi
   ESC c   gyors cd      ESC y  az előző könyvtár     ESC t  rendezés
