@@ -69,13 +69,27 @@ core = img(0x100, 0x10000)
 PAD = int(os.environ.get('PAD', '0'))
 core += bytes(max(0, PAD - len(core))); top = 0x100 + len(core)
 if top > 0x8000: print('CORE TOO BIG by', top - 0x8000)
+def guard():                      # src/guard.s as a relocatable module (EXOS type 7): made for two addresses, the words that differ are relocated
+    def asm(b):
+        run(['sdasz80', '-plosgff', 'build/guard%d.rel' % b, 'src/guard.s']); run(['sdcc', '-mz80', '--no-std-crt0', '--code-loc', '0x%X' % (0x4000 + b), '-o', 'build/guard%d.ihx' % b, 'build/guard%d.rel' % b]); m = {}
+        for l in open('build/guard%d.ihx' % b):
+            n, a = int(l[1:3], 16), int(l[3:7], 16)
+            if l[7:9] == '00': m.update((a + i - b - 0x4000, x) for i, x in enumerate(bytes.fromhex(l[9:9 + 2 * n])))
+        return m
+    r, q = asm(0), asm(0x1111); s = ''; i = 0; n = max(r) + 1
+    while i < n:                  # bits: 0 byte; 100 word (+ its address); 110 end
+        if r[i] == q[i]: s += '0' + format(r[i], '08b'); i += 1
+        else: v = ((r[i] | r[i + 1] << 8) - 0x4000 - i) & 0xFFFF; s += '100' + format(v & 255, '08b') + format(v >> 8, '08b'); i += 2
+    s += '110'; s += '0' * (-len(s) % 8)
+    return bytes([0, 7]) + n.to_bytes(2, 'little') + bytes(10) + (16 + len(s) // 8).to_bytes(2, 'little') + bytes(int(s[k:k + 8], 2) for k in range(0, len(s), 8))      # 14-15: where the program begins, for the loader of EPBASH
+G = guard()
 out = bytearray(); tab = []
 for b in BANK:
     d = img((b << 16) + 0x8000, (b << 16) + 0x10000)
     lim = 0x3B80 if b == 10 else 0x3C00 if b in (19, 26) else 0x3F40 if b == 27 else 0x3A00 if b == 31 else 0x4000          # (scrn.c keeps the character set behind the code)
     if len(d) > lim: print('BANK %d TOO BIG by %d' % (b, len(d) - lim))
-    tab.append((16 + len(core) + len(out), len(d))); out += d
-end = 16 + len(core) + len(out)
+    tab.append((len(G) + 16 + len(core) + len(out), len(d))); out += d
+end = len(G) + 16 + len(core) + len(out)
 bid = hashlib.md5(core + out).digest()[:8]
 o = sym['_banktab'] - 0x100
 for off, n in [(end, 0)] + tab: core[o:o + 6] = off.to_bytes(4, 'little') + n.to_bytes(2, 'little'); o += 6
@@ -103,7 +117,7 @@ while i < rn:                                   # 0 byte; 100 word (+ its addres
 bits += '110'; bits += '0' * (-len(bits) % 8)
 ret = bytes([0, 7]) + RET.to_bytes(2, 'little') + bytes(12) + bytes(int(bits[k:k + 8], 2) for k in range(0, len(bits), 8)) + bytes([0, 10]) + bytes(14)
 open('build/ret.ext', 'wb').write(ret)
-open('build/BASH.COM', 'wb').write(bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
+open('build/BASH.COM', 'wb').write(G + bytes([0, 5]) + len(core).to_bytes(2, 'little') + bytes(12) + core + out + bid + ret)
 print('core ends at %04X; fixed page 0 part %04X; heap from %04X; banks: %s; file %d' % (top, sym['fstk'] if 'fstk' in sym else 0, sym['_heap_beg'], ' '.join(str(n) for _, n in tab), end + 8 + len(ret)))
 if sym['_heap_beg'] > 0xC7C0: print('DATA TOO BIG')
 if sym['_heap_beg'] > 0xC7C0 or top > 0x8000 or any(n > 0x4000 for _, n in tab) or sym['fstk'] > 0x4000: sys.exit(3)      # (build.sh: too big)

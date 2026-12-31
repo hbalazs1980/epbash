@@ -207,3 +207,9 @@
   USR_P1-2, B2 = FFh, B3 = 0, page 0 cleared, jp 100h. Stage 1 runs at 2000h, stage 2 at 60h, the last steps at B180h. When something fails before the read: LOAD as before.
 - A file may begin with a small extension (00 07) if bytes 14-15 of its header tell the offset of the 00 05 header (EPBA from 1.8.2).
 - Test: a runner that gives an interrupt after every M-th instruction with the interrupts on (z80.cpp: executeInterrupt), M = 100-370: the old shell hangs in 7 %.
+
+## 1.30.3: the guard before BASH.COM
+
+- src/guard.s (from EPBA, the same file): a type 7 module of 155 bytes at the beginning of BASH.COM, bytes 14-15 = the offset of the 00 05 header. It stops the
+  interrupts for the bad place in the EXOS and takes itself out of the memory. All file offsets (banktab, cut720.py) contain its length.
+- The storm test (test/storm.py, test/stormstart.py) must give interrupts only while port B4h has one enabled, or it "hangs" the guarded start, too.

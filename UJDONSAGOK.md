@@ -1,4 +1,10 @@
-# Az EPBASH 1.30.2 újdonságai
+# Az EPBASH 1.30.3 újdonságai
+
+Hibajavító kiadás.
+
+- **A shell indulása is védett:** amikor az IS-BASIC vagy az `EXDOS.INI` tölti be a `BASH.COM`-ot, ugyanaz a ritka EXOS-hiba lefagyaszthatta a gépet, mint a programok indításakor (1.30.1, 1.30.2). A fájl elején most egy kis rész a betöltés kényes pillanatára leállítja a megszakításokat, aztán kiveszi magát a memóriából. Az emulátorban sűrű megszakításokkal terhelve a régi shell 156 indulásból 12-szer lefagyott, az új egyszer sem. A szabad memória ugyanannyi, mint eddig.
+
+## Az 1.30.2 újdonságai
 
 Hibajavító kiadás.
 

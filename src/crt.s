@@ -4,6 +4,7 @@
 	.area	_CODE
 B2	= 0xB2
 B3	= 0xB3
+	di				; at once: until `first` sets SP, the stack is that of the EXOS, and an interrupt would overwrite it
 	jp	first
 ; back to the BASIC
 quit:
