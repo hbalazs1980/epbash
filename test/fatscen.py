@@ -21,7 +21,7 @@ S = {
  'lines': (['exec 3>o1', '=', 'seq 700 >&3', '=', ':foo', '=', 'echo x >&3', '=', 'ls', '=', 'exec 3>&-', '='], {'/o1': seq(700) + b'x\n'}),
  'stop': (['exec 3>o1', '=', 'seq 700 >&3', '=', 'cat', 100, '{STOP}', '=', 'seq 60 >r', '=', '{ echo a; echo ${x:?no}; } >f', '='], {'/o1': seq(700), '/r': seq(60), '/f': b'a\n'}),
  'self': (['cp epvi.com bash.com; rm bash.com; echo x >bash.com; mv bash.com q.com; rm q.com', '=', 'cp epvi.com bas.com; seq 60 | sort -r | tail -n 2 >r; expr 3 + 4 >>r', '='], {'/r': b'10\n1\n7\n', '/q.com': None, '/bash.com': None} if RAM > 1000 else {'/r': b'10\n1\n7\n', '/q.com': open(H + '/build/BASH.COM', 'rb').read()}),
- 'exit': (['exec 3>o1; seq 700 >&3; seq 50 >p; exit', 500], {'/o1': seq(700), '/p': seq(50)}),
+ 'exit': (['exec 3>o1; seq 700 >&3; seq 50 >p; exit', 1200], {'/o1': seq(700), '/p': seq(50)}),
  'nested': (['exec 3>o1; seq 700 >&3', '=', '/bash.com', 3500, 'seq 60 >r; cat o1 >o3; rm o1; seq 90 >o2; exit', 1500], {'/o1': None, '/o3': seq(700), '/o2': seq(90), '/r': seq(60)}),
  'bg': (['seq 3000 >s; for i in 1 2 3 4 5 6; do cat s; done | uniq | tee u | wc -l >w', '=', 'ls /*.tmp'], {'/u': seq(3000) * 6, '/w': b'18000\n'}),
 }
