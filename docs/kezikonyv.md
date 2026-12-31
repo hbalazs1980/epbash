@@ -55,99 +55,6 @@ A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` u
 
 **A `#` a gépen £.** Ahol ez a könyv `#`-ot ír, ott az Enterprise 128 képernyőjén £ látszik, és a £ feliratú gombbal (SHIFT+3) kell beírni (5. fejezet, „A £ és a #”).
 
-# Gyors kezdés
-
-Ez a fejezet végigvezet a legfontosabb dolgokon, lépésről lépésre. Olyan géphez vagy emulátorhoz készült, amelyen a mellékelt SD-csomag vagy lemezkép már fent van; ha még nincs, a 3. fejezet mutatja meg a telepítést. A képeken az SD-kártya az `f:` meghajtó, lemezről indítva `a:` áll a helyén.
-
-## Elindítod, és körülnézel
-
-1. Kapcsold be a gépet. Ha a shell nem indul el magától, írd be IS-BASIC-ben: `:load bash.com`.
-2. Megjelenik a prompt, például `f:/$`. Ez mutatja, melyik könyvtárban vagy, utána írhatod a parancsot, a végén ENTER.
-3. Írd be sorban:
-
-```
-ls                  # mi van itt
-cd demo             # belépés a demo könyvtárba
-ls *.sh             # csak a .sh végű fájlok
-sh hello.sh         # egy parancsfájl futtatása
-```
-
-![A négy parancs eredménye](kepek/qs_shell.png) ![cat h, majd kétszer TAB](kepek/qs_tab.png)
-
-4. Neveket nem kell végig beírni: gépeld be, hogy `cat h`, és nyomj TAB-ot. A gép addig egészíti ki, amíg egyértelmű. Még egy TAB felsorolja a lehetőségeket.
-5. A fel nyíl visszahozza a korábbi parancsokat, a `clear` törli a képernyőt.
-
-## Fájlokat másolsz az mc-ben
-
-1. Írd be: `mc f:/demo f:/`. Két panel jelenik meg, balra a `demo`, jobbra a kártya gyökere. A két könyvtár nélkül, csak `mc`-vel is indul. TAB vált a panelek között, a nyilak mozognak, ENTER belép a könyvtárba.
-2. TAB, hogy a jobb oldalon legyél, majd **F7**, írd be: `sajat`, ENTER. Kész az új könyvtár.
-3. Állj a `sajat` sorra, és ENTER-rel lépj be. Gyorsabb, ha CTRL+S után elkezded gépelni a nevet; ESC fejezi be a keresést.
-4. TAB vissza a bal oldalra. Állj a `hello.asm` fájlra, és nyomd meg kétszer az **INS** billentyűt: két fájl lesz sárga, vagyis kijelölt.
-5. **F5**, majd ENTER: a két fájl átmásolódik a másik panel könyvtárába.
-
-![F7: új könyvtár](kepek/qs_mkdir.png) ![F5: a kijelöltek másolása](kepek/qs_copy.png)
-
-| Gomb | Mit csinál |
-|---|---|
-| F3, F4 | megnézi, szerkeszti a kurzor alatti fájlt |
-| F5, F6, F8 | másol, áthelyez vagy átnevez, töröl |
-| SHIFT+F1 | legördülő menü, ezekben minden megtalálható |
-| SHIFT+F2 | kilép az `mc`-ből |
-
-![F3: a fájl tartalma, SHIFT+F2 a vége](kepek/qs_view.png) ![SHIFT+F1: menü](kepek/qs_menu.png)
-
-ENTER a fájl fajtája szerint indít: a programot és a parancsfájlt futtatja, a képet megmutatja, a zenét lejátssza, a ZIP-be belép. Próbáld ki a `demo` könyvtárban a `hajo.pic` és a `sail.pt3` fájlon.
-
-## Megírod az első parancsfájlodat
-
-1. Lépj ki az `mc`-ből (SHIFT+F2), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
-2. Gépeld be:
-
-```
-for i in 1 2 3
-do
-  echo "Szia $i"
-done
-```
-
-3. **F2**, majd ENTER menti, **SHIFT+F2** kilép.
-4. Futtasd: `sh elso.sh`.
-
-![mcedit: mentés](kepek/qs_edit.png) ![Futtatás](kepek/qs_run.png)
-
-## BASIC-programból gyors programot készítesz
-
-1. Írd be: `cd /demo`, majd `basic primek.bas`. Elindul a BASIC, és a program megkeresi a prímszámokat 10 000-ig; ez majdnem 3 perc. A `:bash` hoz vissza a shellbe.
-2. Most fordítsd le, és futtasd: `basc -r primek.bas`. Ugyanaz a program kb. 7 másodperc alatt végez. A végén egy billentyű visszavisz a shellbe.
-3. A kész `primek.com` ott marad a könyvtárban. Bármikor elindíthatod, a shell és a BASIC nélkül is fut.
-
-![basc -r primek.bas](kepek/basc_prim.png)
-
-A fordításhoz 256 KB memória kell. A részletek a 12. fejezetben vannak.
-
-## Játékot indítasz
-
-1. Írd be: `games`. Első alkalommal végignézi a kártyát, ez eltarthat egy ideig.
-2. A játékok kezdőbetű szerint vannak csoportosítva. ENTER kinyit egy csoportot, a játékon pedig elindítja. A nevet be is gépelheted, a lista szűkül.
-3. ESC visszavisz a shellbe. A játékból a saját kilépésével vagy egy RESET-tel jössz vissza, ha legalább 192 KB memória van.
-
-![games](kepek/qs_games.png) ![man cp](kepek/qs_man.png)
-
-## Segítséget kérsz, és kilépsz
-
-- `help` felsorolja a shell parancsait, alattuk külön a `BIN` könyvtár programjait, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle. Az angol leírásokhoz írd be: `LANG=EN`.
-- `exit` visszavisz az IS-BASIC-be, onnan 192 KB-tól a `:bash` hoz vissza.
-
-## Hogyan tovább?
-
-| Ha ezt szeretnéd | Itt olvass róla |
-|---|---|
-| fájlok, partíciók, keresés, kuka | 6. fejezet |
-| az `mc` összes billentyűje | 7. fejezet |
-| szövegek nézése, szerkesztése, keresése | 8. fejezet |
-| Z80 programot írni és futtatni | 11. és 13. fejezet |
-| BASIC-programot fordítani, futtatni | 12. és 14. fejezet |
-
 # Telepítés
 
 Kétféleképpen telepíthetsz:
@@ -329,6 +236,99 @@ Minden a `build/` mappába kerül, a git tárolóba nem kell utána semmit felve
 | a játékok képei | `pics/` | `PICS` |
 
 Az EPVI, az EPZ80, az EPBA és az EPDIAG nincs a csomagban. Az öt programot együtt az EPSUITE csomagolja, az EPBASH-t ebből a zipből veszi át.
+
+# Gyors kezdés
+
+Ez a fejezet végigvezet a legfontosabb dolgokon, lépésről lépésre. Olyan géphez vagy emulátorhoz készült, amelyen a mellékelt SD-csomag vagy lemezkép már fent van; ha még nincs, az előző fejezet mutatja meg a telepítést. A képeken az SD-kártya az `f:` meghajtó, lemezről indítva `a:` áll a helyén.
+
+## Elindítod, és körülnézel
+
+1. Kapcsold be a gépet. Ha a shell nem indul el magától, írd be IS-BASIC-ben: `:load bash.com`.
+2. Megjelenik a prompt, például `f:/$`. Ez mutatja, melyik könyvtárban vagy, utána írhatod a parancsot, a végén ENTER.
+3. Írd be sorban:
+
+```
+ls                  # mi van itt
+cd demo             # belépés a demo könyvtárba
+ls *.sh             # csak a .sh végű fájlok
+sh hello.sh         # egy parancsfájl futtatása
+```
+
+![A négy parancs eredménye](kepek/qs_shell.png) ![cat h, majd kétszer TAB](kepek/qs_tab.png)
+
+4. Neveket nem kell végig beírni: gépeld be, hogy `cat h`, és nyomj TAB-ot. A gép addig egészíti ki, amíg egyértelmű. Még egy TAB felsorolja a lehetőségeket.
+5. A fel nyíl visszahozza a korábbi parancsokat, a `clear` törli a képernyőt.
+
+## Fájlokat másolsz az mc-ben
+
+1. Írd be: `mc f:/demo f:/`. Két panel jelenik meg, balra a `demo`, jobbra a kártya gyökere. A két könyvtár nélkül, csak `mc`-vel is indul. TAB vált a panelek között, a nyilak mozognak, ENTER belép a könyvtárba.
+2. TAB, hogy a jobb oldalon legyél, majd **F7**, írd be: `sajat`, ENTER. Kész az új könyvtár.
+3. Állj a `sajat` sorra, és ENTER-rel lépj be. Gyorsabb, ha CTRL+S után elkezded gépelni a nevet; ESC fejezi be a keresést.
+4. TAB vissza a bal oldalra. Állj a `hello.asm` fájlra, és nyomd meg kétszer az **INS** billentyűt: két fájl lesz sárga, vagyis kijelölt.
+5. **F5**, majd ENTER: a két fájl átmásolódik a másik panel könyvtárába.
+
+![F7: új könyvtár](kepek/qs_mkdir.png) ![F5: a kijelöltek másolása](kepek/qs_copy.png)
+
+| Gomb | Mit csinál |
+|---|---|
+| F3, F4 | megnézi, szerkeszti a kurzor alatti fájlt |
+| F5, F6, F8 | másol, áthelyez vagy átnevez, töröl |
+| SHIFT+F1 | legördülő menü, ezekben minden megtalálható |
+| SHIFT+F2 | kilép az `mc`-ből |
+
+![F3: a fájl tartalma, SHIFT+F2 a vége](kepek/qs_view.png) ![SHIFT+F1: menü](kepek/qs_menu.png)
+
+ENTER a fájl fajtája szerint indít: a programot és a parancsfájlt futtatja, a képet megmutatja, a zenét lejátssza, a ZIP-be belép. Próbáld ki a `demo` könyvtárban a `hajo.pic` és a `sail.pt3` fájlon.
+
+## Megírod az első parancsfájlodat
+
+1. Lépj ki az `mc`-ből (SHIFT+F2), és írd be: `mcedit elso.sh`. 256 KB-nál kevesebb memóriával az `edit elso.sh` a megfelelője.
+2. Gépeld be:
+
+```
+for i in 1 2 3
+do
+  echo "Szia $i"
+done
+```
+
+3. **F2**, majd ENTER menti, **SHIFT+F2** kilép.
+4. Futtasd: `sh elso.sh`.
+
+![mcedit: mentés](kepek/qs_edit.png) ![Futtatás](kepek/qs_run.png)
+
+## BASIC-programból gyors programot készítesz
+
+1. Írd be: `cd /demo`, majd `basic primek.bas`. Elindul a BASIC, és a program megkeresi a prímszámokat 10 000-ig; ez majdnem 3 perc. A `:bash` hoz vissza a shellbe.
+2. Most fordítsd le, és futtasd: `basc -r primek.bas`. Ugyanaz a program kb. 7 másodperc alatt végez. A végén egy billentyű visszavisz a shellbe.
+3. A kész `primek.com` ott marad a könyvtárban. Bármikor elindíthatod, a shell és a BASIC nélkül is fut.
+
+![basc -r primek.bas](kepek/basc_prim.png)
+
+A fordításhoz 256 KB memória kell. A részletek a 12. fejezetben vannak.
+
+## Játékot indítasz
+
+1. Írd be: `games`. Első alkalommal végignézi a kártyát, ez eltarthat egy ideig.
+2. A játékok kezdőbetű szerint vannak csoportosítva. ENTER kinyit egy csoportot, a játékon pedig elindítja. A nevet be is gépelheted, a lista szűkül.
+3. ESC visszavisz a shellbe. A játékból a saját kilépésével vagy egy RESET-tel jössz vissza, ha legalább 192 KB memória van.
+
+![games](kepek/qs_games.png) ![man cp](kepek/qs_man.png)
+
+## Segítséget kérsz, és kilépsz
+
+- `help` felsorolja a shell parancsait, alattuk külön a `BIN` könyvtár programjait, `man cp` magyarul leírja az egyiket, példákkal. A `q` lép ki belőle. Az angol leírásokhoz írd be: `LANG=EN`.
+- `exit` visszavisz az IS-BASIC-be, onnan 192 KB-tól a `:bash` hoz vissza.
+
+## Hogyan tovább?
+
+| Ha ezt szeretnéd | Itt olvass róla |
+|---|---|
+| fájlok, partíciók, keresés, kuka | 6. fejezet |
+| az `mc` összes billentyűje | 7. fejezet |
+| szövegek nézése, szerkesztése, keresése | 8. fejezet |
+| Z80 programot írni és futtatni | 11. és 13. fejezet |
+| BASIC-programot fordítani, futtatni | 12. és 14. fejezet |
 
 # Indítás és kilépés
 
@@ -2101,7 +2101,7 @@ tools/hang.py -w elo.wav dal.mp3       # előbb a PC-n meghallgatható
 SIZE=720 ./mkdisk.sh                        # 720 KB-os lemez: build/epbash720.img
 ```
 
-Minden alkalommal új lemezképet készít. Részletesen, emulátoros példával a 3. fejezetben.
+Minden alkalommal új lemezképet készít. Részletesen, emulátoros példával a 2. fejezetben.
 
 # Német Enterprise 128
 
