@@ -13,11 +13,25 @@ entry:	ld	a, c
 	jr	z, init
 	dec	a			; the start of a program failed: everybody is asked
 	ret	nz
-	ld	a, (armed)
+	ld	a, (noi)
+	or	a
+	jr	z, 1$
+	xor	a
+	ld	(noi), a
+	push	bc
+	push	de
+	ld	d, #0x14
+	call	irqen
+	pop	de
+	pop	bc
+1$:	ld	a, (armed)
 	or	a
 	jp	nz, fire
 	ret
-init:	ld	a, (feed)
+init:	ld	a, (noi)		; the shell has stopped the interrupts for the LOAD
+	or	a
+	call	nz, stubin
+	ld	a, (feed)
 	or	a
 	call	nz, hookin		; there is something to type for the program
 	ld	a, (armed)
@@ -47,6 +61,53 @@ warm:	ld	sp, #0x100
 basicw:	.db	5
 	.ascii	"BASIC"
 warme:
+; The EXOS hangs now and then when an interrupt comes while it loads a program from an SD card (see fire), up to the moment when the
+; program begins. So run_prog in ret.c stops them (EXOS variable 0 = 0) and sets noi; the program is in the memory now, its first
+; three bytes become a jump to stub, which puts them back, lets the interrupts come again and starts the program.
+stubin:	xor	a
+	ld	(noi), a
+	push	bc
+	push	de
+	push	hl
+	ld	hl, #stub
+	ld	de, #STUB
+	ld	bc, #stube - stub
+	ldir				; DE = where the three bytes are kept
+	ld	hl, #0x100
+	ld	c, #3
+	ldir
+	ld	hl, #STUB
+	ld	(0x101), hl
+	ld	a, #0xC3
+	ld	(0x100), a
+	pop	hl
+	pop	de
+	pop	bc
+	ret
+STUB	= 0x90				; behind warm; its stack is at the end of page 0
+stub:	di
+	ld	(STUB + stube - stub + 3), sp
+	ld	sp, #0x100
+	push	af
+	push	bc
+	push	de
+	push	hl
+	ld	hl, (STUB + stube - stub)
+	ld	(0x100), hl
+	ld	a, (STUB + stube - stub + 2)
+	ld	(0x102), a
+	ld	bc, #0x0100
+	ld	d, #0x14
+	rst	#0x30
+	.db	16
+	pop	hl
+	pop	de
+	pop	bc
+	pop	af
+	ld	sp, (STUB + stube - stub + 3)
+	ei
+	jp	0x100
+stube:
 ; ---- the first keys for the BASIC or for EPVI. The EXOS entry in page 0 is redirected: while there are characters
 ; in feed, "read a character" (5) and "is there a character" (9) see them on the channel fch (0 = the editor of
 ; the BASIC, 2 = the keyboard of EPVI). Then the entry is put back.
@@ -316,6 +377,8 @@ mine:	.ascii	"BASHR"
 basicl:	.db	5
 basic:	.ascii	"BASIC"
 ; ---- the store: STORE bytes, the shell writes it ----
+	.db	0xA5			; this one knows noi (an older one may still be in the memory: then ret.c leaves the interrupts alone)
+noi:	.db	0
 store:
 armed:	.db	0			; not 0: "BASIC" is for us (1: a program is being loaded, 2: it was started)
 back:	.db	0			; this start is a return: the old value of armed

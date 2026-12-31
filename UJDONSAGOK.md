@@ -1,4 +1,11 @@
-# Az EPBASH 1.30 újdonságai
+# Az EPBASH 1.30.1 újdonságai
+
+Hibajavító kiadás.
+
+- **Programok indítása SD-kártyáról:** ha a shell egy programot indított, a gép néha fekete képernyővel lefagyott. Hogy milyen gyakran, az azon múlt, hol vannak a fájlok a kártyán: az emulátorban egy ilyen kártyán az EPBA 210 indításából 38 nem sikerült, a javítás után ugyanott 328-ból mind. Az EXOS betöltője rosszul tűri, ha közben megszakítás érkezik; a shell mostantól leállítja a megszakításokat a betöltés idejére, és a program első utasítása előtt engedi vissza. A programokhoz nem kell nyúlni. (A visszatérésnél ugyanezt az 1.28.1 javította.)
+- 128 KB memóriával csak akkor hat, ha a shell visszatérő része a memóriában van (`BASHRET=1`). IS-BASIC-ből indított programoknál, hajlékonylemeznél minden a régi.
+
+## Az 1.30 újdonságai
 
 - **A shell bárhonnan indítható, bármelyik partíción van.** Eddig a saját fájljait az induláskor aktuális könyvtárban kereste. Most a `BASH.COM` helyét keresi meg, és minden fájlját mellette olvassa és írja: `BASH.RC`, `BASH.HIS`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT`, `MC.MNU`, `MC.EXT`, `MC.INI`, `TODO.TXT` és a többi. Ha például minden a `Q:` partíción van, az `F:`-en állva a `load "q:\bash.com"` is elindítja, és az aktuális könyvtár az `F:`-en marad.
 - A `PATH` és a `HOME` is ehhez igazodik: a `Q:\BIN` programjai (EPVI, EPZ80, EPBA, EPDIAG) minden meghajtóról és könyvtárból a nevükkel indulnak.

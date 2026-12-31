@@ -189,3 +189,12 @@
 - hal_init tries BASH.COM (only the same build counts: _buildid) in the current directory, \ and \BIN of this drive, then F: to Z:, A: to E: (root, \BIN). _selfn / _selfp in crt.s keep the text that worked; where() in hal2.c makes sdir from it: the directory of BASH.COM (BASH.COM in \BIN without a BASH.MAN: the root). HOME, PATH, bash.rc and every own file use sdir, never the current directory.
 - mc.mnu, mc.ext: the current directory first, but not a root (left-overs of an older installation), see own2 in mc3.c.
 - newdir(path, how) in help.c: the question about a missing directory of a new file. Relative names stay relative to the current directory (as on Linux). Bank 39 (compose) is full now.
+
+## 1.30.1: programs are loaded without interrupts
+
+- `quiet` in ret.c (run_prog, only a file of type 5 on drive E: or above, only when the resident part of this version is in the memory: A5h before `noi`)
+  sets IRQ_ENABLE to 0 and `noi` to 1 after fs_sync. The EXOS calls the extension with code 8 when the program is in the memory: `stubin` in ret.s copies
+  `stub` to 90h, the first three bytes at 100h become a jump to it. The stub puts them back, IRQ_ENABLE = 14h, all registers as they were, jp 100h. Not in `init`
+  itself: between that and the first instruction an interrupt can still hang the EXOS.
+- Not loaded: code 1 puts 14h back, and `_hal_go` in crt.s too.
+- `crlf` moved to bas.c (bank 8 was full). Test: hr.py of EPSUITE with a card on which the old shell hangs; look at the old one first.

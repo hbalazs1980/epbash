@@ -112,3 +112,24 @@ i16 BANKED(c_baslist)(i16 n, char **v) {
   }
   return st;
 }
+#ifndef HOST
+/* The BASIC reads a listing only with CR at the ends of the lines; edit, echo and EPVI (a new file) write LF alone: made CR LF first. */
+void BANKED(crlf)(cc *p) {
+  Str *s = str_open(p, 0), *o; i16 c, l = 0; char *t;
+  if (!s) return;
+  c = sgetc(s);
+  if (c != ' ' && !isdg((u8)c)) { str_close(s); return; }     /* (a saved program) */
+  while ((c = sgetc(s)) >= 0 && c != '\n' && c != '\r') ;
+  str_close(s);
+  if (c != '\n') return;
+  t = xm(strlen(p) + 13); strcpy(t, p); strcpy((char *)basen(t), "basic.tmp");
+  s = str_open(p, 0); o = str_open(t, 1); werr = 0;
+  if (s && o) {
+    while ((c = sgetc(s)) >= 0) { if (c == '\n' && l != '\r') sputc(o, '\r'); sputc(o, l = c); }
+    if (l != '\n') sputn(o, "\r\n", 2);
+    str_close(o); o = 0; str_close(s); s = 0;
+    if (werr || fs_unlink(p)) fs_unlink(t); else fs_rename(t, basen(p));
+  }
+  str_close(s); str_close(o); xf(t);
+}
+#endif

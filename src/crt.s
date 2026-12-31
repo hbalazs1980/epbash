@@ -33,6 +33,10 @@ _hal_go::
 	ld	bc, #0
 	rst	#0x30
 	.db	26
+	ld	bc, #0x0100		; not loaded: the interrupts again (run_prog in ret.c)
+	ld	d, #0x14
+	rst	#0x30
+	.db	16
 	jr	_hal_exit2
 basic:	.db	5
 	.ascii	"BASIC"

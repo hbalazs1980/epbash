@@ -4,7 +4,7 @@
 #include "sh.h"
 #include "hal.h"      /* this is in bank 8 (see install) */
 #ifndef HOST
-void snap_put(Sb *b, u16 max); cc *snap_get(cc *p);
+void snap_put(Sb *b, u16 max); cc *snap_get(cc *p); void crlf(cc *p);
 #define STORE 6144u                     /* also in tools/link.py */
 #define FEED 100                        /* also in ret.s; the head of the store: armed, back, inb, fch, feed */
 #define HEAD (4 + FEED)
@@ -84,24 +84,20 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the pa
   xf(sb_done(&b)); xf(p);
   return 0;
 }
-/* The BASIC reads a listing only with CR at the ends of the lines; edit, echo and EPVI (a new file) write LF alone: made CR LF first. */
-static void crlf(cc *p) {
-  Str *s = str_open(p, 0), *o; i16 c, l = 0; char *t;
-  if (!s) return;
-  c = sgetc(s);
-  if (c != ' ' && !isdg((u8)c)) { str_close(s); return; }     /* (a saved program) */
-  while ((c = sgetc(s)) >= 0 && c != '\n' && c != '\r') ;
-  str_close(s);
-  if (c != '\n') return;
-  t = xm(strlen(p) + 13); strcpy(t, p); strcpy((char *)basen(t), "basic.tmp");
-  s = str_open(p, 0); o = str_open(t, 1); werr = 0;
-  if (s && o) {
-    while ((c = sgetc(s)) >= 0) { if (c == '\n' && l != '\r') sputc(o, '\r'); sputc(o, l = c); }
-    if (l != '\n') sputn(o, "\r\n", 2);
-    str_close(o); o = 0; str_close(s); s = 0;
-    if (werr || fs_unlink(p)) fs_unlink(t); else fs_rename(t, basen(p));
+/* A program from an SD card: no interrupt may come while the EXOS loads it, or the machine hangs now and then. The resident part lets
+   them come again when the program begins (stub in ret.s), so without it, or with an older one, everything stays as it was. Only for
+   the type that starts at 100h; a floppy needs the interrupts for its motor */
+static void quiet(cc *path) {
+  u16 a; u8 seg; char *p = fs_abs(path); Str *s; i16 c = 1;
+  if ((*p | 32) >= 'e' && (seg = query(&a)) != 0) {
+    far_rd(seg, a - 2, pc, 1);
+    if ((u8)pc[0] == 0xA5) {
+      s = str_open(p, 0);
+      if (s) { c = sgetc(s); if (!c) c = sgetc(s) != 5; str_close(s); }
+      if (!c) { fs_sync(0); pc[0] = 1; far_wr(seg, a - 1, pc, 1); fr.bc = 0x100; fr.de = 0; exos(16); }
+    }
   }
-  str_close(s); str_close(o); xf(t);
+  xf(p);
 }
 /* a program of the machine: .com, or a BASIC program (0: only the BASIC) */
 struct Me *me;                         /* mcedit is open (mced.h) */
@@ -126,6 +122,7 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   hist_save(); con_flush();
   sb_init(&l); if (bas) sb_s(&l, "BASIC"); else { sb_s(&l, "LOAD "); for (p = path; *p; p++) sb_c(&l, *p == '/' ? BS : *p); }
   t = sb_done(&l);
+  if (!bas) quiet(path);
   if (hal_ext(t)) errs(bas ? "basic" : t + 5, 0, "cannot load");
   xf(t);
   return status = 126;
