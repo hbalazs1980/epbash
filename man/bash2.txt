@@ -126,7 +126,7 @@ clear - törli a képernyőt
 
 @ cmp diff
 cmp, diff - fájlok és könyvtárak összehasonlítása
-  cmp [-s] a b       az első eltérő bájt helye
+  cmp [-s] a [b]     az első eltérő bájt helye (b nélkül a bemenettel)
   diff a b           az eltérő sorok
   -u, -U n           egyesített alak, n sor környezettel (patch is érti)
   -r                 könyvtárak, az alkönyvtárakkal együtt

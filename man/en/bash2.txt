@@ -126,7 +126,7 @@ clear - clears the screen
 
 @ cmp diff
 cmp, diff - compare files and directories
-  cmp [-s] a b       place of the first different byte
+  cmp [-s] a [b]     place of the first different byte (without b: the input)
   diff a b           the different lines
   -u, -U n           unified form with n lines around (patch knows it)
   -r                 directories with their subdirectories

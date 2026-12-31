@@ -36,11 +36,12 @@ B(c_xxd) {
 }
 static Str *cin(cc *f) { if (!eq(f, "-")) return str_open(f, 0); if (fd[0] && fd[0] != con) fd[0]->refs++; return fd[0]; }
 B(c_cmp) {
-  Str *a, *b; i16 x, y; i32 p = 1, l = 1; u8 s = 0, i = 1;
+  Str *a, *b; i16 x, y; i32 p = 1, l = 1; u8 s = 0, i = 1; cc *g;
   if (n > 1 && eq(v[1], "-s")) { s = 1; i = 2; }
-  if (n - i < 2) return usage(v, "[-s] file1 file2");
+  if (n <= i) return usage(v, "[-s] file1 [file2]");
+  g = n - i > 1 ? v[i + 1] : "-";
   a = cin(v[i]); if (!a) { errfs("cmp", v[i]); return 2; }
-  b = cin(v[i + 1]); if (!b) { errfs("cmp", v[i + 1]); str_close(a); return 2; }
+  b = cin(g); if (!b) { errfs("cmp", g); str_close(a); return 2; }
   for (;;) {                            /* by blocks; the lines are counted on the way */
     u16 j = sfill(a), k = sfill(b), m = j < k ? j : k, q; cc *t = a->buf + a->pos;
     m = eqlen(t, b->buf + b->pos, m); p += m; a->pos += m; b->pos += m;
@@ -49,7 +50,7 @@ B(c_cmp) {
   }
   str_close(a); str_close(b);
   if (x == y) return 0;
-  if (!s) { if (x < 0 || y < 0) errs("cmp", x < 0 ? v[i] : v[i + 1], "EOF"); else { outs(v[i]); outc(' '); outs(v[i + 1]); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
+  if (!s) { if (x < 0 || y < 0) errs("cmp", x < 0 ? v[i] : g, "EOF"); else { outs(v[i]); outc(' '); outs(g); outs(" differ: byte "); outn(p); outs(", line "); outn(l); nl(); } }
   return 1;
 }
 B(c_date) {

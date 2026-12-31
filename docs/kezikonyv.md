@@ -431,7 +431,7 @@ Az `epsuite --all-versions` minden partíción megnézi a gyökeret és a `BIN` 
 
 ```
 $ epsuite --all-versions
-EPBASH   1.33.1   q:/bash.com
+EPBASH   1.33.2   q:/bash.com
 EPVI     1.24     q:/bin/epvi.com
 EPZ80    1.14     q:/bin/epz80.com
 EPBA     not installed
@@ -528,7 +528,7 @@ A gépen tehát a `bash.rc` és a parancsfájlok megjegyzése is £-tal kezdődi
 
 ## Előzmények
 
-A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A `history` kilistázza őket. Az `epvi`, az `epz80` és az `epba` előtt a shell a gyorsabb indulás kedvéért nem ír a lemezre: a legújabb sorok a memóriában várják meg a visszatérést, és a visszatérés utáni következő mentéskor kerülnek a fájlba. Ha nem kell mentés: `HISTFILE=` a `bash.rc`-ben.
+A beírt parancsok a `bash.his` fájlban a kikapcsolás után is megmaradnak. A `history` kilistázza őket. Az `epvi`, az `epz80` és az `epba` előtt a shell a gyorsabb indulás kedvéért nem ír a lemezre: a legújabb sorok a memóriában várják meg a visszatérést, és a visszatérés utáni következő mentéskor kerülnek a fájlba. A fájl legfeljebb kb. 16 KB, a legrégebbi sorok kiesnek belőle. Ha nem kell mentés: `HISTFILE=` a `bash.rc`-ben.
 
 ## Segítség
 
@@ -2366,7 +2366,7 @@ A HOLD megállítja a gépet, ezért kétszer kell megnyomni. Kilépéshez tarts
 | Az emulátorban F10-re megáll minden | Az F10 az ep128emu szünete. Még egy F10-re folytatja. Kilépni az `mc`-ből és az `mcedit`-ből **SHIFT+F2**-vel lehet, vagy ESC, majd `0`. |
 | Egy programból nem lehet kilépni | Egy RESET visszahoz a shellbe. Kétszer gyorsan: teljes újraindítás. |
 | `:bash` a BASIC-ben ismeretlen parancs | Kikapcsolás óta még nem futott a shell, vagy `BASHRET=0` van beállítva. `load "bash.com"`. |
-| `out of memory` | Egy sor vagy változó legfeljebb kb. 2,5 KB lehet, 128 KB-os gépen kb. 2 KB. Nagy fájlt csővel dolgozz fel, ne változóban. |
+| `out of memory` | Egy sor vagy változó legfeljebb kb. 2,5 KB lehet, 128 KB-os gépen kb. 2 KB; ha a szkriptben más nagy változók is vannak, kevesebb. Nagy fájlt csővel dolgozz fel, ne változóban. |
 | `man` nem talál semmit | A `BASH.MAN` (és az angolhoz a `BASHEN.MAN`) legyen a `BASH.COM` mellett, ugyanabból a kiadásból. |
 | Üres a játékok címe | A `GAMES.DAT` hiányzik a `BASH.COM` mellől, vagy a fájlnév nem ismerhető fel. F4-gyel beírhatod. |
 | A `locate` nem talál egy új fájlt | `locate -u` frissíti a listát. |

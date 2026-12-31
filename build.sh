@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; mkdir -p build
 [ ! -x .sdcc/bin/sdcc ] || PATH="$PWD/.sdcc/bin:$PATH"           # (./sdcc.sh)
 N=$(git rev-list --count HEAD 2>/dev/null || echo 0); H=$(git rev-parse --short=7 HEAD 2>/dev/null || echo none)
 git diff --quiet HEAD -- src tools 2>/dev/null || H="$H+"
-echo "cc version[] = \"EPBASH 1.33.1 build $N git $H\";" > build/version.inc
+echo "cc version[] = \"EPBASH 1.33.2 build $N git $H\";" > build/version.inc
 python3 tools/themes.py
 r=0; python3 tools/link.py || r=$?
 if [ $r = 3 ] && [ ! -x .sdcc/bin/sdcc ]; then       # too big: the official compiler makes shorter code than some others

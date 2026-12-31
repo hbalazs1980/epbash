@@ -1,4 +1,19 @@
-# Az EPBASH 1.33.1 újdonságai
+# Az EPBASH 1.33.2 újdonságai
+
+- **Második, célzott próba** az 1.33.1-ben átírt részeken, írásvédett lemezzel, a kézikönyv példáival és hosszú, vegyes munkamenetekkel. Csak javítások vannak benne:
+- **Eltűnő prompt, leálló shell:** az 1.33.1-ben a memória rendezése néha egy használatban lévő változót is felszabadított. Főleg az `mc` többszöri megnyitása és a parancssora után fordult elő: eltűnt a prompt, majd a shell nem válaszolt. Fájl nem sérült. Kijavítva.
+- **Írásvédett lemez:** az `rm`, az `mv`, az `rmdir`, a `touch`, a `chmod` és az `unzip` hibaüzenet nélkül, sikert jelezve ért véget, pedig a lemezen semmi sem változott. Most kiírják, hogy `Write protected disk`, és a `$?` értéke 1.
+- **128 KB, írásvédett lemez:** egy ilyen sikertelen írás után a shell `BASH.COM ?` kérdéssel megállhatott. Már nem áll meg.
+- **Olvasási hiba:** ha egy fájlt a lemezről nem lehetett végigolvasni, a `cat` és a többi szövegkezelő parancs úgy tett, mintha ott volna vége. Most `read error` üzenetet ír.
+- **Lassú visszatérés:** a `bash.his` előzményfájl csak nőtt, és a shell minden program után végigolvasta. 40 KB-nál ez 20 másodperc volt. Most csak a fájl vége kell (a legújabb 14 KB), és a következő mentés a hosszú fájlt meg is rövidíti. A `history` is gyorsabb.
+- **`grep`:** nagyon hosszú soroknál (képek, zenék, programok, például `grep -r szó /demo`) `out of memory` hibával megállt. Most végigmegy, és a linuxoshoz hasonlóan csak annyit ír: `Binary file ... matches`.
+- **Nehéz keresőminták:** 128 KB-on 3-5-ször gyorsabbak, és nagyon sok ilyen sor után sem fogy el a memória.
+- **`tr`:** a nulla kódú bájtot is cseréli és törli (`tr '\0' '\n'`).
+- **`cmp`:** egyetlen fájlnévvel a bemenettel hasonlít össze (`... | cmp fajl`), mint Linuxon.
+- **`du` és `find`** könyvtár megadása nélkül: a `du` nem írta ki a `.` nevet.
+- A man oldalakon két rossz példa javítva (függvények, `xxd`).
+
+## Az 1.33.1 újdonságai
 
 - **Alapos végigpróbálás a kiadás előtt.** Az összes parancs, a programindítások és a FAT-tesztek újra lefutottak angol és német gépen, EXOS 2.0-val is, 128 KB-tól 1,6 MB-ig. Ezek a hibák derültek ki, és mind javítva vannak:
 - **EXOS 2.0-s gép:** a shell nem ismerte fel a képernyő helyét, ezért minden kiírás többszörösen lassú volt, és az `mc`-ben nem látszottak a fájlok színei. Most ugyanolyan gyors és színes, mint a többi gépen.

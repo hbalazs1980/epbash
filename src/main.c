@@ -49,8 +49,8 @@ void main(void) {
     if (n) { if (n->t == N_SEQ) run_line_(n); else exec(n); node_free(n); }
     if (flow == FL_EXIT || (eof && !tt.p)) once(1);
     flow = 0; pos0 = pos;
+    xf(tt.own); tt.own = 0; tt.p = ""; tt.un = -1; /* (before the sweep: it may move a variable to this place) */
     if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */
-    xf(tt.own); tt.own = 0; tt.p = ""; tt.un = -1;
   }
 }
 #endif

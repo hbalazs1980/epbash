@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.33.1)
+## Mit tud? (1.33.2)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -77,7 +77,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.33.1_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.33.2_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top`, a `basc` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -95,7 +95,7 @@ Frissíteni is így a legegyszerűbb, a beállításaid megmaradnak. Az EPBASH a
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.33.1_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.33.2_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -180,7 +180,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 - **EXOS- és EXDOS-parancsok** kettősponttal: `:dir`, `:format b:`, `:help`.
 - **Útvonalak:** `/` és `\` is jó a könyvtárak közé, meghajtó: `b:/dir/fajl.txt`. A nevek 8+3 karakteresek, a kis- és nagybetű mindegy.
 - A STOP billentyű (vagy CTRL+C) megszakítja a futó parancsot.
-- **Lemezhibák:** ha megtelt a lemez, nincs lemez a meghajtóban vagy írásvédett a fájl, a parancs hibát ír ki (`Disk full`, `Not ready`, `Read only file`), és a `$?` értéke 1 lesz.
+- **Lemezhibák:** ha megtelt a lemez, nincs lemez a meghajtóban, írásvédett a lemez vagy a fájl, a parancs hibát ír ki (`Disk full`, `Not ready`, `Write protected disk`, `Read only file`), és a `$?` értéke 1 lesz.
 - **Hiba a parancsfájlban** (például osztás nullával vagy elfogyott memória): csak az aktuális sor marad abba, a parancsfájl a következő sorral folytatódik. Szintaktikai hibánál és STOP-nál az egész leáll. Ha minden hibánál álljon meg: `set -e`.
 - Az első sor mutatja a build számát és a git azonosítót.
 
@@ -1068,7 +1068,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Nincs párhuzamos futás: a cső tagjai egymás után futnak, a `&` végén álló parancs előtérben fut. A cső utolsó tagja az aktuális shellben fut
   (mint `shopt -s lastpipe` esetén).
 - A shell változói és függvényei kb. 10 KB-ban férnek el, ezért nagy fájlt ne tölts változóba (`x=$(cat nagy.txt)`), csővel viszont bármekkora mehet.
-- Egy sor vagy változó legfeljebb kb. 2,5 KB lehet (`x+=...` módon növelve kb. 4,5 KB), 128 KB-os gépen kb. 2 KB. Ha elfogy a memória, a parancs `out of memory` hibával leáll, a shell fut tovább.
+- Egy sor vagy változó legfeljebb kb. 2,5 KB lehet (`x+=...` módon növelve kb. 4,5 KB), 128 KB-os gépen kb. 2 KB; más nagy változók mellett kevesebb. Ha elfogy a memória, a parancs `out of memory` hibával leáll, a shell fut tovább.
 - A függvények legfeljebb 20 szint mélyen hívhatják egymást.
 - Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
 - `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.
@@ -1142,6 +1142,21 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.33.2** (2026-12-31)
+
+- **Második, célzott próba** az 1.33.1-ben átírt részeken, írásvédett lemezzel, a kézikönyv példáival és hosszú, vegyes munkamenetekkel. Csak javítások vannak benne:
+- **Eltűnő prompt, leálló shell:** az 1.33.1-ben a memória rendezése néha egy használatban lévő változót is felszabadított. Főleg az `mc` többszöri megnyitása és a parancssora után fordult elő: eltűnt a prompt, majd a shell nem válaszolt. Fájl nem sérült. Kijavítva.
+- **Írásvédett lemez:** az `rm`, az `mv`, az `rmdir`, a `touch`, a `chmod` és az `unzip` hibaüzenet nélkül, sikert jelezve ért véget, pedig a lemezen semmi sem változott. Most kiírják, hogy `Write protected disk`, és a `$?` értéke 1.
+- **128 KB, írásvédett lemez:** egy ilyen sikertelen írás után a shell `BASH.COM ?` kérdéssel megállhatott. Már nem áll meg.
+- **Olvasási hiba:** ha egy fájlt a lemezről nem lehetett végigolvasni, a `cat` és a többi szövegkezelő parancs úgy tett, mintha ott volna vége. Most `read error` üzenetet ír.
+- **Lassú visszatérés:** a `bash.his` előzményfájl csak nőtt, és a shell minden program után végigolvasta. 40 KB-nál ez 20 másodperc volt. Most csak a fájl vége kell (a legújabb 14 KB), és a következő mentés a hosszú fájlt meg is rövidíti. A `history` is gyorsabb.
+- **`grep`:** nagyon hosszú soroknál (képek, zenék, programok, például `grep -r szó /demo`) `out of memory` hibával megállt. Most végigmegy, és a linuxoshoz hasonlóan csak annyit ír: `Binary file ... matches`.
+- **Nehéz keresőminták:** 128 KB-on 3-5-ször gyorsabbak, és nagyon sok ilyen sor után sem fogy el a memória.
+- **`tr`:** a nulla kódú bájtot is cseréli és törli (`tr '\0' '\n'`).
+- **`cmp`:** egyetlen fájlnévvel a bemenettel hasonlít össze (`... | cmp fajl`), mint Linuxon.
+- **`du` és `find`** könyvtár megadása nélkül: a `du` nem írta ki a `.` nevet.
+- A man oldalakon két rossz példa javítva (függvények, `xxd`).
 
 **1.33.1** (2026-12-31)
 

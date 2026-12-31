@@ -104,7 +104,7 @@ static void ins(cc *s, u16 n) {
 static void del(u16 a, u16 b, u8 keep) {        /* removes [a, b) */
   u16 i;
   if (a >= b) return;
-  if (keep) { xf(kill); kill = xm(b - a + 1); memcpy(kill, lb + a, b - a); kill[b - a] = 0; xkeep(kill); }
+  if (keep) { xf(kill); kill = 0; kill = xm(b - a + 1); memcpy(kill, lb + a, b - a); kill[b - a] = 0; xkeep(kill); }
   for (i = b; i < ln; i++) lb[a + i - b] = lb[i];
   ln -= b - a; cu = a;
   putat(a);

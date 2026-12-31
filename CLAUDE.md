@@ -265,3 +265,15 @@
 - parse_cmd (scripts and strings, not the prompt) gives back a part of a line at a ; when less than 7700 bytes of the heap are free and the line has taken 300, so a very long line runs in pieces.
 - patch.c: only the changed lines are written, the context stays with the file (the next hunk may need it); a line with and one without LF are different; "already applied" is looked for at every fuzz.
 - Tests: test/matrix.py (a user's way through all six programs), test/kor.py, test/patchfuzz.py keeps c.txt of a bad case.
+
+## 1.33.2: the second test round
+- memo() (hard patterns) lives in regex.c, so bank 4 is alone while a pattern is searched (128 KB); the words of expr went to exprw.c (bank 38), paste to u4r.c (22).
+- FISH 8, 9, 7, 10, 11 change only the sector buffer: a write protected disk tells it at the flush (FISH 14). fldrv/flush return that error, every caller uses it. If the error comes at the load of a bank
+  instead (128 KB), bank_load keeps it in `lost` and loads again, fldrv tells it. Test: test/wprot.py (root, chattr +i makes the image read only).
+- sfill: an error of the reading is told (`read error`), it is not the end of the file.
+- bash.his: hist_init (ed.c) reads only the end in blocks, histf.c (bank 11) writes it and does `history`. hdirty = 255 when the file was too long: the next writing cuts it.
+- grep reads with gnext(): a line that does not fit comes in pieces that overlap by 80 characters (`gmore`), the hit is printed as "Binary file".
+- `static char *x[] = {...}` in a bank is never initialised (nobody runs _GSINIT): use `static cc *const`.
+- main(): xf(tt.own) must come BEFORE heap_sweep(): the sweep frees the typed line and heap_pack may put a variable to its place, the late xf() then freed that variable (prompt gone, shell dead after a few mc with command lines; 1.33.1 only).
+  RULE: after heap_sweep() no pointer from before it may be freed. test/mixed.py (needs the tree of EPSUITE and its card in /tmp/vg/k) looks at the heap after every step: every block of a variable must be used and permanent.
+- Mixed sessions: vegyes.py of the EPSUITE thread (/mnt/project-files/epsuite/hiba/) with the card of the package; in mc a "(press a key)" takes one key.
