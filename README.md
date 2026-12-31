@@ -1073,7 +1073,7 @@ CTRL+D sor megkettőzése; SHIFT + fel, le lapoz, CTRL + fel, le a szöveg eleje
 - Nincs folyamatkezelés (`jobs`, `fg`) és `<(parancs)`.
 - `trap` mellett a STOP a futó beépített parancsot csak a következő sor vagy adatblokk olvasásakor állítja meg. A `DEBUG` és `RETURN` nem működik.
 - Programból visszatérve a `trap` beállításai elvesznek, a változók és tömbök megmaradnak.
-- **128 KB-os gépen** minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A `man` és az `unzip` is lassabban indul.
+- **128 KB-os gépen** minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A `man` és az `unzip` is lassabban indul. A `zip` itt `out of memory` hibával megállhat, ha a shell már visszatért egy külső programból: indítsd újra a gépet, és tömöríts először.
   Az elindított programból alapból nem tér vissza (2. fejezet, `BASHRET`), nagy fájlok rendezése (`sort`) pedig nem fér el.
 - 4 MHz-en egy ciklus egy köre kb. 0,1 másodperc, 2000 sor rendezése kb. egy perc.
 

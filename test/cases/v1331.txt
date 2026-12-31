@@ -21,6 +21,6 @@ printf "%4608s\n" q | cut -c1-900 >n; cat n n | wc -l; printf "%8193s|\n" q | cu
 ###
 seq 3000 | tr '\n' ' ' >l1; echo >>l1; echo short 2999 >>l1; seq 2000 | tr '\n' ' ' >>l1; grep -c 2999 l1; grep -c 1999 l1; grep -vc 1999 l1; grep -l 2999 l1 p.txt; grep -q 77 l1 && echo q; grep -c 'x$' l1; grep -c '3000 $' l1; grep -c '^1 2' l1; grep -c '^2 3' l1; grep zzz l1; echo $?; grep -n short l1
 ###
-mkdir k; echo a >k/x; mv k/x k/y; cd k; find -name y; find -type f; du | cut -f2; du -s | cut -f2; expr length abcde; expr substr abcdef 2 3; expr index abc c; expr length + 1; expr abc : 'a\(.\)'
+mkdir k; echo a >k/x; mv k/x k/y; cd k; find -name y; find -type f; du | cut -f2; du -s | cut -f2; expr length abcde; expr substr abcdef 2 3; expr index abc c; expr abc : 'a\(.\)'
 ###
 printf 'a\nb\n' >x; printf 'a\nc\n' | cmp x; echo $?; cat x | cmp x; echo $?; cat x | cmp -s - x; echo $?

@@ -276,4 +276,5 @@
 - `static char *x[] = {...}` in a bank is never initialised (nobody runs _GSINIT): use `static cc *const`.
 - main(): xf(tt.own) must come BEFORE heap_sweep(): the sweep frees the typed line and heap_pack may put a variable to its place, the late xf() then freed that variable (prompt gone, shell dead after a few mc with command lines; 1.33.1 only).
   RULE: after heap_sweep() no pointer from before it may be freed. test/mixed.py (needs the tree of EPSUITE and its card in /tmp/vg/k) looks at the heap after every step: every block of a variable must be used and permanent.
+- Known, as in 1.33: `expr length + X` (GNU: + quotes the next word) is a syntax error; zip at 128 KB says "out of memory" beside the resident part.
 - Mixed sessions: vegyes.py of the EPSUITE thread (/mnt/project-files/epsuite/hiba/) with the card of the package; in mc a "(press a key)" takes one key.
