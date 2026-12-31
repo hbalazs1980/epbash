@@ -59,8 +59,33 @@ A szürke dobozban lévő sorokat kell beírni, a sor végén ENTER-rel. A `#` u
 
 Kétféleképpen telepíthetsz:
 
-- **Az egész programcsalád egyszerre: EPSUITE.** A csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és debuggerprogram meg az EPDIAG diagnosztikai program is benne van. A saját telepítője a gépen megmutatja, melyikből van frissebb, és kipipálhatod, mit tegyen fel. A leírása az EPSUITE kézikönyvében van.
-- **Csak a shell: az EPBASH saját csomagja.** Erről szól ez a fejezet. A shell a többi program nélkül is teljes, a saját szerkesztőjével (`mcedit`) és fordítójával (`asm`).
+- **Ajánlott: az EPSUITE telepítőjével.** A gépen futó telepítő mindent a helyére tesz, frissíteni is ezzel a legegyszerűbb, és a beállításaid megmaradnak.
+- **Kézzel:** az EPBASH saját csomagját te másolod a kártyára vagy a lemezre. Akkor való, ha csak a shell kell, vagy ha emulátorban próbálod ki.
+
+A shell mindkét esetben ugyanaz, és a többi program nélkül is teljes: van saját szerkesztője (`mcedit`) és fordítója (`asm`).
+
+## Az EPSUITE telepítővel (ajánlott)
+
+Az EPSUITE csomagban a shell mellett az EPVI szerkesztő, az EPZ80 (Z80) és az EPBA (IS-BASIC) oktató- és debuggerprogram meg az EPDIAG diagnosztikai program is benne van. Te választod ki, melyik kerüljön fel.
+
+1. Csomagold ki a PC-n az `EPSUITE_<verzió>.zip` fájlt, és másold a benne lévő `EPSUITE` mappát az SD-kártya valamelyik partíciójának gyökerébe.
+2. Tedd vissza a kártyát az Enterprise-ba, és az IS-BASIC-ben indítsd el a telepítőt. Ha a mappa másik partíción van, a betűjét is írd elé, például `"G:\EPSUITE\EPSUITE.COM"`.
+
+```
+LOAD "\EPSUITE\EPSUITE.COM"
+```
+
+3. A nyilakkal állj az EPBASH sorára, és SPACE-szel jelöld ki. Ugyanígy a többi programot, ha kellenek.
+4. Ha azt szeretnéd, hogy a shell a gép bekapcsolásakor magától elinduljon, jelöld ki a lista alatti sort is: „Az EPBASH induljon bekapcsoláskor”. Ez írja meg az `EXDOS.INI` fájlt.
+5. A képernyő tetején látszik, melyik partícióra telepít. Ha máshova szeretnéd, nyomj **M**-et, majd a partíció betűjét. A kijelölést a váltás után ellenőrizd.
+6. **ENTER** indítja a telepítést. Ha a shell most kerül először a kártyára, egy képernyőn megkérdezi a beállításait: a nyelvet, az `mc` F3 nézőjét és F4 szerkesztőjét meg a képernyővédőt. Az ajánlott értékek már be vannak állítva, ENTER elfogadja őket.
+7. A végén **ENTER** újraindítja a gépet.
+
+**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul: `/epsuite/epsuite`.
+
+A telepítő többi funkcióját (mentés, eltávolítás, takarítás) az EPSUITE kézikönyve írja le.
+
+## Kézi telepítés: a fájlok
 
 | Fájl | Mire való |
 |---|---|
@@ -71,7 +96,7 @@ Kétféleképpen telepíthetsz:
 
 A fájlok a kiadás mellett tölthetők le. A forrásból a `./release.sh` készíti el őket a `build/` mappába; a git tárolóban nincsenek benne.
 
-## SD-kártyára
+## Kézi telepítés SD-kártyára
 
 A letölthető csomag neve `epbash_@VER@_sdkartya.zip`, a magad készítetté `build/epbash_sdkartya.zip`. A kettő tartalma ugyanaz.
 
@@ -101,7 +126,7 @@ A kicsomagolás után ez van a kártyán:
 | `DEMO` | minta parancsfájlok, BASIC- és assembly programok, képek, zenék |
 | `PICS` | játékok képei a `games`-hez |
 
-## Hajlékonylemezre
+## Kézi telepítés hajlékonylemezre
 
 Az `epbash720.img` egy 720 KB-os lemez képe. Az EPVI és az `mcedit` erre már nem fér rá, a kis beépített szerkesztő (`edit`) viszont igen. Valódi lemezre PC-n írhatod ki, vagy egy már működő EPBASH-ból:
 
@@ -173,13 +198,13 @@ mcopy -i epbash.img ::/DEMO/HELLO.SH .                       # fájl kimásolás
 
 A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ahhoz 2,88 MB-os lemezkép kell. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
 
-## Frissítés régebbi változatról
+## Kézi frissítés régebbi változatról
 
 Elég a `BASH.COM`, a `BASH.MAN` és a `BASHEN.MAN` cseréje, 1.7-es vagy régebbi változatnál a `GAMES.DAT` is kell. Ezek a fájlok mindig ugyanabból a kiadásból legyen. A beállításaid, a játéklistád és a teendőid megmaradnak.
 
 ## Automatikus indítás
 
-Az automatikus indításhoz az induló meghajtó gyökerében legyen egy `EXDOS.INI` nevű szövegfájl, benne egyetlen sorral:
+Az EPSUITE telepítője ezt is elvégzi, ha kijelölöd. Kézzel: az automatikus indításhoz az induló meghajtó gyökerében legyen egy `EXDOS.INI` nevű szövegfájl, benne egyetlen sorral:
 
 ```
 LOAD BASH.COM
@@ -239,7 +264,7 @@ Az EPVI, az EPZ80, az EPBA és az EPDIAG nincs a csomagban. Az öt programot egy
 
 # Gyors kezdés
 
-Ez a fejezet végigvezet a legfontosabb dolgokon, lépésről lépésre. Olyan géphez vagy emulátorhoz készült, amelyen a mellékelt SD-csomag vagy lemezkép már fent van; ha még nincs, az előző fejezet mutatja meg a telepítést. A képeken az SD-kártya az `f:` meghajtó, lemezről indítva `a:` áll a helyén.
+Ez a fejezet végigvezet a legfontosabb dolgokon, lépésről lépésre. Olyan géphez vagy emulátorhoz készült, amelyen a shell már fent van; ha még nincs, az előző fejezet mutatja meg a telepítést. A képeken az SD-kártya az `f:` meghajtó, lemezről indítva `a:` áll a helyén.
 
 ## Elindítod, és körülnézel
 

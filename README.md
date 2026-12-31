@@ -82,9 +82,15 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT` | csak a shell, a magyar és az angol kézikönyve és a játékok adatai, például frissítéshez |
 
-**Az EPVI, az EPZ80, az EPBA és az EPDIAG** külön program, külön kiadással. Mind az öt programot együtt, a gépen futó telepítővel az **EPSUITE** csomag tartalmazza. Az EPBASH nélkülük is teljes.
+**Ajánlott telepítés: az EPSUITE csomaggal.** Az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG együtt van benne, és a gépen futó telepítő teszi fel azt, amelyiket kijelölöd:
 
-**SD-kártyára (első telepítés):**
+1. Másold az `EPSUITE_<verzió>.zip` `EPSUITE` mappáját a kártya valamelyik partíciójának gyökerébe.
+2. Az IS-BASIC-ben: `LOAD "\EPSUITE\EPSUITE.COM"`.
+3. SPACE-szel jelöld ki az EPBASH-t, és ha kell, az indítását bekapcsoláskor, majd ENTER.
+
+Frissíteni is így a legegyszerűbb, a beállításaid megmaradnak. Az EPBASH a többi program nélkül is teljes.
+
+**Kézi telepítés SD-kártyára:**
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
@@ -92,7 +98,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
-**Frissítés:** elég a `BASH.COM`-ot, a `BASH.MAN`-t és a `BASHEN.MAN`-t lecserélni, és 1.7 után a `GAMES.DAT`-ot melléjük másolni, így a beállításaid megmaradnak. A fájlok mindig ugyanabból a kiadásból legyenek.
+**Kézi frissítés:** elég a `BASH.COM`-ot, a `BASH.MAN`-t és a `BASHEN.MAN`-t lecserélni, és 1.7 után a `GAMES.DAT`-ot melléjük másolni, így a beállításaid megmaradnak. A fájlok mindig ugyanabból a kiadásból legyenek.
 
 **Emulátorban:** a repó mappájában `./epbash.sh`; a mellette lévő vagy a `build/` mappában készült `epbash.img`-et indítja.
 
