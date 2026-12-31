@@ -227,7 +227,7 @@ Működik a parancssorban, az mc parancssorában és az edit-ben. A fájlba UTF-
 programok - programok és BASIC indítása
   név  vagy  név.com     program indítása (a PATH könyvtáraiban keresi)
   név -v                 csak a verziószám (epvi, epz80, epba, epdiag, epsuite)
-  epsuite --all-versions minden telepített program verziója (EPSUITE 1.14-től)
+  epsuite --all-versions minden telepített program verziója és helye
   név.bas                BASIC-program
   basic [fájl.bas]       az IS-BASIC (:basic is jó)
   exec név               indítás visszatérés nélkül

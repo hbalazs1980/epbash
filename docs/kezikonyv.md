@@ -425,7 +425,21 @@ $ epz80 --version
 | `epsuite --all-versions` | az összes telepített program: melyikből milyen verzió melyik partíción van |
 
 - A `-v` a programot nem indítja el: a shell a program fájljából olvassa ki a számot (azéból, amelyet a neve alapján elindítana). Parancsfájlban is használható: `V=$(epvi -v)`.
-- A két `epsuite` parancs addig működik, amíg az `epsuite` mappa a kártyán és a `PATH`-ban van. Az `epsuite --all-versions` elindítja az EPSUITE-ot (1.14-től), és onnan ESC-kel jössz vissza a shellbe. Az `epsuite` magában a telepítőt indítja.
+- A két `epsuite` parancs addig működik, amíg az `epsuite` mappa a kártyán és a `PATH`-ban van. Az `epsuite` magában a telepítőt indítja.
+
+Az `epsuite --all-versions` minden partíción megnézi a gyökeret és a `BIN` könyvtárat, és minden megtalált példányhoz egy sort ír. Az EPSUITE felülete ilyenkor nem indul el. Sok partíciós kártyán ez néhány másodperc:
+
+```
+$ epsuite --all-versions
+EPBASH   1.33     q:/bash.com
+EPVI     1.24     q:/bin/epvi.com
+EPZ80    1.14     q:/bin/epz80.com
+EPBA     not installed
+EPDIAG   1.2.5    q:/bin/epdiag.com
+EPSUITE  1.16     q:/epsuite/epsuite.com
+```
+
+A `not installed` azt jelenti, hogy a program nincs a kártyán. A lista fájlba is menthető: `epsuite --all-versions > verziok.txt`.
 
 ## Kilépés és visszatérés
 

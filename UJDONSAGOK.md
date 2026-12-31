@@ -1,4 +1,8 @@
-# Az EPBASH 1.32.2 újdonságai
+# Az EPBASH 1.33 újdonságai
+
+- **`epsuite --all-versions` csak szöveget ír ki:** a telepített programok verziója és helye rögtön a prompt alatt jelenik meg, az EPSUITE felülete nem indul el. A shell minden partíciót végignéz, és minden megtalált példányhoz ír egy sort. A kimenet fájlba vagy csőbe is irányítható. Ez is addig működik, amíg az `epsuite` mappa a kártyán van.
+
+## Az 1.32.2 újdonságai
 
 - Javítás: EXOS 2.0-s gépen (az első gépek ROM-ja) a shell az IS-BASIC-ből vagy az `EXDOS.INI`-ből indítva kiírta a promptot, de nem fogadott billentyűt. A hibát az indulás 1.30.3-ban bekerült védelme okozta. EXOS 2.1-től minden jól működött, ott nincs változás.
 

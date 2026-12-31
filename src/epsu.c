@@ -1,4 +1,4 @@
-/* PATH, -v and epsuite --all-versions: the word is typed for EPSUITE.COM as ":e WORD". Before 1.14 the installer takes the same keys for orders (R = restart, ENTER = install), it must not get them */
+/* PATH, -v and epsuite --all-versions */
 #include "sh.h"
 #ifndef HOST
 #define BUFL 1024
@@ -50,19 +50,40 @@ static char *filever(cc *path) {
   }
   fs_close((u8)h); xf(b); return r;
 }
-/* Before a program starts with words (run_prog in ret.c), 1 = it must not start, the status is set. "-v" or "--version" alone: the number of its version
-   comes from the file. EPSUITE.COM before 1.14 must not get words */
-u8 BANKED(progver)(cc *path, char **v, u16 n) {
-  u8 w = n == 1 && (eq(v[0], "-v") || eq(v[0], "--version")), r = 0, s = extis(path, "epsuite.com"); char *p; i16 i;
-  if (!w && !s) return 0;
-  p = filever(path);
-  if (w && p) { outln(p); status = 0; r = 1; }
-  else if (s && (n > 1 || !eq(v[0], "--all-versions"))) { errs("epsuite", "usage", "epsuite [--all-versions | --version]"); status = 2; r = 1; }
-  else if (s) {
-    i = p ? (i16)atol_(p) : 0;
-    if (i < 1 || (i == 1 && atol_(strchr(p, '.') + 1) < 14)) { errs(path, v[0], "needs EPSUITE 1.14 or later"); status = 2; r = 1; }
+/* epsuite --all-versions: a line for every copy of our programs, in \\ and \\BIN of every partition: name, version, place. The EPSUITE.COM of PATH must be there
+   (his wish: only while the folder is), but nothing is started */
+extern u8 dk[27]; extern char (*dn)[12]; void drives(void);
+static void line(cc *name, cc *path) {
+  char b[8], *v; u8 i;
+  for (i = 0; name[i] && name[i] != '.'; i++) b[i] = up((u8)name[i]);
+  b[i] = 0; outpad(b, 9); if (!path) { outln("not installed"); return; }
+  con_flush(); v = filever(path); outpad(v ? v : "?", 9); if (v) xf(v); outln(path);
+}
+static const char fl[][11] = { "bash.com", "epvi.com", "epz80.com", "epba.com", "epdiag.com", "epinfo.com" };
+static void allver(cc *me) {
+  u8 c, d, k, m, *f = xm(54); char *p = xm(24), *q;
+  drives(); xf(dn); memset(f, 0, 54); dk[(u8)*sdir & 31] = 3;      /* (the drive of the shell, even if it is a floppy) */
+  for (d = 1; d < 27; d++) if (dk[d] > 1) for (k = 0; k < 2; k++) {
+    con_brk(); chkint();
+    strcpy(p, "?:/bin"); *p = 'a' - 1 + d; if (k && !isdir(p)) continue;
+    q = p + (k ? 6 : 2); *q++ = '/';
+    for (c = 0, m = 1; c < 6; c++, m <<= 1) { Ent *e = xm(sizeof(Ent)); strcpy(q, fl[c]); if (!fs_stat(p, e)) f[d * 2 + k - 2] |= m; xf(e); }
   }
-  if (p) xf(p);
-  return r;
+  for (c = 0, m = 1; c < 6; c++, m <<= 1) {
+    for (d = k = 0; d < 52; d++) if (f[d] & m) { strcpy(p, "?:/bin/"); *p = 'a' + (d >> 1); strcpy(p + (d & 1 ? 7 : 3), fl[c]); line(c ? fl[c] : "epbash", p); k = 1; }
+    if (!k && c < 5) line(c ? fl[c] : "epbash", 0);
+  }
+  q = fs_abs(me); line("epsuite", q); xf(q); xf(p); xf(f);
+}
+/* Before a program starts with words (run_prog in ret.c), 1 = it must not start, the status is set. "-v" or "--version" alone: the number of its version
+   comes from the file. EPSUITE.COM gets no words: its installer would take them for orders (before 1.14) */
+u8 BANKED(progver)(cc *path, char **v, u16 n) {
+  char *p;
+  status = 0;
+  if (n == 1 && (eq(v[0], "-v") || eq(v[0], "--version")) && (p = filever(path)) != 0) { outln(p); xf(p); return 1; }
+  if (!extis(path, "epsuite.com")) return 0;
+  if (n == 1 && eq(v[0], "--all-versions")) allver(path);
+  else { errs("epsuite", "usage", "epsuite [--all-versions | --version]"); status = 2; }
+  return 1;
 }
 #endif
