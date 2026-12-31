@@ -1,7 +1,10 @@
 # Az EPBASH 1.31 újdonságai
 
-- **Új parancs: `epsuite ver`.** Kiírja, hogy az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG melyik verziója melyik partíción van, a fájl helyével együtt. Bármelyik partícióról és könyvtárból hívva ugyanazt mutatja, az `mc` parancssorából is. Ha egy program több helyen is megvan, mindegyiket felsorolja, és `*` jelzi, melyik indul a nevével.
-- Az `epsuite` magában a telepítőt indítja, bármelyik partíción van az `EPSUITE` mappa.
+- **A programok helyét a `bash.rc` adja meg.** A `BIN` könyvtár eddig a shellbe volt építve, most a `bash.rc` `PATH` sora mondja meg, hol keressen: `PATH=".;q:/bin;q:/epsuite"`. A `help` is ezek szerint sorolja fel a telepített programokat.
+- **Frissítéskor fontos:** ha a régi `bash.rc`-dben nincs `PATH` sor, az EPSUITE telepítője (1.14-től) beírja. Kézi frissítésnél neked kell, a shell induláskor kiírja a pontos sort.
+- Ha egy könyvtár nincs meg a kártyán (például letakarítottad az `epsuite` mappát), a shell kihagyja a `PATH`-ból.
+- Az `epsuite ver` átadja a szót az EPSUITE-nak, amely kiírja a telepített verziókat (EPSUITE 1.14 kell hozzá). Az `epsuite` magában a telepítőt indítja.
+- Javítás: a 720 KB-os lemezképről az 1.30.4-ben hiányzott a `man` parancs.
 
 ## Az 1.30.4 újdonságai
 

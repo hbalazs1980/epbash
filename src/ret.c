@@ -111,7 +111,9 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (!path || strlen(path) < FEED - 50) sb_s(&k, aft && *aft == '#' ? "PRINT \":epvi = EPVI, :bash = shell\"\r" : "PRINT \":bash = back to the shell\"\r");
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
-    cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); ep = extis(path, "epdiag.com"); vi = n && (cm || ep);     /* the ones that can take a name */
+    cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); ep = extis(path, "epsuite.com");
+    if (ep && n && !epsnew(path)) { errs(path, v[0], "needs EPSUITE 1.14 or later"); xf(sb_done(&k)); return status = 2; }
+    ep |= extis(path, "epdiag.com"); vi = n && (cm || ep);     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }
   sim = ret_sm || ep || (!bas && extis(path, "epinfo.com")); ret_sm = 0;     /* (EPDIAG, before 1.1.1 EPINFO, leaves one segment free at 128 KB: enough for the way back) */
@@ -183,7 +185,7 @@ void BANKED(ret_back)(void) {
   far_rd(seg, b, pc, 2);                /* the length (0 after ret_exit) */
   if (*(u16 *)pc) {
     t = xm(*(u16 *)pc + 1); far_rd(seg, b + 2, t, *(u16 *)pc);
-    m = sdup(snap_get(t)); xf(t);
+    m = sdup(snap_get(t)); xf(t); epath(0);
   } else m = sdup("");
   if (m && (q = strchr(m, 1)) != 0) {   /* the newest lines of the history (hist_tail) */
     *q++ = 0;

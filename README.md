@@ -42,8 +42,7 @@ a használatuk a megszokott, de nem az eredeti programok átiratai, és nem mind
 - **Számológép, naptár, teendők:** `bc` tetszőleges pontossággal (a GNU `bc` nyelve), `cal`, `todo` dátummal és ismétlődő napokkal.
 - **Biztonsági mentés (`sync`):** csak az új és megváltozott fájlokat másolja át egy másik könyvtárba vagy partícióra.
 - **Diagnosztika teljes képernyőn (EPDIAG, `epdiag`):** a gép minden adata F1–F8 nézetekben, memóriatérkép, meghajtók, chipek, sebességmérés, tesztek, mentés szövegfájlba.
-- **Telepített verziók:** az `epsuite ver` kiírja, melyik programból milyen verzió van, és melyik partíción.
-- **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `/bin` könyvtárban indítható (`epvi`, `epz80`, `epba`, `epdiag` és a többi).
+- **A `help` a telepített programokat is mutatja:** a shell parancsai alatt külön blokkban ott van, ami a `PATH` könyvtáraiból indítható (`epvi`, `epz80`, `epba`, `epdiag` és a többi).
 - **SD-kártya, sok partíció:** a `df` kiírja a partíciók nevét és szabad helyét, az `mc`-ben a CTRL+L listájában a meghajtó betűje azonnal odavisz.
 - **Tömörítés:** `zip` (az `mc`-ből is; meglévő ZIP-hez hozzáad, cserél, töröl belőle), `unzip`, `tar` (`.tar` és `.tgz`), `gunzip`, `zcat`. A hosszú neveket 8+3 karakteresre alakítja.
 - **Védett lemez:** amit a shell éppen ír, azt nem lehet közben felülírni vagy törölni, és programindítás vagy kilépés előtt minden nyitott fájl a lemezre kerül. Külön tesztek ellenőrzik, hogy a FAT ép marad-e.
@@ -173,7 +172,7 @@ Előfeltétel: az emulátor az `ep128emu_telepito.sh`-val telepített ep128emu l
 
 - **Meghajtóváltás:** `f:` vagy `cd f:/`. Több partíciós SD-kártyán minden partíció külön meghajtó; a `df` kiírja mindegyik nevét, méretét és szabad helyét (`df g:` csak egyet), az `mc`-ben a CTRL+L listájában elég a meghajtó betűjelét leütni.
 - **Programindítás:** a program neve elég (`epvi` vagy `epvi.com`). A keresés a `PATH` könyvtáraiban történik, az elválasztó itt `;`
-  (alapérték: `.;/bin`). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
+  (a `bash.rc`-ben add meg, például `PATH=".;q:/bin;q:/epsuite"`; idézőjel kell; ami nincs meg a kártyán, azt a shell kihagyja). Ha a program kilép, **visszatérsz a shellbe** (lásd a következő fejezetet).
 - **BASIC:** a `basic` (vagy `:basic`) átvisz az IS-BASIC-be, a `jatek.bas` vagy a `basic jatek.bas` be is tölti és elindítja a programot. A BASIC-ből a **`:bash`** hoz vissza (lásd lejjebb).
 - **Szerkesztés EPVI-vel:** `epvi level.txt` rögtön a fájllal indul.
 - **Parancsfájl:** `./hello.sh`, `hello`, `sh hello.sh a b`, vagy `. hello.sh` (az aktuális környezetben).
@@ -887,14 +886,13 @@ Az EPVI és a fájlnevek nem kezelik őket.
 | Parancs | Mit csinál |
 |---|---|
 | `epdiag` | önálló program: minden adat teljes képernyőn, F1–F8 nézetek, tesztek, mentés szövegfájlba |
-| `epsuite ver` | az EPBASH, EPVI, EPZ80, EPBA és EPDIAG verziója, partíciója és fájlja; `epsuite` magában a telepítőt indítja |
 | `sysinfo` | processzor, memória, óra, EXOS, ROM-ok a verziójukkal, meghajtók szabad hellyel egy képernyőn |
 | `top [-b] [-n ennyiszer] [-d másodperc]` | a shell betöltött részei, szabad memória, a processzor terhelése, élőben. `q` kilépés, `s` rendezés, `k` egy rész eldobása, `d` a frissítés ideje. |
 | `memtest [-n ennyiszer]` | a teljes memória ellenőrzése, a használt részeké is, adatvesztés nélkül. 512 KB kb. 20 másodperc, 1,6 MB egy perc. |
 | `bench [fájl]` | a processzor, a memóriamásolás, a képernyő és a lemezolvasás sebessége |
 | `keytest` | a 73 billentyű és a két külső botkormány próbája; kilépés: ESC nyomva tartása |
 
-A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, alatta külön blokkban a `/bin` könyvtár programjait, a `man` a részletes leírást.
+A parancsok többsége a nevével és rossz kapcsolóval kiírja a rövid használatát; `help` a teljes listát adja, alatta külön blokkban a `PATH` könyvtárainak programjait, a `man` a részletes leírást.
 
 ## 6. Az `mc`, a Midnight Commander-szerű fájlkezelő
 
@@ -1146,8 +1144,11 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 
 **1.31** (2026-12-31)
 
-- **Új parancs: `epsuite ver`.** Kiírja, hogy az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG melyik verziója melyik partíción van, a fájl helyével együtt. Bármelyik partícióról és könyvtárból hívva ugyanazt mutatja, az `mc` parancssorából is. Ha egy program több helyen is megvan, mindegyiket felsorolja, és `*` jelzi, melyik indul a nevével.
-- Az `epsuite` magában a telepítőt indítja, bármelyik partíción van az `EPSUITE` mappa.
+- **A programok helyét a `bash.rc` adja meg.** A `BIN` könyvtár eddig a shellbe volt építve, most a `bash.rc` `PATH` sora mondja meg, hol keressen: `PATH=".;q:/bin;q:/epsuite"`. A `help` is ezek szerint sorolja fel a telepített programokat.
+- **Frissítéskor fontos:** ha a régi `bash.rc`-dben nincs `PATH` sor, az EPSUITE telepítője (1.14-től) beírja. Kézi frissítésnél neked kell, a shell induláskor kiírja a pontos sort.
+- Ha egy könyvtár nincs meg a kártyán (például letakarítottad az `epsuite` mappát), a shell kihagyja a `PATH`-ból.
+- Az `epsuite ver` átadja a szót az EPSUITE-nak, amely kiírja a telepített verziókat (EPSUITE 1.14 kell hozzá). Az `epsuite` magában a telepítőt indítja.
+- Javítás: a 720 KB-os lemezképről az 1.30.4-ben hiányzott a `man` parancs.
 
 **1.30.4** (2026-12-31)
 

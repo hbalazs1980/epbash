@@ -1,7 +1,9 @@
 # runs at every start of the shell
+# where the programs are looked for; if they are on another partition, change the letters
+PATH=".;f:/bin;f:/epsuite"
 alias l='ls -l'
 alias epvim=epvi
-# F4 in mc opens EPVI if it is in /bin; this line chooses the built-in editor
+# F4 in mc opens EPVI if it is in the PATH; this line chooses the built-in editor
 # EDITOR=edit
 # F3 in mc opens mcview; another viewer: less, epvi, or any other command
 # VIEWER=less

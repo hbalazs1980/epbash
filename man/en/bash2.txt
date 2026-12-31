@@ -1016,17 +1016,6 @@ A separate program (EPZ80.COM and EPZ80.DAT in the BIN directory). ENTER on an .
 #See also
   man asm, man epba
 
-@ epsuite telepito
-epsuite - versions and places of the installed programs
-  epsuite ver         EPBASH, EPVI, EPZ80, EPBA, EPDIAG: version, build, partition, file
-  epsuite             starts the installer if it is on the card (/epsuite/epsuite.com)
-Looks at the root and the BIN directory of every partition, floppy drives are not started. The result is the same wherever you call it from. A program that is in several places gets a line for each, and the * shows which one starts by its name (EPBASH: which one is running). old: an early release that does not tell its version.
-#Examples
-  $ epsuite ver
-  $ epsuite ver > versions.txt
-#See also
-  man sysinfo, man df
-
 @ epdiag diagnostics diagnosztika
 epdiag - diagnostics program
   epdiag                full screen

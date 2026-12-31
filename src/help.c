@@ -1,12 +1,7 @@
-/* help: the built-in commands, then in a block of their own the programs in /bin of the drive of the shell */
+/* help: the built-in commands, then in a block of their own the programs in the directories of PATH */
 #include "sh.h"
-#ifndef HOST
-extern char *sdir;
-#else
-static cc sdir[] = "/";
-#endif
-typedef struct { char nm[7]; char t[30]; } Kn;
-static const Kn kn[] = { { "epvi", "text editor, like vim" }, { "epz80", "Z80 tutor and debugger" }, { "epba", "BASIC tutor and debugger" }, { "epdiag", "diagnostics" } };
+typedef struct { char nm[8]; char t[30]; } Kn;
+static const Kn kn[] = { { "epvi", "text editor, like vim" }, { "epz80", "Z80 tutor and debugger" }, { "epba", "BASIC tutor and debugger" }, { "epdiag", "diagnostics" }, { "epsuite", "installer, versions" } };
 #define NK (sizeof(kn) / sizeof(kn[0]))
 static u8 cx;                           /* cells of 8 characters, 10 in a line; a long name takes two */
 static void cell(cc *s) {
@@ -16,14 +11,16 @@ static void cell(cc *s) {
 }
 static void endl(void) { if (cx) nl(); cx = 0; }
 static void head(cc *s) { outs("\033[36m"); outs(s); outln("\033[0m"); }
-static void bin(void) {
-  Dir *d; Ent *e; Vec v; char *p = xm(8), *x; u16 i; u8 k, any = 0;
-  p[0] = *sdir; strcpy(p + 1, ":/bin"); vec_init(&v);
-  d = xm(sizeof(Dir)); e = xm(sizeof(Ent));
-  if (!fs_opendir(d, p)) while (fs_readdir(d, e)) if (!(e->attr & (A_DIR | A_VOL)) && (x = strrchr(e->name, '.')) != 0 && (extis(x, ".com") || extis(x, ".sh"))) { *x = 0; vec_add(&v, sdup(e->name)); }
-  xf(d); xf(e);
+static void bin(void) {                 /* what is in the directories of PATH, without the current one */
+  Dir *d; Ent *e; Vec v; char *o = sdup(vgets("PATH")), *p, *q, *x; u16 i; u8 k, any = 0;
+  vec_init(&v); d = xm(sizeof(Dir)); e = xm(sizeof(Ent));
+  for (p = o; p; p = q) {
+    q = strchr(p, ';'); if (q) *q++ = 0;
+    if (*p && !eq(p, ".") && !fs_opendir(d, p)) while (fs_readdir(d, e)) if (!(e->attr & (A_DIR | A_VOL)) && (x = strrchr(e->name, '.')) != 0 && (extis(x, ".com") || extis(x, ".sh"))) { *x = 0; vec_add(&v, sdup(e->name)); }
+  }
+  xf(d); xf(e); xf(o);
   if (v.n) {
-    outs("\n\033[36mPrograms in "); outs(p); outln(" (not part of the shell):\033[0m");
+    head("Programs in the PATH (not part of the shell):");
     for (k = 0; k < NK; k++) for (i = 0; i < v.n; i++) if (eq(v.v[i], kn[k].nm)) {
       outpad(kn[k].nm, 8); if (any ^= 1) outpad(kn[k].t, 32); else outln(kn[k].t);
       *v.v[i] = 0; break;
@@ -32,7 +29,7 @@ static void bin(void) {
     for (i = 0; i < v.n; i++) if (*v.v[i]) cell(v.v[i]);
     endl();
   }
-  vec_free(&v); xf(p);
+  vec_free(&v);
 }
 /* The directory of the file p is missing: how 0 = asks in the command line (without a keyboard: 0, the error comes later) and makes it,
    2 = only tells, 3 = makes it. 0 = it is there now, or it was, 1 = it is not */

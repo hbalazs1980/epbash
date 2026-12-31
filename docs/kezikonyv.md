@@ -81,7 +81,7 @@ LOAD "\EPSUITE\EPSUITE.COM"
 6. **ENTER** indítja a telepítést. Ha a shell most kerül először a kártyára, egy képernyőn megkérdezi a beállításait: a nyelvet, az `mc` F3 nézőjét és F4 szerkesztőjét meg a képernyővédőt. Az ajánlott értékek már be vannak állítva, ENTER elfogadja őket.
 7. A végén **ENTER** újraindítja a gépet.
 
-**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul, bármelyik könyvtárból: `epsuite`. Hogy most melyik programból milyen verzió van a kártyán, azt az `epsuite ver` írja ki.
+**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul: `/epsuite/epsuite`.
 
 A telepítő többi funkcióját (mentés, eltávolítás, takarítás) az EPSUITE kézikönyve írja le.
 
@@ -108,8 +108,9 @@ A letölthető csomag neve `epbash_@VER@_sdkartya.zip`, a magad készítetté `b
 unzip epbash_@VER@_sdkartya.zip -d /a/kartya/partíciója
 ```
 
-4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
-5. Kapcsold be a gépet, és az ENTERPRISE feliratnál nyomj meg egy billentyűt. A shell magától elindul.
+4. Ha nem az `F:` partícióra telepítesz, írd át a betűt a `BASH.RC` `PATH` sorában, például `PATH=".;q:/bin;q:/epsuite"`.
+5. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
+6. Kapcsold be a gépet, és az ENTERPRISE feliratnál nyomj meg egy billentyűt. A shell magától elindul.
 
 A kicsomagolás után ez van a kártyán:
 
@@ -201,6 +202,8 @@ A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a program
 ## Kézi frissítés régebbi változatról
 
 Elég a `BASH.COM`, a `BASH.MAN` és a `BASHEN.MAN` cseréje, 1.7-es vagy régebbi változatnál a `GAMES.DAT` is kell. Ezek a fájlok mindig ugyanabból a kiadásból legyen. A beállításaid, a játéklistád és a teendőid megmaradnak.
+
+**1.31-től:** a saját, megtartott `BASH.RC`-be írd be a `PATH` sort is, különben a shell nem találja a `BIN` programjait. Induláskor kiírja, pontosan mit kell beírni. Az EPSUITE telepítője ezt elvégzi helyetted.
 
 ## Automatikus indítás
 
@@ -373,7 +376,7 @@ IS-DOS-ból ne indítsd, mert a `BASH.COM` EXOS-program. Az első sorban látod 
 A shell bármelyik partíción lehet, és bárhonnan elindíthatod. Induláskor megkeresi a saját `BASH.COM` fájlját: az aktuális könyvtárban, ennek a meghajtónak a gyökerében és `BIN` könyvtárában, aztán a többi partíció gyökerében és `BIN` könyvtárában. Csak a saját változatát fogadja el, egy máshol felejtett régi nem zavarja.
 
 - **Minden fájlja a `BASH.COM` mellett van:** a `BASH.RC`, az előzmények, a kézikönyv, a játékok adatai, az `mc` és az `mcedit` beállításai, a teendők. Akkor is ezeket használja, ha közben másik meghajtón állsz.
-- **A `BIN` programjai** ugyanezen a partíción vannak, és bármelyik könyvtárból a nevükkel indulnak: `epvi`, `epz80`, `epba`, `epdiag`.
+- **A programok** (`epvi`, `epz80`, `epba`, `epdiag`) helyét a `bash.rc` `PATH` sora adja meg, lásd a következő részt.
 - **Csak az `EXDOS.INI` van máshol:** mindig az első partíció gyökerében, mert az EXDOS ott keresi.
 - **A `~` és a `cd`** könyvtárnév nélkül a shell könyvtárát jelenti.
 
@@ -384,6 +387,26 @@ mcedit q:/leveleim/2027/a.txt
 The directory q:/leveleim/2027 does not exist.
 Create it (y/n)? y
 ```
+
+## Hol keresi a programokat: a PATH
+
+A shell a programokat a `PATH` változóban felsorolt könyvtárakban keresi. A `BIN` könyvtár nincs beleépítve a shellbe: a `bash.rc` `PATH` sora mondja meg, hol vannak az EPVI, az EPZ80, az EPBA, az EPDIAG és a saját programjaid. Ha minden a Q: partíción van:
+
+```
+PATH=".;q:/bin;q:/epsuite"
+```
+
+- A könyvtárakat pontosvessző választja el, a keresés balról jobbra halad. A `.` az aktuális könyvtár.
+- Az idézőjel kell, mert nélküle a pontosvessző lezárná a parancsot. A `q:/bin` és a `q:\bin` egyformán jó.
+- Írd ki a partíció betűjét is, így a programok bármelyik partícióról és könyvtárból a nevükkel indulnak.
+- Az EPSUITE telepítője (1.14-től) ezt a sort magától beírja, és a helyes betűre állítja. Kézi telepítésnél a csomag `bash.rc` fájljában `f:` áll: ha máshová telepítesz, írd át.
+- Saját könyvtárat a sor végére írhatsz, például `;g:/jatekok`.
+- Ha a kártyán egy felsorolt könyvtár nincs meg, a shell induláskor és egy programból visszatérve kihagyja a `PATH`-ból. A `bash.rc`-t ilyenkor nem módosítja. Ezért ha törlöd az `epsuite` mappát, a `PATH`-ból is kikerül, ha pedig újra felmásolod, a következő induláskor megint benne lesz.
+- `echo $PATH` kiírja, most mi van benne. `PATH="$PATH;g:/jatekok"` a következő kikapcsolásig bővíti.
+
+Ha a `bash.rc`-ben nincs `PATH` sor, a shell induláskor szól, és kiírja a beírandó sort.
+
+**Az EPSUITE a shellből:** amíg az `epsuite` mappa a kártyán és a `PATH`-ban van, az `epsuite` elindítja a telepítőt, az `epsuite ver` pedig kiírja, melyik programból milyen verzió melyik partíción van (EPSUITE 1.14-től).
 
 ## Kilépés és visszatérés
 
@@ -483,9 +506,9 @@ man                 # minden téma
 man -k rendez       # keresés a leírásokban
 ```
 
-![A help: felül a shell parancsai, alatta a BIN programjai](kepek/help.png) ![A kézikönyv a gépen](kepek/man.png)
+![A help: felül a shell parancsai, alatta a PATH könyvtárainak programjai](kepek/help.png) ![A kézikönyv a gépen](kepek/man.png)
 
-A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek a shell meghajtójának `/bin` könyvtárában vannak. Az EPVI, az EPZ80, az EPBA és az EPDIAG mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
+A `help` a shell parancsai alatt külön blokkban sorolja fel a telepített programokat, vagyis azokat a `.com` és `.sh` fájlokat, amelyek a `PATH` könyvtáraiban vannak (az aktuális könyvtár nélkül). Az EPVI, az EPZ80, az EPBA, az EPDIAG és az EPSUITE mellett az is ott áll, mire való. Ha nincs ott program, a blokk kimarad.
 
 Rossz kapcsolónál a parancs kiírja a rövid használatát.
 
@@ -1617,7 +1640,7 @@ asm -r       le is futtatja
 
 ## Programok indítása
 
-Írd be a program nevét, vagy az `mc`-ben nyomj rajta ENTER-t. A `.com` végződés elhagyható. A shell a `PATH` változó könyvtáraiban keres.
+Írd be a program nevét, vagy az `mc`-ben nyomj rajta ENTER-t. A `.com` végződés elhagyható. A shell a `PATH` változó könyvtáraiban keres, ezt a `bash.rc`-ben állíthatod be (Indítás és kilépés fejezet).
 
 Kilépés után a shell magától visszajön: megmarad a könyvtár, a változók, az előzmények és az `mc` két panelje. Ha a programból nem lehet kilépni, nyomd meg **egyszer** a RESET gombot.
 
@@ -2040,7 +2063,7 @@ mc                       # rögtön az mc induljon
 
 | Változó | Jelentés | Alapérték |
 |---|---|---|
-| `PATH` | hol keresi a programokat, `;` választja el | `.` és a shell meghajtójának `/bin` könyvtára |
+| `PATH` | hol keresi a programokat, `;` választja el | `.` (a többit a `bash.rc` `PATH` sora adja) |
 | `HOME` | a `cd` és a `~` könyvtára | ahol a `BASH.COM` van |
 | `PS1` | a prompt; `\w` a könyvtár, `\t` az idő | |
 | `EDITOR` | az `mc` F4 szerkesztője | `epvi`, 192 KB alatt `edit` |
@@ -2225,18 +2248,6 @@ A nyilak lapoznak a nézetek között, az **L** a nyelvet váltja. Tartósan az 
 
 A következő parancsok a shellbe vannak beépítve. Akkor jók, ha gyors válasz kell, vagy ha az eredményt csőbe vagy fájlba küldöd.
 
-## Melyik verzió van telepítve: `epsuite ver`
-
-![epsuite ver: minden program verziója, partíciója és fájlja](kepek/epsuite_ver.png)
-
-Az `epsuite ver` kiírja, hogy az EPBASH, az EPVI, az EPZ80, az EPBA és az EPDIAG melyik verziója melyik partíción van. Minden partíció gyökerét és `BIN` könyvtárát megnézi, ezért bármelyik partícióról és könyvtárból hívva ugyanazt mutatja, az `mc` parancssorából is. A floppykat nem indítja el.
-
-- Ha egy program több partíción is megvan, minden példány külön sort kap. A `*` jelzi, melyik indul, ha a nevét beírod. Az EPBASH-nál a `*` a most futó shell.
-- `not installed`: ez a program nincs a kártyán.
-- `old`: régi kiadás, amelyikben még nincs verziószám.
-
-Az `epsuite` magában a telepítőt indítja, ha a kártyán van az `EPSUITE` mappa.
-
 ## A gép adatai: `sysinfo`
 
 ![sysinfo és memtest 1,6 MB memóriával, SD-kártyával](kepek/sysinfo.png)
@@ -2317,7 +2328,7 @@ A HOLD megállítja a gépet, ezért kétszer kell megnyomni. Kilépéshez tarts
 | Jelenség | Mit tegyél |
 |---|---|
 | Bekapcsoláskor a BASIC jön, nem a shell | Az `EXDOS.INI` valószínűleg nem az induló meghajtón van. Az induló meghajtó az, amelyiket a BASIC-ben a `:dir` kilistázza. Addig: `load "bash.com"`. |
-| `command not found` | Elírás, vagy a program nincs a `PATH` könyvtáraiban. Próbáld `./nev` alakban. |
+| `command not found` | Elírás, vagy a program nincs a `PATH` könyvtáraiban. Nézd meg: `echo $PATH`, és ha kell, javítsd a `bash.rc` `PATH` sorát. Az aktuális könyvtárból: `./nev`. |
 | Egy játék nem indul el | A `games`-ben F2, vagy `exec jatek`: visszatérés nélkül több memória marad. |
 | Az emulátorban F10-re megáll minden | Az F10 az ep128emu szünete. Még egy F10-re folytatja. Kilépni az `mc`-ből és az `mcedit`-ből **SHIFT+F2**-vel lehet, vagy ESC, majd `0`. |
 | Egy programból nem lehet kilépni | Egy RESET visszahoz a shellbe. Kétszer gyorsan: teljes újraindítás. |

@@ -1015,16 +1015,6 @@ epz80 - Z80 assembly oktató- és debuggerprogram
 Külön program (EPZ80.COM és EPZ80.DAT a BIN könyvtárban). Az mc-ben ENTER egy .asm fájlon ezt nyitja meg, ha nincs a kártyán, az EPVI-t. Az EPVI-ből :debug.
 #Lásd még
   man asm, man epba
-@ epsuite telepito
-epsuite - a telepített programok verziója és helye
-  epsuite ver         EPBASH, EPVI, EPZ80, EPBA, EPDIAG: verzió, build, partíció, fájl
-  epsuite             a telepítő indítása, ha a kártyán van (/epsuite/epsuite.com)
-Minden partíción megnézi a gyökeret és a BIN könyvtárat, a floppykat nem indítja el. Bárhonnan hívva ugyanazt írja ki. Ha egy program több helyen is megvan, mindegyik külön sorban áll, és a * jelzi, melyik indul a nevével (az EPBASH-nál: melyik fut most). old: régi változat, amelyikben még nincs verziószám.
-#Példák
-  $ epsuite ver
-  $ epsuite ver > verziok.txt
-#Lásd még
-  man sysinfo, man df
 @ epdiag diagnosztika
 epdiag - diagnosztikai program, teljes képernyőn
   epdiag              teljes képernyőn

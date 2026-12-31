@@ -15,6 +15,7 @@ extern char *sdir; void init_env(void); void ret_back(void);
 /* The variables, the aliases and the directory for the time of a program, as bytes: as commands (declare -p) every line would need the parser
    and four banks, at 128 KB that took 40 seconds. First the directory, then records: 1, flags, name, then 1, value or (arrays) 2, number, value or 3, number, key, value, at the
    end 0; an alias: 2, name, text; the end: 0. What does not fit any more (max) is left out. */
+extern u8 ret_st;
 static void z(Sb *b, cc *s) { sb_s(b, s); sb_c(b, 0); }
 void BANKED(snap_put)(Sb *b, u16 max) {
   Var *v; Elem *e; Func *f; u16 n; char *q = xm(80);
@@ -62,7 +63,7 @@ static u8 rcline(char *p) {
   for (n = p; isid((u8)*p) || (a && (*p == '.' || *p == '-')); p++) ;
   if (p == n || *p != '=' || *n == '-' || (!a && isdg((u8)*n))) return 0;
   *p++ = 0; q = *p == '\'' || *p == '"' ? *p++ : 0;
-  for (v = p; *p && *p != q; p++) if (q ? q == '"' && strchr("$`\\", *p) : !isid((u8)*p) && !strchr("/.:,-+%@", *p)) break;
+  for (v = p; *p && *p != q; p++) if (q ? q == '"' && (*p == '$' || *p == '`' || (*p == '\\' && strchr("$`\"\\", p[1]))) : !isid((u8)*p) && !strchr("/.:,-+%@", *p)) break;
   if (q) { if (*p != q) return 0; *p++ = 0; }
   while (*p == ' ' || *p == '\t') *p++ = 0;
   if (*p) return 0;
@@ -80,6 +81,6 @@ void BANKED(once)(u8 end) {
   init_env(); hist_init();
   t = joinpath(sdir, "bash.rc"); e = xm(sizeof(Ent)); st = fs_stat(t, e); xf(e);
   if (!st && !rcfast(t)) run_file(t, 0, 0, 0);
-  xf(t); ret_back(); flow = 0;
+  xf(t); epath(!ret_st); ret_back(); flow = 0;
 }
 #endif

@@ -3,7 +3,7 @@ man - the built-in manual
   man topic           help topic
   man -k word         search the topics
   man                 list all topics
-  help                the shell's commands, and below them the programs in /bin
+  help                the shell's commands, and below them the programs in the PATH
 Every command has a page, and there are some general topics too: bash, variables, quoting, redirection, loops, conditions, functions, arrays, arithmetic, globbing, regex, keys, programs, disk, memory, mc, edit, epvi.
 #Moving around a page
   SPACE, b     page forward and back (joystick left and right too)
@@ -59,7 +59,8 @@ variables - the variables of the shell
   $1 $2 ... $# $@    the arguments, their number, all of them
   $?                 result of the last command (0 = success)
   RANDOM, SECONDS    random number, seconds passed
-  PATH, HOME, PWD    search path, home and current directory
+  PATH               where programs are looked for, in bash.rc: PATH=".;q:/bin;q:/epsuite"
+  HOME, PWD          home and current directory
   PS1                the prompt
   LANG               language of the manual, EN or HU: man man
   SAVER              screen saver after this many minutes, 0 = never: man saver
@@ -224,6 +225,7 @@ It works in the command line, in the command line of mc and in edit. The file ge
 @ programs program com bas programok
 programs - starting programs and BASIC
   name  or  name.com     starts a program (searched in the directories of PATH)
+                         epsuite ver = the installed versions (from EPSUITE 1.14)
   name.bas               BASIC program
   basic [file.bas]       IS-BASIC (:basic works too)
   exec name              starts it without coming back
@@ -261,7 +263,7 @@ There are about 10 KB for variables. Do not load a big file into a variable, wor
 @ epvi vi
 epvi - the EPVI text editor
   epvi [file]
-A separate program (/bin/epvi.com). It knows the keys of vi.
+A separate program (EPVI.COM in the BIN directory). It knows the keys of vi.
   i        type text     ESC    back to the commands
   :w       save          :q     quit         :wq   both
   :q!      quit without saving
@@ -269,7 +271,7 @@ A separate program (/bin/epvi.com). It knows the keys of vi.
   /word  n     search, next
   u            undo
   :run         runs the BASIC program being edited (EPVI 1.12); :epvi brings you back from BASIC
-F4 in mc opens this one too, if it is in the /bin directory.
+F4 in mc opens this one too, if it is found in the PATH.
 For another editor put into bash.rc: EDITOR=mcedit or EDITOR=edit
 #Examples
   $ epvi level.txt

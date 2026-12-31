@@ -219,7 +219,10 @@
 - EXDOS call 21 (free space) counts a whole partition without looking at the keyboard, a press under ~0.2 s is lost. drv.c dfree() counts the FAT itself, a sector
   at a time, and stops at a key; EXDOS counts when the FAT is not a plain one or the partition is above 32 MB. Test: test/drvkey.py. man.c is in bank 45 now.
 
-## 1.31: epsuite ver
+## 1.31: PATH only from bash.rc
 
-- src/epsu.c (bank 50): looks for the five programs in \BIN and \ of every partition (and in sdir) and reads "version  build N " from their first 34 KB. The * goes by
-  PATH without the current directory, so the output is the same everywhere; EPBASH: selfp. Test: test/epsver.py (needs an unpacked EPSUITE card).
+- His decision: \BIN is not built in. The first PATH is ".", bash.rc has PATH=".;f:/bin;f:/epsuite" (EPSUITE's installer writes the letter; mkdisk.sh a:/bin).
+  epsu.c (bank 13): epath() leaves out the missing directories of card drives after bash.rc and after a return (snap_get brings the old PATH back), and tells when there
+  is no PATH line. epsnew(): `epsuite WORD` is typed as ":e WORD" only for EPSUITE 1.14+, older installers take the keys as orders (R = restart, ENTER = install).
+- Banks 39 and 41-53 are not on the 720 KB image: never move a part that is needed there (man was in 45 in 1.30.4). Bank 31 may only be 3A00h long.
+- Test: test/path.py (needs an unpacked EPSUITE card in /tmp/esc/k). Test cards need a BASH.RC with PATH, or the programs in \BIN are not found.

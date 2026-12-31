@@ -230,7 +230,7 @@ void BANKED(init_env)(void) {
   t0 = now(); capture(); scr_sync(0);
   fs_getcwd(cwd);
   where(cwd); dflt("HOME", sdir); dflt("PWD", cwd);
-  { char p[10]; strcpy(p, ".;?:/bin"); p[2] = sdir[0]; dflt("PATH", p); }        /* the drive of the shell */
+  dflt("PATH", ".");                    /* (the programs: the PATH of bash.rc, see epath) */
   xf(cwd);
   var_find("HOME")->fl |= VF_X; var_find("PWD")->fl |= VF_X; var_find("PATH")->fl |= VF_X;
   dflt("PS1", "\\[\\e[32m\\]\\w\\[\\e[0m\\]\\$ "); dflt("PS2", "> "); dflt("PS4", "+ ");
