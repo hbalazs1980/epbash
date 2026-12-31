@@ -510,7 +510,7 @@ Node *BANKED(parse_cmd)(u8 *eof) {
     t = peek();
     if (t == T_SEMI || t == T_AMP) {
       eat();
-      if (!nhd && heap_free() < 6500) break;            /* (a very long line: what is there runs first, its memory is needed for the rest and for the commands) */
+      if (!nhd && heap_free() < 7700) break;            /* (a very long line: what is there runs first, its memory is needed for the rest and for the commands) */
       continue;
     }
     if (t == T_NL) { eat(); break; }

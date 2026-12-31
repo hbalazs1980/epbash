@@ -425,7 +425,16 @@ B(c_cut) {
   if (!md) return usage(v, "-c list | -f list [-d char] [file ...]");
   cm = xm(CMX); memset(cm, 0, CMX); inlist(lst, 0);
   while ((s = nextin(n, v, &i, &once)) != 0) {
-    while ((l = sgets_(s)) != 0) {
+    for (;;) {
+      if (md != 'f') {                  /* a line that is not in the buffer as a whole may be of any length: character by character */
+        if (!(k = sfill(s))) break;
+        if (lfscan(s->buf + s->pos, k) == k) {
+          i16 c, r = 0;
+          for (k = 1; (c = sgetc(s)) >= 0 && c != '\n'; k++) { if (r) outc('\r'); r = 0; if (k < CMX ? cm[k] : inlist(lst, k)) { if (c == '\r') r = 1; else outc((char)c); } }
+          nl(); continue;
+        }
+      }
+      if (!(l = sgets_(s))) break;
       if (md != 'f') { for (k = 1, p = l; *p; p++, k++) if (k < CMX ? cm[k] : inlist(lst, k)) outc(*p); nl(); }
       else if (!strchr(l, d)) { if (!sup) outln(l); }
       else {

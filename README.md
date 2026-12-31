@@ -1157,6 +1157,7 @@ ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` vé
 - **`tr`:** a `\-` magát a kötőjelet jelenti, nem tartományt.
 - **`printf`:** több ezer karakter széles mezőhöz is elég a memória.
 - **Nagyon hosszú, pontosvesszőkkel tagolt sor** egy szkriptben (akár `zip`-pel a közepén) nem áll meg `out of memory` üzenettel, 128 KB-on sem.
+- **`cut -c`:** bármilyen hosszú sorral elbánik, eddig kb. 4000 karakter fölött elfogyott a memória.
 - A kézikönyv nyolc elavult mondata is javítva lett, főleg a méretek és a programok helye.
 
 **1.33** (2026-12-31)
