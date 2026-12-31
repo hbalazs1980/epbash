@@ -56,7 +56,7 @@ i16 BANKED(c_help)(i16 n, char **v) {
   if (n > 1) return c_man(n, v);
   outln("if for while until case select [[ (( function { ( | && || ! < > >> << <<< 2>\n$v ${v:-w} ${v#p} ${v/a/b} ${v:o:l} ${#v} $(cmd) $((expr)) * ? [a-z] {a,b}");
   head("Commands of the shell:");
-  cx = 0; for (i = 0; bi_name(i, b); i++) if (isal((u8)b[0])) cell(b);
+  cx = 0; for (i = 0; bi_name(i, b); i++) if (isal((u8)b[0]) && !eq(b, "epbash")) cell(b);
   endl(); bin();
   head("Keys: TAB completes, UP/DOWN history, Ctrl-R search, STOP breaks.  mc = files");
   outln("man ls = manual page (LANG=EN or HU), man = all of them, :command = EXOS/EXDOS");

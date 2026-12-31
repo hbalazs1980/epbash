@@ -25,6 +25,7 @@ The files of the manual belong beside BASH.COM.
 bash - the shell, that is, the command interpreter
   bash file [argument ...]
   bash -c 'commands'
+  bash -v                    the version of the shell (also --version)
 You type a command and the shell carries it out. The first word is the name of the command, the rest are its arguments. A script (.sh) is made of the same kind of lines.
 #The most important ones
   ls, cd, cat, cp, mv, rm    files and directories
@@ -225,7 +226,8 @@ It works in the command line, in the command line of mc and in edit. The file ge
 @ programs program com bas programok
 programs - starting programs and BASIC
   name  or  name.com     starts a program (searched in the directories of PATH)
-                         epsuite ver = the installed versions (from EPSUITE 1.14)
+  name -v                only the version (epvi, epz80, epba, epdiag, epsuite)
+  epsuite --all-versions the versions of all installed programs (from EPSUITE 1.14)
   name.bas               BASIC program
   basic [file.bas]       IS-BASIC (:basic works too)
   exec name              starts it without coming back

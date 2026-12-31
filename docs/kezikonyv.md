@@ -406,7 +406,26 @@ PATH=".;q:/bin;q:/epsuite"
 
 Ha a `bash.rc`-ben nincs `PATH` sor, a shell induláskor szól, és kiírja a beírandó sort.
 
-**Az EPSUITE a shellből:** amíg az `epsuite` mappa a kártyán és a `PATH`-ban van, az `epsuite` elindítja a telepítőt, az `epsuite ver` pedig kiírja, melyik programból milyen verzió melyik partíción van (EPSUITE 1.14-től).
+## Melyik verzió van telepítve?
+
+Mind a hat program megmondja a verzióját a `-v` vagy a `--version` kapcsolóval. Csak a szám jelenik meg, és rögtön a prompt következik:
+
+```
+$ epvi -v
+1.23
+$ epz80 --version
+1.14
+```
+
+| Parancs | Mit ír ki? |
+|---|---|
+| `bash -v` vagy `epbash -v` | az EPBASH verziója |
+| `epvi -v`, `epz80 -v`, `epba -v`, `epdiag -v` | a program verziója |
+| `epsuite -v` | az EPSUITE verziója |
+| `epsuite --all-versions` | az összes telepített program: melyikből milyen verzió melyik partíción van |
+
+- A `-v` a programot nem indítja el: a shell a program fájljából olvassa ki a számot (azéból, amelyet a neve alapján elindítana). Parancsfájlban is használható: `V=$(epvi -v)`.
+- A két `epsuite` parancs addig működik, amíg az `epsuite` mappa a kártyán és a `PATH`-ban van. Az `epsuite --all-versions` elindítja az EPSUITE-ot (1.14-től), és onnan ESC-kel jössz vissza a shellbe. Az `epsuite` magában a telepítőt indítja.
 
 ## Kilépés és visszatérés
 

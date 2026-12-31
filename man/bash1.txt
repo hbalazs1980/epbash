@@ -25,6 +25,7 @@ A kézikönyv fájljai a BASH.COM mellett legyenek.
 bash - a shell, vagyis a parancsértelmező
   bash fájl [paraméter ...]
   bash -c 'parancsok'
+  bash -v                    a shell verziószáma (--version is jó)
 Ha beírsz egy parancsot, a shell végrehajtja. Az első szó a parancs neve, a többi a paramétere. A parancsfájl (.sh) ugyanilyen sorokból áll.
 #A legfontosabbak
   ls, cd, cat, cp, mv, rm    fájlok és könyvtárak
@@ -225,7 +226,8 @@ Működik a parancssorban, az mc parancssorában és az edit-ben. A fájlba UTF-
 @ programok program com bas
 programok - programok és BASIC indítása
   név  vagy  név.com     program indítása (a PATH könyvtáraiban keresi)
-                         epsuite ver = a telepített verziók (EPSUITE 1.14-től)
+  név -v                 csak a verziószám (epvi, epz80, epba, epdiag, epsuite)
+  epsuite --all-versions minden telepített program verziója (EPSUITE 1.14-től)
   név.bas                BASIC-program
   basic [fájl.bas]       az IS-BASIC (:basic is jó)
   exec név               indítás visszatérés nélkül

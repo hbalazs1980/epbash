@@ -1,4 +1,9 @@
-# Az EPBASH 1.31 újdonságai
+# Az EPBASH 1.32 újdonságai
+
+- **Verziószám `-v` és `--version` kapcsolóval:** az `epvi -v`, `epz80 -v`, `epba -v`, `epdiag -v`, `epsuite -v` és `bash -v` (vagy `epbash -v`) egy sorban kiírja a verziószámot, és rögtön a prompt következik. A shell a számot a program fájljából olvassa ki, magát a programot nem indítja el. Ezért 128 KB-on, csőben és `$(epvi -v)` alakban is működik, a már telepített régebbi verziókkal is.
+- **`epsuite --all-versions`** a neve annak, ami az 1.31-ben `epsuite ver` volt: kiírja, melyik programból milyen verzió melyik partíción van (EPSUITE 1.14-től). Más szóra az `epsuite` a rövid használatát írja ki.
+
+## Az 1.31 újdonságai
 
 - **A programok helyét a `bash.rc` adja meg.** A `BIN` könyvtár eddig a shellbe volt építve, most a `bash.rc` `PATH` sora mondja meg, hol keressen: `PATH=".;q:/bin;q:/epsuite"`. A `help` is ezek szerint sorolja fel a telepített programokat.
 - **Frissítéskor fontos:** ha a régi `bash.rc`-dben nincs `PATH` sor, az EPSUITE telepítője (1.14-től) beírja. Kézi frissítésnél neked kell, a shell induláskor kiírja a pontos sort.

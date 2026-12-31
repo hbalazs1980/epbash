@@ -104,6 +104,7 @@ static void quiet(cc *path) {
 struct Me *me;                         /* mcedit is open (mced.h) */
 i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   Sb k, l; char *t; cc *p; u8 r, vi = 0, sim = 0, cm = 0, ep = 0;
+  if (!bas && n && progver(path, v, n)) return status;
   if (me) { errs(path ? path : "basic", 0, "no program can run while mcedit is open"); return 126; }      /* (the text would be lost) */
   if (bas && path) crlf(path);
   sb_init(&k);
@@ -112,7 +113,6 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
     if (path) { sb_s(&k, "RUN \""); for (p = path; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_s(&k, "\"\r"); }
   } else {
     cm = extis(path, "epvi.com") || extis(path, "epz80.com") || extis(path, "epba.com"); ep = extis(path, "epsuite.com");
-    if (ep && n && !epsnew(path)) { errs(path, v[0], "needs EPSUITE 1.14 or later"); xf(sb_done(&k)); return status = 2; }
     ep |= extis(path, "epdiag.com"); vi = n && (cm || ep);     /* the ones that can take a name */
     if (vi) { sb_s(&k, ":e "); for (p = v[0]; *p; p++) sb_c(&k, *p == '/' ? BS : *p); sb_c(&k, '\r'); if (n > 1 && v[1][0] == 27) sb_s(&k, v[1] + 1); }
   }

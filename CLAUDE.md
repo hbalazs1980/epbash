@@ -223,6 +223,12 @@
 
 - His decision: \BIN is not built in. The first PATH is ".", bash.rc has PATH=".;f:/bin;f:/epsuite" (EPSUITE's installer writes the letter; mkdisk.sh a:/bin).
   epsu.c (bank 13): epath() leaves out the missing directories of card drives after bash.rc and after a return (snap_get brings the old PATH back), and tells when there
-  is no PATH line. epsnew(): `epsuite WORD` is typed as ":e WORD" only for EPSUITE 1.14+, older installers take the keys as orders (R = restart, ENTER = install).
+  is no PATH line. progver(): `epsuite --all-versions` is typed as ":e WORD" only for EPSUITE 1.14+, older installers take the keys as orders (R = restart, ENTER = install).
 - Banks 39 and 41-53 are not on the 720 KB image: never move a part that is needed there (man was in 45 in 1.30.4). Bank 31 may only be 3A00h long.
 - Test: test/path.py (needs an unpacked EPSUITE card in /tmp/esc/k). Test cards need a BASH.RC with PATH, or the programs in \BIN are not found.
+
+## 1.32: -v and --version
+
+- His wish: every program answers -v / --version with its number alone and the prompt comes back. progver() in epsu.c, called by run_prog, reads "1.14  build 123  git" from the
+  first 32 KB of the .COM and does not start it (any .com with this text); without the text the word goes to the program as before. `bash -v` is in c_bash; `epbash` = `bash` in table.h (help leaves it out).
+- `epsuite ver` became `epsuite --all-versions` (his wish); other words print the usage. Test: test/path.py.

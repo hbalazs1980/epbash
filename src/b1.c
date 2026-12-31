@@ -122,7 +122,8 @@ B(c_source) {
   return status;
 }
 B(c_bash) {                             /* bash script args / bash -c 'commands' args */
-  if (n < 2) return usage(v, "script [arguments] | -c commands");
+  if (n < 2) return usage(v, "script [arguments] | -c commands | -v");
+  if (eq(v[1], "-v") || eq(v[1], "--version")) { cc *p = version + 7; while (*p && *p != ' ') outc(*p++); nl(); return 0; }
   if (eq(v[1], "-c") && n > 2) { Args o; i16 r;
     o = pos; pos.v = v + (n > 3 ? 4 : 3); pos.n = n > 4 ? n - 4 : 0; pos.own = 0; if (n > 3) pos.name = v[3]; scope_push(1);
     { char *t = sdup(v[2]); run_string(t); xf(t); } r = status; flow = 0; scope_pop(); pos = o; return r; }
