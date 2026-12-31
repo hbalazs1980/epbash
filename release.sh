@@ -15,5 +15,7 @@ Z="$PWD/build/epbash_sdkartya.zip"
 T=$(mktemp -d); trap 'rm -r "$T"' EXIT
 mcopy -s -n -m -i build/epbash.img '::*' "$T"; cp adat/OLVASS.TXT adat/GAMES.DAT build/BASHEN.MAN "$T"
 mkdir -p "$T/PICS"; cp pics/*.PIC "$T/PICS"; cp demo/*.PIC demo/*.YM demo/*.M3U hang/*.EPA "$T/DEMO"
+cp demo/BASH.RC "$T/BASH.RC"          # (the image of the floppy has PATH=".;a:/bin")
+grep -q "^PATH=.*f:/bin" "$T/BASH.RC" || { echo "BASH.RC: PATH?"; exit 1; }
 rm -f "$Z"; (cd "$T"; zip -qrX "$Z" .)
 unzip -l "$Z"; grep -a -o -m1 'EPBASH [0-9.]* build [0-9]* git [0-9a-f]*' build/BASH.COM; echo "== build/epbash_sdkartya.zip"
