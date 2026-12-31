@@ -48,7 +48,7 @@ static u8 mk(cc *f, u16 kb) {
 static i16 floppy(cc *d, cc *f, u8 wr, u8 y) { (void)d; (void)f; (void)wr; (void)y; return 1; }
 #else
 #include "hal.h"
-extern u8 fs_seg; void fldrv(u8 d); extern u8 wdrv;
+extern u8 fs_seg; u8 fldrv(u8 d); extern u8 wdrv;
 static u8 dio(u8 fn, u8 mask, u8 side, u8 trk, u8 n, u8 seg) {  /* DISKIO: n sectors of a track to or from the segment. 0, or the bits of the error */
   extern u8 fseg; u8 r, k, h = FV(73) & 3;    /* (FV works through fr as well) */
   for (k = 0; k < 4; k++) {

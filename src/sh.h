@@ -287,10 +287,10 @@ void alias_del(cc *name);
 typedef i16 (*Bfn)(i16 argc, char **argv);
 u8 bi_find(cc *name);                   /* (table.c) */
 i16 exos_cmd(char **v, u16 n);          /* (parse.c) */
+char *ex_prim(void); char *ex_word(void);  /* (expr.c, exprw.c) */
 u8 dashes(char **v, u16 n);             /* (rare.c) */
 u8 t_isset(char *s);                    /* (u1.c) */
 u8 t_newer(u8 k, char *a, char *b);
-struct At; struct Cont; u8 memo(struct At *a, cc *s, struct Cont *k, u8 cnt);        /* (rare.c) */
 extern Bfn bc_fn;
 u8 bi_name(u8 i, char *t);
 i16 leaf(u8 b, i16 n, char **v);

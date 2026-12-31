@@ -9,7 +9,7 @@ u8 seg_force(void);
 #define FV(n) hal_exosvar(0, n, 0)      /* an EXDOS variable */
 #define BS '\\'
 extern u8 pflags; extern u32 t0;
-u8 setp(cc *p, char *d); u8 er(u8 e); u8 parse(u8 whole); u8 find(void); void all(void); void flush(void); u8 look1(cc *p); u8 busy(void); u8 gone(void);
+u8 setp(cc *p, char *d); u8 er(u8 e); u8 parse(u8 whole); u8 find(void); void all(void); u8 flush(void); u8 look1(cc *p); u8 busy(void); u8 gone(void);
 u32 now(void); void norm(char *d); void cwd_(u8 d, char *b);
 char *mc_state(void); i16 run_prog(cc *path, char **v, u16 n, u8 bas); extern u8 noret, ret_st, ret_sm;
 extern char glyphs[8][9];

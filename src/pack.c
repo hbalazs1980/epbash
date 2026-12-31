@@ -2,16 +2,16 @@
 #include "sh.h"
 #include "heap.h"
 extern char *rov;
-/* is there a hole for n bytes? (not heap_big(): at 128 KB a call of another bank for every block takes 16 s, the banks come from the disk) */
-static u8 fits(u16 n) {
+/* is there a hole for n bytes before e? (not heap_big(): at 128 KB a call of another bank for every block takes 16 s, the banks come from the disk) */
+static u8 fits(u16 n, char *e) {
   char *p = hbeg; hs s, r = 0;
-  while (p < hend) { s = H(p); if (s & 1) r = 0; else if ((r += s) >= n) return 1; p += SZ(s); }
+  while (p < e) { s = H(p); if (s & 1) r = 0; else if ((r += s) >= n) return 1; p += SZ(s); }
   return 0;
 }
 static void *mv(void *o) {              /* the block o goes to the first hole before it that is big enough */
   char *p = o, *q; u16 n;
   if (!p || !(H(p - HM) & PERM)) return o;
-  n = SZ(H(p - HM)) - HM; if (!fits(n + HM + HM)) return o; rov = hbeg; q = xm(n);
+  n = SZ(H(p - HM)) - HM; if (!fits(n + HM + HM, p)) return o; rov = hbeg; q = xm(n);
   if (q > p) { xf(q); return o; }
   memcpy(q, p, n); H(q - HM) |= PERM; xf(p);
   return q;

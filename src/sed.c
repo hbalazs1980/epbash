@@ -19,8 +19,29 @@ static void gline(u8 many, u8 num, u16 ln, cc *l, u8 col) { gpre(many, num, ln, 
 static cc gusage[] = "[-vncliqoEFhrwx] [-ABCm number] [-e] pattern | -f file [file ...]";
 /* one more pattern: they are kept one in a line */
 static char *gadd(char *o, cc *p) { Sb b; if (!o) return sdup(p); sb_init(&b); sb_s(&b, o); sb_c(&b, '\n'); sb_s(&b, p); xf(o); return sb_done(&b); }
+/* The next line for grep. A line that does not fit in the memory (a program, a picture) comes in pieces of about 1 KB, gmore = 1: there is more of it.
+   The end of a piece is the beginning of the next one, so a word at the border is found too. */
+static u8 gmore; static char *gkeep;
+static char *gnext(Str *s) {
+  Sb b; u16 n = 0, k; char *p; cc *q; u8 z = gkeep != 0;
+  if (!z) {
+    n = sfill(s); if (!n) return 0;
+    q = s->buf + s->pos; k = lfscan(q, n);
+    if (k < n) { s->pos += k + 1; if (k && q[k - 1] == '\r') k--; p = xm(k + 1); memcpy(p, q, k); p[k] = 0; return p; }     /* (as in sgets_) */
+  }
+  sb_init(&b); if (z) { sb_s(&b, gkeep); xf(gkeep); gkeep = 0; }
+  gmore = 0;
+  while ((n = sfill(s)) != 0) {
+    k = lfscan(s->buf + s->pos, n);
+    if (b.n > 1000 && k + (b.n << 1) + 1500 > heap_big()) { gmore = z = 1; break; }       /* (a growing text needs its double) */
+    sb_sn(&b, s->buf + s->pos, k); s->pos += k;
+    if (k < n) { s->pos++; if (b.n && b.p[b.n - 1] == '\r') b.n--; break; }
+  }
+  if (z) for (p = b.p, k = b.n; k; k--, p++) if (!*p) *p = 1;
+  k = b.n; p = sb_done(&b); if (gmore) gkeep = sdup(p + k - 80); return p;
+}
 B(c_grep) {
-  i16 i = 1; u8 once = 0, inv = 0, num = 0, cnt = 0, lst = 0, qu = 0, fl = 0, only = 0, nofn = 0, fix = 0, rec = 0, many, wd = 0, hit, ln_x = 0; char *p, *pat = 0, *own, *l; u8 cmx; u16 ca = 0, cb = 0, cm = 0, lp = 0, aft = 0; Vec bf; Str *s; u16 ln, c, f; i16 st = 1; Vec fs; u8 col;
+  i16 i = 1; u8 once = 0, inv = 0, num = 0, cnt = 0, lst = 0, qu = 0, fl = 0, only = 0, nofn = 0, fix = 0, rec = 0, many, wd = 0, hit, ln_x = 0; char *p, *pat = 0, *own, *l; u8 cmx, big; u16 ca = 0, cb = 0, cm = 0, lp = 0, aft = 0; Vec bf; Str *s; u16 ln, c, f; i16 st = 1; Vec fs; u8 col;
   fst = 0;
   for (; i < n && v[i][0] == '-' && v[i][1]; i++) for (p = v[i] + 1; *p; p++) {
     switch (*p) {
@@ -33,6 +54,7 @@ B(c_grep) {
     default: return usage(v, gusage);
     }
   }
+  gkeep = 0; gmore = 0;                 /* (after a break the old one is gone) */
   if (*v[0] == 'e') fl |= 1; if (*v[0] == 'f') fix = 1;
   if (!pat) { if (i >= n) return usage(v, gusage); pat = v[i++]; own = 0; } else own = pat;
   { Sb b; char e = fl & 1 ? 0 : '\\'; cc *q;
@@ -51,12 +73,19 @@ B(c_grep) {
     ln = c = lp = aft = 0; cmx = 0; vec_init(&bf);
     if (sfill(s) && !s->buf[0]) s = bas_str(s);      /* (a BASIC program is listed) */
     if (rec && sfill(s) && !s->buf[s->pos]) { str_close(s); continue; }  /* a program */
-    while ((l = sgets_(s)) != 0) {
+    while ((l = gnext(s)) != 0) {
       ln++;
-      hit = !cmx && re_search(pat, l, 0, fl) != inv;
+      hit = re_search(pat, l, 0, fl); big = gmore;
+      while (gmore) {                   /* the rest of a long line */
+        if (hit && re_eo[0] == strlen(l) && pat[strlen(pat) - 1] == '$') hit = 0;    /* (that was not the end of the line) */
+        xf(l); if ((l = gnext(s)) == 0) break;
+        if (!hit) hit = re_search(pat, l, 0, fl | 4);
+      }
+      hit = !cmx && hit != inv;
       if (hit) {
         st = 0; c++;
-        if (qu || lst) { xf(l); break; }
+        if (qu || lst) { xf(l); xf(gkeep); gkeep = 0; break; }
+        if (big && !cnt) { outs("Binary file "); outs(fname); outln(" matches"); xf(l); break; }
         if (!cnt) {
           if (cb && !only) { u16 k; if (ca | cb && lp && lp + bf.n + 1 < ln) outln("--"); for (k = 0; k < bf.n; k++) gline(many, num, ln - bf.n + k, bf.v[k], col); vec_free(&bf); vec_init(&bf); }
           else if (ca && !only && lp && lp + 1 < ln) outln("--");
@@ -80,7 +109,8 @@ B(c_grep) {
         }
         if (cm && c >= cm) cmx = 1;
       }
-      if (!hit && aft && !cnt && !lst && !qu) { gline(many, num, ln, l, col); lp = ln; aft--; }
+      if (big) ;
+      else if (!hit && aft && !cnt && !lst && !qu) { gline(many, num, ln, l, col); lp = ln; aft--; }
       else if (!hit && cb && !cmx) { vec_add(&bf, l); if (bf.n > cb) { xf(bf.v[0]); bf.n--; { u16 k; for (k = 0; k < bf.n; k++) bf.v[k] = bf.v[k + 1]; } } l = 0; }
       if (l) xf(l);
       if (cmx && !aft) break;

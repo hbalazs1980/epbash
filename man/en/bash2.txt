@@ -834,7 +834,7 @@ xxd - bytes in hex
   xxd [file]
 For a big file less is better, h is the hex view there.
 #Examples
-  $ xxd bash.com | head
+  $ head -c 64 bash.com | xxd
 
 @ zip
 zip - makes and changes ZIP files

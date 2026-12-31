@@ -1,6 +1,8 @@
 /* the line editor, its history and the TAB completion */
 #include "sh.h"
 #ifndef HOST
+#include "hal.h"
+extern Fh *fh[12];
 u8 ed_on;                               /* waiting for the user (the tests look at it) */
 #define K_UP 0xB0
 #define K_DN 0xB4
@@ -8,7 +10,7 @@ u8 ed_on;                               /* waiting for the user (the tests look 
 #define K_RT 0xBC
 /* ---- history: entries <text> 0 in a ring; a RAM segment, or the heap -- */
 u8 hseg, hdirty;                 /* hdirty: so many lines are not in the file yet, 255: write it anyway */
- static char *hmem; static u16 hsz, hbeg, hend, hcnt;
+char *hmem; u16 hsz, hbeg, hend, hcnt;  /* (histf.c too) */
 static char hget(u16 o) { char c; if (!hseg) return hmem[o]; far_rd(hseg, o, &c, 1); return c; }
 static void hput(u16 o, char c) { if (!hseg) hmem[o] = c; else far_wr(hseg, o, &c, 1); }
 static u16 hinc(u16 o) { return ++o >= hsz ? 0 : o; }
@@ -21,6 +23,7 @@ char *BANKED(hist_get)(u16 back) {       /* the last line (0), the one before (1
   u16 o = hend; if (back >= hcnt) return 0;
   do o = hprev(o); while (back--); return hstr(o);
 }
+static char *hfile(void) { return joinpath(vgets("HOME"), "bash.his"); }
 void BANKED(hist_add)(cc *s) {
   char *p; u16 n = strlen(s) + 1; u8 same;
   if (!hsz || n >= hsz / 2 || *s == ' ') return;
@@ -29,28 +32,27 @@ void BANKED(hist_add)(cc *s) {
   do { hput(hend, *s); hend = hinc(hend); } while (*s++);
   hcnt++; if (hdirty != 255) hdirty++;
 }
-static char *hfile(void) { return joinpath(vgets("HOME"), "bash.his"); }
+static void hput_(cc *p, u16 n) { if (!hseg) memcpy(hmem + hend, p, n); else far_wr(hseg, hend, p, n); hend += n; }
+/* The file is read in blocks: the lines are in the ring as in the file, only with 0 instead of LF.  Of a long file only the end is read
+   (some room stays), and the next writing (histf.c) cuts it. */
 void BANKED(hist_init)(void) {
-  Str *s; char *f, *l; u16 g;
-  u8 mi[8];
+  Str *s; char *f, *p, *q; u16 g, n; u8 mi[8], in = 1; u32 z;     /* in: 0 in a line, 1 at the beginning of one, 2 in the half line at the seek */
   hal_meminfo(mi);
   if (mi[1] > 16 && (g = seg_get()) != 0) { hseg = (u8)g; hsz = 16384; }
   else { hsz = 768; hmem = xkeep(xm(hsz)); }
-  f = hfile(); s = str_open(f, 0); xf(f);
-  if (!s) return;
-  while ((l = sgets_(s)) != 0) { hist_add(l); xf(l); }
+  f = hfile(); s = str_open(f, 0); xf(f); if (!s) return;
+  g = hsz - (hsz >> 3); z = *(u32 *)(fh[s->h]->m + 0x17) - g;
+  if ((i32)z > 0) { str_seek(s, z); hdirty = 255; in = 2; }
+  while ((n = sfill(s)) != 0) {
+    f = p = q = s->buf + s->pos; s->pos += n;
+    for (; n; n--, p++) {
+      if (*p == '\n') { if (!in) { *q++ = 0; hcnt++; } in = 1; }
+      else if (in != 2 && *p && *p != '\r') { *q++ = *p; in = 0; }
+    }
+    hput_(f, q - f);
+  }
+  if (!in) { hput_("", 1); hcnt++; }    /* (the last line without LF) */
   str_close(s);
-  hdirty = 0;
-}
-void BANKED(hist_save)(void) {
-  Str *s, *o; char *f, *l; u16 h, k;
-  if (!hdirty || !*vgets("HISTFILE")) return;
-  f = hfile(); s = str_open(f, 1); xf(f);
-  if (!s) return;
-  o = fd[1]; fd[1] = s;
-  for (h = hbeg, k = hcnt; k; k--) { l = hstr(h); outln(l); xf(l); h = hnext(h); }
-  fd[1] = o; str_close(s);
-  hdirty = 0;
 }
 /* The new lines go along with the state of the shell, if they are few: EPVI, EPZ80 and EPBA come back, so writing the file (a second on a floppy) can wait */
 void BANKED(hist_tail)(Sb *b, u16 max) {
@@ -62,17 +64,6 @@ void BANKED(hist_tail)(Sb *b, u16 max) {
     sb_c(b, 1); sb_s(b, l); xf(l);
   }
   hdirty = 0;
-}
-i16 BANKED(c_history)(i16 n, char **v) {
-  u16 h, k, m = 0; char *l; char t[12];
-  if (n > 1 && eq(v[1], "-c")) { hbeg = hend = hcnt = 0; hdirty = 255; return 0; }
-  if (n > 1 && eq(v[1], "-w")) { hdirty = 1; hist_save(); return 0; }
-  if (n > 1) { m = (u16)atol_(v[1]); m = m < hcnt ? hcnt - m : 0; }
-  for (h = hbeg, k = 0; k < hcnt; k++) {
-    if (k >= m) { l = hstr(h); ltoa10(k + 1, t); outpad(t, -5); outs("  "); outln(l); xf(l); }
-    h = hnext(h);
-  }
-  return 0;
 }
 
 /* ---- the line ----------------------------------------------------- */

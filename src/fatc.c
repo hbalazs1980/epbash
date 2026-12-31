@@ -9,7 +9,7 @@ u8 *host_seg(u8 s);
 #include "hal.h"
 #include "mc.h"
 __sfr __at (0xB1) P_B1;
-extern u8 fseg, wdrv; void fldrv(u8 d); extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);
+extern u8 fseg, wdrv; u8 fldrv(u8 d); extern u8 dk[27]; extern char (*dn)[12]; void drives(void); u8 curd(void);
 #define P ((u8 *)0x4000)
 /* the segment s is seen at 4000h: the core (and so the library of the compiler) is away between these two */
 #define P1ON(s) u8 p1 = P_B1; P_B1 = s

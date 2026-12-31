@@ -541,8 +541,7 @@ static u8 zsave_(Zip *z, cc *zf, char *t) {
   h = b_zcreate(t);
   if (h < 0) { errfs("unzip", t); return 1; }
   if (z->dk) r = dk_data(h, 0); else zdata((u8)z->method, z->csize, h, 0);
-  fs_close((u8)h);
-  fs_setattr(t, A_ARC, z->time, z->date);
+  if (fs_close((u8)h) || fs_setattr(t, A_ARC, z->time, z->date)) { errfs("unzip", t); return 1; }
   if (z->dk) { if (r) errs("unzip", t, r == 1 ? "damaged file" : "cannot write"); return r != 0; }
   if (zerr & 1 || zcrc != z->crc) { errs("unzip", t, "bad CRC, the file is damaged"); return 1; }
   return 0;

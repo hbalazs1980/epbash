@@ -6,7 +6,7 @@ u8 *host_seg(u8 s);
 #define seg_force() 0
 #else
 #include "hal.h"
-extern u8 fseg, wdrv; void fldrv(u8 d); u8 curd(void);
+extern u8 fseg, wdrv; u8 fldrv(u8 d); u8 curd(void);
 #endif
 extern u8 fs_seg;
 #define FATW 8192                       /* the segment: 8 KB for a sector of a directory, then 16 sectors of the FAT */

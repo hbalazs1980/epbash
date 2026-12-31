@@ -78,9 +78,9 @@ static u32 dsum(cc *p, u8 show) {
   return s;
 }
 B(c_du) {
-  i16 i = 1; u8 sm = 0; Ent *e = xm(sizeof(Ent)); static char *dot[] = { "." }; i16 st = 0;
+  i16 i = 1; u8 sm = 0; Ent *e = xm(sizeof(Ent)); static cc *const dot[] = { "." }; i16 st = 0;
   for (; i < n && v[i][0] == '-'; i++) if (strchr(v[i], 's')) sm = 1;
-  if (i >= n) { v = dot; i = 0; n = 1; }
+  if (i >= n) { v = (char **)dot; i = 0; n = 1; }
   for (; i < n; i++) {
     if (fs_stat(v[i], e)) { errfs("du", v[i]); st = 1; continue; }
     if (e->attr & A_DIR) { u32 s = dsum(v[i], !sm); if (sm) { outn(s); outc('\t'); outln(v[i]); } }

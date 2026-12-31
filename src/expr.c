@@ -1,27 +1,20 @@
 /* expr: arguments are the numbers and operators */
 #include "sh.h"
-static char **ev; static i16 en, ei; static u8 bad_;
+char **ev; i16 en, ei; static u8 bad_;                  /* ev, en, ei: exprw.c too */
 static u8 is(cc *s) { return ei < en && eq(ev[ei], s); }
 static char *ex(u8 l);
 static u8 num(cc *s) { if (*s == '-') s++; if (!*s) return 0; for (; *s; s++) if (!isdg((u8)*s)) return 0; return 1; }
 static u8 null_(cc *s) { return !*s || eq(s, "0"); }
+
 static char *ret(i32 v) { char *t = xm(12); ltoa10(v, t); return t; }
 static char *prim(void) {
-  char *r, *a, *b;
+  char *r;
   if (ei >= en) { bad_ = 1; return sdup(""); }
   if (is("(")) { ei++; r = ex(0); if (is(")")) ei++; else bad_ = 1; return r; }
-  if (is("length") && ei + 1 < en) { ei++; a = prim(); r = ret(strlen(a)); xf(a); return r; }
-  if (is("index") && ei + 2 < en) {
-    u16 i; ei++; a = prim(); b = prim(); for (i = 0; a[i] && !strchr(b, a[i]); i++) ;
-    r = ret(a[i] ? i + 1 : 0); xf(a); xf(b); return r;
-  }
-  if (is("substr") && ei + 3 < en) {
-    i32 p, k; char *q; u16 l; ei++; a = prim(); b = prim(); p = atol_(b); xf(b); b = prim(); k = atol_(b); xf(b);
-    l = strlen(a); if (p < 1 || p > l || k < 1) { *a = 0; return a; }
-    if (k > l - p + 1) k = l - p + 1; q = xm((u16)k + 1); memcpy(q, a + (u16)p - 1, (u16)k); q[(u16)k] = 0; xf(a); return q;
-  }
+  if (strchr("lis", ev[ei][0]) && (r = ex_word()) != 0) return r;
   return sdup(ev[ei++]);
 }
+char *BANKED(ex_prim)(void) { return prim(); }
 /* 0 |  1 &  2 = < ...  3 + -  4 * / %  5 : */
 static char *ex(u8 l) {
   char *a, *b, *r; cc *o; char c; i32 x, y; i16 k; u8 n;

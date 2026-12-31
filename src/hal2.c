@@ -14,14 +14,13 @@ void BANKED(fs_sweep)(void) {
 /* Everything which is written so far goes to the disk, with the entries in the directory: before a program, BASIC or an EXOS command
    (it may never return), and when the shell ends (end = 1: the scratch files go).  The files stay open. */
 void BANKED(fs_sync)(u8 end) {
-  u8 h; Str *s; Fh *f;
+  u8 h, h2; Str *s; Fh *f;
   for (s = strs; s; s = s->next) if (s->type == S_FILE) str_flush(s);
   for (h = 0; h < 12; h++) if ((f = fh[h]) != 0 && f->mode) {
     if (end && f->mode == 3) { fs_close(h); continue; }
     memcpy(mf, f->m, 48); memcpy(kf, f->k, 48);
     fr.de = (u16)mf; fr.hl = (u16)kf;
-    if (er(fish(13))) errfs("write error", 0);
-    memcpy(f->m, mf, 0x28); flush();    /* (EXDOS goes back to the beginning of the file) */
+    h2 = er(fish(13)); memcpy(f->m, mf, 0x28); if (h2 | flush()) errfs("write error", 0);   /* (EXDOS goes back to the beginning of the file) */
   }
 }
 /* The file of mf is going to be emptied or deleted: 1 = it cannot be.  The code banks come from BASH.COM when they are needed: without
@@ -42,7 +41,7 @@ u8 BANKED(fs_unlink)(cc *p) {
   if (look1(p) || gone()) return 1;
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(8))) return 1;
-  flush(); return 0;
+  return flush();
 }
 void BANKED(hal_meminfo)(u8 *b) { fr.de = (u16)pb; exos(20); memcpy(b, pb, 8); }
 
@@ -54,7 +53,7 @@ u8 BANKED(fs_mkdir)(cc *p) {
   if (!(pflags & 0x18) || pflags & 0x40) { fs_err = 0xAB; return 1; }
   fr.bc = (u16)mf; fr.de = (u16)kf; fr.hl = (u16)pb;
   if (er(fish(7))) return 1;
-  flush(); return 0;
+  return flush();
 }
 u8 BANKED(fs_rename)(cc *from, cc *name) {
   if (setp(name, pb) || parse(0)) return 1;
@@ -64,7 +63,7 @@ u8 BANKED(fs_rename)(cc *from, cc *name) {
   mg[7] = kf[7];
   fr.bc = (u16)mg; fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(9))) return 1;
-  flush(); return 0;
+  return flush();
 }
 /* a directory into the root: EXDOS writes nonsense into its ".." entry, so a new one is made there and the contents are moved */
 static u8 toroot(cc *from, cc *dir) {
@@ -95,14 +94,14 @@ u8 BANKED(fs_move)(cc *from, cc *dir) {
   if (look1(from) || busy() || setp(*dir ? dir : ".", pc)) return 1;
   fr.bc = (u16)pc; fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(10))) return 1;
-  flush(); return 0;
+  return flush();
 }
 u8 BANKED(fs_setattr)(cc *p, u8 at, u16 t, u16 d) {
   if (p && look1(p)) return 1;          /* 0: the file that was closed in the call just before, its entry is still in mf and kf */
   mf[0x13] = at; *(u16 *)(mf + 0x1E) = t; *(u16 *)(mf + 0x20) = d;
   fr.de = (u16)mf; fr.hl = (u16)kf;
   if (er(fish(11))) return 1;
-  flush(); return 0;
+  return flush();
 }
 u8 BANKED(fs_chdir)(cc *p) {
   u8 d, n;

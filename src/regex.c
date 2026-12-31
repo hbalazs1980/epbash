@@ -4,8 +4,10 @@ u8 re_on;                               /* there is a compiled program */
 u16 re_so[10], re_eo[10];
 /* nodes: 3-byte records in a heap block */
 enum { O_CHR = 1, O_ANY, O_SET, O_BOL, O_EOL, O_GRP, O_END, O_REF, O_WB, O_NWB };
-#include "re.h"
-cc *rp;                                 /* the pattern while it is read; then: the places that led to nothing (memo in rare.c), 0 = not needed yet */
+typedef struct At { u8 op; u8 c; u8 min, max; struct Alt *alt; cc *set; u8 *bm; struct At *next; cc *nf; } At;  /* max 255 = no limit */
+typedef struct Alt { struct Alt *next; At *first; } Alt;
+typedef struct Cont { struct Cont *up; At *grp; u8 cnt; cc *st; u16 oso; } Cont;
+static cc *rp;                          /* the pattern while it is read; then: the places that led to nothing (memo), 0 = not needed yet */
 static cc *subj; static u8 ere, ic, ng, nbol; static u16 steps;
 /* ng: the number of the groups while a pattern is read (steps: the other two bits), then 1 it has groups, 2 it has .* , 4 a back reference.
    nf (of a .* outside groups, when there is no 4): what comes after it fits nowhere from here on, in this line */
@@ -78,6 +80,29 @@ static void afree(Alt *a) {
   Alt *n; At *t, *m;
   for (; a; a = n) { n = a->next; for (t = a->first; t; t = m) { m = t->next; if (t->alt) afree(t->alt); xf(t->bm); xf(t); } xf(a); }
 }
+/* Hard regular expressions, as (a*)*b: the same way is tried again and again, and the time doubles with every character. Once a search has made 4096 steps, the places
+   that led to nothing are kept: the part of the pattern, the place in the line and the rounds of the groups around it. The table forgets: that only costs time.
+   a 0: makes it. cnt + 128: put it down; else 1 = it is there. cnt 127: a is not a group. With \\1 in the pattern regex.c does not ask */
+typedef struct { At *a; cc *s; u8 c[4]; } Mem;
+static u8 norm_(At *g, u8 n) { return g->max == 255 && n > g->min ? g->min : n; }
+static u8 memo(At *a, cc *s, Cont *k, u8 cnt) {
+  Mem *m, x; u16 h, z; u8 i = 0;
+  if (!a) {
+    z = heap_big(); if (z < 3500) return 0;
+    z = z > 9000 ? 512 : 256; rp = xm(z * sizeof(Mem) + sizeof(Mem)); memset((void *)rp, 0, z * sizeof(Mem) + sizeof(Mem)); *(u16 *)rp = z - 1; return 0;
+  }
+  x.c[0] = x.c[1] = x.c[2] = 0; x.c[3] = 0; x.a = a; x.s = s;
+  if ((cnt & 127) == 126 && (a->max != 255 || a->min > 125)) return 0;
+  if ((cnt & 127) != 127) x.c[i++] = norm_(a, cnt & 127);
+  for (; k; k = k->up) if (k->grp->min > 1 || k->grp->max != 255 && k->grp->max != 1) {
+    if (i > 3 || k->cnt > 126) return 0;
+    x.c[i++] = norm_(k->grp, k->cnt) | (k->st == s ? 128 : 0);
+  }
+  h = (u16)((char *)a - (char *)0) >> 1; h += (u16)((char *)s - (char *)0) * 7 + x.c[0] * 13 + x.c[1] * 29 + x.c[2] * 53;
+  m = (Mem *)rp + 1 + (h & *(u16 *)rp);
+  if (cnt & 128) { *m = x; return 0; }
+  return !memcmp(m, &x, sizeof(Mem));
+}
 static cc *mseq(At *a, cc *s, Cont *k);
 static const u8 bits[] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 static u8 one(At *a, cc *s) {
@@ -138,7 +163,7 @@ static cc *mseq(At *a, cc *s, Cont *k) {
   cc *r, *p; u16 n, so, eo; u8 g, q;
   for (;; a = a->next) {
     if (a->op == O_CHR && a->max == 1 && a->min && !ic) { if (*s != (char)a->c) return 0; s++; continue; }     /* (most of the time) */
-    if (!(++steps & 255)) { chkint(); if (steps == 4096 && !(ng & 4)) memo(0, 0, 0, 0); }        /* (a hard one) */
+    if (!(++steps & 255)) { chkint(); if (steps == 4096 && !rp && !(ng & 4)) memo(0, 0, 0, 0); }        /* (a hard one) */
     switch (a->op) {
     case O_END:
       if (!k) return s;

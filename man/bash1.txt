@@ -138,7 +138,7 @@ fuggveny - saját függvények
   return [n]         vissza, n az eredmény ($?)
 A paraméterek $1, $2, ... és $@. Ha mindig kell, írd a függvényt a bash.rc-be.
 #Példák
-  $ dup() { cp "$1" "$1.bak"; }
+  $ dup() { cp "$1" "${1%.*}.bak"; }
   $ dup() { local i; for i in "$@"; do echo $i; done; }
 
 @ tomb array declare typeset readonly

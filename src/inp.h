@@ -1,7 +1,7 @@
 /* helpers of the text tools (one copy per bank) */
 static i16 usage(char **v, cc *u) { errs("usage", v[0], u); return 2; }
 /* the next input: files from v[*i], or stdin once. 0 = no more */
-static i16 fst; static char *fname;
+static u8 fst; static char *fname;
 static Str *nextin(i16 n, char **v, i16 *i, u8 *once) {
   Str *s;
   for (;;) {

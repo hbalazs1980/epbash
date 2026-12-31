@@ -97,6 +97,7 @@ u8 str_yield(void) {
   return 0;
 }
 #endif
+static void ioerr(cc *s) { werr = 1; errfs(s, 0); }
 static void wout(Str *s, u8 sg, u16 n) {
   Str *e; i16 k;
   if (s->eof) { werr = 1; return; }     /* (reported once; the rest is thrown away) */
@@ -106,9 +107,9 @@ static void wout(Str *s, u8 sg, u16 n) {
   fs_seg = sg; k = fs_write(s->h, sg ? (char *)0x4000 : s->buf, n); fs_seg = 0;
 #endif
   if (k != (i16)n) {
-    s->eof = 1; werr = 1; e = fd[2];
+    s->eof = 1; e = fd[2];
     if (e == s) fd[2] = con;            /* (2>&1: the message cannot go to the file that is full) */
-    errfs("write error", 0); fd[2] = e;
+    ioerr("write error"); fd[2] = e;
   }
 }
 void str_flush(Str *s) {
@@ -142,7 +143,7 @@ void str_close(Str *s) {
     e = fs_close(s->h);
   }
   sfree(s);
-  if (e) { werr = 1; fs_err = e; errfs("write error", 0); }
+  if (e) { fs_err = e; ioerr("write error"); }
 }
 Str *str_mark(void) { return strs; }
 void str_drop(Str *m) {                 /* closes what was opened since the mark */
@@ -182,13 +183,14 @@ u16 sfill(Str *s) {
   if (s->type == S_FILE) {
 #ifndef HOST
     if (big(s)) {
-      if (s->rb >= s->re) { fs_seg = s->sg; n = fs_read(s->h, (char *)0x4000, RA); fs_seg = 0; s->rb = 0; s->re = n > 0 ? n : 0; }
+      if (s->rb >= s->re) { fs_seg = s->sg; n = fs_read(s->h, (char *)0x4000, RA); fs_seg = 0; if (n < 0) goto end; s->rb = 0; s->re = n; }
       n = s->re - s->rb; if (n > BUFSZ) n = BUFSZ;
       if (n) { far_rd(s->sg, s->rb, s->buf, n); s->rb += n; }
     } else
 #endif
     n = fs_read(s->h, s->buf, BUFSZ);
-    if (n <= 0) { s->eof = 1; s->pos = s->len = 0; return 0; }
+end:
+    if (n <= 0) { if (n) ioerr("read error"); s->eof = 1; s->pos = s->len = 0; return 0; }
     s->len = n;
   } else {
     if (s->rp >= s->wp) { s->eof = 1; return 0; }

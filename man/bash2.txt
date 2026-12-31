@@ -835,7 +835,7 @@ xxd - bájtok hexában
   xxd [fájl]
 Nagy fájlhoz jobb a less, ott a h a hexa nézet.
 #Példák
-  $ xxd bash.com | head
+  $ head -c 64 bash.com | xxd
 
 @ zip
 zip - ZIP készítése és módosítása

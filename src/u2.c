@@ -307,8 +307,9 @@ B(c_touch) {
   i16 i, st = 0, h; Ent *e = xm(sizeof(Ent)); u8 t[6];
   hal_time(t);
   for (i = 1; i < n; i++) {
-    if (!fs_stat(v[i], e)) { if (!(e->attr & A_DIR)) fs_setattr(v[i], e->attr, ftime(t), fdate(t)); }
-    else { h = fs_open(v[i], 1); if (h < 0) { errfs("touch", v[i]); st = 1; } else fs_close((u8)h); }
+    if (!fs_stat(v[i], e)) { if (e->attr & A_DIR || !fs_setattr(v[i], e->attr, ftime(t), fdate(t))) continue; }
+    else { h = fs_open(v[i], 1); if (h >= 0 && !fs_close((u8)h)) continue; }
+    errfs("touch", v[i]); st = 1;
   }
   xf(e);
   return st;
@@ -361,10 +362,10 @@ static void fwalk(cc *path, u8 lvl) {
   lfree(l);
 }
 B(c_find) {
-  i16 i = 1, np, k; Ent *e = xm(sizeof(Ent)); i16 st = 0; static char *dot[] = { "." }; char **ps = v + 1;
+  i16 i = 1, np, k; Ent *e = xm(sizeof(Ent)); i16 st = 0; static cc *const dot[] = { "." }; char **ps = v + 1;
   fnm = 0; fex = 0; fty = fdel = finm = 0; fprt = 1; fmax = 255; fsc = 0;
   while (i < n && v[i][0] != '-') i++;
-  np = i - 1; if (!np) { ps = dot; np = 1; }
+  np = i - 1; if (!np) { ps = (char **)dot; np = 1; }
   for (; i < n; i++) {
     if (eq(v[i], "-print")) { fprt = 1; continue; }
     if (eq(v[i], "-delete")) { fdel = 1; fprt = 0; continue; }

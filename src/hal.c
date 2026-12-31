@@ -100,8 +100,10 @@ static u8 rself(u8 b, u16 n, u16 to) {   /* a part of BASH.COM */
   fr.bc = n; fr.de = (u16)selfm; fr.ix = to;
   n = fish(15); fseg = 0; return n;
 }
-static u8 mark[8]; u8 selfgone;          /* BASH.COM was emptied or deleted (looking at the end mark costs a seek on a floppy) */
-static u8 other(void) { fseg = dseg; return rself(0, 8, ((u16)mark & 0x3FFF) | 0x4000) || memcmp(mark, buildid, 8); }       /* not our file (any more) */
+u8 wdrv;                                /* a file was written on this drive since its last flush */
+static u8 lost;                         /* the error of such a write that came at the load of a bank: fldrv tells it */
+static u8 mark[7]; u8 selfgone;          /* BASH.COM was emptied or deleted (looking at the end mark costs a seek on a floppy) */
+static u8 other(void) { fseg = dseg; return rself(0, 7, ((u16)mark & 0x3FFF) | 0x4000) || memcmp(mark, buildid, 7); }       /* not our file (any more) */
 void bank_load(u8 b) {
   static u8 hand; u8 s = segnew(), k;
   if (!s) {                             /* the memory is full: drop another bank */
@@ -117,6 +119,7 @@ void bank_load(u8 b) {
     k = selfgone && other();
     if (!k) { fseg = s; k = rself(b, banktab[b].size, 0x4000); }
     if (!k) break;
+    if (wdrv && !lost) { lost = k; continue; }
     con_write("\r\nBASH.COM ?", 12); kread();   /* the disk was changed: try again */
   }
   bankseg[b] = s; bankuse[b] = 1;
@@ -136,9 +139,8 @@ u8 setp(cc *p, char *d) {               /* our path -> an EXDOS path in page 0 *
 }
 u8 er(u8 e) { if (e) fs_err = e; return e; }
 /* only the drive of the file in kf: with "all" a drive without a disk would stop the flush of the others */
-u8 wdrv;                                /* a file was written on this drive since its last flush */
-void fldrv(u8 d) { if (d == wdrv) wdrv = 0; fr.bc = (u16)d << 8; fish(14); }
-void flush(void) { fldrv(kf[7]); }
+u8 fldrv(u8 d) { u8 e; if (d == wdrv) wdrv = 0; fr.bc = (u16)d << 8; e = fish(14) | lost; lost = 0; return e; }     /* (a write protected disk tells it only here, not at the delete or the rename) */
+u8 flush(void) { return er(fldrv(kf[7])); }
 /* parse the path in pb into kf (whole: everything is a directory path) */
 u8 pflags;
 u8 parse(u8 whole) {
@@ -326,8 +328,7 @@ static i16 rw(u8 h, const void *b, u16 n, u8 fn) {
   e = fish(fn); fseg = 0;
   memcpy(f->m, mf, 48);
   if (fn == 16) wdrv = f->k[7];
-  if (e && fn == 16) { fs_err = e; return -1; }
-  if (e && !fr.bc && (e == 0xA4 || (e > 0xB0 && e < 0xC0))) { fs_err = e; return -1; }  /* (not the end of file) */
+  if (e && (fn == 16 || !fr.bc && (e == 0xA4 || (e > 0xB0 && e < 0xC0)))) { fs_err = e; return -1; }  /* (when it reads: not the end of file) */
   return fr.bc;
 }
 i16 fs_read(u8 h, void *b, u16 n) { return rw(h, b, n, 15); }
@@ -343,7 +344,7 @@ u8 fs_close(u8 h) {
     fr.de = (u16)mf; fr.hl = (u16)kf;
     e = er(fish(13));
     if (f->mode == 3) { fr.de = (u16)mf; fr.hl = (u16)kf; fish(8); }
-    flush();
+    e |= flush();
   }
   xf(f);
   return e;

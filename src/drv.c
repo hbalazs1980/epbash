@@ -12,7 +12,7 @@ B(c_df) {
 #else
 #include "hal.h"
 #include "mc.h"
-extern u8 fs_seg, wdrv; void fldrv(u8 d); extern u8 fseg, dseg;
+extern u8 fs_seg, wdrv; u8 fldrv(u8 d); extern u8 fseg, dseg;
 
 /* ---- the drives --------------------------------------------------- */
 #define FLOPPY 1                        /* kinds: EXDOS numbers its own units first, then those of the SD card or the hard disk */
