@@ -198,3 +198,12 @@
   itself: between that and the first instruction an interrupt can still hang the EXOS.
 - Not loaded: code 1 puts 14h back, and `_hal_go` in crt.s too.
 - `crlf` moved to bas.c (bank 8 was full). Test: hr.py of EPSUITE with a card on which the old shell hangs; look at the old one first.
+
+## 1.30.2: the shell loads a program itself when the resident part is not there
+
+- The cause of the hang (found by the EPBA thread): the EXOS starts an application through C167 -> 0042h with the interrupts on; an interrupt between C41C and C436
+  hangs it. And the program begins with SP=B217h, the stack of the EXOS: an interrupt before its own LD SP does the same. So `stub` leaves SP=100h.
+- `direct` in direct.c (bank 22): no resident part, SD card, type 5 up to BF00h bytes. EXOS 0 (60h), open, EXOS 24 for pages 1 and 2, one block read, close,
+  USR_P1-2, B2 = FFh, B3 = 0, page 0 cleared, jp 100h. Stage 1 runs at 2000h, stage 2 at 60h, the last steps at B180h. When something fails before the read: LOAD as before.
+- A file may begin with a small extension (00 07) if bytes 14-15 of its header tell the offset of the 00 05 header (EPBA from 1.8.2).
+- Test: a runner that gives an interrupt after every M-th instruction with the interrupts on (z80.cpp: executeInterrupt), M = 100-370: the old shell hangs in 7 %.

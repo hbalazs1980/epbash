@@ -59,7 +59,7 @@ static void console(void) {
     fr.a = CK; fr.bc = 0x0800 | i; fr.de = (u16)pb; exos(11);
   }
 }
-static void conclose(void) { fr.a = CK; exos(3); fr.a = CV; exos(3); }
+void conclose(void) { fr.a = CK; exos(3); fr.a = CV; exos(3); }
 
 /* ---- segments, banks ---------------------------------------------- */
 static u8 segnew(void) {

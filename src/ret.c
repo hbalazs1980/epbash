@@ -4,7 +4,7 @@
 #include "sh.h"
 #include "hal.h"      /* this is in bank 8 (see install) */
 #ifndef HOST
-void snap_put(Sb *b, u16 max); cc *snap_get(cc *p); void crlf(cc *p);
+void snap_put(Sb *b, u16 max); cc *snap_get(cc *p); void crlf(cc *p); void direct(cc *path);
 #define STORE 6144u                     /* also in tools/link.py */
 #define FEED 100                        /* also in ret.s; the head of the store: armed, back, inb, fch, feed */
 #define HEAD (4 + FEED)
@@ -86,14 +86,15 @@ static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the pa
 }
 /* A program from an SD card: no interrupt may come while the EXOS loads it, or the machine hangs now and then. The resident part lets
    them come again when the program begins (stub in ret.s), so without it, or with an older one, everything stays as it was. Only for
-   the type that starts at 100h; a floppy needs the interrupts for its motor */
+   the type that starts at 100h (5; 7: an extension comes before it in the file); a floppy needs the interrupts for its motor */
 static void quiet(cc *path) {
   u16 a; u8 seg; char *p = fs_abs(path); Str *s; i16 c = 1;
-  if ((*p | 32) >= 'e' && (seg = query(&a)) != 0) {
+  if (!(seg = query(&a))) direct(p);    /* (comes back if it cannot load it) */
+  else if ((*p | 32) >= 'e') {
     far_rd(seg, a - 2, pc, 1);
     if ((u8)pc[0] == 0xA5) {
       s = str_open(p, 0);
-      if (s) { c = sgetc(s); if (!c) c = sgetc(s) != 5; str_close(s); }
+      if (s) { c = sgetc(s); if (!c) c = (sgetc(s) | 2) != 7; str_close(s); }
       if (!c) { fs_sync(0); pc[0] = 1; far_wr(seg, a - 1, pc, 1); fr.bc = 0x100; fr.de = 0; exos(16); }
     }
   }

@@ -85,9 +85,8 @@ stubin:	xor	a
 	pop	bc
 	ret
 STUB	= 0x90				; behind warm; its stack is at the end of page 0
-stub:	di
-	ld	(STUB + stube - stub + 3), sp
-	ld	sp, #0x100
+stub:	ld	sp, #0x100		; it stays there: the EXOS starts a program with its own stack (B217h), and an interrupt before the program
+					; sets another one overwrites the return address (the hang again)
 	push	af
 	push	bc
 	push	de
@@ -104,8 +103,6 @@ stub:	di
 	pop	de
 	pop	bc
 	pop	af
-	ld	sp, (STUB + stube - stub + 3)
-	ei
 	jp	0x100
 stube:
 ; ---- the first keys for the BASIC or for EPVI. The EXOS entry in page 0 is redirected: while there are characters

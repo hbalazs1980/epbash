@@ -1,4 +1,12 @@
-# Az EPBASH 1.30.1 újdonságai
+# Az EPBASH 1.30.2 újdonságai
+
+Hibajavító kiadás.
+
+- **Programok indítása SD-kártyáról 128 KB-os gépen is javítva:** az 1.30.1 javítása csak akkor hatott, ha a shell visszatérő része a memóriában volt. Ha nincs ott (128 KB-os gépen, vagy `BASHRET=0` beállítással), a shell mostantól maga olvassa be a programot, nem az EXOS betöltőjével. Ez nem foglal plusz memóriát, `BASHRET=1` sem kell hozzá. Az emulátorban sűrű megszakításokkal terhelve a régi shell 100 indításból 7-szer lefagyott, az új egyszer sem.
+- A programok saját vermet kapnak induláskor. Eddig az EXOS vermével indultak, és ha az első néhány utasítás alatt jött megszakítás, a gép lefagyhatott.
+- IS-BASIC-ből indított programoknál és hajlékonylemeznél minden a régi.
+
+## Az 1.30.1 újdonságai
 
 Hibajavító kiadás.
 
