@@ -1,4 +1,20 @@
-# Az EPBASH 1.33 újdonságai
+# Az EPBASH 1.33.1 újdonságai
+
+- **Alapos végigpróbálás a kiadás előtt.** Az összes parancs, a programindítások és a FAT-tesztek újra lefutottak angol és német gépen, EXOS 2.0-val is, 128 KB-tól 1,6 MB-ig. Ezek a hibák derültek ki, és mind javítva vannak:
+- **EXOS 2.0-s gép:** a shell nem ismerte fel a képernyő helyét, ezért minden kiírás többszörösen lassú volt, és az `mc`-ben nem látszottak a fájlok színei. Most ugyanolyan gyors és színes, mint a többi gépen.
+- **Német gép:** két szint mély könyvtárban a prompt és a `pwd` rossz útvonalat írt (`q:/a'b`), a `cd ..` és az `ls ..` pedig rossz helyre mutatott.
+- **128 KB, `mc`:** egy program után gyorsan gépelve az `mc` parancssora betűket hagyott ki.
+- **128 KB, `epz80`:** ha előtte már futott olyan program, amelyből a shell visszatért, az `epz80` paraméter nélkül szó nélkül kilépett. A leckéi ilyenkor nem férnek el; a shell most ezt kiírja, és azt is, mit tegyél.
+- **`exec`:** ha a program nem indítható el, a shell megmarad, nem a BASIC jön.
+- **A `--` jelölés** (itt vége a kapcsolóknak) minden parancsnál használható, így a kötőjellel kezdődő nevű fájl is kezelhető: `rm -- -a`. A fájl neve ilyenkor `./-a` alakban jelenik meg.
+- **Nagyon összetett keresőminták** (például `(a*)*b`) a `grep`-ben, a `sed`-ben, az `awk`-ban és a `[[ =~ ]]`-ben: egy hosszabb sornál gyakorlatilag sosem lettek készen, most azonnal.
+- **`patch`:** már alkalmazott résznél, egymáshoz közeli módosításoknál és újsor nélkül végződő fájlnál is ugyanazt adja, mint a linuxos (4800 véletlen esetben összevetve).
+- **`tr`:** a `\-` magát a kötőjelet jelenti, nem tartományt.
+- **`printf`:** több ezer karakter széles mezőhöz is elég a memória.
+- **Nagyon hosszú, pontosvesszőkkel tagolt sor** egy szkriptben (akár `zip`-pel a közepén) nem áll meg `out of memory` üzenettel, 128 KB-on sem.
+- A kézikönyv nyolc elavult mondata is javítva lett, főleg a méretek és a programok helye.
+
+## Az 1.33 újdonságai
 
 - **`epsuite --all-versions` csak szöveget ír ki:** a telepített programok verziója és helye rögtön a prompt alatt jelenik meg, az EPSUITE felülete nem indul el. A shell minden partíciót végignéz, és minden megtalált példányhoz ír egy sort. A kimenet fájlba vagy csőbe is irányítható. Ez is addig működik, amíg az `epsuite` mappa a kártyán van.
 

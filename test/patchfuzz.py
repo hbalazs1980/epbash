@@ -22,7 +22,7 @@ for q in range(N):
     fm=R.choice(['-u','-u','-u','-c','','-U1','-U0','-C1']); p=subprocess.run(['diff']+([fm] if fm else [])+['a.txt','b.txt'],cwd=d,capture_output=True).stdout
     old=b if rev else a
     if not p or not c or (old and old[-1:]!=c[-1:]): shutil.rmtree(d); continue         # (we do not mind a missing LF at the end)
-    open(d+'/p','wb').write(p); o=(['-R'] if rev else [])+(['-F%d'%R.randrange(4)] if R.random()<.2 else [])
+    open(d+'/c.txt','wb').write(c); open(d+'/p','wb').write(p); o=(['-R'] if rev else [])+(['-F%d'%R.randrange(4)] if R.random()<.2 else [])
     r={}
     for k in 'go':
         os.mkdir(d+'/'+k); open(d+'/'+k+'/f.txt','wb').write(c)

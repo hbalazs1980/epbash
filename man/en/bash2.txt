@@ -588,6 +588,7 @@ What you delete with it is gone for good. To be able to bring files back use tra
 #Examples
   $ rm *.bak
   $ rm -r old
+  $ rm -- -a                (a name that begins with -: no options after --)
 
 @ saver screensaver clock kepernyovedo ora
 saver - screen saver and big clock

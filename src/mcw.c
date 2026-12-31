@@ -166,7 +166,7 @@ static void ins(cc *s) {                /* text at the cursor */
 static void set(char *s) { u8 n = strlen(s); if (n > CLM) n = CLM; memcpy(mccl, s, n); mccn = mccp = n; }
 u8 BANKED(mc_led)(i16 c) {              /* 1: the key belonged to the line. (The empty line leaves most of them to the panels) */
   static u8 u; u8 p = mccp, n = mccn; char *l = mccl;
-  if (c > 0x80 && c < 0xA0) { u8 o = u == (u8)c && p, i = acckey((u8)c, o ? (u8)l[p - 1] : 0); if (!i) return 0; if (o) l[p - 1] = (char)i; else { char t[2]; t[0] = (char)i; t[1] = 0; ins(t); } u = (u8)c; return 1; }
+  if (c > 0x80 && c < 0xA0) { u8 o = u == (u8)c && p && (u8)l[p - 1] > 126, i = acckey((u8)c, o ? (u8)l[p - 1] : 0); if (!i) return 0; if (o) l[p - 1] = (char)i; else { char t[2]; t[0] = (char)i; t[1] = 0; ins(t); } u = (u8)c; return 1; }
   u = 0;
   if (c >= 32 && c < 127) { char t[2]; if (!n && (c == '+' || c == '-' || c == '*' || c == '\\' || c == ' ')) return 0; t[0] = (char)c; t[1] = 0; ins(t); return 1; }
   if (c == 0xA4 || c == 8) { if (p) { memmove(l + p - 1, l + p, n - p); mccp--; mccn--; } return 1; }

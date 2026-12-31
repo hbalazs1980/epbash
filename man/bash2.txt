@@ -588,6 +588,7 @@ Amit így törölsz, az végleg elveszik. Visszahozhatóan: trash (alias rm=tras
 #Példák
   $ rm *.bak
   $ rm -r regi
+  $ rm -- -a                (kötőjellel kezdődő név: a -- után nincs kapcsoló)
 
 @ saver kepernyovedo ora
 saver - képernyővédő és nagy óra

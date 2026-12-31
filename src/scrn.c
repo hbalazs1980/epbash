@@ -3,15 +3,15 @@
 #ifndef HOST
 #include "hal.h"
 u16 plain(cc *p, u16 max);
-/* EXOS needs about 2 ms for a character, so the text is drawn straight into the video memory (fast = 1).
-   The line parameter table of EXOS (segment FFh, 3910h: 16 bytes for a text line, the video address at +4) tells where
+/* EXOS needs about 2 ms for a character, so the text is drawn straight into the video memory (fast = the high byte of the table).
+   The line parameter table of EXOS (segment FFh, 3910h, with EXOS 2.0 3B10h: 16 bytes for a text line, the video address at +4) tells where
    the lines are; scrolling turns the addresses round, as EXOS does. If the table is not as expected: fast = 0, all through EXOS.
    FNT: a copy of the character set (9 * 128 bytes) behind the code of this bank (tools/link.py keeps the place free) */
 #define FNT ((u8 *)0xBB80)
-#define LPT 0x3914u
+#define fast vfast
 #define cy con_y
 u8 cy;                                  /* mc.c reads it: the line of the cursor */
-static u8 fast, cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: the address of the line cy */
+u8 fast; static u8 cx, ci, wrapped, nocur, noscr; static u16 la;       /* la: the address of the line cy */
 u8 csi; static u16 cpar[2]; static u8 cpn;
 extern u8 con_x;
 extern u8 de;                           /* 1: the font, and so the keyboard, is a German one (getfont) */
@@ -531,9 +531,12 @@ static void turn(void) __naked {
   __asm
 	in	a, (0xB1)
 	push	af
+	ld	a, (_vfast)
+	add	a, #0x40
+	ld	h, a
+	ld	l, #0x14
 	ld	a, #0xFF
 	out	(0xB1), a
-	ld	hl, #0x7914
 	ld	e, (hl)
 	inc	hl
 	ld	d, (hl)
@@ -626,8 +629,8 @@ static void down(void) {
 }
 static const char ab[] = "aeiooouuuAEIOOOUUU";
 static void getfont(void) {
-  char b[128]; u8 i;
-  for (i = 0; i < 9; i++) { u8 *q = FNT + i * 128, k; far_rd(0xFF, 0x3480 + i * 128, b, 128); for (k = 0; k < 128; k++) *q++ = b[k] & 0x7E; }   /* (bits 0 and 7 are the colour) */
+  char b[128]; u8 i; u16 a = fast == 0x3B ? 0x3680 : 0x3480;      /* (EXOS 2.0: 200h higher, as the table) */
+  for (i = 0; i < 9; i++, a += 128) { u8 *q = FNT + i * 128, k; far_rd(0xFF, a, b, 128); for (k = 0; k < 128; k++) *q++ = b[k] & 0x7E; }   /* (bits 0 and 7 are the colour) */
   for (i = 0; i < 18; i++) {            /* the accented letters of Hungarian take the place of the characters 0-17 (only in FNT) */
     static const u8 mark[9] = { 0, 0, 0, 0, 2, 4, 0, 2, 4 }, top[6] = { 0x0C, 0x18, 0x66, 0, 0x36, 0x6C }, cut[9] = { 0, 0, 0, 2, 3, 4, 6, 7, 7 };
     u8 *q = FNT + i, *f = FNT + (u8)ab[i], r, k = i > 8 ? 1 : 0;        /* (a capital loses two of its rows) */
@@ -890,7 +893,7 @@ void BANKED(scr_sync)(u8 w) {
     con_x = cx; wrapped = 0; if (fast) line();
     return;
   }
-  cy = cx = fok = 0; ci = 1; fast = 1;
+  cy = cx = fok = 0; ci = 1; fast = 0x39; far_rd(0xFF, LPT - 4, r, 1); if (r[0] != 0xF7) fast = 0x3B;
   fr.a = 41; fr.bc = 0x0301; exos(11); vb = fr.bc;
   for (i = 0; i < 24; i++) {
     far_rd(0xFF, LPT - 4 + ((u16)i << 4), r, 4); cy = i; line(); la -= vb;

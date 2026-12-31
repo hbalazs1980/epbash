@@ -2,9 +2,17 @@
 #include "sh.h"
 #define B(x) i16 BANKED(x)(i16 n, char **v)
 #include "inp.h"
-static u16 trset(cc *s, char *o) {      /* a-z and \n, classes -> list; o: 256 */
-  u16 n = 0; u8 a, b; char *t = esc_text(s, 1), *p = t; u16 c; char cl[2];
-  (void)cl;
+static u8 trch(cc **p) {                /* a character or \n, \055, \x2D; any other character after a \ is itself (\-) */
+  cc *q = *p; char e[5], *t; u8 k = 1, c = (u8)*q++, m;
+  if (c == '\\' && *q) {
+    e[0] = '\\'; e[1] = c = *q++; m = c == 'x' ? 4 : isdg(c) ? 4 : 2;
+    for (k = 2; k < m && (isdg((u8)*q) || c == 'x' && (*q | 32) >= 'a' && (*q | 32) <= 'f'); ) e[k++] = *q++;
+    e[k] = 0; t = esc_text(e, 1); c = t[0] == '\\' && t[1] ? t[1] : t[0]; xf(t);
+  }
+  *p = q; return c;
+}
+static u16 trset(cc *p, char *o) {      /* a-z and \n, classes -> list; o: 256 */
+  u16 n = 0, c; u8 a, b;
   while (*p && n < 255) {
     if (*p == '[' && p[1] == ':' && strstr(p, ":]")) {
       cc *e; char *z = strstr(p, ":]"); Sb q; char *w; cc *y;
@@ -12,11 +20,11 @@ static u16 trset(cc *s, char *o) {      /* a-z and \n, classes -> list; o: 256 *
       for (c = 1; c < 128 && n < 255; c++) if (setmatch(w, (u8)c, &e)) o[n++] = (char)c;
       xf(w); p = z + 2; continue;
     }
-    a = *p++;
-    if (*p == '-' && p[1]) { b = p[1]; p += 2; for (c = a; c <= b && n < 255; c++) o[n++] = (char)c; }
+    a = trch(&p);
+    if (*p == '-' && p[1]) { p++; b = trch(&p); for (c = a; c <= b && n < 255; c++) o[n++] = (char)c; }
     else o[n++] = a;
   }
-  o[n] = 0; xf(t);
+  o[n] = 0;
   return n;
 }
 /* n characters at p become t[p] */

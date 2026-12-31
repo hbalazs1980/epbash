@@ -516,3 +516,21 @@ B(c_xargs) {
   }
   return st;
 }
+/* two rare tests of [ and [[ (regex.c): -v, and -nt -ot -ef */
+u8 BANKED(t_isset)(char *s) {
+  Var *v; u8 r;
+    char *b = strchr(s, '['), *t; i16 ix;
+    if (!b) { v = var_find(s); return v && (v->val || (v->el && (v->fl & VF_ASSOC ? var_get(s) != 0 : arr_get(v, 0) != 0))); }
+    *b = 0; v = var_find(s); *b++ = '['; t = sdup(b); if (*t) t[strlen(t) - 1] = 0;
+    if (!v) { xf(t); return 0; }
+    if (eq(t, "@") || eq(t, "*")) r = v->el != 0; else { ix = arr_ix(v, t); r = arr_get(v, ix) != 0; }
+    xf(t); return r;
+}
+u8 BANKED(t_newer)(u8 k, char *a, char *b) {
+  Ent *e, *f; u8 r = 0;
+  e = xm(sizeof(Ent)); f = xm(sizeof(Ent));
+  if (k == 14) { char *t = a; a = b; b = t; }
+  if (!fs_stat(a, e)) { if (fs_stat(b, f)) r = k != 15; else r = k == 15 ? eq(a, b) : e->date > f->date || (e->date == f->date && e->time > f->time); }
+  xf(e); xf(f);
+  return r;
+}

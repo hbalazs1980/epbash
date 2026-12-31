@@ -67,7 +67,6 @@ static u8 match_(u16 at, u16 pf, u16 sf) {
 }
 static u16 locate(u16 fz, u16 *pf_, u16 *sf_) {         /* the line where the hunk fits, 0: nowhere */
   Hk *h = &g.h; i16 con_ = h->pre > h->suf ? h->pre : h->suf, pf = (i16)fz + h->pre - con_, sf = (i16)fz + h->suf - con_; i32 at = (i32)h->a + g.off, mx, mn = (i32)g.done + 1, pos, neg, o;
-  if (!con_ && g.bad) return 0;         /* (nothing around it, and the place is not sure any more: GNU patch gives up, too) */
   *pf_ = pf < 0 ? 0 : pf; *sf_ = sf < 0 ? 0 : sf;
   if (!h->o.n) return at < mn ? (u16)mn : at > (i32)g.f.n + 1 ? g.f.n + 1 : (u16)at;
   mx = (i32)g.f.n - ((i32)h->o.n - sf) + 1; pos = mx - at; neg = at - mn;
@@ -107,20 +106,23 @@ static void reject(void) {
   for (; i < h->o.n; i++) { sputc(r, ' '); sputn(r, h->o.v[i], strlen(h->o.v[i])); sputc(r, '\n'); }
 }
 static void swap(void) { Hk *h = &g.h; Vec v = h->o; u16 a = h->a; u8 l = h->ol; h->o = h->n; h->n = v; h->a = h->b; h->b = a; h->ol = h->nl; h->nl = l; }
+static u8 leq(u16 i, u16 j) {           /* the same line in both halves? With or without an LF is a difference, too */
+  Hk *h = &g.h; return eq(h->o.v[i], h->n.v[j]) && (h->ol && i + 1 == h->o.n) == (h->nl && j + 1 == h->n.n);
+}
 static void hunk(void) {                /* g.h goes into the file */
   Hk *h = &g.h; u16 fz, pf = 0, sf = 0, at = 0, i, nw, mf;
   if (g.rev) swap();
-  h->pre = h->suf = 0; while (h->pre < h->o.n && h->pre < h->n.n && eq(h->o.v[h->pre], h->n.v[h->pre])) h->pre++;
-  while (h->suf + h->pre < h->o.n && h->suf + h->pre < h->n.n && eq(h->o.v[h->o.n - 1 - h->suf], h->n.v[h->n.n - 1 - h->suf]) && !(h->suf == 0 && h->ol != h->nl)) h->suf++;
+  h->pre = h->suf = 0; while (h->pre < h->o.n && h->pre < h->n.n && leq(h->pre, h->pre)) h->pre++;
+  while (h->suf + h->pre < h->o.n && h->suf + h->pre < h->n.n && leq(h->o.n - 1 - h->suf, h->n.n - 1 - h->suf)) h->suf++;
   h->cr = 0; for (i = 0; i < h->o.n; i++) if (*h->o.v[i] && strchr(h->o.v[i], '\r')) h->cr = 1; for (i = 0; i < h->n.n; i++) if (*h->n.v[i] && strchr(h->n.v[i], '\r')) h->cr = 1;
   g.hn++;
   if (g.skip) { g.bad++; reject(); return; }
   mf = h->pre > h->suf ? h->pre : h->suf; if (mf > g.maxf) mf = g.maxf;
   for (fz = 0; fz <= mf; fz++) {
     if ((at = locate(fz, &pf, &sf)) != 0) break;
-    if (!fz && g.hn == 1 && !g.force) {     /* is it in the file already? */
-      u16 a2, x, y; i16 o2 = g.off; swap(); a2 = h->o.n ? locate(0, &x, &y) : 0; swap(); g.off = o2;
-      if (a2) { msg(g.rev ? "Unreversed" : "Reversed (or previously applied)"); msg(" patch detected!  Skipping patch"); msg(g.fwd ? ".\n" : g.rev ? " (without -R it may fit).\n" : " (-R takes it out).\n"); g.skip = 1; g.bad++; reject(); return; }
+    if (g.hn == 1 && !g.force) {     /* is it in the file already? */
+      u16 a2, x, y; u8 lf; i16 o2 = g.off; swap(); a2 = locate(fz, &x, &y); lf = !y && g.f.nolf != h->ol && h->o.n && a2 + h->o.n - 1 == g.f.n; swap(); g.off = o2;
+      if (a2 && !lf) { msg(g.rev ? "Unreversed" : "Reversed (or previously applied)"); msg(" patch detected!  Skipping patch"); msg(g.fwd ? ".\n" : g.rev ? " (without -R it may fit).\n" : " (-R takes it out).\n"); g.skip = 1; g.bad++; reject(); return; }
     }
   }
   nw = (u16)((i16)(at ? at : h->a) + g.oadd);
@@ -129,12 +131,12 @@ static void hunk(void) {                /* g.h goes into the file */
     i16 o = g.off; g.inex = 1; msg("Hunk #"); num(g.hn); msg(" succeeded at "); num(nw); if (fz) { msg(" with fuzz "); num(fz); }
     if (o) { msg(" (offset "); num(o); msg(o == 1 || o == -1 ? " line)" : " lines)"); } msg(".\n");
   }
-  copy(at + pf - 1);
-  if (g.f.t) for (i = pf; i < h->n.n - sf; i++) {
+  copy(at + h->pre - 1);                /* (the lines around the change come from the file; the ones behind it may belong to the next hunk, too) */
+  if (g.f.t) for (i = h->pre; i < h->n.n - h->suf; i++) {
     cc *l = h->n.v[i]; put(l, strlen(l)); if (g.f.cr && !h->cr) sputc(g.f.t, '\r');
     if (i + 1 == h->n.n && h->nl) g.pend = 1; else sputc(g.f.t, '\n');
   }
-  g.done = at + h->o.n - sf - 1; g.oadd += (i16)(h->n.n - h->o.n);
+  g.done = at + h->o.n - h->suf - 1; g.oadd += (i16)(h->n.n - h->o.n);
 }
 /* ---- a file of the patch -------------------------------------------------- */
 static u8 there(cc *n) { Ent *e = xm(sizeof(Ent)); u8 r = !fs_stat(n, e) && !(e->attr & A_DIR); xf(e); return r; }

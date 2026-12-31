@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.33)
+## Mit tud? (1.33.1)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -77,9 +77,9 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.33_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.33.1_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül, kevesebb mintával |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top`, a `basc` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
 | `BASH.COM`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT` | csak a shell, a magyar és az angol kézikönyve és a játékok adatai, például frissítéshez |
 
@@ -95,7 +95,7 @@ Frissíteni is így a legegyszerűbb, a beállításaid megmaradnak. Az EPBASH a
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.33_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.33.1_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -1052,7 +1052,7 @@ A linuxos `mcedit` mintájára készült, saját megvalósítás: a képernyője
 - **Mentés:** alapból előbb ideiglenes fájlba ír, és csak a kész fájllal cseréli ki a régit. Betelt lemeznél a régi fájl marad meg.
 - A beállítások (SHIFT+F1, Options, Save setup) az `mcedit.ini`-be, a makrók az `mcedit.mac`-ba kerülnek a `BASH.COM` mellé.
 - Amíg nyitva van, `.com` program nem indítható belőle, a shell saját parancsai igen.
-- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch`, a `sheet`, a `top` és a `compose`.
+- A 720 KB-os lemezképről (`epbash720.img`) helyhiány miatt kimaradt, ugyanígy az `mcview`, a `patch`, a `sheet`, a `top`, a `basc` és a `compose`.
 - Ami nincs meg: levélküldés, helyesírás-ellenőrzés, kódlapválasztás, átméretezhető ablakok.
 
 ### `edit fájl`
@@ -1142,6 +1142,22 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.33.1** (2026-12-31)
+
+- **Alapos végigpróbálás a kiadás előtt.** Az összes parancs, a programindítások és a FAT-tesztek újra lefutottak angol és német gépen, EXOS 2.0-val is, 128 KB-tól 1,6 MB-ig. Ezek a hibák derültek ki, és mind javítva vannak:
+- **EXOS 2.0-s gép:** a shell nem ismerte fel a képernyő helyét, ezért minden kiírás többszörösen lassú volt, és az `mc`-ben nem látszottak a fájlok színei. Most ugyanolyan gyors és színes, mint a többi gépen.
+- **Német gép:** két szint mély könyvtárban a prompt és a `pwd` rossz útvonalat írt (`q:/a'b`), a `cd ..` és az `ls ..` pedig rossz helyre mutatott.
+- **128 KB, `mc`:** egy program után gyorsan gépelve az `mc` parancssora betűket hagyott ki.
+- **128 KB, `epz80`:** ha előtte már futott olyan program, amelyből a shell visszatért, az `epz80` paraméter nélkül szó nélkül kilépett. A leckéi ilyenkor nem férnek el; a shell most ezt kiírja, és azt is, mit tegyél.
+- **`exec`:** ha a program nem indítható el, a shell megmarad, nem a BASIC jön.
+- **A `--` jelölés** (itt vége a kapcsolóknak) minden parancsnál használható, így a kötőjellel kezdődő nevű fájl is kezelhető: `rm -- -a`. A fájl neve ilyenkor `./-a` alakban jelenik meg.
+- **Nagyon összetett keresőminták** (például `(a*)*b`) a `grep`-ben, a `sed`-ben, az `awk`-ban és a `[[ =~ ]]`-ben: egy hosszabb sornál gyakorlatilag sosem lettek készen, most azonnal.
+- **`patch`:** már alkalmazott résznél, egymáshoz közeli módosításoknál és újsor nélkül végződő fájlnál is ugyanazt adja, mint a linuxos (4800 véletlen esetben összevetve).
+- **`tr`:** a `\-` magát a kötőjelet jelenti, nem tartományt.
+- **`printf`:** több ezer karakter széles mezőhöz is elég a memória.
+- **Nagyon hosszú, pontosvesszőkkel tagolt sor** egy szkriptben (akár `zip`-pel a közepén) nem áll meg `out of memory` üzenettel, 128 KB-on sem.
+- A kézikönyv nyolc elavult mondata is javítva lett, főleg a méretek és a programok helye.
 
 **1.33** (2026-12-31)
 

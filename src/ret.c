@@ -56,14 +56,15 @@ static void lstr(Sb *b, cc *a, cc *s, u16 n) {
 #define LOADC ((*p | 32) < 'e' ? "load " : "LOAD ")
 /* before a program starts: bas = the BASIC (back with :bash), keys = what it gets as typed.
    1 = it must not start (bash.rc after a return), 2 = the keys can't be given */
-static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the path of EPVI; cm: one of our three programs, they surely come back; sim: a small program, it leaves enough memory */
+static u8 ret_arm(u8 bas, cc *keys, cc *vp, u8 sim, u8 cm) {       /* vp: the path of EPVI; cm: one of our three programs, they surely come back (2: EPZ80 without a file; at 128 KB its lessons do not fit beside the resident part); sim: a small program, it leaves enough memory */
   u16 a, n; u8 seg; char *p, *t, *q; Sb b; cc *v;
   if (ret_st) return 1;
   t = sdup("BASHRET"); v = var_get(t); xf(t);
   seg = query(&a);
   if (seg) { memset(pc, 0, 5); far_wr(seg, a, pc, 5); }
-  if (!keys && (noret || (v && *v == '0'))) return 0;
   fr.de = (u16)pb; exos(20);
+  if (cm == 2 && (u8)pb[5] < 12) { if (seg) { errs("epz80", 0, "the lessons do not fit any more: RESET twice, then epz80 first"); return 3; } return 0; }
+  if (!keys && (noret || (v && *v == '0'))) return 0;
   if (!seg && !keys && !sim && !(v && *v == '1') && (u8)pb[5] < 12) return 0;    /* 128 KB: the program may need all of it */
   if (!(p = home())) return 2;
   if (!seg) seg = install(p, &a);
@@ -119,8 +120,10 @@ i16 BANKED(run_prog)(cc *path, char **v, u16 n, u8 bas) {
   sim = ret_sm || ep || (!bas && extis(path, "epinfo.com")); ret_sm = 0;     /* (EPDIAG, before 1.1.1 EPINFO, leaves one segment free at 128 KB: enough for the way back) */
   t = sb_done(&k);
   if (strlen(t) >= FEED) { errs("bash", path, "the name is too long"); xf(t); return status = 126; }
+  if (!n && !bas && extis(path, "epz80.com")) cm = 2;
   r = ret_arm(bas, *t ? t : 0, extis(path ? path : "", "epvi.com") ? path : 0, sim, cm); xf(t);
   if (r == 1) return 0;
+  if (r == 3) return status = 126;
   if (r == 2 && (path && (bas || vi))) { errs("bash", 0, "not enough memory, or no BASH.COM on the disk"); return status = 126; }
   hist_save(); con_flush();
   sb_init(&l); if (bas) sb_s(&l, "BASIC"); else { sb_s(&l, "LOAD "); for (p = path; *p; p++) sb_c(&l, *p == '/' ? BS : *p); }

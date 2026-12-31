@@ -4,9 +4,9 @@ u8 re_on;                               /* there is a compiled program */
 u16 re_so[10], re_eo[10];
 /* nodes: 3-byte records in a heap block */
 enum { O_CHR = 1, O_ANY, O_SET, O_BOL, O_EOL, O_GRP, O_END, O_REF, O_WB, O_NWB };
-typedef struct At { u8 op; u8 c; u8 min, max; struct Alt *alt; cc *set; u8 *bm; struct At *next; cc *nf; } At;  /* max 255 = no limit */
-typedef struct Alt { struct Alt *next; At *first; } Alt;
-static cc *rp, *subj; static u8 ere, ic, ng, nbol; static u16 steps;
+#include "re.h"
+cc *rp;                                 /* the pattern while it is read; then: the places that led to nothing (memo in rare.c), 0 = not needed yet */
+static cc *subj; static u8 ere, ic, ng, nbol; static u16 steps;
 /* ng: the number of the groups while a pattern is read (steps: the other two bits), then 1 it has groups, 2 it has .* , 4 a back reference.
    nf (of a .* outside groups, when there is no 4): what comes after it fits nowhere from here on, in this line */
 static u8 fs[10], fn;                    /* the characters a match can begin with; fn: how many (0 = not known, 255 = only at the beginning) */
@@ -78,7 +78,6 @@ static void afree(Alt *a) {
   Alt *n; At *t, *m;
   for (; a; a = n) { n = a->next; for (t = a->first; t; t = m) { m = t->next; if (t->alt) afree(t->alt); xf(t->bm); xf(t); } xf(a); }
 }
-typedef struct Cont { struct Cont *up; At *grp; u8 cnt; cc *st; u16 oso; } Cont;
 static cc *mseq(At *a, cc *s, Cont *k);
 static const u8 bits[] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 static u8 one(At *a, cc *s) {
@@ -100,6 +99,7 @@ static u8 wch(cc *s) { return s >= subj && isid((u8)*s); }
 static cc *mgrp(At *a, cc *s, Cont *k, u8 cnt) {
   Alt *l; Cont c; cc *r; u16 so, eo; cc *ls = k ? k->st : 0;
   (void)ls;
+  if (rp && memo(a, s, k, cnt > 126 ? 126 : cnt)) return 0;
   if (cnt < a->max) {
     c.up = k; c.grp = a; c.cnt = cnt + 1; c.st = s;
     so = re_so[a->c < 10 ? a->c : 0]; eo = re_eo[a->c < 10 ? a->c : 0];
@@ -107,7 +107,9 @@ static cc *mgrp(At *a, cc *s, Cont *k, u8 cnt) {
     for (l = a->alt; l; l = l->next) if ((r = mseq(l->first, s, &c)) != 0) return r;
     if (a->c < 10) { re_so[a->c] = so; re_eo[a->c] = eo; }
   }
-  return cnt >= a->min ? mseq(a->next, s, k) : 0;
+  r = cnt >= a->min ? mseq(a->next, s, k) : 0;
+  if (!r && rp) memo(a, s, k, (cnt > 126 ? 126 : cnt) | 128);
+  return r;
 }
 #ifdef HOST
 static u16 rfind(cc *s, u16 n, u8 c) { for (;; n--) { if ((u8)s[n] == c) return n; if (!n) return 0xFFFF; } }
@@ -136,7 +138,7 @@ static cc *mseq(At *a, cc *s, Cont *k) {
   cc *r, *p; u16 n, so, eo; u8 g, q;
   for (;; a = a->next) {
     if (a->op == O_CHR && a->max == 1 && a->min && !ic) { if (*s != (char)a->c) return 0; s++; continue; }     /* (most of the time) */
-    if (!(++steps & 255)) chkint();
+    if (!(++steps & 255)) { chkint(); if (steps == 4096 && !(ng & 4)) memo(0, 0, 0, 0); }        /* (a hard one) */
     switch (a->op) {
     case O_END:
       if (!k) return s;
@@ -159,6 +161,7 @@ static cc *mseq(At *a, cc *s, Cont *k) {
       s += n; continue;
     }
     if (a->min == 1 && a->max == 1) { if (!one(a, s)) return 0; s++; continue; }
+    if (rp && memo(a, s, k, 127)) return 0;
     q = 0;                              /* 1: only the places of one character are tried */
     if (a->op == O_ANY && a->max == 255) {
       n = strlen(s);
@@ -175,6 +178,7 @@ static cc *mseq(At *a, cc *s, Cont *k) {
       if (q) { if ((n = rfind(s, n - 1, a->next->c)) == 0xFFFF) goto fail; p = s + ++n; }
     }
   fail:
+    if (rp) memo(a, s, k, 255);
     if (!k && (ng & 6) == 2 && a->op == O_ANY && a->max == 255) a->nf = s + a->min;
     return 0;
   }
@@ -217,7 +221,7 @@ static cc *schar(cc *s, u8 c) __naked { /* the next c, or the end */
 #endif
 static Alt *cprog; static char *cpat; static u8 cfl;
 /* re_so[0], re_eo[0] = the match; the last pattern is kept compiled */
-u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
+static u8 srch(cc *pat, cc *s, u16 from, u8 fl) {
   cc *p, *r; u8 i; Alt *a;
   if (!cprog || !cpat || cfl != (fl & 3) || !eq(cpat, pat)) {
     if (cprog) { afree(cprog); cprog = 0; }
@@ -231,6 +235,7 @@ u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
     for (a = cprog; a && a->first->op == O_BOL; a = a->next) ;
     if (!a) fn = 255;
   }
+  rp = 0; steps = 0;
   ere = fl & 1; ic = (fl >> 1) & 1; nbol = fl >> 2 & 1; subj = s;
   if (fn == 255 && (from || nbol)) return 0;
   memset(re_so, 255, sizeof re_so); memset(re_eo, 255, sizeof re_eo);
@@ -246,6 +251,7 @@ u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) {
     if (!*p || fn == 255) return 0;
   }
 }
+u8 BANKED(re_search)(cc *pat, cc *s, u16 from, u8 fl) { fl = srch(pat, s, from, fl); if (rp) { xf((void *)rp); rp = 0; } return fl; }
 void BANKED(re_done)(u8 lost) {         /* free the program (lost: the heap was swept) */
   if (!lost) { afree(cprog); xf(cpat); }
   cprog = 0; cpat = 0; re_on = 0;
@@ -271,17 +277,10 @@ static i32 tnum(char *s) {
   return atol_(p);
 }
 static u8 unary(char op, char *s) {
-  Ent *e; u8 r; Var *v;
+  Ent *e; u8 r;
   if (op == 'z') return !*s;
   if (op == 'n') return *s != 0;
-  if (op == 'v') {
-    char *b = strchr(s, '['), *t; i16 ix;
-    if (!b) { v = var_find(s); return v && (v->val || (v->el && (v->fl & VF_ASSOC ? var_get(s) != 0 : arr_get(v, 0) != 0))); }
-    *b = 0; v = var_find(s); *b++ = '['; t = sdup(b); if (*t) t[strlen(t) - 1] = 0;
-    if (!v) { xf(t); return 0; }
-    if (eq(t, "@") || eq(t, "*")) r = v->el != 0; else { ix = arr_ix(v, t); r = arr_get(v, ix) != 0; }
-    xf(t); return r;
-  }
+  if (op == 'v') return t_isset(s);
   if (op == 't') return tty((u8)atol_(s));
   if (op == 'o') return 0;
   e = xm(sizeof(Ent));
@@ -297,7 +296,7 @@ static u8 unary(char op, char *s) {
   return r;
 }
 static u8 binary(u8 k, char *a, char *b) {
-  i32 x, y; Ent *e, *f; u8 r = 0;
+  i32 x, y;
   switch (k) {
   case 1: case 2: return dbl ? match(b, a) : eq(a, b);
   case 3: return !(dbl ? match(b, a) : eq(a, b));
@@ -314,11 +313,7 @@ static u8 binary(u8 k, char *a, char *b) {
   case 5: return strcmp(a, b) < 0;
   case 6: return strcmp(a, b) > 0;
   case 13: case 14: case 15:
-    e = xm(sizeof(Ent)); f = xm(sizeof(Ent));
-    if (k == 14) { char *t = a; a = b; b = t; }
-    if (!fs_stat(a, e)) { if (fs_stat(b, f)) r = k != 15; else r = k == 15 ? eq(a, b) : e->date > f->date || (e->date == f->date && e->time > f->time); }
-    xf(e); xf(f);
-    return r;
+    return t_newer(k, a, b);
   }
   x = tnum(a); y = tnum(b);
   switch (k) {

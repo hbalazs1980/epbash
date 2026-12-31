@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BASH.COM without mcedit, mcview, patch, sheet, top and compose, for a 720 KB floppy: tools/cut720.py build/BASH.COM build/bash.map OUT
+"""BASH.COM without mcedit, mcview, patch, sheet, top, basc and compose, for a 720 KB floppy: tools/cut720.py build/BASH.COM build/bash.map OUT
 The code banks of these (39, 41-53) go out of the file; their entries in the bank table become empty, bi_find (src/table.c) then does not know the commands."""
 import re, sys
 d = open(sys.argv[1], 'rb').read(); G = int.from_bytes(d[14:16], 'little') if d[1] == 7 else 0; n = int.from_bytes(d[G + 2:G + 4], 'little')       # the guard comes first (link.py)
@@ -14,4 +14,4 @@ for b in range(first, 54):             # the ones that stay move forward
     if b not in CUT: o += d[p:p + l]
     o[tab + 6 * b:tab + 6 * b + 6] = e
 o[tab:tab + 6] = len(o).to_bytes(4, 'little') + bytes(2); o += d[end:]     # (the mark at the end of the file)
-open(sys.argv[3], 'wb').write(o); print('%s: %d -> %d bytes, without mcedit, mcview, patch, sheet, top, compose' % (sys.argv[3], len(d), len(o)))
+open(sys.argv[3], 'wb').write(o); print('%s: %d -> %d bytes, without mcedit, mcview, patch, sheet, top, basc, compose' % (sys.argv[3], len(d), len(o)))

@@ -32,8 +32,8 @@ static void bar(u16 va, u16 n) __naked {
 void BANKED(mc_vl)(u8 k) {              /* list (mc.c) has drawn the lines between the columns in the colours of the files */
   static const u8 xs[4] = { 0, 16, 26, 39 }; u8 r, i; u16 a, b; Pane *p = pn + k;
   for (r = 0; r < ROWS && p->top + r < p->n; r++) {
-    far_rd(0xFF, 0x3910 + ((u16)(mcmb + 2 + r) << 4), &i, 1); if (i != 0xF7) return;          /* (not a text line of 9 points) */
-    far_rd(0xFF, 0x3914 + ((u16)(mcmb + 2 + r) << 4), &a, 2);
+    far_rd(0xFF, LPT - 4 + ((u16)(mcmb + 2 + r) << 4), &i, 1); if (!vfast || i != 0xF7) return;          /* (not a text line of 9 points) */
+    far_rd(0xFF, LPT + ((u16)(mcmb + 2 + r) << 4), &a, 2);
     for (i = 0; i < 4; i++) {
       if (k == act && p->top + r == p->cur && (i == 1 || i == 2)) continue;       /* (the bar of the cursor) */
       b = a + xs[i] + (k ? 40 : 0);

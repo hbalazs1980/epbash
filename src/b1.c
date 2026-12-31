@@ -135,7 +135,7 @@ B(c_bash) {                             /* bash script args / bash -c 'commands'
 extern u8 noret;
 #define NR(x) noret = x;
 #endif
-B(c_exec) { if (n > 1) { NR(1) run_argv(v + 1, n - 1); NR(0) flow = FL_EXIT; } return n > 1 ? status : 0; }
+B(c_exec) { if (n > 1) { NR(1) run_argv(v + 1, n - 1); NR(0) if (!interactive || status < 126) flow = FL_EXIT; } return n > 1 ? status : 0; }
 B(c_command) {                          /* command [-v] name ...   builtin name ... */
   char *p;
   if (n > 1 && v[1][0] == '-' && (v[1][1] | 32) == 'v') {

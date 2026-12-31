@@ -1,0 +1,17 @@
+echo hello > ./-a; cat -- -a; cp -- -a b.txt; rm -- -a; ls *a *.txt; echo $?
+###
+printf '%s\n' '-v x' b > f; grep -- -v f; grep -c -- -v f; grep -e b -- f; grep -A 1 -- -v f; sed -- 's/b/-/' f; sed -e s/b/c/ -- f; sort -r -- f; cut -c1 -- f; head -n 1 -- f; uniq -- f
+###
+echo a-b | tr -- -a xy; echo a-b | tr -d -- -; seq -- 1 3 | tr '\n' ' '; echo; echo -- a; printf -- '-%s-\n' x; basename -- -x.c .c; dirname -- a/b; set -- -a b; echo $1 $#
+###
+echo 'x -- y' | xargs echo; command echo -- z; test -- = -- && echo eq; [ -- ] && echo one; awk -- '{print $1}' /dev/null; mkdir -- d1; cd -- d1; cd ..; rmdir -- d1; echo $?
+###
+echo 'a-b\z' | tr '\-a' xy; echo a-bz | tr 'a\-z' xyw; echo 'abc\' | tr '\\' /; echo hello | tr 'a-y' 'b-z'; echo abC | tr '[:lower:]' '[:upper:]'; printf 'a\tb\n' | tr '\t' '\054'; echo x | tr x '\-'
+###
+s=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; for r in '(a*)*b' '(a+)+b' '(a|aa)*b' '((a*)*)*b' '(a*){3,8}c'; do [[ $s =~ $r ]] && echo yes || echo no; done; echo $s | sed -E 's/(a|aa)+$/[&]/'; echo $s | grep -cE '(a|a?)+z'
+###
+printf '%8193d|%s\n' 5 x | wc -c; printf '%-9000s|' q | wc -c; printf '%5s%%\n' a b; printf '%s-%s\n' 1 2 3
+###
+printf 'a\nb\nend\n' > f.txt; printf '1c1\n< a\n---\n> x\n3c3\n< end\n---\n> end2\n' > p; patch -s f.txt < p; cat f.txt
+###
+x[2]=1; [[ -v x[2] ]] && echo set; [[ -v x[3] ]] || echo unset; [[ -v nix ]] || echo no; echo a > o; [ o -nt nix ] && echo newer; [ o -ef o ] && echo same

@@ -44,7 +44,7 @@ Aki nem szeret parancsokat gépelni, az az `mc` kétpaneles fájlkezelőből és
 |---|---|
 | Gép | Enterprise 128 **EXDOS**-szal: lemezvezérlő vagy SD-kártyás illesztő |
 | Memória | 128 KB is elég; 192 KB-tól visszatér a programokból is; 256 KB-tól van `mcedit` és `sheet`; 512 KB-tól a legkényelmesebb |
-| Hely | kb. 2 MB a teljes csomagnak, a `BASH.COM` maga 760 KB |
+| Hely | kb. 1,5 MB a teljes csomagnak, a `BASH.COM` maga kb. 830 KB |
 | Emulátor | ep128emu, a mellékelt `epbash.img` lemezképpel |
 
 Ami a memóriából 128 KB fölött van, azt a shell magától kihasználja: a program részei bent maradnak, a csövek és a fájllisták is ott férnek el. 1,6 MB-tal is kipróbáltam.
@@ -81,7 +81,7 @@ LOAD "\EPSUITE\EPSUITE.COM"
 6. **ENTER** indítja a telepítést. Ha a shell most kerül először a kártyára, egy képernyőn megkérdezi a beállításait: a nyelvet, az `mc` F3 nézőjét és F4 szerkesztőjét meg a képernyővédőt. Az ajánlott értékek már be vannak állítva, ENTER elfogadja őket.
 7. A végén **ENTER** újraindítja a gépet.
 
-**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul: `/epsuite/epsuite`.
+**Frissítés:** ugyanez az új csomaggal. A telepítő magától kijelöli, amiből frissebb van, és a beállításaidat nem írja felül. Ha a shellben vagy, onnan így indul, a mappa partíciójának betűjével: `g:/epsuite/epsuite`.
 
 A telepítő többi funkcióját (mentés, eltávolítás, takarítás) az EPSUITE kézikönyve írja le.
 
@@ -91,7 +91,7 @@ A telepítő többi funkcióját (mentés, eltávolítás, takarítás) az EPSUI
 |---|---|
 | `epbash_sdkartya.zip` | SD-kártyára: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
-| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top` és a `compose` nélkül |
+| `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top`, a `basc` és a `compose` nélkül |
 | `BASH.COM`, `BASH.MAN`, `BASHEN.MAN`, `GAMES.DAT` | csak a shell és az adatfájljai, frissítéshez |
 
 A fájlok a kiadás mellett tölthetők le. A forrásból a `./release.sh` készíti el őket a `build/` mappába; a git tárolóban nincsenek benne.
@@ -197,7 +197,7 @@ mdir -i epbash.img ::/BIN                                    # mi van a BIN kön
 mcopy -i epbash.img ::/DEMO/HELLO.SH .                       # fájl kimásolása a PC-re
 ```
 
-A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 550 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ahhoz 2,88 MB-os lemezkép kell. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
+A lemezkép 1,44 MB-os, a shell és a minták mellett kb. 390 KB marad a programjaidnak. Az EPZ80 ennél nagyobb, ahhoz 2,88 MB-os lemezkép kell. Ha valami nem fér rá, a `mkdisk.sh` kiírja a nevét, és megáll.
 
 ## Kézi frissítés régebbi változatról
 
@@ -431,7 +431,7 @@ Az `epsuite --all-versions` minden partíción megnézi a gyökeret és a `BIN` 
 
 ```
 $ epsuite --all-versions
-EPBASH   1.33     q:/bash.com
+EPBASH   1.33.1   q:/bash.com
 EPVI     1.24     q:/bin/epvi.com
 EPZ80    1.14     q:/bin/epz80.com
 EPBA     not installed
@@ -1567,7 +1567,7 @@ Három program dolgozik egymás kezére. Az **EPVI** szerkesztőben írod meg az
 | lépésenként végignézni, hibát keresni | `:debug` | `epz80 proba.asm` |
 | vissza a kódhoz | | az EPZ80-ban az **E** gomb |
 
-Mindhárom programnak ugyanazon a lemezen vagy partíción kell lennie. A `BASH.COM` a gyökérben, az `EPVI.COM`, `EPZ80.COM` és `EPZ80.DAT` a `BIN` könyvtárban van. A shellt indítsd el először, abból nyisd meg az EPVI-t: a `:run` és a `:debug` a shellen keresztül működik.
+Az `EPVI.COM`, az `EPZ80.COM` és az `EPZ80.DAT` olyan könyvtárban legyen, amely a `PATH`-ban szerepel, például a `BIN`-ben. A shell, a programok és a forrás különböző partíción is lehet. A shellt indítsd el először, abból nyisd meg az EPVI-t: a `:run` és a `:debug` a shellen keresztül működik.
 
 ## Egy példa végig
 
@@ -1704,7 +1704,7 @@ Az EPVI-ben írt programot közvetlenül futtathatod, nem kell a BASIC-et külö
 
 ![A program az EPVI-ben](kepek/epvi_run.png) ![:run után az IS-BASIC-ben](kepek/basic_run.png)
 
-> Ehhez az EPVI-t a shellből vagy az `mc`-ből kell indítani, és legalább 1.12-esnek kell lennie. A mellékelt EPVI ilyen.
+> Ehhez az EPVI-t a shellből vagy az `mc`-ből kell indítani, és legalább 1.12-esnek kell lennie. Az EPSUITE csomagban lévő újabb.
 
 Lefordítva is futtathatod, sokkal gyorsabban: lásd a *BASIC-fordító* fejezetet.
 
@@ -2188,7 +2188,7 @@ Minden alkalommal új lemezképet készít. Részletesen, emulátoros példával
 
 # Német Enterprise 128
 
-A német gép abban más, hogy az EXOS mellett egy német bővítő ROM (BRD) is van benne: ez adja a német betűkészletet és a német billentyűzetet. Az EPBASH ugyanaz a program mindkét gépre, nem kell külön változat, és nem kell beállítani semmit. A telepítés is ugyanaz (3. fejezet).
+A német gép abban más, hogy az EXOS mellett egy német bővítő ROM (BRD) is van benne: ez adja a német betűkészletet és a német billentyűzetet. Az EPBASH ugyanaz a program mindkét gépre, nem kell külön változat, és nem kell beállítani semmit. A telepítés is ugyanaz (2. fejezet).
 
 ![EPBASH a német gépen: a zárójelek és a csövek a saját alakjukkal](kepek/nemet.png)
 
@@ -2378,13 +2378,16 @@ A HOLD megállítja a gépet, ezért kétszer kell megnyomni. Kilépéshez tarts
 
 ## 128 KB-os gépen
 
-A `mcedit` és a `sheet` kivételével minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A programokból alapból nem tér vissza, nagy fájlt nem tud rendezni, és néhány zenéhez, képhez nincs elég memória; erről üzenetet ír.
+Az `mcedit`, a `sheet` és a `basc` kivételével minden parancs működik, de a program részeit menet közben a lemezről tölti, ezért a `BASH.COM` lemeze maradjon a meghajtóban. A programokból alapból nem tér vissza, nagy fájlt nem tud rendezni, és néhány zenéhez, képhez nincs elég memória; erről üzenetet ír.
+
+Az `epz80` leckéi csak akkor férnek el, ha a bekapcsolás óta még nem volt olyan program, amelyből a shell visszatért (például egy fájllal indított `epvi`). Különben a shell kiírja, hogy előbb kétszer RESET kell. Fájllal (`epz80 program.asm`) mindig elindul.
 
 ## Eltérések a Linuxos bash-től
 
 - Nincs párhuzamos futás: a cső tagjai egymás után futnak, a `&` nem küld háttérbe, nincs `jobs` és `fg`.
 - A változók és függvények együtt kb. 10 KB-ban férnek el, a függvények legfeljebb 20 szint mélyen hívhatják egymást.
 - A számok 32 bitesek.
+- A `--` után jövő, kötőjellel kezdődő fájlnév `./-nev` alakban jelenik meg.
 - Nincs `<(parancs)`.
 - Sebesség: egy ciklus egy köre 4 MHz-en kb. 0,04 másodperc, 2000 sor rendezése kb. egy perc.
 

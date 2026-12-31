@@ -267,7 +267,8 @@ i16 run_argv(char **v, u16 n) {
   chkint();
   if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
   if (v[0][0] == ':' && (eq(p = v[0] + 1, "basic") || eq(p, "epvi"))) v[0] = strcpy(v[0], p);    /* (the way back works only so) */
-  if ((b = bi_find(v[0])) != 0) {
+  if ((b = bi_cmd(v, n)) != 0) {
+    if (b == 255) return status;         /* (it had a --, and has run) */
 #ifdef HOST
     status = b & 128 ? leaf(b, n, v) : bc_fn(n, v);
 #else

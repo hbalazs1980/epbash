@@ -36,7 +36,10 @@ static void numfmt(Sb *b, u32 u, u8 base, u8 upc) {
   do { d = (u8)(u % base); u /= base; t[i++] = d < 10 ? '0' + d : (upc ? 'A' : 'a') + d - 10; } while (u);
   while (i) sb_c(b, t[--i]);
 }
-char *BANKED(fmt_printf)(cc *f, char **av, i16 n) {
+/* out: what is ready goes to the output at once (a very wide field needs no memory) */
+static void pfl(Sb *b, u8 out) { char *t; if (out && b->n > 250) { t = sb_done(b); outs(t); xf(t); sb_init(b); } }
+static void pad(Sb *b, i16 l, i16 w, u8 out) { for (; l < w; l++) { sb_c(b, ' '); pfl(b, out); } }
+char *BANKED(fmt_printf)(cc *f, char **av, i16 n, u8 out) {
   Sb b, x; cc *p; i16 used, w, pr, l; u8 left, zero, plus, alt, spc; char *t, *a; char c; u32 val; cc *q;
   sb_init(&b); status = 0; esc_stop = 0;
   t = xm(strlen(f) + 1); strcpy(t, f);
@@ -94,9 +97,10 @@ char *BANKED(fmt_printf)(cc *f, char **av, i16 n) {
           a = sb_done(&d); sb_s(&x, a); xf(a); }
       } else { errs("printf", 0, "invalid format character"); status = 1; if (!c) p--; }
       l = x.n; a = sb_done(&x);
-      if (!left) for (; l < w; l++) sb_c(&b, ' ');
+      if (!left) pad(&b, l, w, out);
       sb_s(&b, a); xf(a);
-      if (left) for (; l < w; l++) sb_c(&b, ' ');
+      if (left) pad(&b, l, w, out);
+      pfl(&b, out);
       if (esc_stop) goto out;
     }
   } while (n > 0 && used);

@@ -250,3 +250,13 @@
 
 - His wish: no screen of the installer. allver() in epsu.c looks at \ and \BIN of every partition and prints name, version, path; EPSUITE.COM is only found through PATH, never started
   with a word any more. "not installed" for a missing one. About 7 s with 12 partitions. Bank 13 is nearly full. Test: test/version.py.
+
+## 1.33.1: the deep test before the final release
+
+- vfast (scrn.c): 0, or the high byte of EXOS's line parameter table: 39h, with EXOS 2.0 3Bh. LPT in sh.h; the font is 200h higher there as well. Never write 3910h/3914h again.
+- cwd_ (b0.c): the German EXDOS gives the current directory with ' between the parts. No EXDOS allows ' in a name.
+- rare.c (bank 35): dashes() takes `--` out before a command starts (bi_cmd in parse.c looks for it; lists nW, nN, nE say which commands are different), memo() keeps the hopeless
+  places of a hard regular expression (from 4096 steps on; re.h has the structures). Strings of a bank cannot be handed to a command in another bank: sdup first (the host build does not show it).
+- parse_cmd gives back a part of a line at a ; when less than 6500 bytes of the heap are free, so a very long line runs in pieces.
+- patch.c: only the changed lines are written, the context stays with the file (the next hunk may need it); a line with and one without LF are different; "already applied" is looked for at every fuzz.
+- Tests: test/matrix.py (a user's way through all six programs), test/kor.py, test/patchfuzz.py keeps c.txt of a bad case.

@@ -165,6 +165,8 @@ u8 extis(cc *p, cc *e);
 void errs(cc *a, cc *b, cc *c);         /* bash: a: b: c */
 void errfs(cc *a, cc *b);               /* ... with the text of fs_err */
 extern u8 con_x;
+extern u8 vfast;                          /* scrn.c: 0, or the high byte of the line parameter table of EXOS: 39h, 3Bh with EXOS 2.0 */
+#define LPT ((u16)vfast << 8 | 0x14)     /* (segment FFh) the video address of the first line of text */
 u8 tty(u8 f);
 
 /* ---- variables ---------------------------------------------------- */
@@ -283,6 +285,11 @@ void alias_set(cc *name, cc *text);
 void alias_del(cc *name);
 typedef i16 (*Bfn)(i16 argc, char **argv);
 u8 bi_find(cc *name);                   /* (table.c) */
+u8 bi_cmd(char **v, u16 n);             /* (parse.c) */
+u8 dashes(char **v, u16 n);             /* (rare.c) */
+u8 t_isset(char *s);                    /* (u1.c) */
+u8 t_newer(u8 k, char *a, char *b);
+struct At; struct Cont; u8 memo(struct At *a, cc *s, struct Cont *k, u8 cnt);        /* (rare.c) */
 extern Bfn bc_fn;
 u8 bi_name(u8 i, char *t);
 i16 leaf(u8 b, i16 n, char **v);
@@ -398,6 +405,6 @@ void hist_save(void);
 char *prompt_text(cc *ps);
 char *esc_text(cc *s, u8 mode);         /* echo -e / $'..' (1) / %b */
 extern u8 esc_stop;
-char *fmt_printf(cc *f, char **av, i16 n);
+char *fmt_printf(cc *f, char **av, i16 n, u8 out);
 void date_text(cc *f, Sb *b, u16 time, u16 date);
 #endif

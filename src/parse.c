@@ -508,7 +508,11 @@ Node *BANKED(parse_cmd)(u8 *eof) {
     else { k->b = mknode(N_SEQ, k->b, m); k = k->b; }
     cmdpos = 1;
     t = peek();
-    if (t == T_SEMI || t == T_AMP) { eat(); continue; }
+    if (t == T_SEMI || t == T_AMP) {
+      eat();
+      if (!nhd && heap_free() < 6500) break;            /* (a very long line: what is there runs first, its memory is needed for the rest and for the commands) */
+      continue;
+    }
     if (t == T_NL) { eat(); break; }
     if (t == T_EOF) { if (nhd) read_hdocs(); *eof = 1; tok = 0; break; }
     unexpected();
@@ -546,4 +550,10 @@ void BANKED(node_keep)(Node *n) {
     for (w = n->w; w; w = w->next) xkeep(w);
     for (r = n->r; r; r = r->next) { xkeep(r); xkeep(r->w); }
   }
+}
+
+u8 BANKED(bi_cmd)(char **v, u16 n) {    /* bi_find, but a `--` among the words is taken care of (dashes in trap.c). Here, because this bank is always in the memory */
+  u16 i;
+  for (i = 1; i < n; i++) if (v[i][0] == '-' && v[i][1] == '-' && !v[i][2]) return dashes(v, n);
+  return bi_find(v[0]);
 }

@@ -49,7 +49,7 @@ B(c_printf) {
   if (n > 2 && eq(v[1], "-v")) { i = 3; k = 2; }
   if (i < n && eq(v[i], "--")) i++;
   if (i >= n) return usage(v, "[-v var] format [arguments]");
-  t = fmt_printf(v[i], v + i + 1, n - i - 1);
+  t = fmt_printf(v[i], v + i + 1, n - i - 1, !k);
   if (k) var_set(v[2], t); else outs(t);
   xf(t);
   return status ? 1 : 0;
@@ -97,7 +97,8 @@ void BANKED(cwd_)(u8 d, char *b) {       /* the current directory of a drive: a:
   fr.bc = (u16)d << 8; if (fish(3)) return;
   far_rd(0xFF, fr.hl & 0x3FFF, b + 3, 66);
   b[69] = 0;
-  for (q = b + 3; *q; q++) if (*q == BS) *q = '/'; else *q = lo(*q);
+  for (q = b + 3; *q; q++) if (*q == BS || *q == '\'') *q = '/';       /* (the German EXDOS writes A'B; every EXDOS takes ' for \, it cannot be in a name) */
+    else *q = lo(*q);
 }
 void BANKED(fs_getcwd)(char *b) { cwd_(FV(71), b); }
 #endif

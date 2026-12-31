@@ -431,6 +431,7 @@ on:
     c = key();
     if (late && c != 0xB0 && c != 0xB4 && c != 0xB8 && c != 0xB1 && c != 0xBC && c != 0xB5) list(act);
     if (esc == 1 && (u16)(hal_ticks() - g) > 3) esc = 0;       /* an ESC of long ago */
+    if (!esc && mccp == cn && cn < CLM && c >= 32 && c < 127 && (cn || !strchr("+-*\\ ", c))) { cl[cn] = (char)c; mccp = ++cn; cmdline(); continue; }       /* (128 KB: mc_led would come from the disk for every letter, and quick typing would lose some) */
     if (esc) { c = mc_pfx(c, esc); esc = 0; if (!c) continue; }
     else if (mc_led(c)) { cmdline(); continue; }
   again:

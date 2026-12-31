@@ -258,7 +258,6 @@ static u8 other(Pic *p, u16 o, u16 e, Pic *q, u16 u, u16 v) {   /* does the line
 }
 /* Between the texts of then and now the first lo_ and the last sf bytes are the same: the beginning of a line in one of these parts tells which row it was.
    The rows change places, todo says which ones are to be drawn */
-#define LPT 0x3914u
 static void plan(void) {
   u16 *nr = (u16 *)me->buf, *ad = nr + WH0; u8 *src = (u8 *)(ad + WH0), *us = src + WH0, y, i, j = 0, ok, fix, mv = 0, *c = me->cell2; Pic *n = &me->pn, *q = &me->pc; u16 o = me->w.tp, d, e, *rs = me->rs, k, r, sfx;
   d = n->size - q->size; sfx = me->sf < n->size ? n->size - me->sf : 0; memset(us, 0, WH0); memset(src, 0xFF, WH0); memset(me->todo, 1, WH0);
