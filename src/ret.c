@@ -194,7 +194,7 @@ void BANKED(ret_back)(void) {
     *q++ = 0;
     do { t = strchr(q, 1); if (t) *t++ = 0; hist_add(q); q = t; } while (q);
   }
-  heap_pack();                          /* (everything was made behind t) */
+  heap_pack(1);                          /* (everything was made behind t) */
   t = xm(96); far_rd(seg, a + 5, t, 95); t[95] = 0;
   if (m) m = want(t, m);
   xf(t);

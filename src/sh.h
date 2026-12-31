@@ -95,7 +95,7 @@ void *xm(u16 n);                        /* never returns 0: aborts */
 void xf(void *p);
 void *xkeep(void *p);                   /* make it permanent */
 void heap_sweep(void);
-u16 heap_free(void); u16 heap_big(void); void heap_pack(void);
+u16 heap_free(void); u16 heap_big(void); void heap_pack(u8 all);
 u16 heap_temps(void);
 char *sdup(cc *s);
 char *kdup(cc *s);                      /* permanent copy */
@@ -217,6 +217,7 @@ typedef struct Src { struct Src *up; u8 kind; cc *p; Str *st; i16 un; char *own;
 enum { SRC_STR = 1, SRC_STREAM, SRC_TTY, SRC_ALIAS };
 extern Src *src;
 extern u8 ps2;
+void run_line_(Node *n);               /* a whole line of the prompt or of the outermost script */
 Node *parse_cmd(u8 *eof);               /* one complete command line */
 void node_free(Node *n);
 void node_keep(Node *n);

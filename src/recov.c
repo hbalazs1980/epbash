@@ -73,7 +73,7 @@ void BANKED(run_top)(void) {
     if (tr_pend) { tr_pend = 0; trap_run(1); if (flow) break; }
     memcpy(f, fd, sizeof(f)); { u8 i; for (i = 0; i < 10; i++) if (f[i]) rf[i] = f[i]->refs; } m = str_mark(); p = pos; n = 0;
     par = 1; n = parse_cmd(&eof); par = 0;
-    if (n) { exec(n); node_free(n); }
+    if (n) { run_line_(n); node_free(n); }
   }
   ron = 0; ptop = op; ptl = ol; xf(sn);
 }

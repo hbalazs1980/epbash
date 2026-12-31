@@ -257,6 +257,8 @@
 - cwd_ (b0.c): the German EXDOS gives the current directory with ' between the parts. No EXDOS allows ' in a name.
 - rare.c (bank 35): dashes() takes `--` out before a command starts (bi_cmd in parse.c looks for it; lists nW, nN, nE say which commands are different), memo() keeps the hopeless
   places of a hard regular expression (from 4096 steps on; re.h has the structures). Strings of a bank cannot be handed to a command in another bank: sdup first (the host build does not show it).
-- parse_cmd gives back a part of a line at a ; when less than 7700 bytes of the heap are free, so a very long line runs in pieces.
+- pack() in parse.c: heap_pack() between the commands of the prompt and of the outermost script (run_line_), there only with less than 3000 bytes in one piece and only for
+  variables. Nothing else may hold a pointer to a variable at that point: that is why scripts in $(...) and in functions (depth) do not do it. Test: test/packfuzz.py.
+- parse_cmd (scripts and strings, not the prompt) gives back a part of a line at a ; when less than 7700 bytes of the heap are free, so a very long line runs in pieces.
 - patch.c: only the changed lines are written, the context stays with the file (the next hunk may need it); a line with and one without LF are different; "already applied" is looked for at every fuzz.
 - Tests: test/matrix.py (a user's way through all six programs), test/kor.py, test/patchfuzz.py keeps c.txt of a bad case.

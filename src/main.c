@@ -16,7 +16,7 @@ int main(int argc, char **argv) {
   if (argc > 1 && eq(argv[1], "--leak")) { leak = 1; i++; }
   for (int k = 0; i + k < argc && k < 63; k++) z[k] = argv[i + k];
   if (z[0] && eq(z[0], "-c")) { pos.v = z + 2; for (pos.n = 0; z[1] && z[pos.n + 2]; pos.n++) ; run_string(z[1]); }
-  else if (z[0] && eq(z[0], "--pack")) for (int k = 1; z[k]; k++) { run_string(z[k]); heap_sweep(); heap_pack(); }       /* (test) */
+  else if (z[0] && eq(z[0], "--pack")) for (int k = 1; z[k]; k++) { run_string(z[k]); heap_sweep(); heap_pack(1); }       /* (test) */
   else if (z[0]) { int n = 0; while (z[n + 1]) n++; run_file(z[0], z + 1, n, 0); }
   if (tr_set & 1) { flow = 0; trap_run(0); }
   trap_out(0);
@@ -46,7 +46,7 @@ void main(void) {
   for (;;) {
     con_flush(); if (con_x) nl();
     n = parse_cmd(&eof);
-    if (n) { exec(n); node_free(n); }
+    if (n) { run_line_(n); node_free(n); }
     if (flow == FL_EXIT || (eof && !tt.p)) once(1);
     flow = 0; pos0 = pos;
     if (re_on) re_done(1); heap_sweep();           /* nothing temporary lives here */

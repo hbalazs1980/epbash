@@ -493,9 +493,23 @@ u8 BANKED(skip_line)(void) {
   while ((c = gc()) >= 0 && c != '\n') ;
   return 0;
 }
+extern u8 depth;
+/* between two commands of the prompt nothing else points to a variable, so the free memory can become one piece; the same goes for the
+   outermost script when a big block has no room (a script in $(...) may stand in the middle of ${x#...}: depth) */
+static void pack(void) {
+  u8 t = src->kind == SRC_TTY;
+  if ((t || (src->kind == SRC_STREAM && depth == 1 && heap_big() < 3000)) && heap_free() - heap_big() > 1500) heap_pack(t);
+}
+void BANKED(run_line_)(Node *n) {
+  while (n->t == N_SEQ) { exec(n->a); if (flow) return; pack(); n = n->b; }
+  exec(n);
+}
 Node *BANKED(parse_cmd)(u8 *eof) {
   Node *n = 0, *m, *k = 0; u8 t;
-  if (src) src->l0 = src->line;
+  if (src) {
+    src->l0 = src->line;
+    pack();
+  }
   *eof = 0; tok = 0; nhd = 0; ps2 = 0; nest = 0;
   for (;;) {
     cmdpos = 1;
@@ -510,7 +524,7 @@ Node *BANKED(parse_cmd)(u8 *eof) {
     t = peek();
     if (t == T_SEMI || t == T_AMP) {
       eat();
-      if (!nhd && heap_free() < 7700) break;            /* (a very long line: what is there runs first, its memory is needed for the rest and for the commands) */
+      if (!nhd && (src->kind == SRC_STR || src->kind == SRC_STREAM) && heap_free() < 7700) break;            /* (a very long line: what is there runs first, its memory is needed for the rest and for the commands) */
       continue;
     }
     if (t == T_NL) { eat(); break; }

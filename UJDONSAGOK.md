@@ -13,6 +13,7 @@
 - **`printf`:** több ezer karakter széles mezőhöz is elég a memória.
 - **Nagyon hosszú, pontosvesszőkkel tagolt sor** egy szkriptben (akár `zip`-pel a közepén) nem áll meg `out of memory` üzenettel, 128 KB-on sem.
 - **`cut -c`:** bármilyen hosszú sorral elbánik, eddig kb. 4000 karakter fölött elfogyott a memória.
+- **Nagy változók:** hosszabb szkript közben a szabad memória szétdarabolódhatott, és egy 2 KB-os változó kiírása `out of memory` hibával állt meg. A shell a parancsok között rendbe teszi a memóriát.
 - A kézikönyv nyolc elavult mondata is javítva lett, főleg a méretek és a programok helye.
 
 ## Az 1.33 újdonságai
