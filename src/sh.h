@@ -197,7 +197,7 @@ void var_clear(Var *v);
 void var_local(cc *name);
 void scope_push(u8 sub);
 void scope_pop(void);
-extern u8 scope_lvl;
+extern u8 scope_lvl; i16 el_at(cc *name, i16 q);
 i16 is_assign(cc *w);                   /* length of name part (up to = / += / [) or 0 */
 void do_assign(cc *raw);
 void assign_text(cc *w);                /* name=value with a ready value */
@@ -279,22 +279,24 @@ i16 run_argv(char **v, u16 n);
 i16 run_file(cc *path, char **v, u16 n, u8 child);
 char *find_cmd(cc *name);
 typedef struct Sub { struct Sub *up; void *tr; Args p; char *cwd; u8 e, x, u, f, p_; } Sub;
-typedef struct Func { struct Func *next; char *name; Node *body; u8 refs, dead; } Func;
+typedef struct Func { struct Func *next; char *name; Node *body; u8 refs, dead, lvl, al; } Func;      /* lvl: the subshell where it was made, al: an alias */
 extern Func *funcs, *aliases;           /* alias: body = (Node*)text */
 Func *func_find(Func *l, cc *name);
 void alias_set(cc *name, cc *text);
 void alias_del(cc *name);
+typedef struct Save { struct Save *next; u8 lvl; u8 mark, osub; char *name; Var *old; } Save;     /* mark 1: a level begins, + 2: functions or aliases were changed in this subshell, old: those of the outside that are hidden meanwhile */
+extern Save *saves; extern u8 sub_lvl;
+void fn_new(Func *f); void fn_off(Func *f); void fn_def(Node *n); void fn_back(Save *s);     /* (fn.c, fn_def: parse.c) */
 typedef i16 (*Bfn)(i16 argc, char **argv);
 u8 bi_find(cc *name);                   /* (table.c) */
-i16 exos_cmd(char **v, u16 n);          /* (parse.c) */
+i16 exos_cmd(char **v, u16 n);          /* (tst.c) */
 char *ex_prim(void); char *ex_word(void);  /* (expr.c, exprw.c) */
 u8 dashes(char **v, u16 n);             /* (rare.c) */
-u8 t_isset(char *s);                    /* (u1.c) */
+u8 t_isset(char *s);                    /* (tst.c) */
 u8 t_newer(u8 k, char *a, char *b);
 extern Bfn bc_fn;
 u8 bi_name(u8 i, char *t);
 i16 leaf(u8 b, i16 n, char **v);
-void drop_func(Func *f);
 
 void mc_end(void);
 #ifdef HOST
@@ -404,7 +406,7 @@ void hist_init(void); void hist_tail(Sb *b, u16 max);
 void hist_add(cc *s);
 void hist_save(void);
 char *prompt_text(cc *ps);
-char *esc_text(cc *s, u8 mode);         /* echo -e / $'..' (1) / %b */
+char *esc_text(cc *s, u8 mode);         /* 1: $'..', 2: echo -e, %b (a \0 goes out at once), 0: %b into a variable */
 extern u8 esc_stop;
 char *fmt_printf(cc *f, char **av, i16 n, u8 out);
 void date_text(cc *f, Sb *b, u16 time, u16 date);

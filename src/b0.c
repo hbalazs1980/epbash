@@ -16,7 +16,7 @@ B(c_echo) {
   }
   esc_stop = 0;
   for (; i < n; i++) {
-    if (e) { t = esc_text(v[i], 0); outs(t); xf(t); if (esc_stop) return 0; } else outs(v[i]);
+    if (e) { t = esc_text(v[i], 2); outs(t); xf(t); if (esc_stop) return 0; } else outs(v[i]);
     if (i + 1 < n) outc(' ');
   }
   if (!nn) nl();

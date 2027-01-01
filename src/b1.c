@@ -102,7 +102,7 @@ B(c_unset) {
     }
     x = var_find(v[i]);
     if (!fn && x) { if (x->fl & VF_RO) { errs("unset", v[i], "cannot unset: readonly variable"); return 1; } var_unset(v[i]); }
-    else if ((f = func_find(funcs, v[i])) != 0) drop_func(f);
+    else if ((f = func_find(funcs, v[i])) != 0) fn_off(f);
   }
   return 0;
 }
@@ -146,7 +146,7 @@ B(c_command) {                          /* command [-v] name ...   builtin name 
   }
   if (n < 2) return 0;
 
-  { Func *f = funcs; i16 r; funcs = 0; r = run_argv(v + 1, n - 1); if (!funcs) funcs = f; return r; }
+  return run_argv(v + 1, (n - 1) | 0x8000);
 }
 static u8 kwd(cc *s) {
   static cc *const k[] = { "if", "then", "else", "elif", "fi", "case", "esac", "for", "select", "while", "until", "do", "done", "in", "function", "{", "}", "!", "[[", "]]", 0 };
@@ -202,8 +202,8 @@ B(c_getopts) {
   if (n > 3) { av = v + 3; an = n - 3; }
   if (oi < 1) { oi = 1; } if (oi == 1 && !*vgets("OPTIND")) sub = 0;
   t[1] = 0;
-  if (oi > an || (a = av[oi - 1])[0] != '-' || !a[1]) { var_set(v[2], "?"); sub = 0; return 1; }
-  if (eq(a, "--")) { a = xm(8); ltoa10(oi + 1, a); var_set("OPTIND", a); xf(a); var_set(v[2], "?"); return 1; }
+  if (oi > an || (a = av[oi - 1])[0] != '-' || !a[1]) { sub = 0; goto end; }
+  if (eq(a, "--")) { a = xm(8); ltoa10(oi + 1, a); var_set("OPTIND", a); xf(a); end: var_set(v[2], "?"); var_unset("OPTARG"); return 1; }
   if (!sub || sub >= strlen(a)) sub = 1;
   t[0] = a[sub++];
   o = t[0] == ':' ? 0 : strchr(v[1], t[0]);

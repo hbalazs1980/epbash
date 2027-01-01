@@ -2,6 +2,8 @@
 #include "sh.h"
 /* ---- text services ------------------------------------------------ */
 u8 esc_stop;
+/* \0 goes to the output at once, with what is before it: a text cannot hold it */
+static void nul(Sb *b) { char *t = sb_done(b); outs(t); xf(t); if (fd[1] != con) outc(0); sb_init(b); }
 char *BANKED(esc_text)(cc *s, u8 mode) {
   Sb b; char c; u8 v, k;
   sb_init(&b);
@@ -12,17 +14,17 @@ char *BANKED(esc_text)(cc *s, u8 mode) {
     case 'n': c = '\n'; break; case 't': c = '\t'; break; case 'r': c = '\r'; break;
     case 'a': c = 7; break; case 'b': c = 8; break; case 'e': case 'E': c = 27; break;
     case 'f': c = 12; break; case 'v': c = 11; break; case '\\': break;
-    case 'c': if (!mode) { esc_stop = 1; return sb_done(&b); } sb_c(&b, '\\'); break;
+    case 'c': if (!(mode & 1)) { esc_stop = 1; return sb_done(&b); } sb_c(&b, '\\'); break;
     case 'x':
       for (v = k = 0; k < 2 && (isdg((u8)*s) || ((*s | 32) >= 'a' && (*s | 32) <= 'f')); k++, s++) v = (v << 4) + (isdg((u8)*s) ? *s - '0' : (*s | 32) - 'a' + 10);
-      if (!k) sb_s(&b, "\\x"); else if (v) sb_c(&b, (char)v);
+      if (!k) sb_s(&b, "\\x"); else if (v) sb_c(&b, (char)v); else if (mode & 2) nul(&b);
       continue;
-    case '"': case '\'': case '?': if (mode) break; /* fall through */
+    case '"': case '\'': case '?': if (mode & 1) break; /* fall through */
     default:
-      if (c >= '0' && c <= '7' && (mode || c == '0')) {
-        if (!mode) { v = 0; k = 0; } else { v = c - '0'; k = 1; }
+      if (c >= '0' && c <= '7' && (mode & 1 || c == '0')) {
+        if (!(mode & 1)) { v = 0; k = 0; } else { v = c - '0'; k = 1; }
         for (; k < 3 && *s >= '0' && *s <= '7'; k++) v = (v << 3) + (*s++ - '0');
-        if (v) sb_c(&b, (char)v);
+        if (v) sb_c(&b, (char)v); else if (mode & 2) nul(&b);
         continue;
       }
       sb_c(&b, '\\');
@@ -40,7 +42,7 @@ static void numfmt(Sb *b, u32 u, u8 base, u8 upc) {
 static void pfl(Sb *b, u8 out) { char *t; if (out && b->n > 250) { t = sb_done(b); outs(t); xf(t); sb_init(b); } }
 static void pad(Sb *b, i16 l, i16 w, u8 out) { for (; l < w; l++) { sb_c(b, ' '); pfl(b, out); } }
 char *BANKED(fmt_printf)(cc *f, char **av, i16 n, u8 out) {
-  Sb b, x; cc *p; i16 used, w, pr, l; u8 left, zero, plus, alt, spc; char *t, *a; char c; u32 val; cc *q;
+  Sb b, x; cc *p; i16 used, w, pr, l; u8 left, zero, plus, alt, spc, k; char *t, *a; char c; u32 val; cc *q;
   sb_init(&b); status = 0; esc_stop = 0;
   t = xm(strlen(f) + 1); strcpy(t, f);
   do {
@@ -51,7 +53,7 @@ char *BANKED(fmt_printf)(cc *f, char **av, i16 n, u8 out) {
         e[0] = '\\'; e[1] = p[1];
         if (isdg((u8)p[1])) while (k < 4 && p[k] >= '0' && p[k] <= '7') { e[k] = p[k]; k++; }
         else if (p[1] == 'x') while (k < 4 && (isdg((u8)p[k]) || ((p[k] | 32) >= 'a' && (p[k] | 32) <= 'f'))) { e[k] = p[k]; k++; }
-        e[k] = 0; a = sdup(e); { char *g = esc_text(a, 1); sb_s(&b, g); xf(g); } xf(a);
+        e[k] = 0; a = sdup(e); { char *g = esc_text(a, 1); if (*g) sb_s(&b, g); else if (out) nul(&b); xf(g); } xf(a);
         p += k - 1; continue;
       }
       if (*p != '%') { sb_c(&b, *p); continue; }
@@ -70,7 +72,7 @@ char *BANKED(fmt_printf)(cc *f, char **av, i16 n, u8 out) {
         if (*p) p++;
         a = sb_done(&d); date_text(a, &x, 0, 0xFFFF); xf(a);
       } else if (c == 's') { q = a ? a : ""; for (l = 0; *q && (pr < 0 || l < pr); l++) sb_c(&x, *q++); }
-      else if (c == 'b') { char *g = esc_text(a ? a : "", 0); sb_s(&x, g); xf(g); }
+      else if (c == 'b') { char *g; if (out && !w) { g = sb_done(&b); outs(g); xf(g); sb_init(&b); k = 2; } else k = 0; g = esc_text(a ? a : "", k); sb_s(&x, g); xf(g); }
       else if (c == 'q') { q = a ? a : ""; if (!*q) sb_s(&x, "''"); for (; *q; q++) { if (!isid((u8)*q) && !strchr("./-:=+,%@", *q)) sb_c(&x, '\\'); sb_c(&x, *q); } }
       else if (c == 'c') { if (a && *a) sb_c(&x, *a); }
       else if (c && strchr("diuxXo", c)) {

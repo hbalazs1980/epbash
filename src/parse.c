@@ -559,14 +559,12 @@ void BANKED(node_keep)(Node *n) {
   }
 }
 
-/* :command = an EXOS / EXDOS command */
-i16 BANKED(exos_cmd)(char **v, u16 n) {
-  Sb s; u16 i; char *p;
-  sb_init(&s); sb_s(&s, v[0] + 1);
-  for (i = 1; i < n; i++) { sb_c(&s, ' '); sb_s(&s, v[i]); }
-  p = sb_done(&s); con_flush();
-  scr_sync(1); status = hal_ext(p); scr_sync(2);
-  if (status) errs(p, 0, "not understood");
-  xf(p);
-  return status;
+/* name() { ... }; the rest is in fn.c */
+void BANKED(fn_def)(Node *n) {
+  Func *f = func_find(funcs, n->w->s);
+  if (f) fn_off(f);
+  f = xkeep(xm(sizeof(Func))); f->name = kdup(n->w->s); f->refs = f->dead = f->al = f->lvl = 0;
+  if (n->fl) f->body = node_copy(n->a); else { node_keep(f->body = n->a); n->a = 0; }
+  f->next = funcs; funcs = f; if (sub_lvl) fn_new(f);
+  status = 0;
 }

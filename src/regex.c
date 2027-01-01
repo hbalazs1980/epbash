@@ -326,8 +326,8 @@ static u8 binary(u8 k, char *a, char *b) {
   case 1: case 2: return dbl ? match(b, a) : eq(a, b);
   case 3: return !(dbl ? match(b, a) : eq(a, b));
   case 4:
-    if (re_search(b, a, 0, 1)) {
-      var_unset("BASH_REMATCH");
+    x = re_search(b, a, 0, 1); var_unset("BASH_REMATCH");
+    if ((u8)x) {
       for (k = 0; k < 10; k++) if (re_so[k] != 0xFFFF) {
         char c = a[re_eo[k]]; char *t; a[re_eo[k]] = 0; t = sdup(a + re_so[k]); a[re_eo[k]] = c;
         var_seti("BASH_REMATCH", k, t); xf(t);

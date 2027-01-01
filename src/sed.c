@@ -165,8 +165,8 @@ static Sc *sparse(u8 in) {
     switch (c->cmd) {
     case '{': c->sub = sparse(1); break;
     case 's':
-      d = *sp++; c->x = sdelim(d, 1); c->y = sdelim(d, 0); c->occ = 1; c->fl = sere;
-      for (;; sp++) { if (*sp == 'g') c->g = 1; else if (*sp == 'p') c->p = 1; else if ((*sp | 32) == 'i') c->fl |= 2; else if (isdg((u8)*sp)) { c->occ = *sp - '0'; } else break; }
+      d = *sp++; c->x = sdelim(d, 1); c->y = sdelim(d, 0); c->occ = 0; c->fl = sere;
+      for (;; sp++) { if (*sp == 'g') c->g = 1; else if (*sp == 'p') c->p = 1; else if ((*sp | 32) == 'i') c->fl |= 2; else if (isdg((u8)*sp)) c->occ = c->occ * 10 + *sp - '0'; else break; }
       if (*sp == 'w') { sp++; goto wf; }
       break;
     case 'y': d = *sp++; { char *t = sdelim(d, 0); c->x = esc_text(t, 1); xf(t); t = sdelim(d, 0); c->y = esc_text(t, 1); xf(t); } if (strlen(c->x) != strlen(c->y)) serr("y: strings have different lengths"); break;
@@ -212,10 +212,10 @@ static u8 smatch(Sc *c) {
   if (!c->a2 && !c->n2 && !c->plus) return sone(c->a1, c->n1, c->st);
   if (c->on) {
     if (c->a2 ? sone(c->a2, 0, 0) : (c->nn == 0xFFFF ? !snext : sln >= c->nn)) c->on = 0;
-    if (c->a2 || c->nn == 0xFFFF || sln <= c->nn) return 1;
+    return c->a2 || c->plus || sln <= c->nn;        /* (N or n may have jumped over the end: x,7 is over then, x,+2 takes this line too) */
   }
-  /* a line number that N or n has jumped over begins the range too, once */
-  if (sone(c->a1, c->n1, c->st) || (!c->a1 && !c->st && !c->dn && c->n1 != 0xFFFF && sln > c->n1)) { c->dn = 1; if (c->plus) c->nn = c->n2 + sln; c->on = c->a2 || (c->nn == 0xFFFF ? snext != 0 : c->nn > sln); return 1; }
+  /* a line number that N or n has jumped over begins the range too, once, if its end is not behind us */
+  if (sone(c->a1, c->n1, c->st) || (!c->a1 && !c->st && !c->dn && c->n1 != 0xFFFF && sln > c->n1 && (c->a2 || c->plus || sln <= c->nn))) { c->dn = 1; if (c->plus) c->nn = c->n2 + sln; c->on = c->a2 || (c->nn == 0xFFFF ? snext != 0 : c->nn > sln); return 1; }
   return 0;
 }
 static char *sapp(char *a, cc *b) { char *t = xm(strlen(a) + strlen(b) + 2); strcpy(t, a); strcat(t, "\n"); strcat(t, b); xf(a); return t; }

@@ -1,4 +1,15 @@
-# Az EPBASH 1.33.3 újdonságai
+# Az EPBASH 1.33.4 újdonságai
+
+- **Harmadik, célzott próba** az előző két körben átírt részeken, főleg 128 KB-on, több ezer véletlen parancssorral az igazi `bash`-hez hasonlítva. Csak javítások vannak benne, a legtöbb hiba régi volt:
+- **Függvények és aliasok:** a külön indított parancsfájlban (`sh fájl`), a `( ... )` és a `$( ... )` belsejében megadott függvény megmaradt a hívó shellben is, és felülírhatta vagy törölhette az ottani azonos nevűt. Most a végén minden visszaáll.
+- **`command` és `builtin`:** ha a velük indított parancs függvényt adott meg (például `command . fájl`), vagy hibával állt le, a shell összes többi függvénye elveszett. Kijavítva.
+- **`sed`:** az `s/mit/mire/12` a tizenkettedik helyett a második előfordulást cserélte; az `/a/,+2` és az `5,9` alakú tartomány eggyel több vagy kevesebb sorra vonatkozott, ha közben az `n` vagy az `N` sort lépett.
+- **`printf` és `echo -e`:** a `\0` és a `\x00` bájt kimaradt a kimenetből, így bináris fájlt nem lehetett velük írni. Most kiírják.
+- **`[ a -ef b ]`** ugyanazt a fájlt más úton megadva (`f` és `./f`) nem ismerte fel.
+- **Előzmények:** ha a `bash.his` végéről hiányzott a sorvége, 256 KB-tól az utolsó sor összeragadt a következő paranccsal (az 1.33.2 óta).
+- **Apróságok:** a `BASH_REMATCH` sikertelen `=~` után üres; a `getopts` a végén törli az `OPTARG` változót; a `${tömb[@]: -2}` hézagos tömbnél is a `bash` szerint számol; az `uniq` ismeretlen kapcsolóra a használatát írja ki, nem hagyja figyelmen kívül.
+
+## Az 1.33.3 újdonságai
 
 - **`asm` és az EPVI `:run` parancsa:** az `asm`-mal készült program indulásakor egy rossz pillanatban érkező megszakítás elronthatta a program végén a visszatérést: a gomb megnyomása után fekete maradt a képernyő. Ritka hiba volt, az 1.30.1 óta. Kijavítva; a korábban lefordított programokat fordítsd újra.
 

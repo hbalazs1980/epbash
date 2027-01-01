@@ -42,13 +42,6 @@ void chkint(void) {
 #ifdef HOST                             /* (crt.s) */
 Func *func_find(Func *l, cc *name) { for (; l; l = l->next) if (eq(l->name, name)) return l; return 0; }
 #endif
-void drop_func(Func *f) {               /* takes it off the list; freed when idle */
-  Func **q;
-  for (q = &funcs; *q; q = &(*q)->next) if (*q == f) { *q = f->next; break; }
-  f->dead = 1;
-  if (!f->refs) { node_free(f->body); xf(f->name); xf(f); }
-}
-
 /* ---- redirections ------------------------------------------------- */
 typedef struct Sv { struct Sv *next; u8 n; Str *s; } Sv;
 static void setfd(u8 n, Str *s, Sv **sv) {
@@ -265,7 +258,8 @@ i16 bcall_(i16 argc, char **argv);
 i16 run_argv(char **v, u16 n) {
   Func *f; u8 b; char *p; u16 i;
   chkint();
-  if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
+  if (n & 0x8000) n &= 0x7FFF;          /* (command, builtin: not a function) */
+  else if ((f = func_find(funcs, v[0])) != 0) return run_func(f, v, n);
   if (v[0][0] == ':' && (eq(p = v[0] + 1, "basic") || eq(p, "epvi"))) v[0] = strcpy(v[0], p);    /* (the way back works only so) */
   if ((b = bi_find(v[0])) != 0) {
     for (i = 1; i < n; i++) if (*(u16 *)v[i] == 0x2D2D && !v[i][2]) {     /* -- among the words: dashes() of rare.c takes care of it (255: it has run) */
@@ -429,15 +423,7 @@ i16 exec(Node *n) {
       if (!any) status = 0;
       xf(t);
       break; }
-    case N_FUNC: {
-      Func *f = func_find(funcs, n->w->s);
-      if (f) drop_func(f);
-      f = xkeep(xm(sizeof(Func)));
-      f->name = kdup(n->w->s); f->refs = f->dead = 0;
-      if (n->fl) f->body = node_copy(n->a); else { node_keep(f->body = n->a); n->a = 0; }
-      f->next = funcs; funcs = f;
-      status = 0;
-      break; }
+    case N_FUNC: fn_def(n); break;
     case N_DBR: status = dbracket(n->w); break;
     case N_ARI: status = ari(n->w->s) == 0; break;
     case N_TIME: k = hal_ticks(); exec(n->a); k = hal_ticks() - k;

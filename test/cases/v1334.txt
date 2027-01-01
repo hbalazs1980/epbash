@@ -1,0 +1,35 @@
+printf '1\n21\n' >t1
+sed 's/1/<&>/12' t1
+echo 111111111111111 | sed 's/1/<&>/12'
+echo 111111111111111 | sed 's/1/<&>/3g'
+sed 's/1/<&>/9' t1
+sed 's/1/<&>/10' t1
+echo aab | sed 's/a*/x/2'
+[[ aab =~ ^(a+)b ]]; echo ${BASH_REMATCH[1]}; [[ zz =~ (a) ]]; echo "[${BASH_REMATCH[1]}]"
+[[ aaaad =~ ^(a+)+(b|c)?$ ]]; echo $? ${BASH_REMATCH[1]}
+printf 'a\0b\x00c' >q; wc -c <q | tr -d " "; tr "\000" "@" <q; echo; printf '%s\0' ab c >q; wc -c <q | tr -d " "; tr "\000" "@" <q; echo; printf '%b|' 'x\0y' >q; wc -c <q | tr -d " "; tr "\000" "@" <q; echo;echo -e 'q\0r\x0s' >q; wc -c <q | tr -d " "; tr "\000" "@" <q; echo; printf -v v 'a\0b'; echo -n "$v" |od -c; printf '%5b|\n' 'ab'
+mkdir D; >D/f; >g; for p in g ./g D/../g ./../w1/g D//f; do [ g -ef $p ]; echo -n $?; done; cd D; [ .. -ef ../. ]; echo $?; [ / -ef /../ ]; echo $?; cd ..; rm -r D g
+###
+g(){ echo g $1; }; k(){ echo k $1; }
+printf 'g(){ echo inner; }; n(){ echo n; }; g; n; unset -f k; k 2>/dev/null || echo nok\n' >a.sh
+sh a.sh; g 1; k 1; n 2>/dev/null || echo non
+( h(){ echo h; }; h; g(){ echo g2; }; g; g(){ echo g3; }; g; (g(){ echo g4; }; g; unset -f g; g 2>/dev/null || echo gone; ); g; unset -f k ); h 2>/dev/null || echo noh; g 5; k 5
+x=$(q(){ echo q; }; q; g(){ echo Q; }; g); echo $x; g 6; q 2>/dev/null || echo noq
+f(){ (f(){ echo new; }; f; unset -f f); echo old; }; f; f
+f2(){ ( m(){ g(){ echo deep; }; g; }; m; g; ); g 7; }; f2; g 8
+{ g(){ echo pipe; }; g; } | cat; g 9
+cd(){ echo cdf; command cd "$@"; }; cd -- .; cd .; unset -f cd
+cd(){ builtin cd "$@" && echo in; }; cd -- .; (cd ..); unset -f cd
+command eval 'w(){ echo w; }'; w; g 10
+ls(){ echo myls; }; command ls a.sh; command -- ls a.sh; ls; unset -f ls
+. ./a.sh; g; n; for i in 1 2 3; do (g(){ echo L$i; }; g); done; g
+r(){ [ $1 = 0 ] && return; (r(){ echo R; }; r); r $(($1-1)); }; r 3
+( exit 3 ); echo $?; (g(){ echo z; }; exit 4); g; echo $?
+###
+printf 'a b\nc\n' >long.x; for i in 1 2 3; do fz(){ echo "f$1 $(wc -l <long.x)"; for j in a b; do echo $j; done; }; fz $i; done; for i in 1 2; do (fz(){ echo in$i; }; fz); done; fz 9; alias qq=echo; (alias qq=ls; unalias qq); type qq >/dev/null 2>&1; echo $?
+###
+a=(1 2 3); a[9]=n; for k in 1 2 7 8 9 10 11; do echo "$k:${a[@]: -k}|${a[@]: -k:1}|"; done; b=(x y z); echo ${b[@]: -2} ${b[@]: -2:1} ${b[@]:1} ${b[@]: -5}; c=(); echo "[${c[@]: -1}]"
+set -- p q r; echo ${@: -2} ${@: -1:1}; x=abcdef; echo ${x: -3:2} ${x:(-2)}
+t(){ while getopts ab: o "$@"; do echo "$o [$OPTARG] $OPTIND"; done; echo "end $o [$OPTARG] $OPTIND"; OPTIND=1; }; t -a -b 5 f; t -b7 -- x; t; t -ab 3
+###
+seq 12 | sed '/[258]/,+1n;d'; seq 12 | sed '/[258]/,+2{n;n;d}'; seq 12 | sed -n '3,5{N;N;p}'; seq 12 | sed '2,3{n;n;s/^/x/}'; seq 12 | sed '/3/,/4/{n;s/^/x/}'

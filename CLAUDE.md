@@ -283,3 +283,12 @@
 - asm_stub (sync.c): ret.s and direct.c start a program with SP = 100h, and the start part of asm is copied to 80h-FFh: an interrupt between the end of its LDIR and its `ld sp` wrote into the text "BASIC" at FAh-FFh, so nobody took
   the program's end ("BASIC" to the EXOS) and the screen stayed black. Now it begins with DI; the first EXOS call lets the interrupts come again. dasm knows both forms (byte 0 is F3h or 21h).
 - RULE: code of ours that writes to 80h-FFh at its start sets its stack (or DI) first. Found with a runner that forks itself from one state and puts ONE interrupt after the n-th instruction of the program (test/irqs/).
+
+## 1.33.4: the third, narrow round
+- Functions and aliases in a subshell: Func.lvl = sub_lvl where it was made. fn_off() (fn.c) hides one of the outside on the `old` chain of the mark of the subshell (Save, mark | 2), scope_pop() calls fn_back(): the own ones go,
+  the hidden ones come back. fn_def() is in parse.c, because bank 1 is in the memory then. run_argv(v, n | 0x8000): do not look for a function (command, builtin, and the second call of dashes()).
+- esc_text mode 2 (echo -e, %b): a \0 goes out at once (nul()), a text cannot hold it. printf -v and $'..' drop it, as bash does.
+- sed smatch(): a running range with a number at its end is over when the line is behind it; with +N it takes that line too; a jumped start counts only if the end is not behind us. test/round3/rng.py compares with the real sed.
+- far_wr/far_rd map the segment at 8000h, where the bank of the caller is: NEVER give them a constant of a bank ("" in hist_init wrote a random byte).
+- Tests: test/round3/: gen.py, gen2.py SEED N (cases for epdiff.py; hd.py, hd2.py run them with hostbash), rx.py (regular expressions, memo() from the first step on), rng.py (sed), hist.py RAM SIZE... (bash.his). test/cases/v1334.txt.
+  Known differences there: names with - at the beginning are shown as ./-x after `--`; not known: $[ ], expand, sort -k1.2, uniq -f, sed q3 and Q; at 128 KB a variable or a line of more than about 2 KB.

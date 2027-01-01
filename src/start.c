@@ -3,12 +3,12 @@
 /* ---- aliases: here, because the start of the shell sets some */
 void BANKED(alias_del)(cc *name) {
   Func **q, *f;
-  for (q = &aliases; (f = *q) != 0; q = &f->next) if (eq(f->name, name)) { *q = f->next; xf(f->name); xf(f->body); xf(f); return; }
+  if ((f = func_find(aliases, name)) != 0) fn_off(f);
 }
 void BANKED(alias_set)(cc *name, cc *text) {
   Func *f;
   BANKED(alias_del)(name);
-  f = xkeep(xm(sizeof(Func))); f->name = kdup(name); f->body = (Node *)kdup(text); f->next = aliases; aliases = f;
+  f = xkeep(xm(sizeof(Func))); f->name = kdup(name); f->body = (Node *)kdup(text); f->refs = f->dead = f->lvl = 0; f->al = 1; f->next = aliases; aliases = f; if (sub_lvl) fn_new(f);
 }
 #ifndef HOST
 extern char *sdir; void init_env(void); void ret_back(void);

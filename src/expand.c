@@ -278,11 +278,9 @@ static void param(char *t, u8 q) {
         char **e2 = xm((n + 2) * sizeof(char *)); e2[0] = pos.name; memcpy(e2 + 1, el, n * sizeof(char *)); xf(el); el = e2; n++; cnt++;
       }
     }
-    if (off < 0) { off += cnt; if (off < 0) off = cnt; }
-    else if (sub && kind) {             /* an array: by index */
-      Elem *z; i16 q0 = (i16)off; off = 0; v = var_find(name);
-      for (z = v ? v->el : 0; z && z->i < q0; z = z->next) off++;
-    }
+    if (sub && kind) {                  /* an array: by index, from the end too */
+      off = el_at(name, (i16)off); if (off < 0) off = cnt;
+    } else if (off < 0) { off += cnt; if (off < 0) off = cnt; }
     far_ = off > cnt; if (far_) off = cnt;
     cnt -= off;
     if (c) {

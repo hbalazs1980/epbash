@@ -3,9 +3,8 @@
 Var *vars;
 Args pos;
 u8 scope_lvl;
-static u8 sub_lvl;                      /* > 0: changes above this level are saved */
-typedef struct Save { struct Save *next; u8 lvl; u8 mark, osub; char *name; Var *old; } Save;
-static Save *saves;
+u8 sub_lvl; /* > 0: changes above this level are saved */
+Save *saves;
 char *arr_key;                          /* the key of the element which is made next */
 static char sbuf[12];
 
@@ -80,7 +79,7 @@ void scope_pop(void) {
   Save *s; Var *v;
   while (saves && saves->lvl >= scope_lvl) {
     s = saves; saves = s->next;
-    if (s->mark) sub_lvl = s->osub;
+    if (s->mark) { if (s->mark & 2) fn_back(s); sub_lvl = s->osub; }
     else {
       v = detach(s->name);
       if (v) vfree(v);
@@ -99,6 +98,13 @@ Var *var_make(cc *name) {
   return v;
 }
 void var_unset(cc *name) { Var *v; touch(name); v = detach(name); if (v) vfree(v); }
+i16 el_at(cc *name, i16 q) {            /* so many elements are before the index q (< 0: from the end); -1: too far back */
+  Var *v = var_find(name); Elem *z; i16 n = 0, m = 0;
+  if (!v) return 0;
+  if (q < 0) { for (z = v->el; z; z = z->next) m = z->i + 1; q += m; if (q < 0) return -1; }
+  for (z = v->el; z && z->i < q; z = z->next) n++;
+  return n;
+}
 cc *arr_get(Var *v, i16 idx) {
   Elem *e;
   if (!(v->fl & VF_ARR)) return idx ? 0 : v->val;

@@ -5,7 +5,7 @@ Az EPBASH az Enterprise 128-on fut, EXDOS alatt. Ugyanazt a nyelvet érti, mint 
 hasonlítva teszteltem. Ugyanígy a beépített parancsok (`grep`, `sed`, `awk`, `less`, `diff`, `zip` és a többi) és az `mc` is saját megvalósítások: a nevük és
 a használatuk a megszokott, de nem az eredeti programok átiratai, és nem minden kapcsolójukat ismerik.
 
-## Mit tud? (1.33.3)
+## Mit tud? (1.33.4)
 
 - **Bash nyelv:** változók, tömbök, függvények, ciklusok, `if` és `case`, csövek, átirányítás, `$(...)`, `trap`, `select`, `.sh` parancsfájlok.
 - **Több mint 120 beépített parancs**, köztük `ls cp mv rm find grep sed awk sort uniq cut tr head tail diff split join comm fold xargs expr`.
@@ -77,7 +77,7 @@ A kiadás mellett ezek a kész fájlok tölthetők le. A forrásból a `./releas
 
 | Fájl | Mire való |
 |---|---|
-| `epbash_1.33.3_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
+| `epbash_1.33.4_sdkartya.zip` | **az SD-kártyára**: a shell, a kézikönyv, az automatikus indítás és a minták |
 | `epbash.img` | 1,44 MB-os indító lemezkép emulátorhoz |
 | `epbash720.img` | 720 KB-os indító lemezkép valódi hajlékonylemezre, az `mcedit`, az `mcview`, a `patch`, a `sheet`, a `top`, a `basc` és a `compose` nélkül, kevesebb mintával |
 | `EPBASH_kezikonyv.pdf` | részletes kézikönyv képernyőképekkel |
@@ -95,7 +95,7 @@ Frissíteni is így a legegyszerűbb, a beállításaid megmaradnak. Az EPBASH a
 
 1. Dugd a kártyát a PC-be, és nyisd meg az első partícióját (Linuxon `lsblk` mutatja, melyik az).
 2. Ha van rajta `EXDOS.INI`, `BASH.RC`, `MC.MNU` vagy `MC.EXT`, mentsd el, mert a csomag ezeket felülírja.
-3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.33.3_sdkartya.zip -d /a/kartya/partíciója`
+3. Csomagold ki a ZIP-et a partíció gyökerébe: `unzip epbash_1.33.4_sdkartya.zip -d /a/kartya/partíciója`
 4. Válaszd le a kártyát (`sync`, majd `umount`), és tedd vissza az Enterprise-ba.
 5. Bekapcsolás után nyomj egy billentyűt az ENTERPRISE feliratnál, és a shell elindul. Ha a BASIC jelenik meg: `load "bash.com"`.
 
@@ -1142,6 +1142,17 @@ A `./build_host.sh` ugyanazt a forrást Linuxra fordítja, a `test/diff.py` az i
 ugyanezeket a teszteket az emulált Enterprise-on futtatja. A `test/fuzz.py` véletlen programokat hasonlít össze a bash-sel, a `test/oom.py` minden parancsot kifogyó memóriával próbál ki. A felépítést a `CLAUDE.md` írja le.
 
 ## 10. Változások
+
+**1.33.4** (2027-01-01)
+
+- **Harmadik, célzott próba** az előző két körben átírt részeken, főleg 128 KB-on, több ezer véletlen parancssorral az igazi `bash`-hez hasonlítva. Csak javítások vannak benne, a legtöbb hiba régi volt:
+- **Függvények és aliasok:** a külön indított parancsfájlban (`sh fájl`), a `( ... )` és a `$( ... )` belsejében megadott függvény megmaradt a hívó shellben is, és felülírhatta vagy törölhette az ottani azonos nevűt. Most a végén minden visszaáll.
+- **`command` és `builtin`:** ha a velük indított parancs függvényt adott meg (például `command . fájl`), vagy hibával állt le, a shell összes többi függvénye elveszett. Kijavítva.
+- **`sed`:** az `s/mit/mire/12` a tizenkettedik helyett a második előfordulást cserélte; az `/a/,+2` és az `5,9` alakú tartomány eggyel több vagy kevesebb sorra vonatkozott, ha közben az `n` vagy az `N` sort lépett.
+- **`printf` és `echo -e`:** a `\0` és a `\x00` bájt kimaradt a kimenetből, így bináris fájlt nem lehetett velük írni. Most kiírják.
+- **`[ a -ef b ]`** ugyanazt a fájlt más úton megadva (`f` és `./f`) nem ismerte fel.
+- **Előzmények:** ha a `bash.his` végéről hiányzott a sorvége, 256 KB-tól az utolsó sor összeragadt a következő paranccsal (az 1.33.2 óta).
+- **Apróságok:** a `BASH_REMATCH` sikertelen `=~` után üres; a `getopts` a végén törli az `OPTARG` változót; a `${tömb[@]: -2}` hézagos tömbnél is a `bash` szerint számol; az `uniq` ismeretlen kapcsolóra a használatát írja ki, nem hagyja figyelmen kívül.
 
 **1.33.3** (2027-01-01)
 

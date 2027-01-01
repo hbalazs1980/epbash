@@ -51,7 +51,7 @@ void BANKED(hist_init)(void) {
     }
     hput_(f, q - f);
   }
-  if (!in) { hput_("", 1); hcnt++; }    /* (the last line without LF) */
+  if (!in) { char c = 0; hput_(&c, 1); hcnt++; }    /* (the last line without LF) */
   str_close(s);
 }
 /* The new lines go along with the state of the shell, if they are few: EPVI, EPZ80 and EPBA come back, so writing the file (a second on a floppy) can wait */

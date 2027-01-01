@@ -22,7 +22,7 @@ u8 BANKED(dashes)(char **v, u16 n) {
     t = v[i]; if (t[0] == '-' && t[1] && w != 1) { t = xm(strlen(v[i]) + 3); strcpy(t, w ? "\\" : "./"); strcat(t, v[i]); }
     a[m++] = t;
   }
-  a[m] = 0; run_argv(a, m);
+  a[m] = 0; run_argv(a, m | 0x8000);
   for (i = n; m-- > j; ) if (a[m] != v[--i]) xf(a[m]);
   xf(x); xf(a); return 255;
 }
