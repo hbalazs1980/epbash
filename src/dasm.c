@@ -154,9 +154,9 @@ static void order(void) {
 static u8 stub(void) {
   u16 t = w2(1) - org, b; u8 i, r = 0; Str *m; char *q;
   if (hdr != 16 || pg(0) != 0xC3 || t >= size) return 0;
-  if (t + 142 == size && pg(t) == 0x21) {
+  if (t + 142 == size && (pg(t) == 0xF3 || pg(t) == 0x21)) {       /* (21h: made before 1.33.3) */
     m = str_mem(); asm_stub(m, t + org, w2(t + 18), (char)pg(t + 24)); str_rewind(m); q = xm(142); r = 1;
-    for (i = 0; i < 142; i++) if ((q[i] = (char)sgetc(m)) != (char)pg(t + i)) r = 0;
+    for (i = 0; i < 142; i++) if ((q[i] = (char)sgetc(m)) != (char)pg(t + i) && i > 13) r = 0;
     str_close(m); if (r) { ovb[0] = q[18]; ovb[1] = q[19]; ovb[2] = q[24]; size = t; ov = 1; }
     xf(q); return r;
   }

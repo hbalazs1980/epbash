@@ -143,9 +143,9 @@ static const u8 stub[128] = {
   62,2,247,5,14,96,247,0,251,17,250,0,1,0,0,247,26,199,25,24,24,40,23,0,22,0,9,75,69,89,66,79,65,82,68,58,
   6,86,73,68,69,79,58,13,10,40,107,101,121,41,5,66,65,83,73,67 };
 void BANKED(asm_stub)(Str *o, u16 e, u16 a, char b) {
-  static const u8 cp[14] = { 0x21, 0, 0, 0x11, 0x80, 0, 1, 128, 0, 0xED, 0xB0, 0xC3, 0x80, 0 };
+  static const u8 cp[14] = { 0xF3, 0x21, 0, 0, 0x11, 0x80, 0, 0x42, 0x4B, 0xED, 0xB0, 0xC3, 0x80, 0 };      /* di: the stack at the start is 100h, an interrupt would write into the end of the copy (until 1.33.2; the first EXOS call lets them come again) */
   char c[142];
   memcpy(c, cp, 14); memcpy(c + 14, stub, 128);
-  e += 14; c[1] = (char)e; c[2] = (char)(e >> 8); c[18] = (char)a; c[19] = (char)(a >> 8); c[24] = b;
+  e += 14; c[2] = (char)e; c[3] = (char)(e >> 8); c[18] = (char)a; c[19] = (char)(a >> 8); c[24] = b;
   sputn(o, c, 142);
 }

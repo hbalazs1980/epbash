@@ -1,4 +1,8 @@
-# Az EPBASH 1.33.2 újdonságai
+# Az EPBASH 1.33.3 újdonságai
+
+- **`asm` és az EPVI `:run` parancsa:** az `asm`-mal készült program indulásakor egy rossz pillanatban érkező megszakítás elronthatta a program végén a visszatérést: a gomb megnyomása után fekete maradt a képernyő. Ritka hiba volt, az 1.30.1 óta. Kijavítva; a korábban lefordított programokat fordítsd újra.
+
+## Az 1.33.2 újdonságai
 
 - **Második, célzott próba** az 1.33.1-ben átírt részeken, írásvédett lemezzel, a kézikönyv példáival és hosszú, vegyes munkamenetekkel. Csak javítások vannak benne:
 - **Eltűnő prompt, leálló shell:** az 1.33.1-ben a memória rendezése néha egy használatban lévő változót is felszabadított. Főleg az `mc` többszöri megnyitása és a parancssora után fordult elő: eltűnt a prompt, majd a shell nem válaszolt. Fájl nem sérült. Kijavítva.

@@ -278,3 +278,8 @@
   RULE: after heap_sweep() no pointer from before it may be freed. test/mixed.py (needs the tree of EPSUITE and its card in /tmp/vg/k) looks at the heap after every step: every block of a variable must be used and permanent.
 - Known, as in 1.33: `expr length + X` (GNU: + quotes the next word) is a syntax error; zip at 128 KB says "out of memory" beside the resident part.
 - Mixed sessions: vegyes.py of the EPSUITE thread (/mnt/project-files/epsuite/hiba/) with the card of the package; in mc a "(press a key)" takes one key.
+
+## 1.33.3: the start part of asm
+- asm_stub (sync.c): ret.s and direct.c start a program with SP = 100h, and the start part of asm is copied to 80h-FFh: an interrupt between the end of its LDIR and its `ld sp` wrote into the text "BASIC" at FAh-FFh, so nobody took
+  the program's end ("BASIC" to the EXOS) and the screen stayed black. Now it begins with DI; the first EXOS call lets the interrupts come again. dasm knows both forms (byte 0 is F3h or 21h).
+- RULE: code of ours that writes to 80h-FFh at its start sets its stack (or DI) first. Found with a runner that forks itself from one state and puts ONE interrupt after the n-th instruction of the program (test/irqs/).

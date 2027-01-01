@@ -1,0 +1,5 @@
+58a59
+> int st_m = 0, st_n = 0, st_hit = 0, st_k = -1, st_go = 0;
+5003a5005,5006
+>     if (st_k >= 0) { if (!st_go && R.PC.W.l == 0x100 && readMemory(0x101) == 0x0C && readMemory(0x102) == 1) st_go = 1; if (st_go && st_k-- == 0) { st_go = 0; if (R.IFF1 & 1) { st_hit++; executeInterrupt(); } } }
+>     if (st_m && (R.IFF1 & 1) && ++st_n >= st_m) { st_n = 0; st_hit++; executeInterrupt(); }

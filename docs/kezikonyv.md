@@ -431,7 +431,7 @@ Az `epsuite --all-versions` minden partíción megnézi a gyökeret és a `BIN` 
 
 ```
 $ epsuite --all-versions
-EPBASH   1.33.2   q:/bash.com
+EPBASH   1.33.3   q:/bash.com
 EPVI     1.24     q:/bin/epvi.com
 EPZ80    1.14     q:/bin/epz80.com
 EPBA     not installed
